@@ -196,6 +196,15 @@ pack under the same path; a later pack wins.
   `excluded` (never sold), `gated` (needs a higher level), `no_scan`, `no_requisition`, `company_store`, and
   `synthesis/level_7` to `level_12` (what the Synthesizer makes at each level).
 
+## Where every item comes from
+
+Every item in the mod is in the Middle Management creative tab. In survival, each one has a recipe, is sold in the
+Company Store, or is handed out by the company or the world: hiring and promotions, benefits bought at the terminal,
+the vending machine, Dr. Pike and the Union, incidents, digested mobs, Herobrine, Silk Touch on goop grass, rotted trees
+and Goop Nests. A few are creative-only on purpose: the guard bolt (a guard's shot), Goop Residue, the Goop Nest (it
+would release drifters wherever it's placed), the Hiring Terminal, Desk Computer and Goop Dispenser (company fixtures
+the company places for you), and the spawn eggs. A game test fails the build if a new item has no source.
+
 ## Other mods it works with
 
 All optional. Each one is only used when it's installed.
