@@ -1,19 +1,8 @@
-## What's new in 0.6.0
+## What's new in 0.7.0
 
-- **Departments:** at Level 4 you join R&D, Security, Logistics or Facilities. Each has its own perk and a daily department task on your board, and you can switch once every 7 Minecraft days. Type `/company department` to see yours.
-- **The R&D Annex:** once someone at a tower reaches Level 4, the crew builds a three-story lab next door, joined to floor 3 by a glass sky bridge. Dr. Pike moves in.
-- **Coworkers:** every tower now has its own staff. They keep office hours standing at the spare desks on floor 1, eat lunch in the cafeteria, and remember you. The Staff Directory by reception lists who works there.
-- **Company Barracks:** every tower gets a bunkhouse next door. After dark, field staff head for company property and sleep there (or wait nearby) instead of wandering about all night.
-- **Building lots:** the crew levels hills and fills water before it builds. If something you built is on a lot, you get a "Clear the Lot" assignment that pays you to move it.
-- **Office incidents:** every day or two, something happens at the office while you're in or near it: a containment breach, a fire drill, a surprise audit or an interoffice package to deliver. Each one pays.
-- **New blocks and items:** Staff Directory, Company Mug, Goop Residue, Goop Nest, Goop Specimen and Interoffice Package.
-- **Create support:** if Create is installed, goop works in its mixers, presses, fans, millstones and crushing wheels.
-- **Admin tools:** `/middlemanagement incident`, `/middlemanagement coworkers`, `/middlemanagement annex` and `/middlemanagement barracks`. Players get `/company lot`. The server guide lists them all.
-- The handbook, wiki and server guide are updated. The wiki has a new credits page saying where ideas came from, and a new "How it works" section with the real numbers behind creatures, goop grass, goop farms, guards and office life, all behind spoiler buttons.
-
-## Fixes
-
-- Torches, lanterns, redstone, rails, signs and buttons now attach to Goop Blocks and Enriched Goop Blocks. Mobs still can't spawn on them.
+- **Company posters:** partner villages now get cheerful company posters on their outside walls. A few go up when a village signs, and more as the company grows. They're ordinary paintings, so you can knock one down (the company may put up another). All six are in the creative tab.
+- **New creatures:** something new happens on goop grass in the mid game, and the final fight has new enemies. Details are under the spoilers below.
+- **Wiki:** a new "Machines and how they work together" page, free of spoilers, with a table of which machine feeds which and builds that run themselves. The creatures page and the credits page are updated, and there are new pictures of the posters and the new creatures.
 
 ## Is it safe on an existing world?
 
@@ -21,15 +10,9 @@ Yes. Back up first, as always. Players, towers, villages, items and saved progre
 
 <details><summary>Server owners: what changes when you update (spoilers)</summary>
 
-- **The Company Barracks** builds itself next to every existing tower, north-west of it, as soon as someone is nearby. The crew levels natural ground around it (about 10 blocks out) but never moves player builds; a build on the lot itself becomes a "Clear the Lot" assignment. `/middlemanagement barracks skip` stops it for one tower, and `employees.barracks = false` stops it everywhere.
-- **Field employees** now head for the nearest tower or partner village after dark and sleep in the barracks or stay close by; with no company property within 160 blocks they go home. No new ones turn up at night.
-- **The R&D Annex** builds itself next to every existing tower that has at least 3 floors, once a player with a desk there is Level 4 or higher. It goes west of the tower, with the same levelling and "Clear the Lot" rules as the barracks. `/middlemanagement annex skip` stops it for one tower, and `annex.enabled = false` stops it everywhere. `/middlemanagement annex force` builds over whatever is in the way.
-- **Coworkers** appear at every existing tower. The Staff Directory is placed in existing lobbies only if its spot by reception is empty.
-- **Coworkers stop coming in as the goop spreads:** one per tower once anyone on the server reaches Level 4, three or four per tower at Level 8, and all but two during the takeover. On a world that's already past those levels, they start going missing within the first few days. After Herobrine is beaten, about half come back. None of this happens with `takeover.enabled = false`, and `coworkers.enabled = false` removes coworkers entirely.
-- **Goop wildlife:** once goop grass is spreading (Level 8), cows, pigs, sheep and chickens that die on it can get back up as goop animals, small herds turn up on goop lawns, Goop Drifters float over goop land at night, and rotting trees can grow Goop Nests. Pets and named or leashed animals never rise. Turn it off with `takeover.wildlife = false`.
-- **Departments:** players who are already Level 4 or higher are asked to pick one the next time they log in.
-- **Office incidents** start at every tower. Turn them off with `incidents.enabled = false`.
-- **Endgame fixes:** the pyramid that calls Herobrine can now be built in survival, and the Goop Portal is now just three Goop Shards in any arrangement, as the handbook says.
+- **Posters** start going up in existing partner villages while a player is within 96 blocks: one every 30 seconds until the village has 3 (4 once anyone reaches Level 4, 6 at Level 8, 8 during the takeover). They hang only on outside walls open to the sky, never replace or touch a block, and a liberated village loses all of them. `villages.posters = false` stops new ones (knock old ones down by hand).
+- **Goopified monsters:** once goop grass is spreading (Level 8), zombies, husks, skeletons, strays, spiders, creepers and endermen that die on goop grass have a 2 in 5 chance of getting back up under a coat of goop. They leave players alone until hit, and never break, take or blow up a block (a goopified creeper's burst breaks nothing). Deaths on goop **blocks** never count, so goop block mob farms work exactly as before. At most 8 near any one spot. Turn it off with `takeover.goopifiedMobs = false`.
+- **The final fight:** Herobrine now raises goopified zombies, skeletons and spiders, with creepers and endermen joining in the second phase. Their arrows and bursts can't hurt him, and they drop nothing. The old Goop Thrall is gone: any already in a world, and its spawn egg, turn into the Goopified Zombie on their own.
 - All the new settings live in `serverconfig/middlemanagement-server.toml` and are added with their defaults the first time the server starts.
 
 </details>
