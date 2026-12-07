@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AAA",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "middlemanagement:company_alloy"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:company_alloy_block",
+    "count": 1
+  }
+}

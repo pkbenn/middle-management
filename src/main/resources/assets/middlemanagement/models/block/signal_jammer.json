@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "middlemanagement:block/signal_jammer_bottom",
+    "side": "middlemanagement:block/signal_jammer_side",
+    "top": "middlemanagement:block/signal_jammer_top"
+  }
+}

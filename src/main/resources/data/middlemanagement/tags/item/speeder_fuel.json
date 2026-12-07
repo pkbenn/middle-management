@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "mekanism:bio_fuel",
+      "required": false
+    },
+    {
+      "id": "#c:fuels/bio",
+      "required": false
+    }
+  ]
+}

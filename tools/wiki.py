@@ -1,0 +1,670 @@
+#!/usr/bin/env python3
+"""Builds the shareable Middle Management wiki (a static page) from the mod's own files.
+
+    pip install markdown pillow
+    python3 tools/wiki.py [out_dir]          # default: build/wiki
+
+Reads the in-game handbook pages, the lang file, item/block models and textures, the recipes and SERVER_GUIDE.md, and
+writes out_dir/index.html plus out_dir/icons.png (one sprite sheet of every item in the mod). The story chapters are
+written here (lore overview only, never memo text). Nothing in the page is fetched from anywhere else.
+"""
+import html
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+import markdown
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent
+RES = ROOT / "src/main/resources"
+ASSETS = RES / "assets/middlemanagement"
+DATA = RES / "data/middlemanagement"
+BOOK = ASSETS / "guides/middlemanagement/handbook"
+NS = "middlemanagement"
+CELL = 64
+
+LANG = json.loads((ASSETS / "lang/en_us.json").read_text())
+
+
+# ------------------------------------------------------------------------------------------------ names
+
+def nice(path):
+    return " ".join(w.capitalize() for w in path.replace("/", " ").replace("_", " ").split())
+
+
+def name_of(id_):
+    ns, _, path = id_.partition(":") if ":" in id_ else (NS, ":", id_)
+    if ns == NS:
+        for k in ("item", "block", "entity"):
+            v = LANG.get(f"{k}.{NS}.{path}")
+            if v:
+                return v
+    return nice(path)
+
+
+# ------------------------------------------------------------------------------------------------ icons
+
+def tex(ref):
+    """A texture reference like middlemanagement:item/foo -> first frame as RGBA 16x16, or None for vanilla."""
+    if not ref or ref.startswith("#"):
+        return None
+    ns, _, path = ref.partition(":") if ":" in ref else ("minecraft", ":", ref)
+    if ns != NS:
+        return None
+    f = ASSETS / "textures" / (path + ".png")
+    if not f.exists():
+        return None
+    im = Image.open(f).convert("RGBA")
+    w = im.width
+    if im.height > w:
+        im = im.crop((0, 0, w, w))
+    if w != 16:
+        im = im.resize((16, 16), Image.NEAREST)
+    return im
+
+
+def model(ref):
+    ns, _, path = ref.partition(":") if ":" in ref else ("minecraft", ":", ref)
+    if ns != NS:
+        return None
+    f = ASSETS / "models" / (path + ".json")
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+def textures_of(m):
+    """Merges a model's textures with its parents' and resolves #references."""
+    t = {}
+    chain = []
+    while m:
+        chain.append(m)
+        p = m.get("parent")
+        m = model(p) if p else None
+    for m in reversed(chain):
+        t.update(m.get("textures", {}))
+    for _ in range(4):
+        for k, v in list(t.items()):
+            if isinstance(v, str) and v.startswith("#"):
+                t[k] = t.get(v[1:], v)
+    return t, [c.get("parent", "") for c in chain]
+
+
+def face(dst, im, origin, u, v, shade):
+    """Draws a 16x16 texture onto dst as the parallelogram origin + s*u + t*v (s, t in texels)."""
+    if im is None:
+        return
+    a, b, c, d = u[0], v[0], u[1], v[1]
+    det = a * d - b * c
+    ia, ib, ic, id_ = d / det, -b / det, -c / det, a / det
+    ox, oy = origin
+    # PIL maps output (x, y) to input (A x + B y + C, D x + E y + F)
+    coeffs = (ia, ib, -(ia * ox + ib * oy), ic, id_, -(ic * ox + id_ * oy))
+    src = im.copy()
+    if shade < 1:
+        px = src.load()
+        for y in range(16):
+            for x in range(16):
+                r, g, bb, al = px[x, y]
+                px[x, y] = (int(r * shade), int(g * shade), int(bb * shade), al)
+    warped = src.transform((CELL, CELL), Image.AFFINE, coeffs, resample=Image.NEAREST)
+    mask = Image.new("L", (CELL, CELL), 0)
+    pts = [origin, (ox + 16 * u[0], oy + 16 * u[1]), (ox + 16 * (u[0] + v[0]), oy + 16 * (u[1] + v[1])), (ox + 16 * v[0], oy + 16 * v[1])]
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    alpha = Image.composite(warped.getchannel("A"), Image.new("L", (CELL, CELL), 0), mask)
+    warped.putalpha(alpha)
+    dst.alpha_composite(warped)
+
+
+def pick(t, *keys):
+    for k in keys:
+        if k in t:
+            im = tex(t[k])
+            if im is not None:
+                return im
+    return None
+
+
+def block_icon(t):
+    top = pick(t, "top", "up", "end", "all", "shell", "particle", "side")
+    front = pick(t, "front", "north", "side", "all", "shell", "particle")
+    side = pick(t, "side", "east", "all", "shell", "particle", "front")
+    core = pick(t, "core")
+    out = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
+    if top is None and front is None:
+        return None
+    for img_top, img_front, img_side in ([(core, core, core)] if core is not None else []) + [(top, front, side)]:
+        face(out, img_top, (0, 16), (2, -1), (2, 1), 1.0)
+        face(out, img_front, (0, 16), (2, 1), (0, 2), 0.82)
+        face(out, img_side, (32, 32), (2, -1), (0, 2), 0.64)
+    return out
+
+
+def item_icon(id_):
+    path = id_.split(":")[1]
+    m = model(f"{NS}:item/{path}")
+    if m is None:
+        bs = ASSETS / "blockstates" / f"{path}.json"
+        if bs.exists():
+            j = json.loads(bs.read_text())
+            var = next(iter(j.get("variants", {}).values()), None)
+            if isinstance(var, list):
+                var = var[0]
+            if var:
+                m = model(var["model"])
+    if m is None:
+        return None
+    t, parents = textures_of(m)
+    if any("item/generated" in p or "item/handheld" in p for p in parents) and "layer0" in t:
+        out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for k in ("layer0", "layer1", "layer2"):
+            im = tex(t.get(k))
+            if im is not None:
+                out.alpha_composite(im)
+        return out.resize((CELL, CELL), Image.NEAREST)
+    return block_icon(t)
+
+
+# Generic stand-ins for common vanilla ingredients: simple original shapes in the material's colour.
+GLYPHS = {
+    "minecraft:iron_ingot": ("ingot", "#d9d9d9"), "#c:ingots/iron": ("ingot", "#d9d9d9"),
+    "minecraft:copper_ingot": ("ingot", "#e0794a"), "#c:ingots/copper": ("ingot", "#e0794a"),
+    "minecraft:netherite_ingot": ("ingot", "#4d4246"), "minecraft:gold_nugget": ("nugget", "#f2c94c"),
+    "minecraft:diamond": ("gem", "#61e2dc"), "minecraft:quartz": ("gem", "#eee7dc"), "minecraft:echo_shard": ("gem", "#11616b"),
+    "minecraft:ender_pearl": ("pearl", "#1f7a66"), "minecraft:ender_eye": ("pearl", "#5aa04a"), "minecraft:egg": ("pearl", "#efe2c4"),
+    "minecraft:redstone": ("dust", "#cc2a1d"), "minecraft:sugar": ("dust", "#f6f6f6"),
+    "minecraft:redstone_block": ("cube", "#b8201a"), "minecraft:iron_block": ("cube", "#dadada"),
+    "minecraft:diamond_block": ("cube", "#6fe5df"), "minecraft:white_concrete": ("cube", "#e9ebec"),
+    "minecraft:glass": ("glass", "#cfeefa"), "#c:glass_blocks": ("glass", "#cfeefa"),
+    "minecraft:glass_pane": ("pane", "#cfeefa"), "#c:glass_panes": ("pane", "#cfeefa"),
+}
+
+
+def _rgb(h, f=1.0):
+    h = h.lstrip("#")
+    return tuple(min(255, int(int(h[i:i + 2], 16) * f)) for i in (0, 2, 4)) + (255,)
+
+
+def glyph(shape, colour):
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    base, hi, lo, edge = _rgb(colour), _rgb(colour, 1.25), _rgb(colour, 0.7), _rgb(colour, 0.42)
+    if shape == "ingot":
+        d.polygon([(1, 10), (4, 6), (15, 6), (12, 10)], fill=hi)
+        d.polygon([(1, 10), (12, 10), (12, 13), (1, 13)], fill=base)
+        d.polygon([(12, 10), (15, 6), (15, 9), (12, 13)], fill=lo)
+        d.line([(1, 13), (12, 13), (15, 9)], fill=edge)
+    elif shape == "nugget":
+        d.polygon([(5, 9), (8, 6), (11, 9), (8, 12)], fill=base, outline=edge)
+        d.point([(7, 8), (8, 8)], fill=hi)
+    elif shape == "gem":
+        d.polygon([(8, 1), (14, 7), (8, 15), (2, 7)], fill=base, outline=edge)
+        d.polygon([(8, 2), (12, 7), (8, 7), (4, 7)], fill=hi)
+        d.polygon([(8, 7), (13, 7), (8, 14)], fill=lo)
+    elif shape == "pearl":
+        d.ellipse([2, 2, 13, 13], fill=base, outline=edge)
+        d.ellipse([4, 4, 8, 8], fill=hi)
+    elif shape == "dust":
+        for x, y in [(4, 11), (6, 9), (8, 11), (10, 10), (7, 12), (5, 13), (9, 13), (11, 12), (8, 8), (12, 13), (3, 13)]:
+            d.rectangle([x, y, x + 1, y + 1], fill=hi if y < 10 else base)
+        d.line([(3, 14), (12, 14)], fill=lo)
+    elif shape == "pane":
+        d.rectangle([1, 1, 14, 14], outline=edge)
+        d.rectangle([2, 2, 13, 13], fill=(*base[:3], 90))
+        d.line([(4, 11), (11, 4)], fill=(255, 255, 255, 200))
+    if shape in ("cube", "glass"):
+        face_img = Image.new("RGBA", (16, 16), base if shape == "cube" else (*base[:3], 110))
+        fd = ImageDraw.Draw(face_img)
+        fd.rectangle([0, 0, 15, 15], outline=edge)
+        if shape == "glass":
+            fd.line([(3, 12), (12, 3)], fill=(255, 255, 255, 220))
+        else:
+            for x, y in [(3, 4), (10, 6), (6, 11), (12, 12), (4, 13)]:
+                fd.point((x, y), fill=lo)
+        out = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
+        face(out, face_img, (0, 16), (2, -1), (2, 1), 1.0)
+        face(out, face_img, (0, 16), (2, 1), (0, 2), 0.82)
+        face(out, face_img, (32, 32), (2, -1), (0, 2), 0.64)
+        return out
+    return im.resize((CELL, CELL), Image.NEAREST)
+
+
+def all_ids():
+    ids = [f"{NS}:{p.stem}" for p in sorted((ASSETS / "models/item").glob("*.json")) if not p.stem.endswith("_blocking")]
+    for p in sorted((ASSETS / "blockstates").glob("*.json")):
+        if f"{NS}:{p.stem}" not in ids:
+            ids.append(f"{NS}:{p.stem}")
+    return ids
+
+
+def build_atlas(out):
+    icons = {}
+    for id_ in all_ids():
+        try:
+            im = item_icon(id_)
+        except Exception as e:  # a broken model shouldn't stop the wiki
+            print("icon failed:", id_, e)
+            im = None
+        if im is not None:
+            icons[id_] = im
+    shared = {}
+    for gid, (shape, colour) in GLYPHS.items():
+        key = (shape, colour)
+        if key not in shared:
+            shared[key] = gid
+            icons[gid] = glyph(shape, colour)
+    cols = math.ceil(math.sqrt(len(icons)))
+    rows = math.ceil(len(icons) / cols)
+    sheet = Image.new("RGBA", (cols * CELL, rows * CELL), (0, 0, 0, 0))
+    where = {}
+    for i, (id_, im) in enumerate(icons.items()):
+        c, r = i % cols, i // cols
+        sheet.alpha_composite(im, (c * CELL, r * CELL))
+        where[id_] = (c, r)
+    for gid, key in GLYPHS.items():
+        where.setdefault(gid, where[shared[key]])
+    sheet.save(out / "icons.png", optimize=True)
+    return where, cols
+
+
+# ------------------------------------------------------------------------------------------------ recipes
+
+def load_recipes():
+    by_result = {}
+    for f in sorted((DATA / "recipe").rglob("*.json")):
+        j = json.loads(f.read_text())
+        res = j.get("result", {})
+        rid = res.get("id") or res.get("item")
+        if rid:
+            j["_compat"] = "compat" in f.parts
+            by_result.setdefault(rid, []).append(j)
+    return by_result
+
+
+def ingredient(x):
+    if isinstance(x, list):
+        x = x[0] if x else {}
+    if "item" in x:
+        return x["item"], name_of(x["item"])
+    if "tag" in x:
+        tag = x["tag"].split(":")[1]
+        return "#" + x["tag"], "Any " + nice(tag.split("/")[-1]).rstrip("s").replace("Ingot", "Ingot")
+    return "", "?"
+
+
+# ------------------------------------------------------------------------------------------------ handbook pages
+
+FRONT = re.compile(r"^---\n(.*?)\n---\n", re.S)
+
+
+def frontmatter(text):
+    m = FRONT.match(text)
+    if not m:
+        return {}, text
+    meta = {}
+    nav = {}
+    section = None
+    for line in m.group(1).splitlines():
+        if re.match(r"^\S", line):
+            section = line.split(":")[0].strip()
+            val = line.split(":", 1)[1].strip() if ":" in line else ""
+            if val:
+                meta[section] = val.strip('"')
+        elif section == "navigation" and ":" in line:
+            k, v = line.strip().split(":", 1)
+            nav[k.strip()] = v.strip().strip('"')
+    meta["navigation"] = nav
+    return meta, text[m.end():]
+
+
+def pid(stem):
+    return stem.replace("_", "-")
+
+
+def unlock_text(when):
+    parts = []
+    for group in when.split("|"):
+        bits = []
+        for tok in group.split(","):
+            tok = tok.strip()
+            if tok == "always":
+                return ""
+            if tok == "hired":
+                bits.append("when you're hired")
+            elif tok == "board":
+                bits.append("after the ending")
+            elif tok == "won":
+                bits.append("after the fight")
+            elif tok.startswith("level:"):
+                bits.append("at Level " + tok[6:])
+            elif tok.startswith("union:"):
+                bits.append("at Union step " + tok[6:])
+            elif tok.startswith("item:"):
+                bits.append("when you first carry a " + name_of(tok[5:]))
+        parts.append(" and ".join(bits))
+    return "Opens in your handbook " + " or ".join(parts)
+
+
+def read_pages():
+    pages = {}
+    for f in sorted(BOOK.glob("*.md")):
+        meta, body = frontmatter(f.read_text())
+        nav = meta.get("navigation", {})
+        whens = re.findall(r'<Unlock when="([^"]+)"', body)
+        title_m = re.search(r"^# (.+)$", body, re.M)
+        pages[f.stem] = {
+            "stem": f.stem, "id": pid(f.stem), "title": nav.get("title") or (title_m.group(1) if title_m else nice(f.stem)),
+            "parent": nav.get("parent", "").replace(".md", ""), "pos": int(nav.get("position", 99)),
+            "icon": nav.get("icon") or (re.search(r'(?:Item|Block)Image id="([^"]+)"', body) or [None, None])[1],
+            "when": whens[0] if whens else "", "classified": f.stem.startswith("classified_"), "body": body,
+        }
+    return pages
+
+
+class Page:
+    pass
+
+
+def render_body(p, pages, where, recipes):
+    body = p["body"]
+    if p["stem"] == "index":
+        body = re.sub(r'<Unlock[^>]*secret="true"[^>]*>.*?</Unlock>', "", body, flags=re.S)
+    body = re.sub(r"^# .+$", "", body, count=1, flags=re.M)
+    body = re.sub(r"</?Unlock[^>]*>", "", body)
+    blocks = []
+
+    def block(h):
+        blocks.append(h)
+        return f"\n\nWIKIBLOCK{len(blocks) - 1}X\n\n"
+
+    def icon_html(id_, size=48, label=True):
+        return icon(id_, where, size, label)
+
+    def row(m):
+        ids = re.findall(r'id="([^"]+)"', m.group(1))
+        return block('<div class="shots">' + "".join(icon_html(i, 64) for i in ids) + "</div>")
+
+    body = re.sub(r"<Row>(.*?)</Row>", row, body, flags=re.S)
+    body = re.sub(r'<(?:Item|Block)Image id="([^"]+)"[^>]*/>', lambda m: block('<div class="shots">' + icon_html(m.group(1), 64) + "</div>"), body)
+    body = re.sub(r'<Recipes?For id="([^"]+)"\s*/>', lambda m: block(recipe_html(m.group(1), where, recipes)), body)
+    kids = sorted([c for c in pages.values() if c["parent"] == p["stem"]], key=lambda c: c["pos"])
+    body = body.replace("<SubPages />", block(sub_list(kids, where)) if kids else "")
+    body = re.sub(r"\]\(([a-z_]+)\.md(#[a-z0-9-]+)?\)", lambda m: f"](#{pid(m.group(1))})", body)
+    out = markdown.markdown(body, extensions=["tables", "sane_lists"])
+    first = re.match(r"\s*<p>WIKIBLOCK(\d+)X</p>", out)
+    if first and p["icon"] and blocks[int(first.group(1))].count("<figure") == 1 and f'aria-label="{html.escape(name_of(p["icon"]))}"' in blocks[int(first.group(1))]:
+        out = out[first.end():]
+    out = re.sub(r"<p>WIKIBLOCK(\d+)X</p>", lambda m: blocks[int(m.group(1))], out)
+    out = re.sub(r"WIKIBLOCK(\d+)X", lambda m: blocks[int(m.group(1))], out)
+    out = out.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+    return out
+
+
+def icon(id_, where, size=48, label=True):
+    nm = html.escape(name_of(id_))
+    if id_ in where:
+        c, r = where[id_]
+        img = f'<i class="ic" style="--c:{c};--r:{r};--s:{size}px" role="img" aria-label="{nm}"></i>'
+    else:
+        initials = "".join(w[0] for w in name_of(id_).split()[:2]).upper()
+        img = f'<i class="ic vanilla" style="--s:{size}px" role="img" aria-label="{nm}">{html.escape(initials)}</i>'
+    return f'<figure class="chip">{img}<figcaption>{nm}</figcaption></figure>' if label else img
+
+
+def slot(id_, where, title):
+    if not id_:
+        return '<span class="slot"></span>'
+    t = html.escape(title)
+    if id_ in where:
+        c, r = where[id_]
+        return f'<span class="slot" title="{t}"><i class="ic" style="--c:{c};--r:{r};--s:36px" role="img" aria-label="{t}"></i></span>'
+    initials = "".join(w[0] for w in re.sub(r"^Any ", "", title).split()[:2]).upper()
+    return f'<span class="slot v" title="{t}"><i class="ic vanilla" style="--s:36px" role="img" aria-label="{t}">{html.escape(initials)}</i></span>'
+
+
+def recipe_html(rid, where, recipes):
+    out = []
+    for r in recipes.get(rid, []):
+        res = r["result"]
+        count = res.get("count", 1)
+        need = {}
+        grid = []
+        typ = r["type"].split(":")[1]
+        if typ == "crafting_shaped":
+            pat = r["pattern"]
+            for y in range(3):
+                for x in range(3):
+                    ch = pat[y][x] if y < len(pat) and x < len(pat[y]) else " "
+                    if ch == " ":
+                        grid.append(("", ""))
+                    else:
+                        grid.append(ingredient(r["key"][ch]))
+        elif typ == "crafting_shapeless":
+            for ing in r["ingredients"]:
+                grid.append(ingredient(ing))
+            grid += [("", "")] * (9 - len(grid))
+        elif typ == "smithing_transform":
+            grid = [ingredient(r["template"]), ingredient(r["base"]), ingredient(r["addition"])]
+        else:
+            continue
+        for gid, gname in grid:
+            if gid:
+                need[gname] = need.get(gname, 0) + 1
+        cls = "grid smith" if typ == "smithing_transform" else "grid"
+        cells = "".join(slot(g, where, n) for g, n in grid)
+        label = {"crafting_shaped": "Crafting table", "crafting_shapeless": "Crafting table (any shape)",
+                 "smithing_transform": "Smithing table"}[typ]
+        if r.get("_compat"):
+            label += ", with Mekanism installed"
+        parts = ", ".join(f"{n} {k}" for k, n in need.items())
+        out.append(
+            f'<div class="recipe"><div class="{cls}">{cells}</div><span class="arrow" aria-hidden="true">&#8594;</span>'
+            f'<div class="out">{slot(rid, where, name_of(rid))}{f"<b>{count}</b>" if count > 1 else ""}</div>'
+            f'<p><strong>{html.escape(name_of(rid))}{f" &#215; {count}" if count > 1 else ""}</strong><br>'
+            f'<span class="muted">{label}: {html.escape(parts)}</span></p></div>')
+    if not out:
+        return f'<p class="muted">{html.escape(name_of(rid))} isn\'t crafted: the company issues it.</p>'
+    return "".join(out)
+
+
+def sub_list(kids, where):
+    li = "".join(f'<a class="sub" href="#{k["id"]}">{icon(k["icon"], where, 32, False) if k["icon"] else ""}<span>{html.escape(k["title"])}</span></a>'
+                 for k in kids)
+    return f'<nav class="subs" aria-label="In this chapter">{li}</nav>'
+
+
+# ------------------------------------------------------------------------------------------------ story (lore overview)
+
+STORY = [
+    ("The Company", False, [
+        "A tower stands where no one built it. Walk in, answer a few odd questions at the front desk, and you have a job: "
+        "a desk, a keycard, a goop ration and a list of assignments. Pay is good. The cafeteria never closes. Everyone is "
+        "very pleasant.",
+        "For most of a career that is all it is: tasks, promotions, a credit store that keeps growing, and machines that "
+        "make life easier. The company is cheerful, a little dull, and always helpful. That's on purpose.",
+    ]),
+    ("Small things that don't add up", True, [
+        "The company wants to know about everything: every mob, every block, every item from every corner of the world. "
+        "It pays for samples, scans and photographs, and it never says what the research is for.",
+        "Goop does too much. It feeds you, fuels machines, becomes ore in the Synthesizer and eats whatever stands on it. "
+        "The outreach program puts company cameras in every village it can reach. And the faces: most people in the "
+        "company share one.",
+    ]),
+    ("Home", True, [
+        "The company isn't from here. It comes from another timeline its people call Home, where goop came through a door "
+        "and turned out to be alive: one organism that can become anything. There was a war. Most of Home was lost.",
+        "What survived made collecting power and understanding its only goal. Home went quiet. The goop in your lunch is "
+        "the same goop, and it is hungry.",
+    ]),
+    ("The Founder", True, [
+        "The man at the top of the company was born in your world. He argued with his brother Steven, and Steven trapped "
+        "him in the Nether. When he found a way out, he came out at Home.",
+        "The people there couldn't say his whole name, so he dropped the first part. You know it anyway. His eyes are "
+        "goop now. The company harvests knowledge from world after world to build equipment that makes worlds submit, "
+        "and the goal is total ownership. This world is the one he came from.",
+    ]),
+    ("The takeover", True, [
+        "Reach the top floor and the plan stops being subtle. Goop grass starts spreading across the world, and living "
+        "goop crawls out of it. The company calls it an expansion.",
+    ]),
+    ("The Union", True, [
+        "Dr. Pike in Research and Development has seen enough. Under a running signal jammer, where the company can't "
+        "listen, he starts a union. Joining it means breaking company property, freeing villages, and sabotaging the "
+        "uplinks to Home, until you can call the Founder out.",
+    ]),
+    ("Under new management, for now", True, [
+        "Built from goop and crowned with enriched goop, a pyramid calls him down. He arrives in his suit and leaves as "
+        "Herobrine. Beat him and the takeover stops: not a victory, a stalemate. Nothing you built is touched.",
+        "The board needs someone to run the company. Pike takes the job and promises to use it for good. The goop is "
+        "still alive. For now, the world is yours.",
+    ]),
+]
+
+
+def story_html():
+    out = []
+    for i, (title, spoil, paras) in enumerate(STORY, 1):
+        body = "".join(f"<p><span>{html.escape(t)}</span></p>" for t in paras)
+        if spoil:
+            out.append(f'<section class="file spoil" id="story-{i}"><h3><span class="no">File {i}</span> {html.escape(title)}</h3>'
+                       f'<button class="reveal" type="button" aria-expanded="false">Declassify file {i}</button>'
+                       f'<div class="redacted" aria-hidden="true">{body}</div></section>')
+        else:
+            out.append(f'<section class="file open" id="story-{i}"><h3><span class="no">File {i}</span> {html.escape(title)}</h3>'
+                       f'<div class="redacted">{body}</div></section>')
+    return "".join(out)
+
+
+# ------------------------------------------------------------------------------------------------ server guide
+
+def server_html():
+    text = (ROOT / "SERVER_GUIDE.md").read_text()
+    text = re.sub(r"^# .+$", "", text, count=1, flags=re.M)
+    sections = re.split(r"(?m)^(?=### )|(?=^## )", text)
+    out = []
+    for s in sections:
+        if not s.strip():
+            continue
+        h = markdown.markdown(s, extensions=["tables", "sane_lists"])
+        h = h.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+        head = s.strip().splitlines()[0]
+        if head.startswith("### ") and ("spoiler" in head.lower() or "ending" in head.lower()):
+            title = html.escape(head[4:])
+            body = re.sub(r"^<h3>.*?</h3>", "", h, count=1, flags=re.S)
+            out.append(f'<section class="gate spoil"><h3>{title}</h3><button class="reveal" type="button" aria-expanded="false">'
+                       f'Show this section (story spoilers)</button><div class="hide" aria-hidden="true">{body}</div></section>')
+        else:
+            out.append(h)
+    return "".join(out)
+
+
+# ------------------------------------------------------------------------------------------------ page assembly
+
+def main():
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/wiki"
+    out.mkdir(parents=True, exist_ok=True)
+    where, cols = build_atlas(out)
+    recipes = load_recipes()
+    pages = read_pages()
+    chapters = sorted([p for p in pages.values() if not p["parent"] and not p["classified"] and p["stem"] != "index"],
+                      key=lambda p: p["pos"])
+    endgame = [pages[s] for s in ("classified_union", "classified_founder", "classified_shards", "classified_board") if s in pages]
+    titles = {"classified_union": "Off the Record", "classified_founder": "The Founder's Visit",
+              "classified_shards": "Goop Shards", "classified_board": "Under New Management"}
+    for p in endgame:
+        p["title"] = titles.get(p["stem"], p["title"])
+
+    articles, toc, search = [], [], []
+
+    def add(p, cat, cat_id, spoil=False, extra_html=""):
+        body = render_body(p, pages, where, recipes)
+        badge = unlock_text(p["when"]) if p["when"] and not spoil else ""
+        kids_of = [c for c in pages.values() if c["parent"] == p["stem"]]
+        head_icon = icon(p["icon"], where, 64, False) if p["icon"] else ""
+        content = f'<div class="prose">{body}{extra_html}</div>'
+        if spoil:
+            content = (f'<div class="gate spoil page"><p><strong>Endgame spoilers.</strong> This page explains part of the ending. '
+                       f'It stays hidden in the in-game handbook until you get there.</p><button class="reveal" type="button" '
+                       f'aria-expanded="false">Show the page</button><div class="hide" aria-hidden="true">{content}</div></div>')
+        articles.append(
+            f'<article id="{p["id"]}" data-cat="{cat_id}" hidden><p class="crumb"><a href="#{cat_id}">{html.escape(cat)}</a></p>'
+            f'<header class="ph">{head_icon}<div><h1>{html.escape(p["title"])}</h1>'
+            f'{f"<p class=stamp>{html.escape(badge)}</p>" if badge else ""}</div></header>{content}</article>')
+        plain = re.sub(r"<[^>]+>", " ", body)
+        plain = html.unescape(re.sub(r"\s+", " ", plain)).strip()
+        search.append({"id": p["id"], "t": p["title"], "c": cat, "x": "" if spoil else plain[:4000], "s": 1 if spoil else 0})
+        _ = kids_of
+
+    for ch in chapters:
+        kids = sorted([c for c in pages.values() if c["parent"] == ch["stem"]], key=lambda c: c["pos"])
+        add(ch, ch["title"], ch["id"])
+        for k in kids:
+            add(k, ch["title"], ch["id"])
+        toc.append((ch, kids))
+    for p in endgame:
+        add(p, "Endgame (spoilers)", "endgame", spoil=True)
+
+    # Start page content comes from the handbook's own index.
+    start = render_body(pages["index"], pages, where, recipes)
+    start = re.sub(r"<p>Pick a chapter.*?</p>", "", start, flags=re.S)
+    start = re.sub(r"<ul>.*?</ul>", "", start, count=1, flags=re.S)
+    start = re.sub(r'<div class="shots">.*?</div>', "", start, count=1, flags=re.S)
+
+    toc_html = []
+    for ch, kids in toc:
+        items = "".join(f'<li><a href="#{k["id"]}">{html.escape(k["title"])}</a></li>' for k in kids)
+        toc_html.append(f'<li class="cat"><a class="ch" href="#{ch["id"]}">{icon(ch["icon"], where, 24, False) if ch["icon"] else ""}'
+                        f'<span>{html.escape(ch["title"])}</span></a><ul>{items}</ul></li>')
+    toc_html.append('<li class="cat"><a class="ch" href="#endgame"><i class="ic glyph" aria-hidden="true">!</i><span>Endgame (spoilers)</span></a><ul>'
+                    + "".join(f'<li><a href="#{p["id"]}">{html.escape(p["title"])}</a></li>' for p in endgame) + "</ul></li>")
+    toc_html.append('<li class="cat"><a class="ch" href="#story"><i class="ic glyph" aria-hidden="true">&#167;</i><span>Story (spoilers)</span></a></li>')
+    toc_html.append('<li class="cat"><a class="ch" href="#server-owners"><i class="ic glyph" aria-hidden="true">#</i><span>Server owners</span></a></li>')
+
+    cards = []
+    for ch, kids in toc:
+        cards.append(f'<a class="card" href="#{ch["id"]}">{icon(ch["icon"], where, 48, False) if ch["icon"] else ""}'
+                     f'<span><b>{html.escape(ch["title"])}</b><small>{len(kids) + 1} pages</small></span></a>')
+    cards.append('<a class="card hazard" href="#endgame"><i class="ic glyph big" aria-hidden="true">!</i>'
+                 f'<span><b>Endgame</b><small>{len(endgame)} pages, spoilers</small></span></a>')
+
+    endgame_list = "".join(f'<a class="sub" href="#{p["id"]}"><span>{html.escape(p["title"])}</span></a>' for p in endgame)
+    articles.append(
+        '<article id="endgame" data-cat="endgame" hidden><header class="ph"><div><h1>Endgame (spoilers)</h1>'
+        '<p class="stamp">Hidden in the in-game handbook until you reach each part</p></div></header><div class="prose">'
+        '<p>These pages cover the last part of the mod: the Union, the boss fight, its rewards and what happens after. Each one '
+        'asks before it shows anything.</p>' f'<nav class="subs">{endgame_list}</nav></div></article>')
+    articles.append(
+        '<article id="story" data-cat="story" hidden><header class="ph"><div><h1>The story so far</h1>'
+        '<p class="stamp">Every file after the first is a spoiler. Declassify them one at a time.</p></div></header>'
+        f'<div class="prose files">{story_html()}<p class="muted">An outline only: the memos and mail in game tell it properly, '
+        'and they aren\'t quoted here.</p></div></article>')
+    articles.append(
+        '<article id="server-owners" data-cat="server-owners" hidden><header class="ph"><div><h1>Server owners</h1>'
+        '<p class="stamp">Settings, commands, data packs and performance</p></div></header>'
+        f'<div class="prose">{server_html()}</div></article>')
+    search.append({"id": "story", "t": "The story so far", "c": "Story", "x": "story lore chapters spoilers", "s": 1})
+    search.append({"id": "server-owners", "t": "Server owners", "c": "Server owners",
+                   "x": re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", server_html()))).strip()[:8000], "s": 0})
+
+    wall_ids = ["middlemanagement:company_goop", "middlemanagement:keycard", "middlemanagement:employee_handbook",
+                "middlemanagement:goop_block", "middlemanagement:enriched_goop", "middlemanagement:company_alloy_rifle",
+                "middlemanagement:pocket_computer", "middlemanagement:signal_jammer", "middlemanagement:goop_canister",
+                "middlemanagement:transit_pad", "middlemanagement:company_camera", "middlemanagement:company_alloy",
+                "middlemanagement:synthesizer", "middlemanagement:goop_enricher", "middlemanagement:locator",
+                "middlemanagement:tenure_goop", "middlemanagement:filing_cabinet", "middlemanagement:company_alloy_shield",
+                "middlemanagement:goop_pie", "middlemanagement:coffee", "middlemanagement:armor_station",
+                "middlemanagement:enriched_goop_block", "middlemanagement:company_scanner", "middlemanagement:world_seed"]
+    wall = "".join(icon(i, where, 64, False) for i in wall_ids if i in where)
+
+    template = (ROOT / "tools/wiki_template.html").read_text()
+    page = (template.replace("{{COLS}}", str(cols)).replace("{{TOC}}", "".join(toc_html)).replace("{{CARDS}}", "".join(cards))
+            .replace("{{START}}", start).replace("{{ARTICLES}}", "".join(articles)).replace("{{WALL}}", wall)
+            .replace("{{SEARCH}}", json.dumps(search, ensure_ascii=False).replace("</", "<\\/"))
+            .replace("{{COUNT}}", str(len(pages) - 1)).replace("{{ITEMS}}", str(len(where))))
+    (out / "index.html").write_text(page)
+    print(f"wrote {out / 'index.html'} ({len(page) // 1024} KB), {len(where)} icons, {len(articles)} pages")
+
+
+if __name__ == "__main__":
+    main()

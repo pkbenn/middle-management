@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "middlemanagement:goop_block"
+  },
+  "base": {
+    "item": "minecraft:crossbow"
+  },
+  "addition": {
+    "item": "middlemanagement:company_alloy_block"
+  },
+  "result": {
+    "id": "middlemanagement:company_alloy_rifle",
+    "count": 1
+  }
+}

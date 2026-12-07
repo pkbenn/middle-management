@@ -1,0 +1,8 @@
+{
+  "parent": "middlemanagement:block/transit_pad",
+  "textures": {
+    "particle": "middlemanagement:block/transit_pad_private_top",
+    "top": "middlemanagement:block/transit_pad_private_top",
+    "side": "middlemanagement:block/terminal_side"
+  }
+}

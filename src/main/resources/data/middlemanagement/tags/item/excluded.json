@@ -1,0 +1,77 @@
+{
+  "values": [
+    "minecraft:dirt_path",
+    "minecraft:farmland",
+    "minecraft:infested_deepslate",
+    "minecraft:infested_chiseled_stone_bricks",
+    "minecraft:infested_cracked_stone_bricks",
+    "minecraft:infested_mossy_stone_bricks",
+    "minecraft:infested_stone_bricks",
+    "minecraft:infested_cobblestone",
+    "minecraft:infested_stone",
+    "minecraft:player_head",
+    "minecraft:firework_star",
+    "minecraft:written_book",
+    "minecraft:filled_map",
+    "minecraft:tipped_arrow",
+    "minecraft:enchanted_book",
+    "minecraft:command_block",
+    "minecraft:chain_command_block",
+    "minecraft:repeating_command_block",
+    "minecraft:command_block_minecart",
+    "minecraft:structure_block",
+    "minecraft:structure_void",
+    "minecraft:jigsaw",
+    "minecraft:barrier",
+    "minecraft:light",
+    "minecraft:debug_stick",
+    "minecraft:bedrock",
+    "minecraft:end_portal_frame",
+    "minecraft:reinforced_deepslate",
+    "minecraft:budding_amethyst",
+    "minecraft:spawner",
+    "minecraft:trial_spawner",
+    "minecraft:vault",
+    "minecraft:petrified_oak_slab",
+    "minecraft:knowledge_book",
+    "minecraft:trial_key",
+    "minecraft:ominous_trial_key",
+    "minecraft:ominous_bottle",
+    {
+      "id": "allthetweaks:atm_star_block",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:dragon_soul",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:dimensional_seed",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:improbable_probability_device",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:nexium_emitter",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:pulsating_black_hole",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:withers_compass",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:philosophers_fuel",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:tenure_goop",
+      "required": false
+    }
+  ]
+}

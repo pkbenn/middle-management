@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IEI",
+    "SCS",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "E": {
+      "item": "middlemanagement:enriched_goop"
+    },
+    "S": {
+      "item": "minecraft:smithing_table"
+    },
+    "C": {
+      "item": "middlemanagement:goop_canister"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "middlemanagement:armor_station"
+  }
+}

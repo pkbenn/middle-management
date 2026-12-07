@@ -1,0 +1,170 @@
+{
+	quest.4D4D4D0000000101.quest_desc: ["Somewhere out there is a company tower: a tall, beige office building, about as rare as a woodland mansion. They also appear in the End.", "", "Walk up to the &eHiring Terminal&r at reception, answer its questions honestly, and you'll be offered a job with a desk of your own.", "", "Tick this off once you're hired."]
+	quest.4D4D4D0000000101.quest_subtitle: "Get hired"
+	quest.4D4D4D0000000101.title: "Middle Management"
+	quest.4D4D4D0000000104.quest_desc: ["New hires get a &ePager&r. It shows your tasks anywhere, and lets you file most of them without walking back to your desk.", "", "Delivery tasks still need to be handed in at your desk or an Inbox Chute."]
+	quest.4D4D4D0000000104.quest_subtitle: "Your tasks, anywhere"
+	quest.4D4D4D0000000104.title: "Company Pager"
+	quest.4D4D4D0000000107.quest_desc: ["Your &eKeycard&r opens the doors past the lobby. Each floor of the tower needs a little more clearance.", "", "You keep it when you die. Lost it? The Hiring Terminal will print a new one."]
+	quest.4D4D4D0000000107.quest_subtitle: "Clearance"
+	quest.4D4D4D0000000107.title: "Keycard"
+	quest.4D4D4D000000010A.quest_desc: ["Your &eDesk Computer&r hands out tasks every Minecraft day: collecting specimens, surveying places, renovations, paperwork and more.", "", "Finishing tasks earns points toward promotions. There are twelve levels, and your office moves one floor up each time.", "", "From level 4 tasks pay &ecredits&r, which buy almost anything."]
+	quest.4D4D4D000000010A.quest_subtitle: "Tasks and promotions"
+	quest.4D4D4D000000010A.title: "Your Desk"
+	quest.4D4D4D000000010D.quest_desc: ["The company's food. About as filling as a baked potato. The &eGoop Dispenser&r in the cafeteria gives you a free ration every day.", "", "Goop is also the company's fuel and currency for machines, so don't eat all of it."]
+	quest.4D4D4D000000010D.quest_subtitle: "Lunch, fuel and currency"
+	quest.4D4D4D000000010D.title: "Company Goop"
+	quest.4D4D4D0000000110.quest_desc: ["Nine goop make a &eGoop Block&r. It's sticky like honey and digests any mob standing on it. Players are safe.", "", "Digested mobs leave &eGoop Blobs&r instead of their drops, more for bigger mobs. Nine blobs make one goop, so a mob farm over Goop Blocks becomes a goop farm."]
+	quest.4D4D4D0000000110.quest_subtitle: "Sticky"
+	quest.4D4D4D0000000110.title: "Goop Block"
+	quest.4D4D4D0000000113.quest_desc: ["Feed it power (any mod's cables or generators) and goop, and it presses four goop into one &eEnriched Goop&r, worth six as fuel.", "", "Hoppers can feed it and pull the results out."]
+	quest.4D4D4D0000000113.quest_subtitle: "4 in, 6 out"
+	quest.4D4D4D0000000113.title: "Goop Enricher"
+	quest.4D4D4D0000000116.quest_desc: ["Goop burns in anything that takes furnace fuel, including most solid-fuel generators. Enriched Goop and Goop Blocks burn longer.", "", "A crusher that makes bio fuel will happily take goop too."]
+	quest.4D4D4D0000000116.quest_subtitle: "Burn it"
+	quest.4D4D4D0000000116.title: "Goop Power"
+	quest.4D4D4D0000000119.quest_desc: ["Turns items you don't need into goop, at a tenth of their value. Works from level 3. Hoppers can feed it."]
+	quest.4D4D4D0000000119.quest_subtitle: "Items into goop"
+	quest.4D4D4D0000000119.title: "Reclamation Unit"
+	quest.4D4D4D000000011C.quest_desc: ["Turns goop (and power) back into useful materials. Which materials depends on your level."]
+	quest.4D4D4D000000011C.quest_subtitle: "Goop into materials"
+	quest.4D4D4D000000011C.title: "Synthesizer"
+	quest.4D4D4D000000011F.quest_desc: ["Everything from the base game is in the company shop. Items from elsewhere have to be scanned once before the shop sells them. &eScanning an item adds it to your company credit store&r: the scanner reads it and hands it straight back, and one scan files the whole material (ingot, ore, nugget, dust, block).", "", "The &ePocket Scanner&r also scans creatures, for Field Scan tasks."]
+	quest.4D4D4D000000011F.quest_subtitle: "Unlock items for the shop"
+	quest.4D4D4D000000011F.title: "Company Scanner"
+	quest.4D4D4D0000000122.quest_desc: ["Your desk in your pocket: tasks, the shop and sample sales. Issued once surveying begins at level 4."]
+	quest.4D4D4D0000000122.quest_subtitle: "Shop anywhere"
+	quest.4D4D4D0000000122.title: "Pocket Computer"
+	quest.4D4D4D0000000125.quest_desc: ["A pocket teleporter, sold in the shop from level 4. Save up to eight locations, then travel to any of them for credits. The farther you go, the more it costs.", "", "Hold still for three seconds while it catalogues your cells."]
+	quest.4D4D4D0000000125.quest_subtitle: "Cellular commuting"
+	quest.4D4D4D0000000125.title: "Temporal Reassembler"
+	quest.4D4D4D0000000128.quest_desc: ["Craft one and place it anywhere: it's a public pad, open to everyone. Right-click it to pick a destination.", "", "Each trip from a public pad burns &eone goop&r from a Goop Canister touching it, however far you go. Company pads (tower lobbies, village kiosks) and your branch office pad are free."]
+	quest.4D4D4D0000000128.quest_subtitle: "Commute in style"
+	quest.4D4D4D0000000128.title: "Transit Pad"
+	quest.4D4D4D000000012B.quest_desc: ["Holds 576 goop. Put it next to a Transit Pad, on any side, and the pad draws one goop per trip.", "", "Right-click with goop to fill it (sneak to pour the whole stack). Hoppers can fill it too."]
+	quest.4D4D4D000000012B.quest_subtitle: "Fuel for pads"
+	quest.4D4D4D000000012B.title: "Goop Canister"
+	quest.4D4D4D000000012E.quest_desc: ["Fit it to a Transit Pad you placed. The pad then asks for a code, and lists only the pads that share that code.", "", "Anyone can type a code at a pad or the Territory Terminal to add that network to their list. Sneak and right-click with an empty hand to take the module back out."]
+	quest.4D4D4D000000012E.quest_subtitle: "Members only"
+	quest.4D4D4D000000012E.title: "Privacy Module"
+	quest.4D4D4D0000000131.quest_desc: ["In the lobby. Lists every company tower, every Transit Pad you can travel to, and the company's partner villages. Trips from the terminal are free."]
+	quest.4D4D4D0000000131.quest_subtitle: "The map room"
+	quest.4D4D4D0000000131.title: "Territory Terminal"
+	quest.4D4D4D0000000134.quest_desc: ["A one-seat hover bike, issued at level 3. WASD to fly, Space to climb, Ctrl to descend. Sneak and right-click to pick it up.", "", "A full tank is 15 minutes of flight. Right-click it holding fuel to open the tank: goop, Bio Fuel or Enriched Goop."]
+	quest.4D4D4D0000000134.quest_subtitle: "15 minutes per tank"
+	quest.4D4D4D0000000134.title: "Company Speeder"
+	quest.4D4D4D0000000137.quest_desc: ["Six seats, issued at level 5. The driver needs a level 5 keycard; anyone can ride along.", "", "Slower than the speeder, same tank and fuels."]
+	quest.4D4D4D0000000137.quest_subtitle: "Room for the team"
+	quest.4D4D4D0000000137.title: "Company Carrier"
+	quest.4D4D4D000000013A.quest_desc: ["Two seats and a 54-slot cargo hold, issued at level 6. Right-click the cargo bed to open the hold.", "", "Pick it up and the cargo stays aboard."]
+	quest.4D4D4D000000013A.quest_subtitle: "Moving day"
+	quest.4D4D4D000000013A.title: "Company Freighter"
+	quest.4D4D4D000000013D.quest_desc: ["Issued with your first outreach assignment. Place it in a village and name it: the village is on file under your name, and nobody else can claim it.", "", "Cameras and company bookshelves only count within 50 blocks of your own terminal, and each spot counts once. You can keep one community on file per level.", "", "With a raid assignment open, the terminal can schedule a &ecommunity preparedness drill&r once a day."]
+	quest.4D4D4D000000013D.quest_subtitle: "On file"
+	quest.4D4D4D000000013D.title: "Company Access Terminal"
+	quest.4D4D4D0000000140.quest_desc: ["Place one facing the way you want it to look. You can watch any of your cameras from the CAMERAS tab at your desk, free, for two minutes at a time.", "", "The company's Neighborhood Watch program starts with villages."]
+	quest.4D4D4D0000000140.quest_subtitle: "Neighborhood Watch"
+	quest.4D4D4D0000000140.title: "Company Camera"
+	quest.4D4D4D0000000143.quest_desc: ["A bookshelf stocked with company-approved reading. Same enchanting power as a regular one."]
+	quest.4D4D4D0000000143.quest_subtitle: "Reading material"
+	quest.4D4D4D0000000143.title: "Company Bookshelf"
+	quest.4D4D4D0000000146.quest_desc: ["At level 5 your desk may offer a &ePartnership Charter&r. Use it on the bell of a village you have on file, once it has three Company Cameras and a Company Bookshelf.", "", "Partner villages get a mayor, company guards, a kiosk with a Goop Dispenser and a Transit Pad, and their villagers trade in goop."]
+	quest.4D4D4D0000000146.quest_subtitle: "Partner communities"
+	quest.4D4D4D0000000146.title: "Community Partnership"
+	quest.4D4D4D0000000149.quest_desc: ["Every partner village's mayor has a few errands for every employee. Each one done makes that village's traders cheaper for you. Finish them all for the key to that village."]
+	quest.4D4D4D0000000149.quest_subtitle: "Mayor's errands"
+	quest.4D4D4D0000000149.title: "Key to the Village"
+	quest.4D4D4D000000014C.quest_desc: ["Your desk's BENEFITS tab sells Life Insurance (each policy keeps everything on one death; hold up to three), a Wellness Plan, a Commuter Pass (half-price Reassembler trips) and Flexible Hours.", "", "It also lists company services: guard contracts, a branch office and a field drone."]
+	quest.4D4D4D000000014C.quest_subtitle: "Perks"
+	quest.4D4D4D000000014C.title: "Benefits Package"
+	quest.4D4D4D000000014F.quest_desc: ["Hire up to three company guards with Guard Contracts. They guard the post and defend you. Upkeep is one goop per guard per day."]
+	quest.4D4D4D000000014F.quest_subtitle: "Private security"
+	quest.4D4D4D000000014F.title: "Guard Post"
+	quest.4D4D4D0000000152.quest_desc: ["Follows you, collects dropped items, and scans creatures for your Field Scan tasks. Runs on goop. Sneak and right-click to park it, then watch it from your desk."]
+	quest.4D4D4D0000000152.quest_subtitle: "A helping hand"
+	quest.4D4D4D0000000152.title: "Field Drone"
+	quest.4D4D4D0000000155.quest_desc: ["A charter that builds a small company office wherever you like, with your own working desk, a Goop Dispenser and a Transit Pad."]
+	quest.4D4D4D0000000155.quest_subtitle: "Work from home"
+	quest.4D4D4D0000000155.title: "Branch Office"
+	quest.4D4D4D0000000158.quest_desc: ["Vending machines in the cafeteria and kitchenettes sell coffee, energy bars and other snacks. Goop also goes into sushi, smoothies and pie."]
+	quest.4D4D4D0000000158.quest_subtitle: "Snacks"
+	quest.4D4D4D0000000158.title: "Break Room"
+	quest.4D4D4D000000015B.quest_desc: ["Whoever files the most tasks in a week wins a plaque, a server-wide shout-out and 10% extra pay for the next week."]
+	quest.4D4D4D000000015B.quest_subtitle: "Be the best"
+	quest.4D4D4D000000015B.title: "Employee of the Month"
+	quest.4D4D4D000000015E.quest_desc: ["Fuelled with goop, it hides everyone within a 240 x 240 area from player trackers. Anyone can craft one."]
+	quest.4D4D4D000000015E.quest_subtitle: "Privacy, please"
+	quest.4D4D4D000000015E.title: "Signal Jammer"
+	quest.4D4D4D0000000161.quest_desc: ["Install it in a Signal Jammer to be told whenever someone walks into its area. It also gives off a redstone signal."]
+	quest.4D4D4D0000000161.quest_subtitle: "Who goes there"
+	quest.4D4D4D0000000161.title: "Detector Module"
+	quest.4D4D4D0000000164.quest_desc: ["Company staff work out in the world, up to a thousand blocks from an office tower. Between &e9 and 5&r (Minecraft time) they're busy, and they'll tell you so.", "", "After five they're off the clock and trade like villagers, for goop. Lost? Press &eWhere's your office?&r on the trade screen and they'll tell you where their branch is.", "", "They can be hurt, and they hit back. They never start it.", "", "Tick this off once you've traded with one."]
+	quest.4D4D4D0000000164.quest_subtitle: "After five"
+	quest.4D4D4D0000000164.title: "Colleagues in the Field"
+	quest.4D4D4D0000000167.quest_desc: ["New hires get an &eEmployee Handbook&r: an illustrated manual with chapters, pictures and recipes for everything in the company. Pages are marked with the level they apply to.", "", "Lost it? A book and one Company Goop make a new one."]
+	quest.4D4D4D0000000167.quest_subtitle: "Read it"
+	quest.4D4D4D0000000167.title: "Employee Handbook"
+	quest.4D4D4D000000016A.quest_desc: ["Issued at hire. Wear it in a &enecklace&r curio slot for extra max health. It gets stronger at levels 4, 7 and 10."]
+	quest.4D4D4D000000016A.quest_subtitle: "Necklace slot"
+	quest.4D4D4D000000016A.title: "Employee ID Badge"
+	quest.4D4D4D000000016D.quest_desc: ["Issued at level 3. Wear it in a &ebelt&r slot to walk faster. Stronger at levels 6, 9 and 12."]
+	quest.4D4D4D000000016D.quest_subtitle: "Belt slot"
+	quest.4D4D4D000000016D.title: "Company Pedometer"
+	quest.4D4D4D0000000170.quest_desc: ["Issued at level 5. Wear it in a &ebracelet&r slot to earn more experience. Stronger at levels 8 and 11."]
+	quest.4D4D4D0000000170.quest_subtitle: "Bracelet slot"
+	quest.4D4D4D0000000170.title: "Company Wristwatch"
+	quest.4D4D4D0000000173.quest_desc: ["Issued at level 7. Wear it in a &echarm&r slot to take less damage from arrows and other projectiles. Stronger at level 10."]
+	quest.4D4D4D0000000173.quest_subtitle: "Charm slot"
+	quest.4D4D4D0000000173.title: "Pocket Protector"
+	quest.4D4D4D0000000176.quest_desc: ["Issued at level 9. Wear them in a &ering&r slot for luck and extra attack damage. Stronger at level 12."]
+	quest.4D4D4D0000000176.quest_subtitle: "Ring slot"
+	quest.4D4D4D0000000176.title: "Executive Cufflinks"
+	quest.4D4D4D0000000179.quest_desc: ["Issued at level 3: the same kit the guards wear, about as strong as iron. Riot Gear (diamond strength) is in the shop from level 5, Asset Protection (netherite strength) from level 8.", "", "Tower guards wear these too, and upgrade as the people at their tower are promoted."]
+	quest.4D4D4D0000000179.quest_subtitle: "Company armor"
+	quest.4D4D4D0000000179.title: "Security Uniform"
+	quest.4D4D4D000000017C.quest_desc: ["Diamond-strength company armor, in the shop from level 5."]
+	quest.4D4D4D000000017C.quest_subtitle: "Level 5"
+	quest.4D4D4D000000017C.title: "Riot Gear"
+	quest.4D4D4D000000017F.quest_desc: ["Netherite-strength company armor, fire resistant, in the shop from level 8."]
+	quest.4D4D4D000000017F.quest_subtitle: "Level 8"
+	quest.4D4D4D000000017F.title: "Asset Protection"
+	quest.4D4D4D0000000182.quest_desc: ["From level 4, Research & Development in the tower cafeteria runs five field tests. Each one earns a piece of the &eSynergy Suit&r: a light frame that never breaks, holds two modules and takes on the protection of any armor you infuse into it.", "", "The first test: wear four pieces of company armor and talk to R&D."]
+	quest.4D4D4D0000000182.quest_subtitle: "Talk to R&D"
+	quest.4D4D4D0000000182.title: "Prototype Program"
+	quest.4D4D4D0000000185.quest_desc: ["Field test 2 (level 5): defeat 30 hostile creatures while wearing the Synergy Boots."]
+	quest.4D4D4D0000000185.quest_subtitle: "Test 2"
+	quest.4D4D4D0000000185.title: "Synergy Leggings"
+	quest.4D4D4D0000000188.quest_desc: ["Field test 3 (level 6): bring R&D an Echo Shard and a Heart of the Sea."]
+	quest.4D4D4D0000000188.quest_subtitle: "Test 3"
+	quest.4D4D4D0000000188.title: "Synergy Helmet"
+	quest.4D4D4D000000018B.quest_desc: ["Field test 4 (level 8): defeat an Elder Guardian while wearing three Synergy pieces. A teammate's kill nearby counts."]
+	quest.4D4D4D000000018B.quest_subtitle: "Test 4"
+	quest.4D4D4D000000018B.title: "Synergy Chestplate"
+	quest.4D4D4D000000018E.quest_desc: ["Field test 5 (level 10): defeat the Wither in the full suit. The reward is a module that lets you fly. Flight draws 4 charge a minute, only while you're in the air.", "", "Modules fit two to a piece: install them at the Armor Station, or use one while wearing the matching piece. R&D sells spares."]
+	quest.4D4D4D000000018E.quest_subtitle: "Test 5"
+	quest.4D4D4D000000018E.title: "Executive Flight"
+	quest.4D4D4D0000000191.quest_desc: ["R&D hands you an &eArmor Station&r with the boots (you can build more). It needs no power.", "", "Slots for a Synergy piece, donor armor, a module and fuel. Fuel burns into the station's tank, and the tank charges the piece."]
+	quest.4D4D4D0000000191.quest_subtitle: "Suit service"
+	quest.4D4D4D0000000191.title: "Armor Station"
+	quest.4D4D4D0000000194.quest_desc: ["Put a Synergy piece and any armor piece for the same slot in the Armor Station and press &eINFUSE&r. The donor is used up and the Synergy piece takes on its armor and toughness, on top of the frame.", "", "A new infusion replaces the old one, so two diamond chestplates still make a diamond-strength piece. Infuse netherite and you beat netherite."]
+	quest.4D4D4D0000000194.quest_subtitle: "Make it tough"
+	quest.4D4D4D0000000194.title: "Infusion"
+	quest.4D4D4D0000000197.quest_desc: ["Modules run on charge: 1 a minute each, 4 a minute for flight while flying. Each piece holds 240.", "", "Fuel, cheapest first: &eEnriched Goop&r (40 charge), goop (5), bio fuel (0.5), then credits (300 CR a charge, billed when a piece runs dry). Switch credit backup off at the station if you'd rather the modules just stop. Armor protection never needs charge."]
+	quest.4D4D4D0000000197.quest_subtitle: "Keep it charged"
+	quest.4D4D4D0000000197.title: "Suit Power"
+	quest.4D4D4D000000019A.quest_desc: ["Some things can't be made by anyone. Those are &erequisitions&r: no scan needed. Order them from your desk or Pocket Computer (search &e@req&r), or at the Hiring Terminal in any branch lobby from level 4."]
+	quest.4D4D4D000000019A.quest_subtitle: "Order the unmakeable"
+	quest.4D4D4D000000019A.title: "Requisitions"
+	quest.4D4D4D000000019D.quest_desc: ["The &eSPECIAL&r tab on your desk lists one-time bonuses for remarkable feats: defeating the Ender Dragon, the Wither or a Warden, defending a village, opening an ominous vault, finding an elytra and more.", "", "Bonuses pay out automatically, and feats you did before you were hired still count."]
+	quest.4D4D4D000000019D.quest_subtitle: "Go do something remarkable"
+	quest.4D4D4D000000019D.title: "Special Projects"
+	quest.4D4D4D00000001A0.quest_desc: ["The Wither project's reward. Wear it in a body curio slot and Wither and Poison can't touch you."]
+	quest.4D4D4D00000001A0.quest_subtitle: "The Wither"
+	quest.4D4D4D00000001A0.title: "Hazmat Badge"
+	quest.4D4D4D00000001A3.quest_desc: ["The Warden project's reward. Wear them in a head curio slot to ignore Darkness."]
+	quest.4D4D4D00000001A3.quest_subtitle: "The Warden"
+	quest.4D4D4D00000001A3.title: "Noise-Cancelling Headphones"
+	quest.4D4D4D00000001A6.quest_desc: ["The Ender Dragon project's reward: a Synergy Boots module that steps up full blocks and moves freely through water."]
+	quest.4D4D4D00000001A6.quest_subtitle: "The Ender Dragon"
+	quest.4D4D4D00000001A6.title: "Upward Mobility"
+}

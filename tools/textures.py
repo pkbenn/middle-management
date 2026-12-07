@@ -1,0 +1,4007 @@
+#!/usr/bin/env python3
+"""
+Draws every Middle Management texture from code, so the look stays consistent and easy to tweak.
+
+    python3 tools/textures.py          (needs Pillow: pip install pillow)
+
+Everything is shaded the same way: light comes from the top left, so top/left edges get a highlight, bottom/right
+edges a shadow, recessed parts (screens, slots) get the opposite, and flat areas get a little noise and a soft
+vertical gradient so nothing reads as a flat fill.
+"""
+import math
+import os
+import random
+
+from PIL import Image
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets',
+                    'middlemanagement', 'textures')
+
+# ------------------------------------------------------------------ palette
+BEIGE = (198, 188, 158)
+BEIGE_DARK = (150, 140, 112)
+STEEL = (152, 158, 166)
+DARK_STEEL = (74, 78, 88)
+PLASTIC = (56, 60, 68)
+COMPANY = (96, 178, 226)      # the company's light blue
+COMPANY_DARK = (46, 110, 160)
+TEAL = (70, 220, 210)
+SCREEN_GREEN = (100, 255, 150)
+GOOP = (240, 237, 226)
+HAZARD = (236, 190, 40)
+BLACK = (20, 20, 24)
+
+
+def clamp(v):
+    return max(0, min(255, int(round(v))))
+
+
+def lit(c, d):
+    """Lighten (d > 0) or darken (d < 0) a color. Hue-shifted like painted pixel art: highlights go a little warm,
+    shadows a little cool, so shading reads as light instead of as grey."""
+    k = (1.0, 0.97, 0.86) if d >= 0 else (1.08, 1.0, 0.86)
+    return tuple(clamp(c[i] + d * k[i]) for i in range(3)) + ((c[3],) if len(c) == 4 else ())
+
+
+def mix(a, b, t):
+    return tuple(clamp(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+class Tex:
+    def __init__(self, w=16, h=16, seed=0):
+        self.w, self.h = w, h
+        self.im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        self.px = self.im.load()
+        self.rng = random.Random(seed)
+
+    # -- basic access
+    def get(self, x, y):
+        return self.px[x, y]
+
+    def set(self, x, y, c, a=255):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.px[x, y] = tuple(c[:3]) + ((c[3],) if len(c) == 4 else (a,))
+
+    def opaque(self, x, y):
+        return 0 <= x < self.w and 0 <= y < self.h and self.px[x, y][3] > 0
+
+    def adjust(self, x, y, d):
+        if self.opaque(x, y):
+            self.px[x, y] = lit(self.px[x, y], d)
+
+    def blend(self, x, y, c, t):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            p = self.px[x, y]
+            if p[3] == 0:
+                self.px[x, y] = tuple(c[:3]) + (clamp(255 * t),)
+            else:
+                self.px[x, y] = mix(p, c, t) + (p[3],)
+
+    # -- areas (all rectangles inclusive)
+    def rect(self, x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                self.set(x, y, c)
+
+    def vgrad(self, x0, y0, x1, y1, top, bottom):
+        for y in range(y0, y1 + 1):
+            t = (y - y0) / max(1, y1 - y0)
+            for x in range(x0, x1 + 1):
+                self.set(x, y, mix(top, bottom, t))
+
+    def noise(self, x0, y0, x1, y1, amt):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                self.adjust(x, y, self.rng.randint(-amt, amt))
+
+    def brushed(self, x0, y0, x1, y1, amt=6):
+        """Horizontal streaks, like brushed metal."""
+        for y in range(y0, y1 + 1):
+            row = self.rng.randint(-amt, amt)
+            for x in range(x0, x1 + 1):
+                self.adjust(x, y, row + self.rng.randint(-2, 2))
+
+    def bevel(self, x0, y0, x1, y1, hi=26, lo=-34, inner=True):
+        """Raised edge: highlight on top/left, shadow on bottom/right."""
+        for x in range(x0, x1 + 1):
+            self.adjust(x, y0, hi)
+            self.adjust(x, y1, lo)
+        for y in range(y0 + 1, y1):
+            self.adjust(x0, y, hi)
+            self.adjust(x1, y, lo)
+        if inner and x1 - x0 > 3 and y1 - y0 > 3:
+            for x in range(x0 + 1, x1):
+                self.adjust(x, y0 + 1, hi // 3)
+                self.adjust(x, y1 - 1, lo // 3)
+            for y in range(y0 + 2, y1 - 1):
+                self.adjust(x0 + 1, y, hi // 3)
+                self.adjust(x1 - 1, y, lo // 3)
+
+    def inset(self, x0, y0, x1, y1, hi=22, lo=-30):
+        """Recessed edge: shadow on top/left, highlight on bottom/right, drawn just outside the area."""
+        for x in range(x0 - 1, x1 + 2):
+            self.adjust(x, y0 - 1, lo)
+            self.adjust(x, y1 + 1, hi)
+        for y in range(y0, y1 + 1):
+            self.adjust(x0 - 1, y, lo)
+            self.adjust(x1 + 1, y, hi)
+
+    def inner_shadow(self, x0, y0, x1, y1, d=-24):
+        """Shadow cast into a recess from its top and left edges."""
+        for x in range(x0, x1 + 1):
+            self.adjust(x, y0, d)
+        for y in range(y0 + 1, y1 + 1):
+            self.adjust(x0, y, d)
+
+    def glow(self, cx, cy, r, c, strength=0.6):
+        """Soft additive-looking glow around a point."""
+        for y in range(int(cy - r - 1), int(cy + r + 2)):
+            for x in range(int(cx - r - 1), int(cx + r + 2)):
+                d = math.hypot(x - cx, y - cy)
+                if d <= r:
+                    self.blend(x, y, c, strength * (1 - d / r) ** 1.5)
+
+    def screw(self, x, y):
+        self.set(x, y, lit(self.get(x, y), -40))
+        self.adjust(x - 1, y - 1, 22)
+
+    def scanlines(self, x0, y0, x1, y1, d=-7):
+        for y in range(y0, y1 + 1, 2):
+            for x in range(x0, x1 + 1):
+                self.adjust(x, y, d)
+
+    def glare(self, x0, y0, length, d=26):
+        for i in range(length):
+            self.adjust(x0 + i, y0 + length - 1 - i, d)
+            self.adjust(x0 + i + 1, y0 + length - 1 - i, d // 2)
+
+    # -- item helpers
+    def outline(self, d=-70, min_alpha=1):
+        """Darkens the outermost opaque pixels so the item reads against any background: harder on the bottom and right,
+        where the shadow side is, softer on the lit top and left."""
+        edge = []
+        for y in range(self.h):
+            for x in range(self.w):
+                if not self.opaque(x, y):
+                    continue
+                lit_side = not self.opaque(x - 1, y) or not self.opaque(x, y - 1)
+                dark_side = not self.opaque(x + 1, y) or not self.opaque(x, y + 1)
+                if dark_side:
+                    edge.append((x, y, d * 6 // 5))
+                elif lit_side:
+                    edge.append((x, y, d * 3 // 4))
+        for x, y, k in edge:
+            self.adjust(x, y, k)
+
+    def light_from_top_left(self, hi=22, lo=-26):
+        """Highlights opaque pixels with empty space up/left and shades ones with empty space down/right, then a softer
+        second ring one pixel further in, so shapes read as rounded instead of as flat cut-outs with a rim."""
+        def empty(x, y):
+            return not self.opaque(x, y)
+        ring1_hi, ring1_lo, ring2_hi, ring2_lo = [], [], [], []
+        for y in range(self.h):
+            for x in range(self.w):
+                if not self.opaque(x, y):
+                    continue
+                if empty(x - 1, y) or empty(x, y - 1):
+                    ring1_hi.append((x, y))
+                elif empty(x + 1, y) or empty(x, y + 1):
+                    ring1_lo.append((x, y))
+                elif empty(x - 2, y) or empty(x, y - 2) or empty(x - 1, y - 1):
+                    ring2_hi.append((x, y))
+                elif empty(x + 2, y) or empty(x, y + 2) or empty(x + 1, y + 1):
+                    ring2_lo.append((x, y))
+        for x, y in ring1_hi:
+            self.adjust(x, y, hi)
+        for x, y in ring1_lo:
+            self.adjust(x, y, lo)
+        for x, y in ring2_hi:
+            self.adjust(x, y, hi * 2 // 5)
+        for x, y in ring2_lo:
+            self.adjust(x, y, lo * 2 // 5)
+
+    def save(self, rel):
+        path = os.path.join(ROOT, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        self.im.save(path)
+
+
+def shaded_panel(t, x0, y0, x1, y1, base, noise=5, grad=8, bevel=True, brushed=False):
+    """A lit panel: light falls from the top left (mostly from above), the surface is mottled in small clusters like real
+    painted metal or plastic rather than per-pixel static, and the far corner sits in a little ambient shadow."""
+    w, h = max(1, x1 - x0), max(1, y1 - y0)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            k = 0.3 * (x - x0) / w + 0.7 * (y - y0) / h
+            t.set(x, y, lit(base, round(grad - 2 * grad * k)))
+    if brushed:
+        t.brushed(x0, y0, x1, y1)
+    else:
+        cells = {}
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                cell = ((x - x0) // 2, (y - y0) // 2)
+                if cell not in cells:
+                    cells[cell] = t.rng.randint(-noise, noise)
+                t.adjust(x, y, cells[cell] * 2 // 3 + t.rng.randint(-(noise // 2), noise // 2))
+    if bevel:
+        t.bevel(x0, y0, x1, y1)
+        t.adjust(x0, y0, 10)
+        t.adjust(x1, y1, -10)
+        if w > 6 and h > 6:
+            for i in range(3):
+                t.adjust(x1 - 1 - i, y1 - 1, -4)
+                t.adjust(x1 - 1, y1 - 1 - i, -4)
+
+
+def casing(seed, base=BEIGE, brushed=False):
+    t = Tex(seed=seed)
+    shaded_panel(t, 0, 0, 15, 15, base, brushed=brushed)
+    return t
+
+
+# ------------------------------------------------------------------ blocks
+def terminal_side():
+    t = casing(1)
+    for y in (5, 7, 9, 11):
+        t.rect(4, y, 11, y, lit(BEIGE, -78))
+        for x in range(4, 12):
+            t.adjust(x, y + 1, 16)
+        t.adjust(3, y, -20)
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        t.screw(x, y)
+    t.save('block/terminal_side.png')
+
+
+def terminal_top():
+    t = casing(2)
+    t.rect(3, 3, 12, 12, lit(BEIGE, -6))
+    t.noise(3, 3, 12, 12, 4)
+    t.inset(3, 3, 12, 12)
+    for y in range(5, 11, 2):
+        for x in range(5, 11, 2):
+            t.set(x, y, lit(BEIGE, -60))
+            t.adjust(x + 1, y + 1, 12)
+    t.save('block/terminal_top.png')
+
+
+def crt(t, x0, y0, x1, y1, top, bottom, text, text_lines, cursor=True):
+    t.vgrad(x0, y0, x1, y1, top, bottom)
+    t.inset(x0, y0, x1, y1, hi=18, lo=-40)
+    for i, (y, length) in enumerate(text_lines):
+        for x in range(x0 + 1, min(x1, x0 + 1 + length)):
+            t.set(x, y, text)
+            t.blend(x, y - 1, text, 0.18)
+            t.blend(x, y + 1, text, 0.18)
+        if cursor and i == len(text_lines) - 1:
+            cx = x0 + 2 + length
+            if cx < x1:
+                t.set(cx, y, lit(text, 40))
+                t.set(cx, y - 1, lit(text, 10))
+    t.scanlines(x0, y0, x1, y1)
+    t.glare(x0, y0, 3)
+
+
+def desk_computer_front():
+    t = casing(3)
+    t.rect(2, 2, 13, 10, lit(BEIGE, -26))
+    t.bevel(2, 2, 13, 10, hi=-18, lo=20, inner=False)
+    crt(t, 3, 3, 12, 9, (14, 52, 26), (6, 26, 14), SCREEN_GREEN, [(4, 6), (6, 8), (8, 4)])
+    t.rect(3, 12, 6, 12, COMPANY)
+    t.adjust(3, 12, 30)
+    t.set(11, 12, (90, 230, 110))
+    t.set(12, 12, (240, 90, 70))
+    t.glow(11, 12, 1.6, (90, 255, 120), 0.35)
+    for x in range(1, 15):
+        t.adjust(x, 14, -10)
+    t.save('block/desk_computer_front.png')
+
+
+def hiring_terminal_front():
+    t = casing(4)
+    t.rect(1, 1, 14, 11, lit(BEIGE, -28))
+    t.bevel(1, 1, 14, 11, hi=-18, lo=20, inner=False)
+    crt(t, 2, 2, 13, 10, (10, 44, 58), (4, 20, 30), (120, 236, 255), [(3, 9), (5, 6), (7, 8), (9, 2)])
+    # Keyboard ledge.
+    t.rect(1, 13, 14, 14, lit(BEIGE, -10))
+    for x in range(2, 14, 2):
+        t.set(x, 13, lit(BEIGE, 24))
+        t.set(x, 14, lit(BEIGE, -36))
+    t.rect(6, 14, 9, 14, lit(BEIGE, 18))
+    t.save('block/hiring_terminal_front.png')
+
+
+def goop_dispenser_front():
+    t = casing(5)
+    # Company label band.
+    t.rect(1, 1, 14, 3, COMPANY)
+    t.bevel(1, 1, 14, 3, hi=30, lo=-30, inner=False)
+    for x in (4, 5, 7, 9, 10, 11):
+        t.set(x, 2, (240, 248, 255))
+    # Window with Goop inside.
+    t.vgrad(4, 5, 11, 9, GOOP, (214, 208, 190))
+    t.inset(4, 5, 11, 9, hi=20, lo=-44)
+    for x in range(4, 12):
+        t.adjust(x, 5 + (x % 3 == 0), 10)
+    t.glare(5, 5, 3, 30)
+    # Nozzle.
+    t.rect(7, 10, 8, 11, DARK_STEEL)
+    t.adjust(7, 10, 30)
+    t.set(7, 12, GOOP)
+    # Drip tray.
+    t.rect(3, 13, 12, 14, STEEL)
+    t.bevel(3, 13, 12, 14, inner=False)
+    t.set(12, 11, (100, 240, 120))
+    t.glow(12, 11, 1.8, (100, 255, 130), 0.3)
+    t.save('block/goop_dispenser_front.png')
+
+
+def gel_shell(t, oy, base, hi, lo, alpha, rng):
+    """
+    The see-through outside of a slime-style block (round 15): a milky gel skin, thicker (more opaque) at the rim,
+    lit from the top left, a little brighter at the top than the bottom, with a small gloss mark in the top-left
+    corner and a couple of suspended bubbles. Drawn at rows oy..oy+15.
+    """
+    for y in range(16):
+        for x in range(16):
+            n = rng.choice((0, 0, 0, -5, -5, -10, 4)) + int(6 - y * 0.8)
+            t.set(x, oy + y, lit(base, n), alpha + rng.randint(-6, 6))
+    # Rim: the gel is thickest at the edge, so the border is denser; light top/left, shadow bottom/right.
+    for i in range(16):
+        t.set(i, oy, lit(hi, rng.choice((0, -4))), 236)
+        t.set(0, oy + i, lit(hi, rng.choice((0, -4))), 236)
+        t.set(i, oy + 15, lit(lo, rng.choice((0, 4))), 240)
+        t.set(15, oy + i, lit(lo, rng.choice((0, 4))), 240)
+    t.set(15, oy, mix(hi, lo, 0.5), 238)
+    t.set(0, oy + 15, mix(hi, lo, 0.5), 238)
+    # Inner bevel one pixel in: the far side of the rim catching the light the other way round.
+    for i in range(1, 15):
+        t.set(i, oy + 1, mix(base, hi, 0.45), alpha + 22)
+        t.set(1, oy + i, mix(base, hi, 0.45), alpha + 22)
+        t.set(i, oy + 14, mix(base, lo, 0.40), alpha + 26)
+        t.set(14, oy + i, mix(base, lo, 0.40), alpha + 26)
+    t.set(14, oy + 1, mix(base, mix(hi, lo, 0.5), 0.5), alpha + 22)
+    t.set(1, oy + 14, mix(base, mix(hi, lo, 0.5), 0.5), alpha + 22)
+    # Gloss: a small bright corner mark, like light on jelly.
+    for x, y in ((2, 2), (3, 2), (2, 3)):
+        t.set(x, oy + y, (255, 255, 255), 250)
+    # Suspended bubbles.
+    for bx, by in ((10, 5), (6, 10)):
+        t.set(bx, oy + by, mix(hi, (255, 255, 255), 0.6), 215)
+
+
+def gel_core(t, base, deep, rng, lumps=12):
+    """The denser goop inside a slime-style block, seen through the shell. Only pixels 3..12 show (inner cube UV)."""
+    for y in range(16):
+        for x in range(16):
+            t.set(x, y, lit(base, rng.choice((0, 0, -5, -10, 4))), 240)
+    # Puffy lumps: light tops, soft shadows underneath.
+    for _ in range(lumps):
+        cx, cy, r = rng.uniform(3, 13), rng.uniform(3, 13), rng.uniform(1.6, 3.0)
+        for y in range(int(cy - r - 2), int(cy + r + 3)):
+            for x in range(int(cx - r - 2), int(cx + r + 3)):
+                if not (0 <= x < 16 and 0 <= y < 16):
+                    continue
+                d = math.hypot(x - cx, y - cy)
+                if d < r:
+                    t.adjust(x, y, int(10 * (1 - d / r) - 4 * (y - cy) / r))
+                elif d < r + 1.2 and y > cy:
+                    t.blend(x, y, deep, 0.35)
+    # The core's own edges, so it reads as a lump floating in the middle: light top/left, dark bottom/right.
+    for i in range(3, 13):
+        t.adjust(i, 3, 16)
+        t.adjust(3, i, 12)
+        t.blend(i, 12, deep, 0.6)
+        t.blend(12, i, deep, 0.5)
+
+
+def gel_model(name, particle=None):
+    """A slime-style block model: a see-through shell around a smaller core, rendered translucent."""
+    faces = lambda uv, tex, cull: {f: dict({'uv': uv, 'texture': tex}, **({'cullface': f} if cull else {}))
+                                   for f in ('down', 'up', 'north', 'south', 'west', 'east')}
+    model = {
+        'parent': 'minecraft:block/block',
+        'render_type': 'minecraft:translucent',
+        'textures': {'particle': 'middlemanagement:block/%s_core' % name,
+                     'shell': 'middlemanagement:block/%s' % name,
+                     'core': 'middlemanagement:block/%s_core' % name},
+        'elements': [
+            {'from': [3, 3, 3], 'to': [13, 13, 13], 'faces': faces([3, 3, 13, 13], '#core', False)},
+            {'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': faces([0, 0, 16, 16], '#shell', True)},
+        ],
+    }
+    import json
+    path = os.path.join(ROOT, '..', 'models', 'block', '%s.json' % name)
+    with open(path, 'w') as out:
+        json.dump(model, out, indent=2)
+        out.write('\n')
+
+
+def goop_block():
+    """Round 15: a white slime block. A milky gel shell with a denser lump of goop floating inside."""
+    rng = random.Random(66)
+    shell = Tex(seed=6)
+    gel_shell(shell, 0, (250, 249, 245), (255, 255, 255), (200, 198, 192), 212, rng)
+    shell.save('block/goop_block.png')
+    core = Tex(seed=7)
+    gel_core(core, (250, 248, 242), (176, 172, 162), rng)
+    core.save('block/goop_block_core.png')
+    gel_model('goop_block')
+
+
+def filing_cabinet_front():
+    t = casing(7, STEEL, brushed=True)
+    for y0 in (1, 6, 11):
+        y1 = y0 + 3
+        t.bevel(1, y0, 14, y1, hi=28, lo=-36, inner=False)
+        t.rect(6, y0 + 1, 9, y0 + 1, (232, 230, 220))
+        t.adjust(6, y0 + 1, -18)
+        t.rect(6, y0 + 2, 9, y0 + 2, (58, 62, 70))
+        t.adjust(6, y0 + 2, 30)
+        t.adjust(7, y0 + 2, 18)
+        for x in range(6, 10):
+            t.adjust(x, y0 + 3, -16)
+    for y in (5, 10, 15):
+        t.rect(1, y, 14, y, (78, 82, 92))
+    t.save('block/filing_cabinet_front.png')
+
+
+def filing_cabinet_side():
+    t = casing(8, STEEL, brushed=True)
+    for y in range(2, 14):
+        t.adjust(7, y, -26)
+        t.adjust(8, y, 18)
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        t.screw(x, y)
+    t.save('block/filing_cabinet_side.png')
+
+
+def filing_cabinet_top():
+    t = casing(9, lit(STEEL, 8), brushed=True)
+    t.rect(3, 3, 12, 12, lit(STEEL, 2))
+    t.brushed(3, 3, 12, 12)
+    t.inset(3, 3, 12, 12, hi=14, lo=-18)
+    t.save('block/filing_cabinet_top.png')
+
+
+def hazard_ring(t, x0, y0, x1, y1):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if x in (x0, x1) or y in (y0, y1):
+                c = HAZARD if ((x + y) // 2) % 2 == 0 else (34, 34, 38)
+                t.set(x, y, c)
+
+
+def elevator_top():
+    t = Tex(seed=10)
+    t.rect(0, 0, 15, 15, (138, 144, 152))
+    t.noise(0, 0, 15, 15, 4)
+    # Diamond tread.
+    for y in range(1, 15):
+        for x in range(1, 15):
+            if (x + 2 * y) % 6 == 0 and y % 3 == 1:
+                t.adjust(x, y, 34)
+                t.adjust(x + 1, y + 1, -30)
+    hazard_ring(t, 0, 0, 15, 15)
+    # Up and down arrows.
+    up = [(7, 3), (8, 3), (6, 4), (7, 4), (8, 4), (9, 4), (5, 5), (6, 5), (9, 5), (10, 5)]
+    for x, y in up:
+        t.set(x, y, (232, 244, 255))
+        t.set(x, 15 - y, (232, 244, 255))
+    for x, y in up:
+        t.adjust(x + 1, y + 1, -40) if (x + 1, y + 1) not in up else None
+        t.adjust(x + 1, 16 - y, -40) if (x + 1, 16 - y) not in [(a, 15 - b) for a, b in up] else None
+    t.rect(7, 7, 8, 8, COMPANY)
+    t.glow(7.5, 7.5, 2.5, COMPANY, 0.4)
+    t.bevel(1, 1, 14, 14, hi=12, lo=-16, inner=False)
+    t.save('block/elevator_top.png')
+
+
+def elevator_side():
+    t = casing(11, DARK_STEEL, brushed=True)
+    for y in range(0, 3):
+        for x in range(16):
+            t.set(x, y, HAZARD if ((x + y) // 2) % 2 == 0 else (34, 34, 38))
+    t.bevel(0, 0, 15, 15, inner=False)
+    for x in (5, 10):
+        for y in range(4, 15):
+            t.adjust(x, y, -18)
+            t.adjust(x + 1, y, 12)
+    t.save('block/elevator_side.png')
+
+
+def keycard_reader(on):
+    t = casing(12, PLASTIC)
+    t.rect(4, 1, 11, 3, lit(PLASTIC, -12))
+    t.inset(5, 2, 10, 2, hi=14, lo=-20)
+    led = (80, 255, 130) if on else (110, 26, 26)
+    t.rect(5, 2, 10, 2, led)
+    t.adjust(5, 2, 40)
+    if on:
+        t.glow(7.5, 2, 4, (90, 255, 140), 0.35)
+    # Card slot.
+    t.rect(7, 5, 8, 11, BLACK)
+    t.inset(7, 5, 8, 11, hi=30, lo=-10)
+    t.adjust(8, 11, 10)
+    # Keypad.
+    for x in (5, 7, 9, 11):
+        for y in (13,):
+            t.set(x - 1, y, lit(PLASTIC, 40))
+            t.adjust(x - 1, y + 1, -20)
+    status = (80, 255, 130) if on else (60, 64, 72)
+    t.set(12, 13, status)
+    t.save('block/keycard_reader_front_on.png' if on else 'block/keycard_reader_front.png')
+
+
+def inbox_chute_front():
+    t = casing(13, STEEL, brushed=True)
+    t.rect(4, 1, 11, 3, COMPANY)
+    t.bevel(4, 1, 11, 3, hi=30, lo=-30, inner=False)
+    for x in (6, 8, 9):
+        t.set(x, 2, (240, 248, 255))
+    t.rect(2, 5, 13, 7, BLACK)
+    t.inset(2, 5, 13, 7, hi=34, lo=-14)
+    for x in range(2, 14):
+        t.adjust(x, 8, 20)
+    t.rect(4, 10, 11, 13, lit(STEEL, -40))
+    t.inset(4, 10, 11, 13)
+    t.rect(5, 12, 10, 13, (238, 236, 226))
+    t.rect(5, 11, 9, 11, (226, 224, 214))
+    t.adjust(10, 12, -20)
+    t.save('block/inbox_chute_front.png')
+
+
+def reclamation_unit_front():
+    t = casing(14, DARK_STEEL, brushed=True)
+    t.rect(3, 2, 12, 8, BLACK)
+    t.inset(3, 2, 12, 8, hi=30, lo=-10)
+    for y in (3, 5, 7):
+        for x in range(3, 13):
+            t.set(x, y, lit(DARK_STEEL, 20))
+            t.adjust(x, y + 1, -8) if y + 1 <= 8 else None
+        t.adjust(3, y, 24)
+    # Goop gauge.
+    t.rect(3, 10, 12, 11, BLACK)
+    t.inset(3, 10, 12, 11, hi=24, lo=-10)
+    t.rect(3, 10, 9, 11, GOOP)
+    t.adjust(3, 10, 10)
+    for x in range(3, 10):
+        t.adjust(x, 11, -16)
+    for x in range(16):
+        for y in (13, 14):
+            t.set(x, y, HAZARD if ((x + y) // 2) % 2 == 0 else (34, 34, 38))
+    t.bevel(0, 0, 15, 15, inner=False)
+    t.save('block/reclamation_unit_front.png')
+
+
+def reclamation_unit_top():
+    t = casing(15, DARK_STEEL, brushed=True)
+    for r in range(6, 0, -1):
+        c = lit(DARK_STEEL, -12 * (7 - r))
+        t.rect(8 - r, 8 - r, 7 + r, 7 + r, c)
+        t.adjust(8 - r, 8 - r, 10)
+    for x in range(2, 14):
+        t.set(x, 7, lit(STEEL, -10))
+        t.adjust(x, 8, -10)
+    for y in range(2, 14):
+        t.set(7, y, lit(STEEL, -10))
+        t.adjust(8, y, -10)
+    t.inset(2, 2, 13, 13, hi=26, lo=-20)
+    t.save('block/reclamation_unit_top.png')
+
+
+def synthesizer_front():
+    t = casing(16, DARK_STEEL, brushed=True)
+    cx, cy = 7.5, 7.0
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if 4.2 <= d < 5.6:
+                t.set(x, y, lit(STEEL, int(20 * ((cy - y) / 5.6))))
+            elif d < 4.2:
+                t.set(x, y, mix((240, 255, 255), (10, 70, 80), (d / 4.2) ** 0.8))
+    t.glow(cx, cy, 6.5, TEAL, 0.25)
+    for x in (3, 5, 7, 9, 11):
+        t.set(x + 1, 14, BLACK)
+        t.adjust(x + 1, 13, -10)
+    t.save('block/synthesizer_front.png')
+
+
+def synthesizer_top():
+    t = casing(17, DARK_STEEL, brushed=True)
+    copper = (204, 124, 66)
+    for r in (6, 4, 2):
+        for i in range(-r, r + 1):
+            for x, y in ((7 + i, 7 - r), (7 + i, 8 + r), (7 - r, 7 + i), (8 + r, 7 + i)):
+                t.set(x, y, copper)
+        for i in range(-r, r + 1):
+            t.adjust(7 + i, 7 - r, 30)
+            t.adjust(7 + i, 8 + r, -30)
+    t.rect(7, 7, 8, 8, (230, 255, 255))
+    t.glow(7.5, 7.5, 3.5, TEAL, 0.5)
+    t.save('block/synthesizer_top.png')
+
+
+def pad_top(name, ring, icon):
+    t = casing(18 if name == 'transit_pad_top' else 19, STEEL, brushed=True)
+    cx = cy = 7.5
+    for y in range(1, 15):
+        for x in range(1, 15):
+            d = math.hypot(x - cx, y - cy)
+            if d < 6.6:
+                base = mix(lit(ring, 50), lit(ring, -70), min(1, abs(d - 4.8) / 1.8))
+                t.set(x, y, base if d > 3.2 else lit(PLASTIC, -10))
+    t.glow(cx, cy, 7.5, ring, 0.25)
+    icon(t)
+    t.bevel(0, 0, 15, 15, inner=False)
+    t.save('block/' + name + '.png')
+
+
+def transit_icon(t):
+    t.rect(6, 6, 9, 9, (240, 255, 255))
+    t.glow(7.5, 7.5, 3, TEAL, 0.5)
+
+
+def desk_icon(t):
+    white = (244, 250, 255)
+    t.rect(5, 5, 10, 8, white)          # monitor
+    t.rect(6, 6, 9, 7, COMPANY_DARK)    # its screen
+    t.set(7, 9, white)
+    t.set(8, 9, white)
+    t.rect(5, 10, 10, 10, white)        # desk
+    t.adjust(10, 8, -30)
+    t.adjust(10, 10, -30)
+
+
+def company_scanner_front():
+    t = casing(20, DARK_STEEL, brushed=True)
+    t.vgrad(3, 2, 12, 9, (26, 52, 60), (12, 26, 32))
+    t.inset(3, 2, 12, 9, hi=26, lo=-14)
+    for x in range(3, 13, 3):
+        for y in range(2, 10):
+            t.adjust(x, y, 14)
+    for y in range(2, 10, 3):
+        for x in range(3, 13):
+            t.adjust(x, y, 14)
+    for x in range(3, 13):
+        t.set(x, 6, (255, 70, 60))
+        t.blend(x, 5, (255, 80, 60), 0.35)
+        t.blend(x, 7, (255, 80, 60), 0.35)
+    t.glare(4, 2, 3, 30)
+    t.rect(4, 12, 11, 12, BLACK)
+    t.inset(4, 12, 11, 12, hi=24, lo=-10)
+    t.set(13, 12, (255, 190, 60))
+    t.glow(13, 12, 1.5, (255, 190, 60), 0.4)
+    t.save('block/company_scanner_front.png')
+
+
+def company_scanner_top():
+    t = casing(21, DARK_STEEL, brushed=True)
+    t.vgrad(2, 2, 13, 13, (30, 60, 70), (14, 30, 38))
+    t.inset(2, 2, 13, 13, hi=26, lo=-14)
+    for i in range(2, 14, 3):
+        for j in range(2, 14):
+            t.adjust(i, j, 12)
+            t.adjust(j, i, 12)
+    for x in range(2, 14):
+        t.set(x, 8, (255, 70, 60))
+        t.blend(x, 7, (255, 80, 60), 0.3)
+        t.blend(x, 9, (255, 80, 60), 0.3)
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        t.set(x, y, COMPANY)
+    t.glare(3, 3, 4, 26)
+    t.save('block/company_scanner_top.png')
+
+
+# ------------------------------------------------------------------ items
+def company_pager():
+    t = Tex(seed=32)
+    t.rect(3, 2, 12, 13, BEIGE)
+    t.set(3, 2, (0, 0, 0, 0)); t.set(12, 2, (0, 0, 0, 0)); t.set(3, 13, (0, 0, 0, 0)); t.set(12, 13, (0, 0, 0, 0))
+    t.noise(3, 2, 12, 13, 4)
+    t.vgrad(5, 4, 10, 7, (20, 64, 30), (8, 30, 16))
+    t.inset(5, 4, 10, 7, hi=16, lo=-40)
+    for x in range(6, 9):
+        t.set(x, 5, SCREEN_GREEN)
+    t.set(6, 6, SCREEN_GREEN)
+    for x in (5, 7, 9):
+        t.rect(x, 10, x + 1, 10, lit(BEIGE, 30))
+        t.rect(x, 11, x + 1, 11, lit(BEIGE, -40))
+    t.set(11, 12, (240, 80, 60))
+    t.light_from_top_left()
+    t.outline(-90)
+    t.save('item/company_pager.png')
+
+
+def guard_bolt():
+    t = Tex(seed=34)
+    for i in range(10):
+        x, y = 3 + i, 12 - i
+        fade = i / 9
+        core = mix((255, 80, 0), (255, 236, 110), fade)
+        t.set(x, y, core, clamp(140 + 115 * min(1, fade * 2)))
+        if i > 2:
+            t.blend(x + 1, y, (255, 150, 40), 0.5 * fade)
+            t.blend(x, y - 1, (255, 150, 40), 0.5 * fade)
+    t.set(12, 3, (255, 250, 220))
+    t.set(13, 2, (255, 255, 255))
+    t.glow(12.5, 3.5, 2.6, (255, 190, 70), 0.55)
+    t.save('item/guard_bolt.png')
+
+
+def speeder_item():
+    t = Tex(seed=35)
+    hull = (232, 236, 242)
+    t.rect(2, 8, 13, 10, hull)
+    t.rect(4, 7, 12, 7, hull)
+    t.rect(14, 9, 14, 10, lit(hull, -20))
+    t.rect(4, 6, 7, 6, (52, 56, 64))            # seat
+    t.rect(10, 5, 11, 6, (120, 190, 230))       # windshield
+    t.set(9, 6, (120, 190, 230))
+    t.rect(2, 5, 3, 7, COMPANY_DARK)            # tail fin
+    t.rect(2, 9, 13, 9, COMPANY)                # stripe
+    t.set(14, 9, (255, 230, 140))               # headlight
+    t.light_from_top_left(20, -30)
+    t.outline(-80)
+    t.rect(1, 8, 1, 10, (110, 250, 240))        # thruster
+    for x in range(3, 13):
+        t.set(x, 11, (90, 240, 235), 200)
+        t.set(x, 12, (90, 240, 235), 80)
+    t.save('item/speeder.png')
+
+
+JAM = (255, 60, 110)      # jammer pink-red
+
+
+def signal_jammer_side(on):
+    t = casing(22, DARK_STEEL, brushed=True)
+    # Hazard band along the bottom.
+    for x in range(1, 15):
+        for y in (13, 14):
+            t.set(x, y, HAZARD if (x + y) // 2 % 2 == 0 else BLACK)
+    t.inset(1, 13, 14, 14, hi=20, lo=-20)
+    # Display window with a waveform.
+    t.vgrad(2, 2, 13, 9, (22, 16, 26), (10, 8, 14))
+    t.inset(2, 2, 13, 9, hi=26, lo=-14)
+    wave = [5, 4, 3, 4, 6, 7, 8, 7, 5, 3, 4, 6]
+    for i, y in enumerate(wave):
+        x = 2 + i
+        if on:
+            t.set(x, y, JAM)
+            t.blend(x, y - 1, JAM, 0.35)
+            t.blend(x, y + 1, JAM, 0.35)
+        else:
+            t.set(x, y, (70, 50, 70))
+    if on:
+        t.glow(7.5, 5.5, 6, JAM, 0.18)
+    t.glare(3, 2, 3, 26)
+    # Status LEDs.
+    for i, x in enumerate((3, 6, 9, 12)):
+        c = ((90, 255, 120) if i < 3 else JAM) if on else (40, 44, 50)
+        t.set(x, 11, c)
+        if on:
+            t.glow(x, 11, 1.4, c, 0.35)
+    t.save('block/signal_jammer_side' + ('_on' if on else '') + '.png')
+
+
+def signal_jammer_top(on):
+    t = casing(23, DARK_STEEL, brushed=True)
+    cx = cy = 7.5
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if 5.2 <= d < 6.4:
+                c = JAM if on else (90, 60, 80)
+                t.set(x, y, lit(c, int(16 * (cy - y) / 6)))
+            elif 2.0 <= d < 4.2:
+                t.set(x, y, lit(STEEL, int(28 * (cy - y) / 4) - 10))
+            elif d < 2.0:
+                t.set(x, y, (250, 230, 240) if on else lit(PLASTIC, -10))
+    t.inset(5, 5, 10, 10, hi=-14, lo=14)
+    if on:
+        t.glow(cx, cy, 7.8, JAM, 0.28)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.screw(x, y)
+    t.save('block/signal_jammer_top' + ('_on' if on else '') + '.png')
+
+
+def signal_jammer_bottom():
+    t = casing(24, DARK_STEEL, brushed=True)
+    t.rect(4, 4, 11, 11, lit(DARK_STEEL, -18))
+    t.inset(4, 4, 11, 11)
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        t.screw(x, y)
+    t.save('block/signal_jammer_bottom.png')
+
+
+def detector_module():
+    t = Tex(seed=38)
+    board = (40, 110, 70)
+    t.rect(3, 4, 12, 12, board)                     # circuit board
+    t.noise(3, 4, 12, 12, 5)
+    for x in range(4, 12, 2):                         # copper pins along the bottom
+        t.set(x, 13, (200, 130, 80))
+    t.rect(5, 6, 10, 10, (52, 56, 64))               # sensor housing
+    t.rect(6, 7, 9, 9, (24, 26, 30))
+    t.set(7, 8, (255, 70, 70))                        # the red observer eye
+    t.set(8, 8, (190, 40, 40))
+    t.glow(7.5, 8, 2.2, (255, 80, 80), 0.3)
+    for x, y in ((4, 5), (11, 5), (4, 11), (11, 11)):
+        t.set(x, y, (210, 190, 120))                  # solder points
+    t.rect(3, 3, 6, 3, COMPANY)                       # company label tab
+    t.light_from_top_left(24, -30)
+    t.outline(-80)
+    t.save('item/detector_module.png')
+
+
+CAMERA_WHITE = (226, 228, 232)
+
+
+def company_camera_front():
+    t = Tex(seed=40)
+    shaded_panel(t, 0, 0, 15, 15, CAMERA_WHITE, noise=3, grad=6)
+    t.rect(0, 4, 15, 4, COMPANY)                      # company stripe across the top of the body
+    # The lens (uv area x 4..12, y 4..9 on the body; 5..11, 4..8 on the hood).
+    cx, cy = 8.0, 6.0
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            if d < 1.3:
+                t.set(x, y, (30, 60, 90))
+            elif d < 2.1:
+                t.set(x, y, (16, 18, 24))
+            elif d < 2.6:
+                t.set(x, y, lit(STEEL, int(20 * (cy - y) / 2)))
+    t.set(7, 5, (180, 220, 255))
+    t.set(11, 5, (255, 50, 50))                        # recording light
+    t.glow(11, 5, 1.6, (255, 60, 60), 0.4)
+    t.save('block/company_camera_front.png')
+
+
+def company_camera_side():
+    t = Tex(seed=41)
+    shaded_panel(t, 0, 0, 15, 9, CAMERA_WHITE, noise=3, grad=6, bevel=False)
+    t.rect(0, 3, 15, 3, COMPANY)
+    for x in range(5, 12, 2):                          # vent slots
+        t.set(x, 6, lit(CAMERA_WHITE, -40))
+    # Rows 10..15: the mounting pole and base plate, in dark steel.
+    shaded_panel(t, 0, 10, 15, 15, DARK_STEEL, noise=4, grad=6, bevel=False, brushed=True)
+    t.save('block/company_camera_side.png')
+
+
+def company_camera_top():
+    t = Tex(seed=42)
+    shaded_panel(t, 0, 0, 15, 15, CAMERA_WHITE, noise=3, grad=5)
+    t.rect(7, 3, 8, 13, COMPANY)
+    for x, y in ((5, 4), (10, 4), (5, 12), (10, 12)):
+        t.screw(x, y)
+    t.save('block/company_camera_top.png')
+
+
+def company_bookshelf():
+    t = Tex(seed=43)
+    frame = (208, 200, 178)                           # light laminate
+    shaded_panel(t, 0, 0, 15, 15, frame, noise=3, grad=5, bevel=False)
+    binders = [COMPANY, (240, 240, 236), COMPANY_DARK, (190, 196, 204), COMPANY, (236, 214, 120), (240, 240, 236)]
+    for shelf_y in (1, 9):
+        t.rect(1, shelf_y, 14, shelf_y + 5, (60, 56, 50))   # shadowed back of the shelf
+        x = 1
+        i = shelf_y
+        while x <= 14:
+            w = 2 if (x + i) % 3 else 1
+            c = binders[(x * 3 + i) % len(binders)]
+            top = shelf_y + (1 if (x + i) % 4 == 0 else 0)
+            t.rect(x, top, min(14, x + w - 1), shelf_y + 5, c)
+            t.adjust(x, top, 24)                              # top edge highlight
+            if w == 2:
+                t.set(x + 1 if x + 1 <= 14 else x, shelf_y + 3, lit(c, -50))  # spine label
+            x += w
+        t.rect(0, shelf_y + 6, 15, shelf_y + 6, lit(frame, -30))         # shelf board
+    t.rect(0, 0, 15, 0, lit(frame, 20))
+    t.rect(0, 15, 15, 15, lit(frame, -30))
+    t.noise(0, 0, 15, 15, 3)
+    t.save('block/company_bookshelf.png')
+
+
+def company_bookshelf_top():
+    t = Tex(seed=44)
+    frame = (208, 200, 178)
+    shaded_panel(t, 0, 0, 15, 15, frame, noise=3, grad=4)
+    for y in (4, 8, 12):
+        t.rect(1, y, 14, y, lit(frame, -14))             # laminate seams
+    t.save('block/company_bookshelf_top.png')
+
+
+ENRICH = (150, 230, 255)
+
+
+def goop_enricher_front(on):
+    t = casing(45, STEEL, brushed=True)
+    # Glass vat with Goop in it; the top part glows blue while it's pressing.
+    t.rect(3, 2, 12, 11, (30, 40, 48))
+    t.inset(3, 2, 12, 11, hi=24, lo=-20)
+    level = 6
+    for y in range(2 + level, 12):
+        for x in range(3, 13):
+            t.set(x, y, lit(GOOP, -int(14 * (y - 8) / 4)))
+    for x in range(3, 13):
+        t.set(x, 2 + level, lit(GOOP, 18))
+    if on:
+        for y in range(3, 2 + level):
+            for x in range(4, 12):
+                if (x + y) % 3 == 0:
+                    t.set(x, y, ENRICH)
+        t.glow(7.5, 5, 5, ENRICH, 0.35)
+        for x, y in ((5, 9), (9, 10), (7, 8)):
+            t.set(x, y, lit(ENRICH, 30))           # bubbles
+    t.glare(4, 3, 3, 30)
+    # Press plate and status light.
+    t.rect(2, 13, 13, 14, DARK_STEEL)
+    t.bevel(2, 13, 13, 14, 18, -18, inner=False)
+    t.set(12, 13, (90, 255, 120) if on else (60, 30, 30))
+    if on:
+        t.glow(12, 13, 1.5, (90, 255, 120), 0.4)
+    t.save('block/goop_enricher_front' + ('_on' if on else '') + '.png')
+
+
+def goop_enricher_side():
+    t = casing(46, STEEL, brushed=True)
+    t.rect(2, 3, 13, 4, COMPANY)
+    for y in (7, 9, 11):
+        t.rect(3, y, 12, y, lit(STEEL, -38))       # cooling fins
+        t.rect(3, y + 1, 12, y + 1, lit(STEEL, 14))
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.screw(x, y)
+    t.save('block/goop_enricher_side.png')
+
+
+def goop_enricher_top():
+    t = casing(47, STEEL, brushed=True)
+    cx = cy = 7.5
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if d < 3.4:
+                t.set(x, y, lit(GOOP, int(10 * (cy - y) / 3)))
+            elif d < 4.6:
+                t.set(x, y, lit(DARK_STEEL, int(16 * (cy - y) / 4)))
+    t.rect(1, 7, 3, 8, (200, 130, 80))              # power port
+    t.save('block/goop_enricher_top.png')
+
+
+def territory_terminal_front():
+    t = casing(48)
+    t.rect(1, 1, 14, 11, lit(BEIGE, -28))
+    t.bevel(1, 1, 14, 11, hi=-18, lo=20, inner=False)
+    # A little amber map on the screen: land masses, a grid and blinking pins.
+    t.vgrad(2, 2, 13, 10, (40, 30, 8), (20, 14, 4))
+    t.inset(2, 2, 13, 10, hi=18, lo=-40)
+    land = (150, 110, 30)
+    for x, y in ((3, 4), (4, 4), (4, 5), (5, 5), (5, 6), (6, 6), (9, 3), (10, 3), (10, 4), (11, 4), (11, 5),
+                 (8, 8), (9, 8), (9, 9), (10, 9), (3, 8), (4, 9)):
+        t.set(x, y, land)
+    for x in range(3, 13, 3):
+        for y in range(3, 10):
+            t.blend(x, y, (255, 200, 80), 0.12)
+    for x, y in ((5, 5), (10, 4), (9, 9)):
+        t.set(x, y, (255, 230, 140))
+        t.glow(x, y, 1.4, (255, 220, 120), 0.3)
+    t.scanlines(2, 2, 13, 10)
+    t.glare(2, 2, 3)
+    t.rect(1, 13, 14, 14, lit(BEIGE, -10))
+    t.rect(2, 13, 6, 13, COMPANY)
+    t.set(12, 13, (255, 200, 80))
+    t.save('block/territory_terminal_front.png')
+
+
+def guard_post_side():
+    t = casing(51, (120, 180, 220))
+    t.rect(0, 0, 15, 1, DARK_STEEL)
+    t.rect(0, 14, 15, 15, DARK_STEEL)
+    # Shield emblem.
+    shield = (236, 240, 246)
+    for y in range(3, 12):
+        half = 4 if y < 8 else 4 - (y - 7)
+        for x in range(8 - half, 8 + half):
+            t.set(x, y, shield)
+    t.rect(7, 4, 8, 10, COMPANY_DARK)
+    t.rect(5, 6, 10, 7, COMPANY_DARK)
+    t.light_from_top_left(14, -20)
+    t.save('block/guard_post_side.png')
+
+
+def guard_post_top():
+    t = casing(52, DARK_STEEL, brushed=True)
+    t.rect(4, 4, 11, 11, (255, 214, 120))
+    t.inset(4, 4, 11, 11, hi=20, lo=-30)
+    t.glow(7.5, 7.5, 5, (255, 220, 140), 0.5)
+    t.save('block/guard_post_top.png')
+
+
+def vending_machine_front():
+    t = casing(53, (60, 130, 190))
+    t.rect(2, 1, 10, 13, (24, 30, 40))                # glass front
+    t.inset(2, 1, 10, 13, hi=20, lo=-30)
+    snack_colors = [(230, 80, 70), (240, 200, 70), (90, 200, 110), (240, 240, 236), (180, 110, 70), (120, 160, 240)]
+    for row, y in enumerate((2, 5, 8, 11)):
+        for i, x in enumerate((3, 5, 7, 9)):
+            c = snack_colors[(row * 4 + i) % len(snack_colors)]
+            t.set(x, y, c)
+            t.set(x, y + 1, lit(c, -40))
+        t.rect(3, y + 2, 9, y + 2, (90, 96, 110))   # spiral rails
+    t.glare(3, 1, 4, 22)
+    t.rect(12, 2, 13, 5, (30, 34, 40))                # keypad
+    for y in (3, 4):
+        t.set(12, y, (120, 255, 150)); t.set(13, y, (200, 200, 210))
+    t.rect(12, 8, 13, 9, (20, 20, 24))                # coin slot
+    t.rect(3, 14, 9, 14, (16, 16, 20))                # pickup flap
+    t.save('block/vending_machine_front.png')
+
+
+def vending_machine_side():
+    t = casing(54, (60, 130, 190))
+    t.rect(0, 6, 15, 8, (240, 240, 236))
+    t.rect(0, 7, 15, 7, COMPANY_DARK)
+    t.save('block/vending_machine_side.png')
+
+
+def field_drone_parts():
+    t = Tex(seed=66)
+    shaded_panel(t, 0, 0, 5, 5, CAMERA_WHITE, noise=3, grad=5, bevel=False)
+    t.rect(0, 1, 5, 1, COMPANY)                       # stripe (body sides use rows 0-2)
+    shaded_panel(t, 6, 0, 11, 5, (190, 194, 200), noise=3, grad=4, bevel=False)
+    t.rect(0, 6, 15, 7, DARK_STEEL)                   # arms
+    t.noise(0, 6, 15, 7, 6)
+    for y in range(10, 14):
+        for x in range(0, 4):
+            t.set(x, y, (60, 64, 72, 150) if (x + y) % 2 else (90, 94, 104, 170))   # rotor blur
+    t.rect(0, 14, 3, 14, (50, 54, 60))
+    t.rect(12, 12, 13, 13, (40, 44, 50))
+    t.rect(12, 14, 13, 15, (30, 80, 140))             # lens
+    t.set(12, 14, (170, 220, 255))
+    t.save('item/field_drone_parts.png')
+
+
+# ------------------------------------------------------------------ entities
+def box(t, u, v, w, h, d, face):
+    """Paints a model cube's six faces. face(name, x0, y0, fw, fh) does the drawing for each."""
+    face('top', u + d, v, w, d)
+    face('bottom', u + d + w, v, w, d)
+    face('right', u, v + d, d, h)
+    face('front', u + d, v + d, w, h)
+    face('left', u + d + w, v + d, d, h)
+    face('back', u + d + w + d, v + d, w, h)
+
+
+def hull_plating(t, x, y, w, h, pw=9, ph=7, grime=True):
+    """Breaks a big flat hull face into riveted plates: staggered seams with a lit lip under each, every plate a touch
+    lighter or darker than its neighbours, rivets along the seams and a few grime streaks running down from them."""
+    if w < 6 or h < 4:
+        return
+    rows = list(range(y, y + h, ph))
+    for r, y0 in enumerate(rows):
+        y1 = min(y + h - 1, y0 + ph - 1)
+        stagger = (pw // 2) if r % 2 else 0
+        xs = [x] + [xx for xx in range(x + pw - stagger, x + w - 1, pw) if xx > x + 1]
+        for k, x0 in enumerate(xs):
+            x1 = (xs[k + 1] - 1) if k + 1 < len(xs) else x + w - 1
+            tone = t.rng.choice((-6, -3, 0, 0, 3, 5))
+            for yy in range(y0, y1 + 1):
+                for xx in range(x0, x1 + 1):
+                    t.adjust(xx, yy, tone)
+            if x0 > x:
+                for yy in range(y0 + 1, y1):
+                    t.adjust(x0, yy, -14)
+                    t.adjust(x0 + 1, yy, 6)
+                    if (yy - y0) % 3 == 1:
+                        t.adjust(x0 - 1, yy, 14)                                   # rivet
+        if y0 > y:
+            for xx in range(x + 1, x + w - 1):
+                t.adjust(xx, y0, -16)
+                t.adjust(xx, y0 + 1, 7)
+                if (xx - x) % 3 == 1:
+                    t.adjust(xx, y0 - 1, 12)
+            if grime:
+                for _ in range(max(1, w // 12)):
+                    gx = t.rng.randint(x + 1, x + w - 2)
+                    for yy in range(y0 + 2, min(y + h - 1, y0 + 2 + t.rng.randint(1, 4))):
+                        t.adjust(gx, yy, -7)
+
+
+def speeder_entity():
+    t = Tex(64, 64, seed=40)
+    hull, stripe, dark = (232, 236, 242), COMPANY, (52, 56, 64)
+
+    def body(name, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, hull if name != 'bottom' else lit(hull, -60), noise=4)
+        hull_plating(t, x, y, w, h, pw=6, ph=9)
+        if name in ('right', 'left'):
+            t.rect(x, y + h // 2, x + w - 1, y + h // 2, stripe)
+        if name == 'front':
+            t.rect(x + 2, y + 1, x + 3, y + 2, (255, 230, 140))
+            t.rect(x + w - 4, y + 1, x + w - 3, y + 2, (255, 230, 140))
+        if name == 'back':
+            t.rect(x + 2, y + 1, x + w - 3, y + 2, (255, 70, 60))
+    box(t, 0, 0, 12, 4, 24, body)
+
+    def seat(name, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, dark, noise=5)
+        if name == 'top':
+            for yy in range(y + 1, y + h - 1, 2):
+                for xx in range(x + 1, x + w - 1):
+                    t.adjust(xx, yy, 10)
+    box(t, 0, 28, 8, 3, 8, seat)
+
+    def nose(name, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(hull, -16), noise=4)
+        if name == 'top':
+            t.vgrad(x + 1, y + 1, x + w - 2, y + h - 2, (60, 110, 150), (20, 40, 60))
+            t.glare(x + 1, y + 1, 2, 40)
+    box(t, 32, 28, 8, 3, 6, nose)
+
+    def fin(name, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, COMPANY_DARK, noise=5)
+        if name == 'top':
+            t.rect(x, y + h - 2, x + w - 1, y + h - 1, stripe)
+    box(t, 0, 40, 6, 2, 14, fin)
+
+    def glow_part(name, x, y, w, h):
+        t.rect(x, y, x + w - 1, y + h - 1, (90, 250, 240))
+        t.noise(x, y, x + w - 1, y + h - 1, 10)
+    box(t, 40, 40, 10, 1, 20, glow_part)
+    t.save('entity/speeder.png')
+
+
+def cargo_ship_entity():
+    t = Tex(256, 256, seed=41)
+    hull, hull_dark = (210, 214, 220), (120, 126, 136)
+
+    def hull_face(name, x, y, w, h):
+        base = lit(hull, -70) if name == 'bottom' else hull
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=4, grad=10)
+        hull_plating(t, x, y, w, h, pw=14, ph=19)
+        if name in ('left', 'right'):
+            # Company stripe, hull plates, portholes.
+            t.rect(x, y + 2, x + w - 1, y + 3, COMPANY)
+            t.rect(x, y + 4, x + w - 1, y + 4, COMPANY_DARK)
+            for px in range(x + 4, x + w - 2, 8):
+                for py in range(y, y + h):
+                    t.adjust(px, py, -16)
+                t.set(px + 3, y + 6, (40, 60, 80))
+                t.adjust(px + 3, y + 5, -20)
+            for px in range(x, x + w):
+                t.adjust(px, y + h - 1, -30)
+        if name == 'top':
+            for py in range(y + 2, y + h - 2, 7):
+                for px in range(x + 1, x + w - 1):
+                    t.adjust(px, py, -14)
+            # Walkway edges in hazard yellow.
+            t.rect(x, y, x, y + h - 1, HAZARD)
+            t.rect(x + w - 1, y, x + w - 1, y + h - 1, HAZARD)
+        if name == 'front':
+            t.rect(x + 2, y + 2, x + 5, y + 4, (255, 236, 160))
+            t.rect(x + w - 6, y + 2, x + w - 3, y + 4, (255, 236, 160))
+        if name == 'back':
+            t.rect(x + 3, y + 2, x + w - 4, y + 5, hull_dark)
+            t.inset(x + 3, y + 2, x + w - 4, y + 5)
+    box(t, 0, 0, 28, 8, 56, hull_face)
+
+    colors = [(196, 92, 60), (70, 130, 170), (226, 176, 60)]
+
+    def container(name, x, y, w, h):
+        c = colors[0]
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, c, noise=5)
+        if name in ('left', 'right', 'front', 'back'):
+            for px in range(x + 1, x + w - 1, 2):
+                for py in range(y + 1, y + h - 1):
+                    t.adjust(px, py, -18)
+        if name == 'top':
+            for px in range(x + 1, x + w - 1, 3):
+                for py in range(y + 1, y + h - 1):
+                    t.adjust(px, py, -10)
+    box(t, 0, 64, 24, 8, 14, container)
+
+    def bridge(name, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, hull, noise=4)
+        if name in ('front', 'left', 'right'):
+            t.vgrad(x + 1, y + 2, x + w - 2, y + 4, (80, 150, 200), (30, 60, 90))
+            t.glare(x + 1, y + 2, 3, 40)
+            t.rect(x, y + h - 2, x + w - 1, y + h - 2, COMPANY)
+        if name == 'top':
+            t.rect(x + w // 2 - 1, y + h // 2 - 1, x + w // 2, y + h // 2, (255, 70, 60))
+    box(t, 80, 64, 20, 10, 10, bridge)
+
+    def nose(name, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(hull, -10), noise=4)
+        if name == 'front':
+            t.rect(x, y + 1, x + w - 1, y + 2, COMPANY)
+    box(t, 160, 64, 20, 6, 8, nose)
+
+    def engine(name, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, (90, 96, 108), noise=5)
+        if name == 'back':
+            t.rect(x + 1, y + 1, x + w - 2, y + h - 2, (120, 250, 245))
+            t.rect(x + 2, y + 2, x + w - 3, y + h - 3, (230, 255, 255))
+        if name in ('left', 'right'):
+            t.rect(x, y + h // 2, x + w - 1, y + h // 2, HAZARD)
+    box(t, 80, 90, 6, 6, 12, engine)
+
+    def glow_part(name, x, y, w, h):
+        t.rect(x, y, x + w - 1, y + h - 1, (100, 250, 240))
+        t.noise(x, y, x + w - 1, y + h - 1, 12)
+    box(t, 0, 110, 24, 1, 50, glow_part)
+    t.save('entity/cargo_ship.png')
+
+
+PRIVATE_BLUE = (110, 150, 255)
+
+
+def private_icon(t):
+    """A small padlock in the middle of the pad."""
+    white = (240, 246, 255)
+    t.rect(6, 7, 9, 9, white)              # lock body
+    t.set(6, 6, white)
+    t.set(9, 6, white)
+    t.set(7, 5, white)
+    t.set(8, 5, white)                     # shackle
+    t.set(7, 8, lit(PRIVATE_BLUE, -60))
+    t.set(8, 8, lit(PRIVATE_BLUE, -60))    # keyhole
+    t.glow(7.5, 7.5, 3, PRIVATE_BLUE, 0.45)
+
+
+def goop_canister_side(fill):
+    """Steel tank with a glass window; the Goop line rises with fill 0..4."""
+    t = casing(70, STEEL, brushed=True)
+    t.rect(2, 0, 13, 1, DARK_STEEL)                 # rim (the model is 12 wide, 15 tall)
+    t.bevel(2, 0, 13, 1, 18, -18, inner=False)
+    t.rect(5, 3, 10, 13, (30, 40, 48))              # window
+    t.inset(5, 3, 10, 13, hi=24, lo=-20)
+    height = {0: 0, 1: 3, 2: 5, 3: 8, 4: 11}[fill]
+    for y in range(14 - height, 14):
+        for x in range(5, 11):
+            t.set(x, y, lit(GOOP, -int(16 * (y - (14 - height)) / max(1, height))))
+    if height:
+        for x in range(5, 11):
+            t.set(x, 14 - height, lit(GOOP, 20))
+        t.glow(7.5, 13 - height / 2, 3.5, (200, 230, 255), 0.15)
+    for y in (5, 8, 11):                             # gauge ticks
+        t.set(11, y, lit(HAZARD, -10))
+    t.glare(6, 4, 3, 30)
+    t.rect(2, 14, 13, 15, DARK_STEEL)                # base band
+    t.rect(3, 14, 4, 14, COMPANY)
+    t.save('block/goop_canister_side_' + str(fill) + '.png')
+
+
+def goop_canister_top():
+    t = casing(71, STEEL, brushed=True)
+    cx = cy = 7.5
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if d < 2.6:
+                t.set(x, y, lit(HAZARD, int(14 * (cy - y) / 3)))      # filler cap
+            elif d < 3.6:
+                t.set(x, y, lit(DARK_STEEL, int(16 * (cy - y) / 4)))
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        t.screw(x, y)
+    t.save('block/goop_canister_top.png')
+
+
+def privacy_module():
+    t = Tex(seed=72)
+    board = (40, 60, 120)
+    t.rect(3, 3, 12, 13, board)
+    t.noise(3, 3, 12, 13, 5)
+    for x in range(4, 12, 2):
+        t.set(x, 14, (200, 130, 80))                  # pins
+    t.rect(4, 4, 11, 6, (24, 26, 30))                 # little code display
+    for x in (5, 7, 9):
+        t.set(x, 5, (110, 150, 255))
+    for row in range(3):                              # keypad
+        for col in range(3):
+            t.set(5 + col * 2, 8 + row * 2, (220, 224, 232))
+    t.glow(9, 5, 2, (110, 150, 255), 0.3)
+    t.rect(3, 2, 6, 2, COMPANY)
+    t.light_from_top_left(24, -30)
+    t.outline(-80)
+    t.save('item/privacy_module.png')
+
+
+def temporal_reassembler():
+    """Handheld unit: brushed casing, a glowing cell-chamber, and a dial."""
+    t = Tex(seed=73)
+    core = (180, 120, 255)
+    for y in range(2, 15):
+        for x in range(4, 12):
+            t.set(x, y, lit(STEEL, int(20 * (8 - y) / 8) - (8 if x > 9 else 0)))
+    t.noise(4, 2, 11, 14, 4)
+    t.rect(5, 3, 10, 8, (20, 16, 32))                 # chamber window
+    cx, cy = 7.5, 5.5
+    for y in range(3, 9):
+        for x in range(5, 11):
+            d = math.hypot(x - cx, (y - cy) * 1.2)
+            if d < 2.6:
+                t.set(x, y, mix((255, 255, 255), core, min(1, d / 2.6)))
+    t.glow(cx, cy, 4, core, 0.35)
+    t.set(6, 11, HAZARD)                              # dial and buttons
+    t.set(7, 11, lit(HAZARD, -30))
+    t.set(9, 11, (90, 255, 120))
+    t.set(9, 13, (255, 80, 80))
+    t.rect(4, 14, 11, 14, COMPANY_DARK)               # grip band
+    t.rect(7, 0, 8, 1, DARK_STEEL)                    # antenna
+    t.set(7, 0, core)
+    t.light_from_top_left(22, -30)
+    t.outline(-80)
+    t.save('item/temporal_reassembler.png')
+
+
+# ------------------------------------------------------------------ round 8
+def access_terminal_front():
+    """A slim kiosk screen: village outline with a blue company pin and a radius ring."""
+    t = casing(60, base=lit(BEIGE, 6))
+    t.rect(1, 1, 14, 11, lit(BEIGE, -28))
+    t.bevel(1, 1, 14, 11, hi=-18, lo=20, inner=False)
+    t.vgrad(2, 2, 13, 10, (10, 40, 22), (4, 20, 10))
+    t.inset(2, 2, 13, 10, hi=18, lo=-40)
+    green = (60, 220, 110)
+    # Houses: little roofs around the square.
+    for hx, hy in ((3, 7), (10, 7), (4, 3), (10, 3)):
+        t.set(hx, hy, green); t.set(hx + 1, hy, green)
+        t.set(hx, hy - 1, lit(green, -60)); t.set(hx + 1, hy - 1, lit(green, -60))
+    # Claim ring, dotted.
+    for a in range(0, 360, 30):
+        x = 7.5 + 4.6 * math.cos(math.radians(a))
+        y = 6 + 3.6 * math.sin(math.radians(a))
+        t.blend(int(round(x)), int(round(y)), (120, 255, 170), 0.55)
+    t.set(7, 6, COMPANY); t.set(8, 6, COMPANY); t.set(7, 5, lit(COMPANY, 50))
+    t.glow(7, 6, 1.5, COMPANY, 0.4)
+    t.scanlines(2, 2, 13, 10)
+    t.glare(2, 2, 3)
+    t.rect(1, 13, 14, 14, lit(BEIGE, -10))
+    t.rect(2, 13, 9, 13, COMPANY)
+    t.set(12, 13, (90, 255, 120))
+    t.save('block/access_terminal_front.png')
+
+
+def access_terminal_side():
+    t = casing(61, base=lit(BEIGE, 6))
+    t.rect(0, 6, 15, 8, COMPANY)
+    t.rect(0, 8, 15, 8, COMPANY_DARK)
+    for x in range(16):
+        t.adjust(x, 5, -14)
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        t.screw(x, y)
+    t.save('block/access_terminal_side.png')
+
+
+def vehicle_hull(t, name, x, y, w, h, hull, lights=True):
+    shaded_panel(t, x, y, x + w - 1, y + h - 1, hull if name != 'bottom' else lit(hull, -60), noise=4)
+    hull_plating(t, x, y, w, h, pw=12, ph=17)
+    if name in ('right', 'left') and h >= 4:
+        t.rect(x, y + h // 2, x + w - 1, y + h // 2, COMPANY)
+        t.rect(x, y + h // 2 + 1, x + w - 1, y + h // 2 + 1, COMPANY_DARK)
+    if name == 'top':
+        for yy in range(y + 3, y + h - 2, 6):
+            for xx in range(x + 1, x + w - 1):
+                t.adjust(xx, yy, -12)
+    if lights and name == 'back':
+        t.rect(x + 2, y + 1, x + 5, y + 2, (255, 70, 60))
+        t.rect(x + w - 6, y + 1, x + w - 3, y + 2, (255, 70, 60))
+
+
+def glow_box(t, name, x, y, w, h):
+    t.rect(x, y, x + w - 1, y + h - 1, (90, 250, 240))
+    t.noise(x, y, x + w - 1, y + h - 1, 10)
+
+
+def bench_box(t, name, x, y, w, h):
+    dark = (52, 56, 64)
+    shaded_panel(t, x, y, x + w - 1, y + h - 1, dark, noise=5)
+    if name == 'top':
+        for xx in range(x + 2, x + w - 2, 7):
+            for yy in range(y, y + h):
+                t.adjust(xx, yy, -14)
+
+
+def windshield_box(t, name, x, y, w, h):
+    t.vgrad(x, y, x + w - 1, y + h - 1, (130, 190, 225), (60, 110, 150))
+    t.glare(x + 1, y + 1, min(6, w - 2), 40)
+    t.rect(x, y, x + w - 1, y, lit(COMPANY_DARK, -10))
+
+
+def nose_box(t, name, x, y, w, h):
+    hull = (220, 226, 234)
+    shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(hull, -14), noise=4)
+    hull_plating(t, x, y, w, h, pw=8, ph=6, grime=False)
+    if name == 'front':
+        t.rect(x + 2, y + 1, x + 5, y + 2, (255, 230, 140))
+        t.rect(x + w - 6, y + 1, x + w - 3, y + 2, (255, 230, 140))
+        t.glow(x + 3, y + 1, 1.5, (255, 230, 140), 0.3)
+        t.glow(x + w - 4, y + 1, 1.5, (255, 230, 140), 0.3)
+
+
+def carrier_entity():
+    t = Tex(256, 192, seed=62)
+    hull = (226, 232, 240)
+    box(t, 0, 0, 36, 6, 52, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, hull))
+    box(t, 0, 60, 2, 8, 52, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, lit(hull, -8), lights=False))
+    box(t, 110, 60, 28, 3, 8, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
+    box(t, 110, 74, 28, 6, 2, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
+    box(t, 110, 84, 32, 8, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
+    box(t, 180, 0, 32, 5, 6, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
+    box(t, 0, 122, 30, 1, 46, lambda n, x, y, w, h: glow_box(t, n, x, y, w, h))
+    t.save('entity/carrier.png')
+
+
+def freighter_entity():
+    t = Tex(256, 192, seed=63)
+    hull = (214, 220, 228)
+    box(t, 0, 0, 36, 6, 56, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, hull))
+
+    def container(name, x, y, w, h):
+        base = (150, 156, 166) if name != 'top' else (170, 176, 186)
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=4, grad=6)
+        if name in ('left', 'right', 'back', 'front'):
+            for xx in range(x + 2, x + w - 1, 3):          # corrugated ribs
+                for yy in range(y + 1, y + h - 1):
+                    t.adjust(xx, yy, 16)
+                    t.adjust(xx + 1, yy, -10)
+        if name in ('left', 'right'):
+            t.rect(x + 3, y + 3, x + 12, y + 7, COMPANY)    # company plate
+            t.rect(x + 4, y + 4, x + 11, y + 4, lit(COMPANY, 50))
+            t.rect(x, y + h - 2, x + w - 1, y + h - 1, HAZARD)
+            for xx in range(x, x + w, 4):
+                t.rect(xx, y + h - 2, xx + 1, y + h - 1, (40, 40, 44))
+        if name == 'back':
+            t.rect(x + w // 2, y + 1, x + w // 2, y + h - 2, (70, 74, 82))   # door seam
+            t.rect(x + w // 2 - 3, y + h // 2, x + w // 2 - 2, y + h // 2 + 1, HAZARD)
+            t.rect(x + w // 2 + 2, y + h // 2, x + w // 2 + 3, y + h // 2 + 1, HAZARD)
+    box(t, 0, 64, 34, 18, 30, container)
+    box(t, 130, 64, 28, 3, 8, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
+    box(t, 130, 78, 32, 8, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
+    box(t, 130, 90, 32, 5, 6, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
+    box(t, 0, 114, 30, 1, 50, lambda n, x, y, w, h: glow_box(t, n, x, y, w, h))
+    t.save('entity/freighter.png')
+
+
+def carrier_item():
+    t = Tex(seed=64)
+    hull = (232, 236, 242)
+    t.rect(1, 8, 14, 11, hull)
+    t.rect(1, 10, 14, 10, COMPANY)
+    t.rect(2, 6, 13, 7, lit(hull, -10))                # side wall
+    for x in (4, 8, 12):                               # three rows of seats
+        t.rect(x - 1, 4, x, 6, (52, 56, 64))
+    t.rect(14, 6, 14, 8, (120, 190, 230))              # windshield
+    t.set(14, 11, (255, 230, 140))
+    t.rect(2, 12, 13, 12, (90, 250, 240))              # hover glow
+    t.light_from_top_left(20, -30)
+    t.outline(-80)
+    t.save('item/carrier.png')
+
+
+def freighter_item():
+    t = Tex(seed=65)
+    hull = (220, 226, 234)
+    t.rect(1, 9, 14, 11, hull)
+    t.rect(1, 10, 14, 10, COMPANY)
+    t.rect(1, 3, 9, 8, (150, 156, 166))                # cargo box
+    for x in range(2, 9, 2):
+        t.rect(x, 4, x, 7, (176, 182, 192))
+    t.rect(2, 5, 4, 6, COMPANY)
+    t.rect(10, 6, 13, 8, lit(hull, -10))               # cab
+    t.rect(12, 6, 13, 7, (120, 190, 230))
+    t.set(14, 10, (255, 230, 140))
+    t.rect(2, 12, 13, 12, (90, 250, 240))
+    t.light_from_top_left(20, -30)
+    t.outline(-80)
+    t.save('item/freighter.png')
+
+
+# ------------------------------------------------------------------ round 9
+STEEL = (150, 156, 164)
+
+
+def maintenance_desk_front():
+    """A service counter: a pegboard with a wrench and a hammer, and a Goop gauge."""
+    t = casing(70, base=lit(BEIGE, 2))
+    t.rect(1, 1, 14, 9, (92, 74, 54))                    # pegboard
+    t.noise(1, 1, 14, 9, 6)
+    t.inset(1, 1, 14, 9, hi=14, lo=-30)
+    for y in range(2, 9, 2):
+        for x in range(2, 14, 2):
+            t.set(x, y, lit((92, 74, 54), -36))
+    for i in range(6):                                   # wrench, diagonal
+        t.set(3 + i, 7 - i, lit(STEEL, 20 - i * 4))
+    t.set(2, 8, STEEL); t.set(3, 8, lit(STEEL, -20)); t.set(2, 7, lit(STEEL, -20))
+    t.set(9, 1, STEEL); t.set(9, 2, lit(STEEL, 10)); t.set(8, 1, lit(STEEL, -30))
+    t.rect(11, 3, 11, 8, (130, 96, 60))                  # hammer handle and head
+    t.rect(10, 2, 13, 3, lit(STEEL, -10))
+    t.rect(1, 10, 14, 10, COMPANY)                       # counter edge
+    t.rect(1, 11, 14, 11, COMPANY_DARK)
+    t.rect(3, 12, 12, 14, (34, 36, 40))                  # Goop gauge
+    t.rect(4, 13, 9, 13, GOOP)
+    t.blend(10, 13, GOOP, 0.4)
+    t.set(12, 12, (90, 255, 120))
+    t.save('block/maintenance_desk_front.png')
+
+
+def maintenance_desk_side():
+    t = casing(71, base=lit(BEIGE, 2))
+    t.rect(0, 10, 15, 10, COMPANY)
+    t.rect(0, 11, 15, 11, COMPANY_DARK)
+    for y in (3, 5, 7):
+        t.rect(3, y, 12, y, lit(BEIGE, -40))
+    for x, y in ((2, 13), (13, 13)):
+        t.screw(x, y)
+    t.save('block/maintenance_desk_side.png')
+
+
+def maintenance_desk_top():
+    t = casing(72, base=lit(STEEL, -10), brushed=True)
+    t.rect(2, 2, 13, 13, lit(STEEL, 6))
+    t.inset(2, 2, 13, 13, hi=16, lo=-26)
+    t.rect(4, 6, 11, 8, (66, 70, 78))                    # a vise
+    t.rect(6, 5, 9, 5, lit(STEEL, 30))
+    t.save('block/maintenance_desk_top.png')
+
+
+def drop_box_front():
+    """A company drop box: a slot, a specimen leaf label and a counter."""
+    t = casing(73, base=lit(COMPANY, -10))
+    t.rect(2, 3, 13, 4, (24, 26, 30))                    # the slot
+    t.inset(2, 3, 13, 4, hi=-10, lo=20)
+    t.rect(4, 7, 11, 12, (236, 236, 228))                # label
+    t.inset(4, 7, 11, 12, hi=10, lo=-20)
+    green = (70, 170, 80)
+    for x, y in ((7, 8), (8, 8), (6, 9), (7, 9), (8, 9), (9, 9), (7, 10), (8, 10), (7, 11)):
+        t.set(x, y, green)
+    t.set(8, 11, lit(green, -40))
+    t.rect(2, 14, 13, 14, COMPANY_DARK)
+    t.set(12, 14, (90, 255, 120))
+    t.save('block/drop_box_front.png')
+
+
+def drop_box_side():
+    t = casing(74, base=lit(COMPANY, -10))
+    t.rect(0, 7, 15, 8, lit(COMPANY, -40))
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        t.screw(x, y)
+    t.save('block/drop_box_side.png')
+
+
+def drop_box_top():
+    t = casing(75, base=lit(COMPANY, -4))
+    t.rect(3, 6, 12, 9, (30, 32, 36))                    # hopper mouth
+    t.inset(3, 6, 12, 9, hi=-16, lo=18)
+    t.save('block/drop_box_top.png')
+
+
+def employee_handbook():
+    t = Tex(seed=70)
+    cover, spine, page = COMPANY_DARK, (28, 70, 112), (238, 234, 220)
+    t.rect(3, 2, 12, 13, cover)
+    t.noise(3, 2, 12, 13, 5)
+    t.rect(3, 2, 4, 13, spine)                       # spine
+    t.rect(5, 13, 12, 13, page)                      # page edge
+    t.rect(12, 3, 12, 13, page)
+    for y in range(4, 13, 2):
+        t.adjust(12, y, -18)
+    t.rect(6, 4, 10, 4, (226, 230, 236))             # title plate
+    t.rect(6, 5, 10, 5, (200, 206, 214))
+    for x, y in ((8, 7), (7, 8), (8, 8), (9, 8), (8, 9)):   # company mark
+        t.set(x, y, COMPANY)
+    t.set(8, 8, (236, 240, 246))
+    t.rect(6, 11, 10, 11, lit(cover, 24))
+    t.light_from_top_left(22, -26)
+    t.outline(-70)
+    t.save('item/employee_handbook.png')
+
+
+# ------------------------------------------------------------------ round 10: badges, armor, modules, R&D
+
+def mask_fill(t, rows, base, x0=0, y0=0, noise=5, grad=10):
+    """Fills the '#' cells of an ASCII mask with a shaded base color."""
+    h = len(rows)
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == '#':
+                t.set(x0 + i, y0 + j, lit(base, int(grad - 2 * grad * j / max(1, h - 1))))
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == '#':
+                t.adjust(x0 + i, y0 + j, t.rng.randint(-noise, noise))
+
+
+HELMET = ["", "", "", "....########....", "...##########...", "..############..", "..############..",
+          "..####....####..", "..###......###..", "..###......###.."]
+CHEST = ["..###......###..", ".#####....#####.", ".##############.", ".##############.", "..############..",
+         "...##########...", "...##########...", "...##########...", "...##########...", "...##########...",
+         "...##########...", "....########...."]
+LEGS = ["", "", "...##########...", "...##########...", "...####..####...", "...####..####...", "...###....###...",
+        "...###....###...", "...###....###...", "...###....###...", "...###....###...", "...###....###..."]
+BOOTS = ["", "", "", "", "", "", "", "...###....###...", "...###....###...", "...###....###...", "..####....####..",
+         ".#####....#####.", ".#####....#####."]
+
+ARMOR_LINES = {
+    # name: (base, trim, accent)
+    'security': ((44, 54, 82), COMPANY, (232, 196, 80)),
+    'riot': ((72, 76, 86), (24, 24, 28), HAZARD),
+    'asset_protection': ((38, 38, 44), (210, 170, 60), (180, 40, 50)),
+    'synergy': ((222, 228, 238), TEAL, COMPANY),
+    'company_alloy': ((206, 202, 190), (150, 205, 228), (250, 250, 246)),
+}
+
+
+MODULE_COLORS = {
+    'night_shift': (110, 100, 220), 'risk_assessment': (230, 70, 60), 'rebreather': (60, 170, 230),
+    'executive_flight': (240, 200, 60), 'hazard_pay': (250, 130, 40), 'liability_shield': (120, 200, 120),
+    'fast_track': (70, 220, 210), 'career_ladder': (200, 140, 240), 'golden_parachute': (236, 196, 80),
+    'upward_mobility': (150, 220, 255),
+}
+
+MODULE_ICONS = {
+    'night_shift': [(7, 6), (8, 6), (6, 7), (6, 8), (7, 9), (8, 9)],                  # crescent
+    'risk_assessment': [(8, 5), (8, 6), (8, 7), (8, 9)],                               # !
+    'rebreather': [(7, 6), (8, 6), (6, 7), (9, 7), (6, 8), (9, 8), (7, 9), (8, 9)],     # bubble
+    'executive_flight': [(5, 8), (6, 7), (7, 7), (8, 7), (9, 7), (10, 8), (7, 6), (8, 6)],  # wings
+    'hazard_pay': [(8, 5), (7, 6), (8, 6), (7, 7), (8, 7), (9, 7), (8, 8), (8, 9)],    # flame
+    'liability_shield': [(6, 6), (7, 6), (8, 6), (9, 6), (6, 7), (9, 7), (7, 8), (8, 8), (7, 9)],  # shield
+    'fast_track': [(5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (8, 6), (8, 8), (9, 7)],    # arrow
+    'career_ladder': [(6, 5), (9, 5), (6, 6), (7, 6), (8, 6), (9, 6), (6, 7), (9, 7), (6, 8), (7, 8), (8, 8), (9, 8), (6, 9), (9, 9)],
+    'golden_parachute': [(6, 6), (7, 5), (8, 5), (9, 6), (6, 7), (9, 7), (7, 8), (8, 8), (7, 9), (8, 9)],
+    'upward_mobility': [(7, 5), (8, 5), (6, 6), (9, 6), (7, 6), (8, 6), (7, 7), (8, 7), (7, 8), (8, 8), (7, 9), (8, 9)],
+}
+
+
+def badge_items():
+    # Employee ID Badge: a card on a company lanyard.
+    t = Tex(seed=601)
+    for i in range(6):
+        t.set(3 + i // 2, 1 + i, COMPANY_DARK); t.set(12 - i // 2, 1 + i, COMPANY_DARK)
+    t.rect(4, 7, 11, 14, (236, 238, 242)); t.noise(4, 7, 11, 14, 3)
+    t.rect(4, 7, 11, 8, COMPANY)
+    t.rect(5, 10, 7, 12, (150, 120, 100)); t.rect(5, 12, 7, 13, (70, 80, 110))
+    for x in range(8, 11):
+        t.set(x, 10, (120, 126, 140)); t.set(x, 12, (170, 176, 188))
+    t.light_from_top_left(20, -24); t.outline(-70); t.save('item/id_badge.png')
+    # Pedometer: a clip-on step counter.
+    t = Tex(seed=602)
+    shaded_panel(t, 4, 3, 11, 13, (210, 214, 220), noise=3)
+    t.rect(5, 5, 10, 8, (60, 90, 70)); t.inset(5, 5, 10, 8, hi=12, lo=-30)
+    for x in (6, 7, 9):
+        t.set(x, 6, SCREEN_GREEN); t.set(x, 7, lit(SCREEN_GREEN, -60))
+    t.rect(6, 10, 9, 11, COMPANY); t.rect(7, 1, 8, 2, (90, 94, 102))
+    t.light_from_top_left(); t.outline(-70); t.save('item/pedometer.png')
+    # Wristwatch: strap and a round face.
+    t = Tex(seed=603)
+    t.rect(6, 0, 9, 15, (40, 34, 30)); t.noise(6, 0, 9, 15, 6)
+    for y in range(4, 12):
+        for x in range(4, 12):
+            if (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 14:
+                t.set(x, y, (196, 200, 210))
+    for y in range(5, 11):
+        for x in range(5, 11):
+            if (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 7:
+                t.set(x, y, (244, 244, 236))
+    t.set(8, 6, BLACK); t.set(8, 7, BLACK); t.set(9, 8, BLACK); t.set(8, 8, COMPANY)
+    t.light_from_top_left(); t.outline(-70); t.save('item/wristwatch.png')
+    # Pocket Protector: a plastic sleeve with three pens.
+    t = Tex(seed=604)
+    for x, c in ((5, (200, 40, 50)), (7, (40, 70, 170)), (9, (30, 30, 34)), (11, (40, 70, 170))):
+        t.rect(x, 2, x, 6, c); t.set(x, 1, lit(c, 30))
+    t.rect(4, 6, 12, 13, (226, 232, 240)); t.noise(4, 6, 12, 13, 3)
+    t.rect(4, 6, 12, 6, (250, 252, 255))
+    t.rect(6, 10, 10, 11, COMPANY)
+    t.light_from_top_left(); t.outline(-70); t.save('item/pocket_protector.png')
+    # Executive Cufflinks: two gold links with blue stones.
+    t = Tex(seed=605)
+    for x0, y0 in ((2, 3), (8, 8)):
+        t.rect(x0, y0, x0 + 5, y0 + 4, (222, 182, 70)); t.bevel(x0, y0, x0 + 5, y0 + 4, hi=40, lo=-40)
+        t.rect(x0 + 2, y0 + 1, x0 + 3, y0 + 3, (50, 90, 200)); t.adjust(x0 + 2, y0 + 1, 60)
+    t.outline(-70); t.save('item/executive_cufflinks.png')
+    # Hazmat Badge: yellow disc, black hazard mark.
+    t = Tex(seed=606)
+    for y in range(16):
+        for x in range(16):
+            if (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 36:
+                t.set(x, y, HAZARD)
+    for x, y in ((7, 4), (8, 4), (7, 5), (8, 5), (4, 9), (5, 9), (5, 10), (10, 9), (11, 9), (10, 10), (7, 7), (8, 7), (7, 8), (8, 8)):
+        t.set(x, y, BLACK)
+    t.noise(0, 0, 15, 15, 4); t.light_from_top_left(26, -30); t.outline(-80); t.save('item/hazmat_badge.png')
+    # Noise-Cancelling Headphones.
+    t = Tex(seed=607)
+    for x in range(3, 13):
+        y = 3 if 5 <= x <= 10 else 4
+        t.set(x, y, (40, 42, 48)); t.set(x, y + 1, (60, 62, 70))
+    for x0 in (2, 11):
+        t.rect(x0, 5, x0 + 2, 6, (40, 42, 48))
+        t.rect(x0, 7, x0 + 2, 12, COMPANY_DARK); t.bevel(x0, 7, x0 + 2, 12, hi=30, lo=-30, inner=False)
+    t.outline(-70); t.save('item/noise_cancelling_headphones.png')
+    # Community Liaison Pin: green disc with a little house.
+    t = Tex(seed=608)
+    for y in range(16):
+        for x in range(16):
+            if (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 30:
+                t.set(x, y, (60, 160, 90))
+    for x, y in ((7, 4), (8, 4), (6, 5), (9, 5), (5, 6), (10, 6)):
+        t.set(x, y, (240, 240, 230))
+    t.rect(6, 7, 9, 10, (240, 240, 230)); t.rect(7, 9, 8, 10, (120, 80, 50))
+    t.noise(0, 0, 15, 15, 3); t.light_from_top_left(26, -30); t.outline(-80); t.save('item/community_liaison_pin.png')
+    # Frequent Flyer Card: a gold card with a wing.
+    t = Tex(seed=609)
+    t.vgrad(1, 4, 14, 12, (236, 200, 90), (190, 150, 50))
+    t.set(1, 4, (0, 0, 0, 0)); t.set(14, 4, (0, 0, 0, 0)); t.set(1, 12, (0, 0, 0, 0)); t.set(14, 12, (0, 0, 0, 0))
+    for x, y in ((4, 8), (5, 7), (6, 7), (7, 6), (8, 6), (9, 6), (6, 8), (7, 8), (8, 7)):
+        t.set(x, y, (255, 250, 230))
+    t.rect(10, 10, 13, 10, (120, 90, 30))
+    t.light_from_top_left(26, -24); t.outline(-70); t.save('item/frequent_flyer_card.png')
+
+
+def round10():
+    badge_items()
+    for line in ARMOR_LINES:
+        for piece in ('helmet', 'chestplate', 'leggings', 'boots'):
+            armor_icon(line, piece)
+        armor_layers(line)
+    for name in MODULE_COLORS:
+        module_item(name)
+    researcher_entity()
+
+
+# ------------------------------------------------------------------ round 11: Armor Station
+def armor_station_front():
+    t = casing(1101, DARK_STEEL, brushed=True)
+    # Display with a chestplate outline on it and a charge gauge beside it.
+    t.rect(2, 2, 10, 10, (12, 24, 18))
+    t.inset(2, 2, 10, 10, hi=20, lo=-24)
+    chest = [(4, 4), (5, 4), (8, 4), (9, 4), (3, 5), (4, 5), (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5),
+             (4, 6), (5, 6), (6, 6), (7, 6), (8, 6), (9, 6), (5, 7), (6, 7), (7, 7), (8, 7), (5, 8), (6, 8), (7, 8), (8, 8)]
+    for x, y in chest:
+        if 2 < x < 10 and 2 < y < 10:
+            t.set(x, y, SCREEN_GREEN)
+    t.glow(6.5, 6, 4, SCREEN_GREEN, 0.25)
+    # Goop charge gauge.
+    t.rect(12, 2, 13, 10, (30, 36, 40))
+    for y in range(5, 11):
+        t.set(12, y, lit(GOOP, -8 * (y - 5)))
+        t.set(13, y, lit(GOOP, -8 * (y - 5) - 10))
+    # Company stripe and a tool drawer.
+    t.rect(1, 12, 14, 12, COMPANY)
+    t.rect(3, 13, 12, 14, lit(DARK_STEEL, 10))
+    t.bevel(3, 13, 12, 14, 18, -18, inner=False)
+    t.rect(7, 14, 8, 14, STEEL)
+    t.save('block/armor_station_front.png')
+
+
+def armor_station_side():
+    t = casing(1102, DARK_STEEL, brushed=True)
+    t.rect(1, 12, 14, 12, COMPANY)
+    for y in (3, 5, 7, 9):
+        t.rect(3, y, 12, y, lit(DARK_STEEL, -24))      # vents
+        t.rect(3, y + 1, 12, y + 1, lit(DARK_STEEL, 16))
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.screw(x, y)
+    t.save('block/armor_station_side.png')
+
+
+def armor_station_top():
+    t = casing(1103, STEEL, brushed=True)
+    # Work surface with a recessed fitting cradle and a module port.
+    t.rect(3, 3, 12, 10, lit(DARK_STEEL, -10))
+    t.inset(3, 3, 12, 10, hi=-26, lo=20)
+    for x in range(5, 11):
+        t.set(x, 6, lit(TEAL, -30))
+        t.set(x, 7, lit(TEAL, -50))
+    t.rect(5, 12, 10, 13, (30, 36, 40))
+    t.set(6, 12, TEAL)
+    t.set(9, 12, TEAL)
+    t.rect(0, 0, 15, 0, lit(STEEL, 20))
+    t.save('block/armor_station_top.png')
+
+
+def round11():
+    armor_station_front()
+    armor_station_side()
+    armor_station_top()
+
+
+# ------------------------------------------------------------------ round 12: company employees out in the world
+EMPLOYEE_LOOKS = [
+    # skin, hair, shirt, tie (None = open collar), slacks, long hair
+    ((224, 182, 148), (70, 50, 34), (238, 240, 244), (150, 30, 40), (54, 58, 70), False),
+    ((150, 104, 72), (26, 22, 20), (170, 200, 232), None, (90, 80, 66), False),
+    ((236, 196, 164), (196, 160, 90), (240, 226, 170), (40, 70, 130), (40, 42, 50), True),
+    ((110, 74, 50), (34, 28, 26), (196, 180, 220), None, (60, 62, 68), True),
+]
+
+
+def round12():
+    for n in range(len(EMPLOYEE_LOOKS)):
+        employee_entity(n)
+
+
+# ------------------------------------------------------------------ round 12b: the takeover
+def goop_grass_top():
+    """Company turf: Goop creeping over the grass, a few blades still showing through."""
+    t = Tex(seed=1210)
+    t.rect(0, 0, 15, 15, GOOP)
+    t.noise(0, 0, 15, 15, 4)
+    rng = random.Random(1211)
+    for _ in range(9):                                   # last green blades, going pale
+        x, y = rng.randrange(16), rng.randrange(16)
+        t.set(x, y, mix((96, 150, 60), GOOP, rng.uniform(0.2, 0.55)))
+    for _ in range(10):                                  # soft lumps
+        cx, cy, r = rng.uniform(0, 16), rng.uniform(0, 16), rng.uniform(1.4, 2.6)
+        for y in range(int(cy - r - 1), int(cy + r + 2)):
+            for x in range(int(cx - r - 1), int(cx + r + 2)):
+                d = math.hypot(x - cx, y - cy)
+                if d < r:
+                    t.adjust(x % 16, y % 16, int(8 * (1 - d / r)))
+                elif d < r + 1 and y > cy:
+                    t.adjust(x % 16, y % 16, -7)
+    for _ in range(4):                                   # glistening specks
+        t.set(rng.randrange(16), rng.randrange(16), (255, 255, 252))
+    t.save('block/goop_grass_top.png')
+
+
+def dirt_fill(t, x0, y0, x1, y1, seed):
+    rng = random.Random(seed)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            base = rng.choice([(134, 96, 67), (121, 85, 58), (150, 108, 74), (108, 76, 52)])
+            t.set(x, y, base)
+
+
+def goop_grass_side():
+    t = Tex(seed=1212)
+    dirt_fill(t, 0, 0, 15, 15, 1213)
+    rng = random.Random(1214)
+    for x in range(16):                                  # Goop over the top edge, dripping down unevenly
+        depth = 3 + rng.choice([0, 0, 1, 1, 2, 3, 5])
+        for y in range(depth):
+            t.set(x, y, GOOP)
+            t.adjust(x, y, rng.randint(-5, 5) + (6 if y == 0 else 0) - (8 if y == depth - 1 else 0))
+    t.save('block/goop_grass_side.png')
+
+
+def round12b():
+    goop_grass_top()
+    goop_grass_side()
+    founder_entity()
+
+
+# ------------------------------------------------------------------ round 13: Enriched Goop Block, liquid Goop
+ENRICHED = (150, 222, 240)
+
+
+def enriched_goop_block():
+    """
+    Round 15: the Goop Block's gel look, bluer and darker, with a glimmer: little four-point sparkles twinkle on the
+    shell in turn (an animated texture), and a few bright facets sit in the core.
+    """
+    frames = 24
+    rng = random.Random(1313)
+    base, hi, lo = (118, 172, 222), (198, 232, 255), (52, 96, 156)
+    shell = Tex(16, 16 * frames, seed=131)
+    sparkles = [(7, 5, 0), (11, 9, 6), (5, 10, 12), (10, 12, 18), (12, 4, 3)]
+    # Brightness of a sparkle over its life: a dot, a star, a dot, gone.
+    life = [0.35, 0.7, 1.0, 1.0, 0.6, 0.3]
+    for f in range(frames):
+        gel_shell(shell, 16 * f, base, hi, lo, 190, random.Random(1313))
+        for sx, sy, start in sparkles:
+            age = (f - start) % frames
+            if age >= len(life):
+                continue
+            b = life[age]
+            oy = 16 * f
+            shell.set(sx, oy + sy, mix(hi, (255, 255, 255), b), clamp(170 + 85 * b))
+            if b >= 0.7:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    shell.set(sx + dx, oy + sy + dy, mix(base, (235, 250, 255), b), clamp(150 + 90 * b))
+            if b >= 1.0:
+                for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+                    shell.set(sx + dx, oy + sy + dy, mix(base, hi, 0.8), 200)
+    shell.save('block/enriched_goop_block.png')
+    with open(os.path.join(ROOT, 'block', 'enriched_goop_block.png.mcmeta'), 'w') as out:
+        out.write('{\n  "animation": {\n    "frametime": 3\n  }\n}\n')
+    core = Tex(seed=132)
+    gel_core(core, (92, 146, 206), (30, 62, 118), rng)
+    # Facets where the enrichment set in.
+    for x, y in ((5, 5), (10, 7), (7, 10), (11, 11)):
+        core.set(x, y, (225, 248, 255), 250)
+        core.blend(x + 1, y + 1, (40, 90, 150), 0.6)
+    core.save('block/enriched_goop_block_core.png')
+    gel_model('enriched_goop_block')
+
+
+def liquid_frames(name, base, deep, frames, flow):
+    """An animated, seamlessly tiling liquid: slow lumps drifting through, plus a .mcmeta to animate it."""
+    t = Tex(16, 16 * frames, seed=sum(map(ord, name)))
+    rng = random.Random(len(name) * 97 + frames)
+    blobs = [(rng.uniform(0, 16), rng.uniform(0, 16), rng.uniform(2.2, 4.2), rng.uniform(0, math.tau)) for _ in range(9)]
+    for f in range(frames):
+        phase = f / frames
+        for y in range(16):
+            for x in range(16):
+                v = 0.0
+                for bx, by, r, p in blobs:
+                    if flow:
+                        cy = (by + phase * 16) % 16
+                        cx = bx + 0.6 * math.sin(p + phase * math.tau)
+                    else:
+                        cx = (bx + 1.2 * math.sin(p + phase * math.tau)) % 16
+                        cy = (by + 1.2 * math.cos(p + phase * math.tau)) % 16
+                    dx = min(abs(x - cx), 16 - abs(x - cx))
+                    dy = min(abs(y - cy), 16 - abs(y - cy))
+                    d = math.hypot(dx, dy)
+                    if d < r:
+                        v += (1 - d / r) ** 2
+                c = mix(deep, base, min(1.0, 0.35 + 0.5 * v))
+                t.set(x, y + 16 * f, lit(c, int(6 * math.sin((x + y + f) * 0.9))))
+    t.save('block/%s.png' % name)
+    with open(os.path.join(ROOT, 'block', '%s.png.mcmeta' % name), 'w') as out:
+        out.write('{\n  "animation": {\n    "frametime": %d,\n    "interpolate": true\n  }\n}\n' % (3 if flow else 4))
+
+
+def bucket(name, liquid):
+    t = Tex(seed=133 + len(name))
+    metal, metal_dark = (178, 182, 190), (104, 108, 118)
+    # Pail: wider at the top, a rim, and a handle arc over it.
+    for y in range(5, 15):
+        half = 5.5 - (y - 5) * 0.22
+        for x in range(16):
+            if abs(x - 7.5) <= half:
+                shade = mix(metal, metal_dark, (x - (7.5 - half)) / (2 * half))
+                t.set(x, y, shade)
+    t.noise(1, 5, 14, 14, 4)
+    for x in range(2, 14):
+        t.set(x, 5, lit(metal, 30))
+    for x in range(3, 13):
+        t.set(x, 6, liquid)
+        t.set(x, 7, lit(liquid, -18))
+    t.set(5, 6, lit(liquid, 24)); t.set(6, 6, lit(liquid, 24))
+    for x in range(3, 13):
+        t.set(x, 4, metal_dark if x in (3, 12) else (0, 0, 0, 0))
+    for x, y in ((2, 4), (3, 3), (4, 2), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1), (10, 1), (11, 2), (12, 3), (13, 4)):
+        t.set(x, y, metal_dark)
+    # A drip of Goop running down the side.
+    t.set(4, 8, liquid); t.set(4, 9, lit(liquid, -10)); t.set(4, 10, lit(liquid, -24))
+    t.light_from_top_left(18, -22)
+    t.outline(-70)
+    t.save('item/%s.png' % name)
+
+
+def round13():
+    enriched_goop_block()
+    liquid_frames('liquid_goop_still', GOOP, (198, 192, 176), 32, False)
+    liquid_frames('liquid_goop_flow', GOOP, (198, 192, 176), 32, True)
+    liquid_frames('liquid_enriched_goop_still', mix(GOOP, ENRICHED, 0.6), (70, 150, 190), 32, False)
+    liquid_frames('liquid_enriched_goop_flow', mix(GOOP, ENRICHED, 0.6), (70, 150, 190), 32, True)
+    bucket('goop_bucket', GOOP)
+    bucket('enriched_goop_bucket', mix(GOOP, ENRICHED, 0.6))
+
+
+def synergy_battery():
+    """A squat battery cell: dark casing, company-white cap, cyan charge band."""
+    t = Tex(seed=142)
+    dark = (60, 64, 72)
+    cyan = (90, 220, 235)
+    for y in range(3, 14):
+        for x in range(4, 12):
+            c = lit(dark, 18 - (x - 4) * 4)
+            if 7 <= y <= 9:
+                c = mix(cyan, (255, 255, 255), 0.25 if y == 7 else 0.0)
+            t.set(x, y, c)
+    for x in range(6, 10):
+        t.set(x, 2, (236, 232, 222))
+    for x in range(4, 12):
+        t.set(x, 3, (236, 232, 222))
+    t.set(5, 5, (130, 136, 146))
+    t.set(5, 11, (130, 136, 146))
+    t.glow(7.5, 8, 4.0, cyan, 0.2)
+    t.outline(-70)
+    t.save('item/synergy_battery.png')
+
+
+def round14():
+    company_alloy()
+    synergy_battery()
+
+
+ALLOY = (206, 202, 190)
+ALLOY_SHEEN = (150, 205, 228)
+
+
+def company_alloy_block():
+    """Riveted plates of pale alloy with a cool sheen, like a polished office lift door."""
+    t = Tex(seed=1501)
+    shaded_panel(t, 0, 0, 15, 15, ALLOY, noise=4, grad=10, bevel=True, brushed=True)
+    for y in (7, 8):
+        for x in range(16):
+            t.set(x, y, lit(ALLOY, -30 if y == 8 else 18))
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13), (2, 5), (13, 10)):
+        t.set(x, y, lit(ALLOY, 34)); t.set(x + 1, y + 1, lit(ALLOY, -44))
+    for x in range(3, 13):
+        t.blend(x, 3, ALLOY_SHEEN, 0.35)
+        t.blend(x, 11, ALLOY_SHEEN, 0.2)
+    t.save('block/company_alloy_block.png')
+
+
+def laser_bolt():
+    """The laser's streak: white hot down the middle, fading to clear at the edges."""
+    t = Tex(16, 16, seed=1505)
+    for y in range(16):
+        edge = abs(y - 7.5) / 7.5
+        a = max(0.0, 1.0 - edge ** 1.6)
+        c = mix((255, 255, 255), (200, 235, 255), edge)
+        for x in range(16):
+            t.set(x, y, c, clamp(255 * a))
+    t.save('entity/laser_bolt.png')
+
+
+def round15():
+    for piece in ('helmet', 'chestplate', 'leggings', 'boots'):
+        armor_icon('company_alloy', piece)
+    armor_layers('company_alloy')
+    company_alloy_block()
+    company_alloy_shield()
+    company_alloy_rifle()
+    laser_bolt()
+
+
+# ------------------------------------------------------------------ round 15: the Union
+UNION_PURPLE = (150, 92, 200)
+
+
+def uplink_front():
+    t = Tex(seed=1503)
+    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=6)
+    # Three rack units, each with a row of LEDs and vent slots.
+    for i, y0 in enumerate((2, 6, 10)):
+        t.rect(2, y0, 13, y0 + 2, PLASTIC)
+        t.inset(2, y0, 13, y0 + 2, hi=14, lo=-26)
+        for x in range(8, 13, 2):
+            t.set(x, y0 + 1, lit(PLASTIC, -18))
+        for k, x in enumerate((3, 4, 5)):
+            on = (i + k) % 3 != 2
+            t.set(x, y0 + 1, (110, 200, 255) if on else (40, 70, 100))
+            if on:
+                t.glow(x, y0 + 1, 1.2, (110, 200, 255), 0.25)
+    t.rect(6, 14, 9, 14, COMPANY)                    # a company-blue label at the foot
+    t.save('block/uplink_front.png')
+
+
+def uplink_side():
+    t = Tex(seed=1504)
+    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=6)
+    for y in range(3, 13, 2):
+        t.rect(4, y, 11, y, lit(DARK_STEEL, -24))    # vents
+        t.rect(4, y + 1, 11, y + 1, lit(DARK_STEEL, 10))
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.screw(x, y)
+    t.save('block/uplink_side.png')
+
+
+def uplink_top():
+    t = Tex(seed=1505)
+    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=4)
+    t.rect(6, 6, 9, 9, PLASTIC)                      # cable grommet
+    t.inset(6, 6, 9, 9)
+    t.set(7, 7, (60, 120, 170)); t.set(8, 8, (200, 180, 60))   # a blue cable and a yellow one
+    t.save('block/uplink_top.png')
+
+
+def living_goop():
+    """The slime layout (64 x 32) in goop: a see-through white shell with a brighter rim and a gloss, a paler opaque core
+    inside it, and hollow dark eyes and mouth on the core."""
+    t = Tex(64, 32, seed=1540)
+    rng = random.Random(1541)
+    for yy in range(32):
+        for xx in range(64):
+            t.set(xx, yy, (0, 0, 0), 0)
+
+    def shell(name, x, y, w, h):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                edge = xx in (x, x + w - 1) or yy in (y, y + h - 1)
+                c = lit(GOOP, (10 if edge else -6) + rng.choice((0, 0, -5, 4)))
+                t.set(xx, yy, c, 210 if edge else 150)
+        if name not in ('bottom',):
+            t.set(x + 1, y + 1, (255, 255, 255), 235); t.set(x + 2, y + 1, (255, 255, 255), 200)
+            t.set(x + 1, y + 2, (255, 255, 255), 200)
+    box(t, 0, 0, 8, 8, 8, shell)
+
+    def core(name, x, y, w, h):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                local = (yy - y) / max(1, h - 1)
+                t.set(xx, yy, lit((232, 228, 216), int(6 - 18 * local) + rng.choice((0, 0, -6, 5))))
+    box(t, 0, 16, 6, 6, 6, core)
+
+    def hollow(name, x, y, w, h):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                t.set(xx, yy, (38, 38, 46))
+    box(t, 32, 0, 2, 2, 2, hollow)
+    box(t, 32, 4, 2, 2, 2, hollow)
+    box(t, 32, 8, 1, 1, 1, hollow)
+    t.save('entity/living_goop.png')
+
+
+def round15_boss():
+    herobrine_entity(False)
+    herobrine_entity(True)
+    living_goop()
+
+
+def round15_union():
+    for f in (union_card, pink_slip, uplink_front, uplink_side, uplink_top, world_seed, goop_thrall, round15_boss):
+        f()
+
+
+# ================================================================== texture overhaul (round 15b): people
+# Every person is drawn the same way: each face of each box gets volume shading (lighter at the top, darker at the
+# bottom, rounder at the edges), a material grain (skin, cotton, wool twill, denim, leather, hair strands), then the
+# details: faces with brows, eyes, noses and mouths; collars, lapels, seams, folds, pockets, buttons; belts, cuffs,
+# knuckles and shoes with soles and a shine.
+SIDES = ('front', 'left', 'back', 'right')
+PART_BOXES = {'head': (0, 0, 8, 8, 8), 'hat': (32, 0, 8, 8, 8), 'body': (16, 16, 8, 12, 4),
+              'rarm': (40, 16, 4, 12, 4), 'larm': (32, 48, 4, 12, 4), 'rleg': (0, 16, 4, 12, 4), 'lleg': (16, 48, 4, 12, 4)}
+
+
+def skin_faces(u, v, w, h, d):
+    return {'top': (u + d, v, w, d), 'bottom': (u + d + w, v, w, d), 'right': (u, v + d, d, h),
+            'front': (u + d, v + d, w, h), 'left': (u + d + w, v + d, d, h), 'back': (u + d + w + d, v + d, w, h)}
+
+
+def grain(mat, gx, gy, rng):
+    if mat == 'skin':
+        return rng.choice((0, 0, 0, 1, -1, 2, -2))
+    if mat == 'cotton':
+        return rng.choice((0, 0, 1, -1, 2, -2, -3))
+    if mat == 'wool':
+        return (-4 if (gx + gy) % 3 == 0 else 1) + rng.choice((0, 0, 1, -1, -2))
+    if mat == 'denim':
+        return (-5 if gx % 2 == 0 else 1) + (10 if rng.random() < 0.06 else 0) + rng.choice((0, 1, -1, -2))
+    if mat == 'leather':
+        return rng.choice((0, 0, 2, -2, -4, 3))
+    if mat == 'metal':
+        return rng.choice((0, 0, 3, -3, 5, -1))
+    if mat == 'plastic':
+        return rng.choice((0, 0, 0, 1, -1))
+    if mat == 'goop':
+        return rng.choice((0, 0, 3, -3, -6, 5))
+    return rng.choice((0, 1, -1))
+
+
+class Person:
+    """A 64 x 64 player-layout skin, painted part by part and face by face."""
+
+    def __init__(self, seed, w=64, h=64):
+        self.t = Tex(w, h, seed=seed)
+        self.rng = random.Random(seed * 7 + 1)
+
+    def rect(self, part, face):
+        return skin_faces(*PART_BOXES[part])[face]
+
+    def vol(self, part, face, base, mat, rows=None, cols=None, cyl=True, light=0):
+        """Fills (some of) a face with volume shading and material grain. Gradients use the whole face's height."""
+        x0, y0, w, h = self.rect(part, face)
+        r0, r1 = rows if rows else (0, h - 1)
+        c0, c1 = cols if cols else (0, w - 1)
+        for j in range(max(0, r0), min(h - 1, r1) + 1):
+            for i in range(max(0, c0), min(w - 1, c1) + 1):
+                v = light
+                if face in SIDES:
+                    v += 12 - 27 * (j / max(1, h - 1))
+                    if cyl and w >= 3:
+                        e = abs((i + 0.5) / w - 0.5) * 2
+                        v += 7 - 21 * e * e
+                elif face == 'top':
+                    v += 10
+                else:
+                    v -= 22
+                v += grain(mat, x0 + i, y0 + j, self.rng)
+                self.t.set(x0 + i, y0 + j, lit(base, round(v / 3) * 3))
+
+    def fill(self, part, base, mat, rows=None, ends=True, **kw):
+        """A whole part, or a band of rows around all four sides (plus its top/bottom when {@code ends})."""
+        for f in SIDES:
+            self.vol(part, f, base, mat, rows=rows, **kw)
+        if ends:
+            x0, y0, w, h = self.rect(part, 'front')
+            if rows is None or rows[0] == 0:
+                self.vol(part, 'top', base, mat, **kw)
+            if rows is None or rows[1] >= h - 1:
+                self.vol(part, 'bottom', base, mat, **kw)
+
+    def px(self, part, face, i, j, c, a=255):
+        x0, y0, w, h = self.rect(part, face)
+        if 0 <= i < w and 0 <= j < h:
+            self.t.set(x0 + i, y0 + j, c, a)
+
+    def adj(self, part, face, i, j, d):
+        x0, y0, w, h = self.rect(part, face)
+        if 0 <= i < w and 0 <= j < h:
+            self.t.adjust(x0 + i, y0 + j, d)
+
+    def get(self, part, face, i, j):
+        x0, y0, w, h = self.rect(part, face)
+        return self.t.get(x0 + i, y0 + j)
+
+    def row(self, part, j, c=None, d=0, faces=SIDES):
+        """One row all the way round a limb: a belt, a cuff, a sole line."""
+        for f in faces:
+            x0, y0, w, h = self.rect(part, f)
+            for i in range(w):
+                if c is not None:
+                    self.t.set(x0 + i, y0 + j, lit(c, d + grain('leather', i, j, self.rng)))
+                else:
+                    self.t.adjust(x0 + i, y0 + j, d)
+
+    def clear(self, part, face, rows=None):
+        x0, y0, w, h = self.rect(part, face)
+        r0, r1 = rows if rows else (0, h - 1)
+        for j in range(r0, r1 + 1):
+            for i in range(w):
+                self.t.set(x0 + i, y0 + j, (0, 0, 0), 0)
+
+    def save(self, rel):
+        self.t.save(rel)
+
+
+# -- heads
+def hair_mask(style, face, i, j):
+    back_half = (i <= 3) if face == 'right' else (i >= 4)
+    if face == 'top':
+        return True
+    if face == 'bottom':
+        return False
+    if style == 'long':
+        if face == 'front':
+            return j <= 1 or (i in (0, 7) and j <= 6) or (j == 2 and i in (1, 6))
+        if face == 'back':
+            return True
+        ear = (j in (4, 5)) and ((i in (3, 4)) if face == 'right' else (i in (3, 4)))
+        return j <= 7 and not ear
+    if style == 'receding':
+        if face == 'front':
+            return j == 0 and i not in (3, 4) or (j == 1 and i in (0, 7))
+        if face == 'back':
+            return j <= 5
+        return j <= 1 or (j <= 4 and back_half)
+    if style == 'curly':
+        if face == 'front':
+            return j <= 1 or (j == 2 and i in (0, 1, 3, 6, 7))
+        if face == 'back':
+            return j <= 6
+        return j <= 3 or (j <= 5 and back_half)
+    if style == 'slick':
+        if face == 'front':
+            return j <= 1 or (j == 2 and i in (0, 7))
+        if face == 'back':
+            return j <= 4
+        return j <= 2 or (j <= 3 and back_half)
+    if style == 'steve':
+        if face == 'front':
+            return j <= 1 or (j == 2 and i in (0, 7))
+        if face == 'back':
+            return j <= 5
+        return j <= 1 or (j <= 3 and back_half)
+    # short
+    if face == 'front':
+        return j <= 1 or (j == 2 and i in (0, 7))
+    if face == 'back':
+        return j <= 5
+    return j <= 2 or (j <= 4 and back_half)
+
+
+def draw_head(p, skin, hair, style='short', eyes='normal', iris=(60, 80, 110), mouth='neutral', stubble=None,
+              mustache=None, sunken=False):
+    for f in ('top', 'bottom') + SIDES:
+        p.vol('head', f, skin, 'skin', cyl=(f in SIDES))
+    # Hair: strands (each column keeps its own offset), lighter on top, a shadow line where it meets skin.
+    strands = [p.rng.choice((-7, -3, 0, 0, 3, 6)) for _ in range(8)]
+    for f in ('top',) + SIDES:
+        x0, y0, w, h = p.rect('head', f)
+        for j in range(h):
+            for i in range(w):
+                if not hair_mask(style, f, i, j):
+                    continue
+                v = strands[i % 8] + grain('cotton', i, j, p.rng)
+                if f == 'top':
+                    v += 8 + (6 if (i + j) % 5 == 0 else 0)
+                else:
+                    v += 6 - 3 * j
+                    if j + 1 < h and not hair_mask(style, f, i, j + 1):
+                        v -= 8                                             # the edge of the hair, in its own shade
+                p.px('head', f, i, j, lit(hair, round(v / 2) * 2))
+        if f != 'top':
+            for j in range(1, h):
+                for i in range(w):
+                    if hair_mask(style, f, i, j - 1) and not hair_mask(style, f, i, j):
+                        p.adj('head', f, i, j, -12)                         # hair casts a shadow on the skin
+    if style == 'slick':
+        for i in (1, 2, 3, 5):
+            p.adj('head', 'front', i, 0, 22)                                # brilliantine
+        for i in range(2, 6):
+            p.adj('head', 'top', i, 4, 18)
+    # Ears.
+    for f, ex in (('right', 4), ('left', 3)):
+        if not hair_mask(style, f, ex, 4):
+            p.px('head', f, ex, 4, lit(skin, -6)); p.px('head', f, ex, 5, lit(skin, -12))
+            p.adj('head', f, ex + (1 if f == 'right' else -1), 4, -16)
+    # Face.
+    F = 'front'
+    brow = lit(hair, -18) if sum(hair[:3]) > 150 else lit(hair, -6)
+    if eyes == 'sunglasses':
+        for i in range(1, 7):
+            p.px('head', F, i, 3, (34, 34, 40)); p.px('head', F, i, 4, (18, 18, 24))
+        p.px('head', F, 1, 3, (60, 60, 70)); p.px('head', F, 2, 3, (130, 140, 160)); p.px('head', F, 5, 3, (130, 140, 160))
+        p.px('head', F, 3, 4, lit(skin, -22)); p.px('head', F, 4, 4, lit(skin, -22))        # the bridge
+        p.px('head', F, 0, 3, (24, 24, 28)); p.px('head', F, 7, 3, (24, 24, 28))           # arms of the frame
+        p.px('head', F, 1, 2, brow); p.px('head', F, 6, 2, brow)
+    else:
+        for i in (1, 2, 5, 6):
+            p.px('head', F, i, 3, brow if i in (2, 5) or eyes != 'goop' else lit(brow, -10))
+        if eyes == 'goop':
+            for i in (1, 2, 5, 6):
+                p.px('head', F, i, 4, (252, 252, 246))
+            if sunken:
+                for i in (1, 2, 5, 6):
+                    p.adj('head', F, i, 5, -14)
+                p.adj('head', F, 0, 4, -10); p.adj('head', F, 7, 4, -10); p.adj('head', F, 3, 4, -8); p.adj('head', F, 4, 4, -8)
+        else:
+            p.px('head', F, 1, 4, (246, 246, 244)); p.px('head', F, 2, 4, iris)
+            p.px('head', F, 6, 4, (246, 246, 244)); p.px('head', F, 5, 4, iris)
+            p.adj('head', F, 2, 5, -6); p.adj('head', F, 5, 5, -6)
+        if eyes == 'glasses':
+            frame = (40, 40, 46)
+            for i in (0, 1, 2, 3):
+                p.px('head', F, i if i < 3 else 3, 3, frame) if i != 3 else None
+            for i in (1, 2, 5, 6):
+                p.px('head', F, i, 3, frame)
+            p.px('head', F, 0, 4, frame); p.px('head', F, 3, 4, frame); p.px('head', F, 4, 4, frame); p.px('head', F, 7, 4, frame)
+            p.px('head', F, 1, 4, (238, 246, 255)); p.px('head', F, 6, 4, (238, 246, 255))
+    # Nose: lit on the left, a shadow on the right and under it.
+    p.adj('head', F, 3, 5, 6); p.adj('head', F, 4, 5, -12); p.adj('head', F, 4, 6, -4)
+    # Mouth.
+    lip = mix(lit(skin, -40), (140, 60, 60), 0.25)
+    if mustache:
+        for i in range(2, 6):
+            p.px('head', F, i, 6, lit(mustache, (6 if i in (2, 3) else -4)))
+        p.px('head', F, 3, 7, lip); p.px('head', F, 4, 7, lit(lip, 10))
+    else:
+        if mouth == 'smile':
+            p.px('head', F, 2, 6, lit(skin, -26)); p.px('head', F, 5, 6, lit(skin, -26))
+            p.px('head', F, 3, 6, lip); p.px('head', F, 4, 6, lip)
+            p.adj('head', F, 3, 7, -6); p.adj('head', F, 4, 7, -6)
+        elif mouth == 'thin':
+            p.px('head', F, 2, 6, lit(skin, -18)); p.px('head', F, 3, 6, lit(skin, -34)); p.px('head', F, 4, 6, lit(skin, -34))
+            p.px('head', F, 5, 6, lit(skin, -12))
+        else:
+            p.px('head', F, 3, 6, lip); p.px('head', F, 4, 6, lit(lip, -6))
+    # Cheeks and jaw.
+    p.adj('head', F, 1, 5, 4); p.adj('head', F, 6, 5, 2)
+    for j in (5, 6, 7):
+        p.adj('head', F, 0, j, -8); p.adj('head', F, 7, j, -10)
+    p.adj('head', F, 3, 7, -3); p.adj('head', F, 4, 7, -3)
+    if stubble:
+        for i, j in ((1, 6), (2, 7), (5, 7), (6, 6), (2, 6), (5, 6), (1, 7), (6, 7), (3, 7), (4, 7)):
+            if p.rng.random() < 0.8:
+                p.px('head', F, i, j, mix(p.get('head', F, i, j), stubble, 0.35))
+        for f in ('left', 'right'):
+            for j in (6, 7):
+                for i in range(8):
+                    if p.rng.random() < 0.4:
+                        p.px('head', f, i, j, mix(p.get('head', f, i, j), stubble, 0.3))
+
+
+# -- bodies
+def draw_hands(p, part, skin, glove=None, cuff=None, cuff_row=9, watch=None):
+    if cuff:
+        p.fill(part, cuff, 'cotton', rows=(cuff_row, cuff_row), ends=False)
+        p.row(part, cuff_row, d=4)
+    hand = glove or skin
+    p.fill(part, hand, 'leather' if glove else 'skin', rows=(cuff_row + 1, 11), ends=False)
+    p.vol(part, 'bottom', lit(hand, 6), 'leather' if glove else 'skin')
+    for f in SIDES:
+        p.adj(part, f, 1, 11, -8); p.adj(part, f, 2, 11, -6)
+    for i in range(4):
+        p.adj(part, 'front', i, 10, 8 if glove else 4)                    # knuckles catch the light
+    if glove:
+        p.adj(part, 'front', 1, 10, 14)
+    if watch:
+        p.row(part, cuff_row, c=(46, 40, 36))
+        p.px(part, 'front', 1, cuff_row, watch); p.px(part, 'front', 2, cuff_row, lit(watch, 30))
+
+
+def draw_shoes(p, part, shoe, rows=(10, 11), shine=True, laces=False):
+    p.fill(part, shoe, 'leather', rows=rows, ends=False)
+    p.vol(part, 'bottom', lit(shoe, -16), 'leather')
+    p.row(part, rows[1], d=-14)                                                # the sole
+    for f in SIDES:
+        p.adj(part, f, 0, rows[1], -4)
+    if shine:
+        p.adj(part, 'front', 1, rows[0], 26); p.adj(part, 'front', 2, rows[0], 14)
+    if laces:
+        p.px(part, 'front', 1, rows[0], lit(shoe, 40)); p.px(part, 'front', 2, rows[0], lit(shoe, 30))
+
+
+def draw_trousers(p, part, cloth, mat='wool', crease=True, hem=9):
+    p.fill(part, cloth, mat)
+    if crease:
+        for j in range(0, hem + 1):
+            p.adj(part, 'front', 1, j, 7); p.adj(part, 'front', 2, j, -3)
+    outer = 'right' if part == 'rleg' else 'left'
+    for j in range(12):
+        p.adj(part, outer, 2 if outer == 'right' else 1, j, -7)            # side seam
+    p.adj(part, 'front', 1, 6, -6); p.adj(part, 'front', 2, 5, -5)         # the knee
+    p.row(part, hem, d=-5)
+
+
+def draw_suit_body(p, jacket, shirt, tie=None, lapel=None, badge=None, pocket_square=None, back_text=None, belt=None):
+    p.fill('body', jacket, 'wool')
+    F = 'front'
+    lap = lapel or lit(jacket, 14)
+    # Shirt and tie in the V of the jacket.
+    for j in range(0, 6):
+        for i in (3, 4):
+            p.px('body', F, i, j, lit(shirt, 4 - j * 2 + grain('cotton', i, j, p.rng)))
+    p.px('body', F, 2, 0, lit(shirt, 6)); p.px('body', F, 5, 0, lit(shirt, 6))        # collar points
+    if tie:
+        p.px('body', F, 3, 1, lit(tie, 6)); p.px('body', F, 4, 1, lit(tie, -6))       # the knot
+        for j in range(2, 9):
+            for i in (3, 4):
+                stripe = 10 if (j + i) % 3 == 0 else 0
+                p.px('body', F, i, j, lit(tie, stripe - (6 if i == 4 else 0) - j))
+        p.px('body', F, 3, 9, lit(tie, -14))
+    # Lapels with a lit edge, the notch, and the jacket closing over the tie.
+    for j in range(0, 6):
+        p.px('body', F, 2, j, lit(lap, -j * 2)); p.px('body', F, 5, j, lit(lap, -4 - j * 2))
+    p.px('body', F, 1, 1, lit(lap, -4)); p.px('body', F, 6, 1, lit(lap, -8))
+    p.px('body', F, 1, 2, lit(jacket, -10)); p.px('body', F, 6, 2, lit(jacket, -10))
+    for j in range(6, 12):
+        p.adj('body', F, 4, j, -9); p.adj('body', F, 3, j, 4)
+    for j in (7, 9):
+        p.px('body', F, 3, j, lit(jacket, -26)); p.adj('body', F, 3, j - 1, 10)           # buttons
+    # Pockets: breast welt and two flapped hip pockets.
+    p.adj('body', F, 5, 3, -12); p.adj('body', F, 6, 3, -12)
+    for i in (0, 1, 6, 7):
+        p.adj('body', F, i, 8, -14); p.adj('body', F, i, 7, 6)
+    if pocket_square:
+        p.px('body', F, 6, 2, pocket_square); p.px('body', F, 5, 2, lit(pocket_square, -30))
+    if badge:
+        p.px('body', F, 6, 3, lit(badge, 30)); p.px('body', F, 5, 3, badge)
+        p.px('body', F, 5, 4, lit(badge, -30)); p.px('body', F, 6, 4, lit(badge, -10))
+    # Seams, collar at the back, a vent.
+    for f in ('left', 'right'):
+        for j in range(12):
+            p.adj('body', f, 1, j, -7)
+    p.row('body', 11, d=-8)
+    for i in range(8):
+        p.adj('body', 'back', i, 0, -8)
+    for j in range(8, 12):
+        p.adj('body', 'back', 4, j, -12)
+    p.px('body', 'top', 3, 1, shirt); p.px('body', 'top', 4, 1, shirt)
+    p.px('body', 'top', 3, 2, lit(shirt, -12)); p.px('body', 'top', 4, 2, lit(shirt, -12))
+    if back_text:
+        for i in range(1, 7):
+            p.px('body', 'back', i, 2, lit(back_text, -4 if i % 2 else 6)); p.px('body', 'back', i, 3, lit(back_text, -18 if i % 3 == 0 else -4))
+    if belt:
+        leather, buckle = belt
+        p.row('body', 9, c=leather)
+        p.px('body', F, 3, 9, buckle); p.px('body', F, 4, 9, lit(buckle, -40))
+        p.adj('body', F, 3, 8, -6); p.adj('body', F, 4, 8, -6)
+
+
+def draw_suit_arm(p, part, jacket, skin, shirt, glove=None, cufflink=None):
+    p.fill(part, jacket, 'wool')
+    for f in ('front', 'back'):
+        p.adj(part, f, 1, 6, -9); p.adj(part, f, 2, 5, -6); p.adj(part, f, 1, 5, 6)     # the elbow
+    p.row(part, 8, d=-10)
+    for i in range(4):
+        p.adj(part, 'top', i, 3, -6)
+    draw_hands(p, part, skin, glove=glove, cuff=shirt, cuff_row=9)
+    if cufflink:
+        p.px(part, 'left' if part == 'rarm' else 'right', 1, 9, cufflink)
+
+
+# -- the people
+def guard_entity():
+    """Company security: navy suit, sunglasses, earpiece, badge, duty belt, gloves."""
+    p = Person(42)
+    skin, hair, suit, shirt, tie = (196, 146, 112), (46, 34, 28), (38, 44, 62), (236, 238, 240), (36, 76, 132)
+    draw_head(p, skin, hair, 'short', eyes='sunglasses', mouth='thin', stubble=(60, 44, 36))
+    # The earpiece: a little bud and a curly wire down into the collar.
+    p.px('head', 'right', 4, 4, (28, 28, 32)); p.px('head', 'right', 4, 5, (60, 64, 72))
+    for j in (6, 7):
+        p.px('head', 'right', 5, j, (190, 200, 214) if j % 2 == 0 else (150, 160, 176))
+    draw_suit_body(p, suit, shirt, tie=tie, badge=(214, 176, 64), back_text=(206, 212, 224),
+                   belt=((20, 20, 24), (196, 200, 210)))
+    # Holster on his right hip, radio on his left.
+    for j in (9, 10, 11):
+        p.px('body', 'right', 1, j, lit((26, 24, 24), 6 if j == 9 else -4 * (j - 9)))
+        p.px('body', 'right', 2, j, lit((26, 24, 24), -6))
+    p.px('body', 'right', 1, 9, (60, 58, 56))
+    p.px('body', 'left', 2, 9, (40, 42, 46)); p.px('body', 'left', 2, 10, (30, 32, 36)); p.px('body', 'left', 1, 9, (90, 220, 120))
+    for part in ('rarm', 'larm'):
+        draw_suit_arm(p, part, suit, skin, shirt, glove=(30, 30, 34))
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, lit(suit, -4))
+        draw_shoes(p, part, (22, 22, 26))
+    p.save('entity/guard.png')
+
+
+def founder_entity():
+    """Brian: charcoal suit, white shirt, red tie, pocket square, gold cufflinks; slick black hair; goop eyes."""
+    p = Person(1215)
+    skin, hair, suit, shirt, tie = (216, 200, 188), (30, 26, 26), (34, 34, 40), (240, 240, 242), (128, 18, 26)
+    draw_head(p, skin, hair, 'slick', eyes='goop', mouth='smile', sunken=True)
+    draw_suit_body(p, suit, shirt, tie=tie, pocket_square=(244, 244, 244))
+    for part in ('rarm', 'larm'):
+        draw_suit_arm(p, part, suit, skin, shirt, cufflink=(226, 190, 80))
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, suit)
+        draw_shoes(p, part, (16, 14, 14))
+    p.save('entity/founder.png')
+    # The eyes again, alone, for the layer that glows in the dark.
+    e = Tex(64, 64, seed=1216)
+    for ex in (1, 2, 5, 6):
+        e.set(8 + ex, 8 + 4, (250, 250, 244))
+    e.save('entity/founder_eyes.png')
+
+
+def herobrine_entity(goop=False):
+    """Brian with the suit off: his brother's face, the face most people here have, and eyes that are all goop. The
+    goop version is the second phase: it runs from his eyes, from his collar and climbs from his hands and feet."""
+    p = Person(1530 + goop)
+    skin, hair, shirt, pants, shoe = (178, 128, 96), (58, 40, 26), (26, 152, 158), (50, 56, 140), (78, 76, 82)
+    draw_head(p, skin, hair, 'steve', eyes='goop', mouth='neutral', stubble=(70, 48, 34), sunken=True)
+    # A t-shirt: collar ring, folds, a hem.
+    p.fill('body', shirt, 'cotton')
+    F = 'front'
+    for i in (2, 3, 4, 5):
+        p.adj('body', F, i, 0, -14)
+    p.px('body', F, 3, 0, lit(skin, -8)); p.px('body', F, 4, 0, lit(skin, -14))
+    p.px('body', F, 3, 1, lit(shirt, -18))
+    for i, j in ((2, 4), (5, 5), (1, 7), (6, 8), (3, 9), (4, 6)):
+        p.adj('body', F, i, j, -10); p.adj('body', F, i, j - 1, 6)
+    p.row('body', 11, d=-12)
+    for f in ('left', 'right'):
+        for j in range(12):
+            p.adj('body', f, 1, j, -6)
+    for part in ('rarm', 'larm'):
+        p.fill(part, skin, 'skin')
+        p.fill(part, shirt, 'cotton', rows=(0, 3), ends=False)
+        p.vol(part, 'top', shirt, 'cotton')
+        p.row(part, 3, d=-12)
+        p.row(part, 4, d=-8)
+        draw_hands(p, part, skin, cuff_row=9)
+        p.adj(part, 'front', 1, 6, -5)
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, pants, mat='denim', crease=False)
+        p.adj(part, 'front', 1, 1, -8); p.adj(part, 'front', 2, 1, -8)        # pocket
+        p.adj(part, 'front', 1, 6, 10); p.adj(part, 'front', 2, 6, 6)        # worn knee
+        draw_shoes(p, part, shoe, shine=False, laces=True)
+        for f in SIDES:
+            p.adj(part, f, 0, 0, -14); p.adj(part, f, 1, 0, -14); p.adj(part, f, 2, 0, -14); p.adj(part, f, 3, 0, -14)  # shirt hem shadow
+        for j in (4, 5):
+            p.adj(part, F, 0 if part == 'rleg' else 3, j, -8)                  # fold behind the knee
+        p.adj(part, F, 1, 5, -10); p.adj(part, F, 2, 5, -6); p.adj(part, F, 1, 4, 8)   # knee crease
+        for j in range(1, 9):
+            p.adj(part, 'right' if part == 'rleg' else 'left', 3 if part == 'rleg' else 0, j, -8)   # outer seam
+        p.row(part, 8, d=-10)                                                   # turned-up cuff
+        p.row(part, 7, d=6)
+    # Face: brow shadow over the goop eyes, nose shading, cheekbones, a hollow under the eyes.
+    for i in (1, 2, 5, 6):
+        p.adj('head', F, i, 3, -14)
+        p.adj('head', F, i, 5, -8)
+    p.adj('head', F, 3, 5, 10); p.adj('head', F, 4, 5, -6)
+    p.adj('head', F, 3, 6, -12); p.adj('head', F, 4, 6, -16)
+    p.adj('head', F, 0, 4, -10); p.adj('head', F, 7, 4, -10)
+    p.adj('head', F, 0, 5, 6); p.adj('head', F, 7, 5, -4)
+    for i in range(8):                                                          # hair strands
+        if i % 3 == 1:
+            p.adj('head', 'top', i, 2, 14); p.adj('head', 'top', i, 3, 10); p.adj('head', 'top', i, 5, -10)
+            p.adj('head', F, i, 0, 10)
+        if i % 3 == 2:
+            p.adj('head', F, i, 1, -10)
+    # Shirt: armpit shadows, a lit shoulder line, deeper folds pulled toward the belt.
+    for j in (1, 2, 3):
+        p.adj('body', F, 0, j, -12); p.adj('body', F, 7, j, -16)
+    for i in range(1, 7):
+        p.adj('body', F, i, 1, 6)
+    for i, j in ((2, 9), (3, 10), (5, 9), (4, 10)):
+        p.adj('body', F, i, j, -12)
+    for part in ('rarm', 'larm'):
+        for f in SIDES:
+            x0, y0, w, h = p.rect(part, f)
+            for i in range(w):
+                p.adj(part, f, i, 2, 10)                                        # sleeve hem lip
+        p.adj(part, 'front', 1, 7, -6); p.adj(part, 'front', 2, 7, -6)          # inside of the elbow
+    if goop:
+        goopify(p, p.rng)
+    p.save('entity/herobrine_goop.png' if goop else 'entity/herobrine.png')
+
+
+def goopify(p, rng):
+    """Goop taking over a skin: out of the eyes and down the face, from the collar, up from the hands and feet."""
+    def ooze(part, face, i, j, d=0):
+        x0, y0, w, h = p.rect(part, face)
+        if not (0 <= i < w and 0 <= j < h):
+            return
+        p.px(part, face, i, j, lit(GOOP, d + grain('goop', i, j, rng)))
+
+    for i, run in ((1, 3), (2, 2), (5, 2), (6, 3)):
+        for j in range(5, 5 + run):
+            ooze('head', 'front', i, j, -6 * (j - 5))
+        ooze('head', 'front', i, 5 + run - 1, -14)                        # the drip's tip, in shadow
+    for part in ('rarm', 'larm', 'rleg', 'lleg'):
+        for f in SIDES:
+            x0, y0, w, h = p.rect(part, f)
+            for i in range(w):
+                top = h - (5 if part.endswith('leg') else 4) - rng.choice((0, 1, 1, 2, 3, 5))
+                for j in range(top, h):
+                    ooze(part, f, i, j, 10 if j == top else (-4 if j == h - 1 else 0))
+                p.adj(part, f, i, top - 1, -10)                              # its edge sits on the cloth
+        p.vol(part, 'bottom', GOOP, 'goop')
+    for i, n in ((3, 5), (4, 7), (0, 3), (7, 5)):
+        for j in range(n):
+            ooze('body', 'front', i, j, -5 * j + (8 if j == 0 else 0))
+    for i, n in ((2, 4), (5, 3)):
+        for j in range(n):
+            ooze('body', 'back', i, j, -5 * j)
+    for i, j in ((2, 0), (5, 1), (3, 3), (6, 2)):
+        ooze('head', 'top', i, j, 6)
+
+
+def employee_entity(n):
+    """Business casual: shirt (tie or open collar), slacks, belt, lanyard and badge, rolled sleeves."""
+    skin, hair, shirt, tie, slacks, long_hair = EMPLOYEE_LOOKS[n]
+    p = Person(1200 + n)
+    style = 'long' if long_hair else ('short', 'curly', 'short', 'curly')[n]
+    draw_head(p, skin, hair, style, eyes='normal', iris=((70, 100, 140), (60, 40, 30), (80, 120, 90), (50, 36, 28))[n],
+              mouth='smile')
+    F = 'front'
+    p.fill('body', shirt, 'cotton')
+    p.px('body', F, 2, 0, lit(shirt, 14)); p.px('body', F, 5, 0, lit(shirt, 14))        # collar points
+    p.adj('body', F, 2, 1, -10); p.adj('body', F, 5, 1, -10)
+    if tie:
+        p.px('body', F, 3, 0, lit(tie, 4)); p.px('body', F, 4, 0, lit(tie, -8))
+        for j in range(1, 8):
+            p.px('body', F, 3, j, lit(tie, 4 - j)); p.px('body', F, 4, j, lit(tie, -8 - j))
+    else:
+        p.px('body', F, 3, 0, skin); p.px('body', F, 4, 0, lit(skin, -8)); p.px('body', F, 3, 1, lit(skin, -12))
+        for j in (3, 5, 7):
+            p.px('body', F, 4, j, lit(shirt, -26)); p.adj('body', F, 4, j - 1, 8)
+        for j in range(2, 9):
+            p.adj('body', F, 3, j, -5)
+    p.adj('body', F, 1, 2, -10); p.adj('body', F, 2, 2, -10)                   # shirt pocket
+    for i, j in ((2, 8), (5, 8), (6, 7), (1, 5)):
+        p.adj('body', F, i, j, -10)                                            # tucked-in folds
+    p.row('body', 9, c=(44, 32, 26))
+    p.px('body', F, 3, 9, (200, 196, 180)); p.px('body', F, 4, 9, (140, 136, 120))
+    p.fill('body', slacks, 'wool', rows=(10, 11), ends=False)
+    p.vol('body', 'bottom', slacks, 'wool')
+    for f in ('left', 'right'):
+        for j in range(9):
+            p.adj('body', f, 1, j, -6)
+    # Lanyard and badge.
+    strap = (40, 90, 150)
+    for i, j in ((1, 0), (1, 1), (2, 2), (6, 0), (6, 1), (5, 2)):
+        p.px('body', F, i, j, lit(strap, 8 if j == 0 else -2 * j))
+    p.px('body', F, 5, 3, (226, 190, 80)); p.px('body', F, 6, 3, lit(COMPANY, 6))
+    p.px('body', F, 5, 4, (246, 246, 242)); p.px('body', F, 6, 4, (150, 120, 100))
+    p.px('body', F, 5, 5, (220, 222, 226)); p.px('body', F, 6, 5, (200, 202, 208))
+    p.px('body', 'back', 1, 0, strap); p.px('body', 'back', 6, 0, strap)
+    for part in ('rarm', 'larm'):
+        p.fill(part, shirt, 'cotton')
+        p.row(part, 5, d=10); p.row(part, 6, d=-14)                            # rolled sleeves
+        p.fill(part, skin, 'skin', rows=(7, 11), ends=False)
+        draw_hands(p, part, skin, cuff_row=9, watch=(200, 200, 210) if part == 'larm' and n % 2 == 0 else None)
+        p.fill(part, skin, 'skin', rows=(7, 9), ends=False) if not (part == 'larm' and n % 2 == 0) else None
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, slacks)
+        draw_shoes(p, part, (40, 30, 24))
+    p.save('entity/employee_%d.png' % n)
+
+
+def researcher_entity():
+    """Dr. Pike: lab coat over a blue shirt and tie, glasses, grey hair going back, a neat moustache."""
+    p = Person(77)
+    skin, hair, coat, shirt, tie = (214, 170, 134), (168, 168, 172), (238, 240, 244), (150, 190, 230), (36, 80, 140)
+    draw_head(p, skin, hair, 'receding', eyes='glasses', iris=(70, 90, 110), mustache=(150, 150, 156))
+    F = 'front'
+    p.fill('body', coat, 'cotton', light=-2)
+    for j in range(0, 7):
+        for i in (3, 4):
+            p.px('body', F, i, j, lit(shirt, 2 - j * 2))
+    p.px('body', F, 3, 1, lit(tie, 6)); p.px('body', F, 4, 1, lit(tie, -6))
+    for j in range(2, 7):
+        p.px('body', F, 3, j, lit(tie, -j)); p.px('body', F, 4, j, lit(tie, -8 - j))
+    for j in range(7, 12):
+        p.px('body', F, 3, j, lit(coat, -26)); p.px('body', F, 4, j, lit(coat, -34))   # the coat hangs open
+    for j in range(0, 12):
+        p.adj('body', F, 2, j, 8 if j < 5 else -6); p.adj('body', F, 5, j, 4 if j < 5 else -10)
+    p.adj('body', F, 1, 1, -8); p.adj('body', F, 6, 1, -10)                      # lapel notches
+    p.adj('body', F, 5, 3, -12); p.adj('body', F, 6, 3, -12)                      # breast pocket
+    p.px('body', F, 5, 2, (200, 40, 50)); p.px('body', F, 6, 2, (40, 70, 170))   # pens
+    p.px('body', F, 1, 3, (226, 190, 80)); p.px('body', F, 1, 4, (246, 246, 242))  # badge
+    for i in (0, 1, 6, 7):
+        p.adj('body', F, i, 8, -12)
+    for part in ('rarm', 'larm'):
+        p.fill(part, coat, 'cotton', light=-2)
+        p.adj(part, 'front', 1, 6, -8); p.adj(part, 'front', 2, 5, -6)
+        p.row(part, 8, d=-12)
+        draw_hands(p, part, skin, cuff=lit(shirt, -4), cuff_row=9)
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, (72, 74, 82))
+        p.fill(part, coat, 'cotton', rows=(0, 3), ends=False, light=-4)
+        p.vol(part, 'top', coat, 'cotton')
+        p.row(part, 3, d=-14)
+        draw_shoes(p, part, (70, 46, 32))
+    p.save('entity/researcher.png')
+
+
+def goop_thrall():
+    """A 64 x 64 zombie-layout skin: an employee the goop got to. Lumpy white goop over the remains of a shirt and
+    tie, a lanyard still round the neck, hollow eyes with goop running out of them."""
+    p = Person(1507)
+    rng = p.rng
+    for part in ('head', 'body', 'rarm', 'larm', 'rleg', 'lleg'):
+        p.fill(part, GOOP, 'goop', cyl=True)
+    # Lumps: a highlight with a shadow under it.
+    for part in ('head', 'body', 'rarm', 'larm', 'rleg', 'lleg'):
+        for f in SIDES + ('top',):
+            x0, y0, w, h = p.rect(part, f)
+            for _ in range(max(1, w * h // 10)):
+                i, j = rng.randrange(w), rng.randrange(max(1, h - 1))
+                p.adj(part, f, i, j, 10); p.adj(part, f, i, j + 1, -14)
+    # What's left of the shirt, tie and lanyard showing through.
+    F = 'front'
+    for i, j in ((3, 1), (4, 1), (3, 2), (4, 3), (3, 4)):
+        p.px('body', F, i, j, lit((130, 30, 40), -j * 3))
+    for i, j in ((1, 6), (2, 7), (6, 5), (5, 8), (1, 9), (6, 10)):
+        p.px('body', F, i, j, lit((200, 204, 214), -10))
+    for i, j in ((1, 0), (2, 1), (6, 0), (5, 1)):
+        p.px('body', F, i, j, (40, 90, 150))
+    p.px('body', F, 5, 3, (226, 190, 80)); p.px('body', F, 5, 4, (232, 232, 226))
+    for part in ('rleg', 'lleg'):
+        for i, j in ((1, 3), (2, 3), (1, 4), (2, 5), (1, 9)):
+            p.px(part, 'front', i, j, lit((54, 58, 70), -j))                  # torn slacks under the goop
+    # Face: hollow eyes, goop running out, a sagging mouth.
+    for i, j in ((1, 3), (2, 3), (1, 4), (2, 4), (5, 3), (6, 3), (5, 4), (6, 4)):
+        p.px('head', F, i, j, (36, 36, 44) if j == 4 else (52, 52, 60))
+    for i in (1, 6):
+        p.px('head', F, i, 5, lit(GOOP, -40)); p.px('head', F, i, 6, lit(GOOP, -20))
+    for i in range(2, 6):
+        p.px('head', F, i, 6, (110, 108, 104) if i in (3, 4) else (150, 148, 140))
+    p.px('head', F, 3, 7, (130, 126, 120))
+    p.save('entity/goop_thrall.png')
+
+
+
+# ================================================================== texture overhaul (round 15b): gear
+def diag_coords(x, y):
+    """For items drawn along the bottom-left to top-right diagonal: (along, across). along runs 0 at the bottom left
+    to 15 at the top right; across is 0 on the center line, negative toward the top left (lit) side."""
+    return (x - y + 15) / 2.0, (x + y - 15) / 2.0
+
+
+def edge_outline(t, color=(26, 28, 34)):
+    """Adds a dark outline just outside the shape (vanilla item style), on the four sides of each opaque pixel."""
+    add = []
+    for y in range(t.h):
+        for x in range(t.w):
+            if t.opaque(x, y):
+                continue
+            if any(t.opaque(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                add.append((x, y))
+    for x, y in add:
+        t.set(x, y, color)
+
+
+def company_alloy_rifle():
+    """The laser rifle, held like a crossbow: polymer stock with a rubber butt pad, pistol grip and trigger guard, an
+    alloy receiver with panel lines and a glowing company-blue cell, a scope with a lens glint, a vented barrel shroud
+    and a white-hot emitter. Drawn along the diagonal in (along, across) = (x - y, x + y) steps."""
+    t = Tex(seed=1504)
+    poly, alloy = (64, 68, 80), ALLOY
+    cell, hot = (100, 205, 250), (236, 252, 255)
+    parts = [  # (name, along range, across range); across 15 is the center line, smaller is the lit top-left side
+        ('hot', (11, 15), (15, 16)),
+        ('barrel', (3, 10), (14, 16)),
+        ('receiver', (-5, 2), (13, 17)),
+        ('scope', (-4, 3), (11, 12)),
+        ('grip', (-7, -4), (18, 20)),
+        ('guard', (-3, 0), (18, 19)),
+        ('wrist', (-9, -6), (14, 16)),
+        ('stock', (-13, -10), (13, 17)),
+    ]
+    for y in range(16):
+        for x in range(16):
+            a, s = x - y, x + y
+            for name, (a0, a1), (s0, s1) in parts:
+                if a0 <= a <= a1 and s0 <= s <= s1:
+                    break
+            else:
+                continue
+            side = int(20 - 42 * (s - s0) / max(1, s1 - s0))
+            if name in ('stock', 'wrist', 'grip'):
+                c = lit(poly, side // 2 + t.rng.choice((0, 0, 3, -3)))
+                if name == 'stock' and a <= -12:
+                    c = lit((36, 32, 32), side // 3)                             # rubber butt pad
+                if name == 'stock' and s == s0 and a > -12:
+                    c = lit(poly, 30)
+            elif name == 'guard':
+                c = lit(poly, -14) if (a in (-3, 0) or s == 19) else None
+            elif name == 'receiver':
+                c = lit(alloy, side // 2 + (6 if (x * 3 + y) % 5 == 0 else 0))
+                if a in (-1, 2):
+                    c = lit(alloy, -36)                                         # panel lines
+                if -1 < a < 2 and 14 <= s <= 16:
+                    c = mix(cell, hot, 0.5 if s == 14 else 0.0)                 # the cell window
+            elif name == 'barrel':
+                c = lit(alloy, side // 2)
+                if s == 15 and a % 2 == 1:
+                    c = (64, 64, 70)                                            # vents
+                if a == 10:
+                    c = lit(alloy, -30)
+            elif name == 'scope':
+                c = lit((36, 40, 52), 22 if s == 11 else -4)
+                if a >= 2:
+                    c = (120, 200, 255) if s == 12 else (236, 250, 255)         # lens and its glint
+            else:
+                c = hot if a >= 13 else mix(cell, hot, 0.55)
+            if c is not None:
+                t.set(x, y, c)
+    for x, y in ((6, 7), (8, 5)):                                               # scope mounts
+        if not t.opaque(x, y):
+            t.set(x, y, lit(alloy, -24))
+    edge_outline(t)
+    t.glow(14.6, 0.6, 2.2, hot, 0.45)
+    t.set(15, 0, (255, 255, 255))
+    t.save('item/company_alloy_rifle.png')
+
+
+def company_alloy_shield():
+    """Front: a riveted alloy plate with a raised rim, a company-blue diagonal band and the white company disc with a
+    soft glow. Back: dark straps and bracing."""
+    t = Tex(seed=1502)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 5, y - 5) / 16
+            c = lit(ALLOY, int(14 - 34 * d) + t.rng.choice((0, 0, 2, -2, -4)))
+            if (x + y) % 5 == 0:
+                c = lit(c, 3)                                               # faint brushing
+            t.set(x, y, c)
+    for i in range(16):
+        for dd in (-1, 0, 1):
+            x, y = i, 15 - i + dd
+            if 0 <= y < 16:
+                t.set(x, y, lit(COMPANY, (12 if dd == -1 else (-18 if dd == 1 else 0))))
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if r < 2.6:
+                t.set(x, y, lit((250, 250, 246), int(6 - 8 * r) - (14 if x + y > 16 else 0)))
+            elif r < 3.4:
+                t.set(x, y, lit(COMPANY_DARK, 10 if x + y <= 15 else -16))   # the disc's blue ring
+            elif r < 4.0:
+                t.adjust(x, y, -24 if x + y > 15 else 12)
+    for x in range(16):
+        t.set(x, 0, lit(ALLOY, 34)); t.set(x, 1, lit(ALLOY, 16)); t.set(x, 15, lit(ALLOY, -56)); t.set(x, 14, lit(ALLOY, -24))
+    for y in range(16):
+        t.set(0, y, lit(ALLOY, 28)); t.set(1, y, lit(ALLOY, 12)); t.set(15, y, lit(ALLOY, -50)); t.set(14, y, lit(ALLOY, -22))
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13), (7, 2), (7, 13), (2, 7), (13, 7)):
+        t.set(x, y, lit(ALLOY, 40)); t.set(x + 1, y + 1, lit(ALLOY, -46))   # rivets
+    t.save('item/company_alloy_shield.png')
+    b = Tex(seed=1503)
+    for y in range(16):
+        for x in range(16):
+            b.set(x, y, lit(ALLOY, -30 + b.rng.choice((0, 0, 3, -3, -6))))
+    for i in range(16):
+        b.set(i, 7, lit((60, 50, 44), 6)); b.set(i, 8, lit((60, 50, 44), -14))          # leather strap
+        b.set(7, i, lit(ALLOY, -54)); b.set(8, i, lit(ALLOY, -40))                       # brace
+    for x, y in ((3, 7), (12, 7)):
+        b.set(x, y, (180, 176, 168))
+    b.save('item/company_alloy_shield_back.png')
+
+
+
+def armor_icon(line, piece):
+    """Inventory icons for the five armor lines: shaded like a curved plate lit from the top left, with seams, rivets,
+    trims and each line's own details (cap and vest, riot visor and hazard band, gold-trimmed black plate, glowing
+    synergy lines, pale alloy plates)."""
+    base, trim, accent = ARMOR_LINES[line]
+    t = Tex(seed=hash((line, piece)) % 1000)
+    rows = {'helmet': HELMET, 'chestplate': CHEST, 'leggings': LEGS, 'boots': BOOTS}[piece]
+    cells = [(x, y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == '#']
+    if line == 'security' and piece == 'helmet':
+        cells = [(x, y) for x, y in cells if y <= 6] + [(x, 7) for x in range(1, 15)]   # a cap with a brim
+    x0, x1 = min(c[0] for c in cells), max(c[0] for c in cells)
+    y0, y1 = min(c[1] for c in cells), max(c[1] for c in cells)
+    mat = 'cotton' if line == 'security' and piece in ('chestplate', 'leggings') else ('plastic' if line == 'synergy' else 'metal')
+    for x, y in cells:
+        nx, ny = (x - x0) / max(1, x1 - x0), (y - y0) / max(1, y1 - y0)
+        v = 18 - 30 * ny - 12 * abs(nx - 0.38) + grain(mat, x, y, t.rng)
+        t.set(x, y, lit(base, round(v / 3) * 3))
+    S = set(cells)
+
+    def put(x, y, c):
+        if (x, y) in S:
+            t.set(x, y, c)
+
+    if piece == 'helmet':
+        if line == 'security':
+            for x in range(1, 15):
+                put(x, 7, lit(base, -30 + (10 if x < 6 else 0)))                  # brim
+            for x in range(4, 12):
+                put(x, 6, lit(trim, -10))                                         # band
+            put(7, 4, lit(accent, 30)); put(8, 4, accent); put(7, 5, lit(accent, -20)); put(8, 5, lit(accent, -36))
+        else:
+            visor = {'riot': (40, 46, 60), 'asset_protection': (200, 40, 50), 'synergy': lit(TEAL, -10),
+                     'company_alloy': (120, 190, 226)}[line]
+            for x in range(4, 12):
+                put(x, 7, lit(visor, 10 - (x - 4) * 3))
+                put(x, 6, lit(base, -18))
+            put(5, 7, lit(visor, 60)); put(6, 7, lit(visor, 36))                  # glare
+            for x in range(5, 11):
+                put(x, 3, lit(trim if line != 'riot' else base, 22))             # the crest
+            if line == 'riot':
+                put(3, 6, (30, 30, 34)); put(12, 6, (30, 30, 34))
+            if line == 'synergy':
+                t.glow(7.5, 7, 3.2, TEAL, 0.35)
+            for x, y in ((3, 5), (12, 5)):
+                put(x, y, lit(base, 36)); put(x, y + 1, lit(base, -36))           # rivets
+    elif piece == 'chestplate':
+        for y in range(2, 12):
+            put(7, y, lit(base, -16)); put(8, y, lit(base, 6))                    # center seam
+        for x in (1, 2, 3, 12, 13, 14):
+            put(x, 1, lit(trim, 8 if x < 8 else -10)); put(x, 0, lit(trim, 20))   # shoulder pads
+        for y in (6, 9):
+            for x in range(3, 13):
+                put(x, y, lit(base, -20)); put(x, y - 1, lit(base, 6))            # plate segments
+        if line == 'security':
+            for x, y in ((4, 7), (5, 7), (10, 7), (11, 7)):
+                put(x, y, lit(base, 12))                                          # vest pockets
+            put(10, 3, lit(accent, 30)); put(11, 3, accent); put(10, 4, lit(accent, -20)); put(11, 4, lit(accent, -36))
+        if line == 'riot':
+            for x in range(3, 13):
+                put(x, 7, HAZARD if (x // 2) % 2 == 0 else (30, 30, 34))
+        if line == 'asset_protection':
+            for x in range(3, 13):
+                put(x, 3, lit(trim, 10 if x < 8 else -10))
+            put(7, 5, accent); put(8, 5, lit(accent, -30))
+        if line == 'synergy':
+            for y in range(3, 11):
+                put(5, y, lit(TEAL, 10 - y)); put(10, y, lit(TEAL, -y))
+            put(7, 4, (240, 255, 255)); put(8, 4, (200, 250, 250))
+            t.glow(7.5, 4.5, 2.6, TEAL, 0.35)
+        if line == 'company_alloy':
+            for x in range(4, 12):
+                t.blend(x, 3, ALLOY_SHEEN, 0.5)
+            put(4, 10, lit(base, 30)); put(11, 10, lit(base, 30))
+    elif piece == 'leggings':
+        for x in range(3, 13):
+            put(x, 2, lit(trim, 6 - (x - 3) * 2)); put(x, 3, lit(base, -14))       # belt
+        put(7, 2, accent); put(8, 2, lit(accent, -30))
+        for y in range(4, 12):
+            put(4, y, lit(base, 10)); put(11, y, lit(base, -12))
+        if line == 'riot':
+            for x, y in ((3, 7), (4, 7), (5, 7), (10, 7), (11, 7), (12, 7), (3, 8), (4, 8), (10, 8), (11, 8)):
+                put(x, y, lit((34, 34, 40), 16 if y == 7 else 0))                 # knee pads
+        if line == 'security':
+            put(4, 6, lit(base, -18)); put(5, 6, lit(base, -18)); put(11, 6, lit(base, -18))
+        if line == 'synergy':
+            for y in range(5, 12):
+                put(4, y, lit(TEAL, -y)); put(11, y, lit(TEAL, -y))
+        if line == 'asset_protection':
+            put(4, 8, trim); put(11, 8, trim)
+    else:
+        for x in range(16):
+            put(x, 12, lit(base, -40)); put(x, 11, lit(base, -6))                 # soles
+            put(x, 7, lit(trim, 6))                                               # cuffs
+        put(2, 11, lit(base, 30)); put(11, 11, lit(base, 30))                    # toe caps
+        if line == 'synergy':
+            put(4, 9, TEAL); put(11, 9, TEAL)
+        else:
+            put(4, 9, trim); put(12, 9, trim)
+    edge_outline(t, lit(base, -96) if sum(base) > 200 else (14, 14, 18))
+    t.save('item/%s_%s.png' % ('riot' if line == 'riot' else line, piece))
+
+
+def armor_layers(line):
+    """64 x 32 worn armor: layer 1 (helmet, chest and arms, boots) and layer 2 (leggings), painted with the same
+    volume shading and grain as the people, with plate seams, rivets, trims and each line's details."""
+    base, trim, accent = ARMOR_LINES[line]
+    tex_name = {'security': 'security', 'riot': 'riot_gear', 'asset_protection': 'asset_protection', 'synergy': 'synergy',
+                'company_alloy': 'company_alloy'}[line]
+    mat = 'plastic' if line == 'synergy' else ('cotton' if line == 'security' else 'metal')
+    visor = {'riot': (40, 46, 60), 'asset_protection': (200, 40, 50), 'synergy': lit(TEAL, -10),
+             'company_alloy': (120, 190, 226), 'security': None}[line]
+    for layer in (1, 2):
+        p = Person(300 + layer + len(line), 64, 32)
+        if layer == 1:
+            # Helmet.
+            p.fill('head', base, mat)
+            if line == 'security':
+                for f in SIDES:
+                    p.clear('head', f, rows=(4, 7))
+                p.row('head', 3, c=lit(base, -8))
+                for i in range(8):
+                    p.px('head', 'front', i, 3, lit(base, -30)); p.px('head', 'front', i, 2, lit(trim, -12))
+                p.px('head', 'front', 3, 1, lit(accent, 24)); p.px('head', 'front', 4, 1, accent)
+            else:
+                for i in range(1, 7):
+                    p.px('head', 'front', i, 3, lit(visor, 12 - i * 3)); p.px('head', 'front', i, 4, lit(visor, -i * 3))
+                p.px('head', 'front', 1, 3, lit(visor, 60)); p.px('head', 'front', 2, 3, lit(visor, 40))
+                p.adj('head', 'front', 1, 2, -14); p.adj('head', 'front', 6, 2, -14)
+                for i in range(8):
+                    p.adj('head', 'front', i, 5, -10)
+                for i in range(3, 5):
+                    for j in range(8):
+                        p.px('head', 'top', i, j, lit(trim if line != 'riot' else base, 18 - j * 2))   # crest
+                for f in ('left', 'right'):
+                    p.px('head', f, 3, 4, lit(base, 34)); p.px('head', f, 4, 5, lit(base, -36))     # rivets
+                    p.px('head', f, 2, 6, lit(trim, -10)); p.px('head', f, 5, 6, lit(trim, -10))
+                if line == 'riot':
+                    for f in ('left', 'right'):
+                        for j in (3, 5):
+                            p.px('head', f, 6 if f == 'left' else 1, j, (26, 26, 30))                   # vents
+            # Chest.
+            p.fill('body', base, mat)
+            for j in range(12):
+                p.adj('body', 'front', 3, j, 5); p.adj('body', 'front', 4, j, -12)   # center seam
+            for j in (5, 8):
+                p.row('body', j, d=-16); p.row('body', j - 1, d=6)                     # plate segments
+            p.row('body', 11, c=lit(trim, -24))
+            for f in ('left', 'right'):
+                for j in range(12):
+                    p.adj('body', f, 2, j, -8)
+                p.px('body', f, 1, 2, lit(base, 30)); p.px('body', f, 2, 3, lit(base, -30))
+            if line == 'security':
+                for i, j in ((1, 6), (2, 6), (5, 6), (6, 6)):
+                    p.adj('body', 'front', i, j, 14); p.adj('body', 'front', i, j + 1, -14)        # pockets
+                p.px('body', 'front', 5, 2, lit(accent, 30)); p.px('body', 'front', 6, 2, accent)
+                p.px('body', 'front', 5, 3, lit(accent, -20)); p.px('body', 'front', 6, 3, lit(accent, -36))
+                for i in range(1, 7):
+                    p.px('body', 'back', i, 2, lit((214, 220, 230), 6 if i % 2 else -6))
+                    p.px('body', 'back', i, 3, lit((214, 220, 230), -18 if i % 3 == 0 else -6))
+            if line == 'riot':
+                for i in range(8):
+                    p.px('body', 'front', i, 6, HAZARD if (i // 2) % 2 == 0 else (30, 30, 34))
+            if line == 'asset_protection':
+                for i in range(8):
+                    p.px('body', 'front', i, 1, lit(trim, 10 - i * 2))
+                p.px('body', 'front', 2, 3, accent); p.px('body', 'front', 2, 4, lit(accent, -40))
+            if line == 'synergy':
+                for j in range(2, 10):
+                    p.px('body', 'front', 1, j, lit(TEAL, 10 - j)); p.px('body', 'front', 6, j, lit(TEAL, -j))
+                p.t.glow(20 + 3.5, 20 + 3.5, 2.4, TEAL, 0.45)
+                p.px('body', 'front', 3, 3, (240, 255, 255)); p.px('body', 'front', 4, 3, (200, 250, 250))
+            if line == 'company_alloy':
+                for i in range(1, 7):
+                    p.t.blend(20 + i, 20 + 2, ALLOY_SHEEN, 0.5)
+            # Arms: shoulder pads, forearm guards.
+            p.fill('rarm', base, mat)
+            p.fill('rarm', lit(trim, -6), mat, rows=(0, 2), ends=False)
+            p.vol('rarm', 'top', lit(trim, 4), mat)
+            p.row('rarm', 3, d=-16)
+            if line == 'security':
+                for f in SIDES:
+                    p.clear('rarm', f, rows=(4, 11))
+                p.clear('rarm', 'bottom')
+            else:
+                p.row('rarm', 6, d=-12); p.row('rarm', 9, c=lit(trim, -10))
+                if line == 'synergy':
+                    p.row('rarm', 7, c=TEAL)
+                if line == 'riot':
+                    p.fill('rarm', (34, 34, 40), 'leather', rows=(10, 11), ends=False)
+            # Boots: only the bottom five rows of the leg.
+            p.fill('rleg', lit(base, -6), mat)
+            for f in SIDES:
+                p.clear('rleg', f, rows=(0, 6))
+            p.clear('rleg', 'top')
+            p.row('rleg', 7, c=lit(trim, -4))
+            p.row('rleg', 11, d=-20)
+            p.adj('rleg', 'front', 1, 9, 22); p.adj('rleg', 'front', 2, 9, 12)
+            if line == 'synergy':
+                p.px('rleg', 'front', 1, 8, TEAL); p.px('rleg', 'front', 2, 8, TEAL)
+        else:
+            # Leggings: the waist, then the legs down to the top of the boots.
+            p.fill('body', base, mat)
+            for f in SIDES:
+                p.clear('body', f, rows=(0, 6))
+            p.clear('body', 'top')
+            p.row('body', 7, c=lit(trim, -8))
+            p.px('body', 'front', 3, 7, accent); p.px('body', 'front', 4, 7, lit(accent, -30))
+            p.fill('rleg', base, mat)
+            for f in SIDES:
+                p.clear('rleg', f, rows=(8, 11))
+            p.clear('rleg', 'bottom')
+            for j in range(8):
+                p.adj('rleg', 'front', 1, j, 6); p.adj('rleg', 'right', 2, j, -8)
+            p.row('rleg', 0, d=-10)
+            if line == 'riot':
+                p.fill('rleg', (34, 34, 40), 'leather', rows=(4, 6), ends=False)
+                p.row('rleg', 4, d=14)
+            if line == 'security':
+                p.adj('rleg', 'right', 1, 3, 12); p.adj('rleg', 'right', 2, 3, 12); p.adj('rleg', 'right', 1, 5, -14); p.adj('rleg', 'right', 2, 5, -14)
+            if line == 'synergy':
+                for j in range(1, 7):
+                    p.px('rleg', 'front', 1, j, lit(TEAL, -j))
+            if line == 'asset_protection':
+                p.row('rleg', 5, c=trim)
+        p.save('models/armor/%s_layer_%d.png' % (tex_name, layer))
+
+
+
+# -- hero items, redrawn
+def blob_shade(t, cx, cy, rx, ry, base, hi=26, lo=-30, cut=None):
+    """A soft rounded lump lit from the top left: four tones and a rim of reflected light at the bottom right."""
+    for y in range(t.h):
+        for x in range(t.w):
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            d = dx * dx + dy * dy
+            if d > 1 or (cut and not cut(x, y)):
+                continue
+            l = -(dx + dy) * 0.7 + (1 - d) * 0.5                                   # facing the light, and bulge
+            v = lo + (hi - lo) * max(0.0, min(1.0, (l + 0.9) / 1.8))
+            if d > 0.72 and dx + dy > 0.6:
+                v += 10                                                            # reflected light on the rim
+            t.set(x, y, lit(base, round(v / 6) * 6))
+
+
+def company_goop():
+    """A cafeteria tray of Company Goop: a glossy white dome on a pleated paper tray with a company-blue band, a drip
+    running over the edge."""
+    t = Tex(seed=30)
+    for y in range(11, 15):
+        inset = (y - 11) // 2
+        for x in range(1 + inset, 15 - inset):
+            c = lit((238, 242, 248), 10 - (y - 11) * 8 + (6 if x % 2 == 0 else -6))   # pleats
+            t.set(x, y, c)
+    for x in range(1, 15):
+        t.set(x, 12, lit(COMPANY, 8 if x % 2 == 0 else -4))
+    blob_shade(t, 8.0, 11.2, 6.2, 8.2, GOOP, hi=20, lo=-34, cut=lambda x, y: y <= 11)
+    for x, y in ((5, 5), (6, 5), (5, 6), (6, 4), (9, 4)):
+        t.set(x, y, (255, 255, 255))                                               # highlights
+    t.set(4, 7, lit(GOOP, 12))
+    for y in (11, 12, 13):
+        t.set(12, y, lit(GOOP, -6 - (y - 11) * 8))                                # a drip over the edge
+    t.set(12, 14, lit(GOOP, -30))
+    t.set(10, 9, lit(GOOP, -24)); t.set(11, 8, lit(GOOP, -18))
+    edge_outline(t, (92, 96, 108))
+    t.save('item/company_goop.png')
+
+
+def goop_blob():
+    """A single blob of goop: glossy, wobbly, with a tail where it was pulled off something bigger."""
+    t = Tex(seed=31)
+    blob_shade(t, 7.6, 9.0, 4.6, 4.2, GOOP, hi=22, lo=-32)
+    for x, y in ((9, 4), (10, 3), (10, 4)):
+        t.set(x, y, lit(GOOP, 6 - (4 - y) * 6))                                   # the tail
+    t.set(11, 3, lit(GOOP, -6))
+    t.set(5, 7, (255, 255, 255)); t.set(6, 6, (255, 255, 255)); t.set(5, 8, lit(GOOP, 16))
+    t.set(10, 11, lit(GOOP, -6))
+    edge_outline(t, (96, 98, 110))
+    t.save('item/goop_blob.png')
+
+
+def enriched_goop():
+    """Enriched Goop: denser, bluer and faceted, lit from inside, with a couple of sparkles."""
+    t = Tex(seed=39)
+    glow_c = (150, 230, 255)
+    base = mix(GOOP, glow_c, 0.55)
+    cx, cy = 7.5, 8.0
+    for y in range(16):
+        for x in range(16):
+            dx, dy = (x + 0.5 - cx) / 5.0, (y + 0.5 - cy) / 6.0
+            if abs(dx) + abs(dy) * 0.85 > 1.0:
+                continue
+            facet = (0 if dx < 0 else 1) + (0 if dy < 0 else 2)                    # four facets
+            v = (24, 4, -6, -30)[facet]
+            v += int(10 * (1 - abs(dx) - abs(dy)))                                  # glow from the core
+            t.set(x, y, lit(base, v + t.rng.choice((0, 0, 3, -3))))
+    for i in range(-4, 5):
+        if t.opaque(int(cx + i * 0.0), int(cy)):
+            pass
+    for y in range(3, 14):
+        t.adjust(7, y, 8)                                                           # the ridge down the middle
+    for x in range(3, 13):
+        t.adjust(x, 8, -6)
+    for x, y in ((6, 5), (5, 6), (6, 4)):
+        t.set(x, y, (255, 255, 255))
+    t.set(10, 11, lit(glow_c, -30))
+    edge_outline(t, (40, 80, 120))
+    t.glow(7.5, 8, 6.0, glow_c, 0.18)
+    t.set(12, 3, (255, 255, 255)); t.set(12, 2, (200, 240, 255)); t.set(13, 3, (200, 240, 255))   # sparkle
+    t.save('item/enriched_goop.png')
+
+
+def keycard_item():
+    """The employee keycard: rounded plastic card, company band with the logo, photo, name lines, a gold chip, a
+    metal grommet for the lanyard and a glossy sheen."""
+    t = Tex(seed=33)
+    for y in range(4, 13):
+        for x in range(1, 15):
+            if (x, y) in ((1, 4), (14, 4), (1, 12), (14, 12)):
+                continue
+            t.set(x, y, lit((236, 238, 242), 6 - (y - 4) * 2 + t.rng.choice((0, 0, 1, -1))))
+    for y in (4, 5, 6):
+        for x in range(1, 15):
+            if (x, y) in ((1, 4), (14, 4)):
+                continue
+            t.set(x, y, lit(COMPANY, 10 - (y - 4) * 8))
+    t.set(3, 5, (250, 250, 250)); t.set(4, 5, (220, 236, 250)); t.set(3, 4, lit(COMPANY, 30))      # logo
+    t.set(12, 5, (60, 64, 72)); t.set(12, 4, (190, 196, 206)); t.set(11, 5, (190, 196, 206))       # grommet
+    # Photo: a little face.
+    t.rect(2, 7, 5, 11, (200, 214, 230))
+    t.set(3, 8, (90, 66, 50)); t.set(4, 8, (90, 66, 50))
+    t.set(3, 9, (210, 168, 132)); t.set(4, 9, (196, 152, 118))
+    t.set(3, 10, (60, 80, 120)); t.set(4, 10, (60, 80, 120)); t.set(2, 10, (60, 80, 120)); t.set(5, 10, (60, 80, 120))
+    t.set(2, 11, (60, 80, 120)); t.set(3, 11, (50, 70, 110)); t.set(4, 11, (50, 70, 110)); t.set(5, 11, (50, 70, 110))
+    for x in range(7, 14):
+        t.set(x, 8, (120, 126, 140) if x < 12 else (236, 238, 242))
+        t.set(x, 10, (176, 182, 196) if x < 11 else (236, 238, 242))
+    t.rect(10, 11, 12, 12, (220, 184, 74))                                        # chip
+    t.set(10, 11, (246, 220, 120)); t.set(11, 12, (170, 136, 50)); t.set(12, 12, (150, 120, 44))
+    for i in range(5):                                                            # sheen
+        t.adjust(6 + i, 12 - i, 10)
+    t.light_from_top_left(14, -18)
+    edge_outline(t, (40, 52, 76))
+    t.save('item/keycard.png')
+
+
+def pocket_computer():
+    """The Pocket Computer: a chunky handheld with a bezel, a screen showing the task list and a little chart, glare,
+    a lit status light, a keypad with raised keys and a stubby antenna."""
+    t = Tex(seed=36)
+    case = (72, 76, 88)
+    for y in range(3, 15):
+        for x in range(2, 14):
+            t.set(x, y, lit(case, 10 - (y - 3) * 2 - (x - 2) + t.rng.choice((0, 0, 2, -2))))
+    t.set(12, 1, lit(case, 20)); t.set(12, 2, lit(case, 6))                       # antenna
+    t.set(12, 0, (255, 90, 80))
+    for y in range(4, 10):
+        for x in range(3, 13):
+            t.set(x, y, lit((14, 52, 62), 6 - (y - 4) * 3))
+    t.inset(3, 4, 12, 9, hi=18, lo=-30)
+    for x in range(4, 9):
+        t.set(x, 5, (140, 245, 250))
+    for x in range(4, 7):
+        t.set(x, 6, (90, 190, 200))
+    for x, h in ((8, 1), (9, 2), (10, 3), (11, 2)):
+        for y in range(9 - h, 9):
+            t.set(x, y, (110, 230, 160))                                          # chart
+    t.set(4, 8, (140, 245, 250)); t.set(5, 8, (90, 190, 200))
+    t.adjust(3, 4, 40); t.adjust(4, 4, 24); t.adjust(3, 5, 24)                    # glare
+    for y in (11, 13):
+        for x in (3, 5, 7, 9, 11):
+            t.set(x, y, lit(case, 40)); t.set(x + 1, y, lit(case, 14))
+            t.set(x, y + 1, lit(case, -24)) if y + 1 <= 14 else None
+    t.set(11, 11, COMPANY); t.set(12, 11, lit(COMPANY, -20))
+    t.set(3, 3, (110, 240, 140))                                                  # status light
+    edge_outline(t, (26, 28, 34))
+    t.save('item/pocket_computer.png')
+
+
+def pocket_scanner():
+    """The Pocket Scanner: a safety-yellow handheld with a rubber grip, a green readout, a red lens with its glow, and
+    a trigger."""
+    t = Tex(seed=37)
+    body = (232, 176, 48)
+    for y in range(4, 9):
+        for x in range(2, 13):
+            if (x, y) in ((2, 4), (2, 8)):
+                continue
+            t.set(x, y, lit(body, 14 - (y - 4) * 8 + t.rng.choice((0, 0, 2, -2))))
+    for x in range(3, 12):
+        t.set(x, 8, lit(body, -34))
+    for y in range(9, 14):
+        for x in range(5, 8):
+            t.set(x, y, lit((58, 60, 68), 8 - (x - 5) * 8 + (6 if y % 2 == 0 else -4)))   # ribbed grip
+    t.set(8, 9, (40, 40, 46)); t.set(8, 10, (52, 52, 58))                          # trigger
+    t.rect(4, 5, 8, 6, (30, 40, 34))
+    for x in (5, 6, 7):
+        t.set(x, 5, (110, 255, 150) if x != 7 else (60, 160, 90))
+    t.set(5, 6, (60, 160, 90))
+    t.rect(12, 5, 13, 7, (210, 40, 40))
+    t.set(12, 5, (255, 150, 140)); t.set(13, 7, (130, 20, 24))
+    t.set(10, 5, lit(body, -30)); t.set(10, 6, lit(body, -30))                     # seam
+    edge_outline(t, (44, 34, 20))
+    t.glow(14.2, 6, 2.4, (255, 90, 60), 0.5)
+    t.save('item/pocket_scanner.png')
+
+
+
+def char_map(t, rows, x0=0, y0=0):
+    """Returns {(x, y): char} for a little picture drawn as text, '.' for empty."""
+    out = {}
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                out[(x0 + i, y0 + j)] = ch
+    return out
+
+
+def company_alloy():
+    """An ingot of pale company metal in three-quarter view: a brushed, bright top face catching a goop-blue sheen, a
+    front face with a stamped company mark, a dark end face, and a hard highlight along the front edge."""
+    t = Tex(seed=141)
+    m = char_map(t, [
+        '.....TTTTTTTT...',
+        '....TTTTTTTTTE..',
+        '...TTTTTTTTTTEE.',
+        '..TTTTTTTTTTTEE.',
+        '.FFFFFFFFFFFFEE.',
+        '.FFFFFFFFFFFFEE.',
+        '.FFFFFFFFFFFFE..',
+        '.FFFFFFFFFFFF...',
+    ], 0, 5)
+    for (x, y), ch in m.items():
+        if ch == 'T':
+            v = 26 - (y - 5) * 3 + t.rng.choice((0, 0, 2, -2))
+            c = lit(ALLOY, v)
+            c = mix(c, ALLOY_SHEEN, 0.10 + 0.22 * max(0.0, 1 - abs(x - 10 + (y - 5)) / 3.0))
+        elif ch == 'F':
+            c = lit(ALLOY, -4 - (y - 9) * 6 + t.rng.choice((0, 0, 2, -2)))
+        else:
+            c = lit(ALLOY, -40 - (y - 6) * 3)
+        t.set(x, y, c)
+    for x in range(3, 13):
+        t.set(x, 8, lit(ALLOY, 38))                                               # the top-front edge catches light
+    for x in range(6, 11):
+        t.set(x, 6, (250, 250, 246))                                              # specular streak
+    t.set(11, 6, mix((250, 250, 246), ALLOY_SHEEN, 0.5))
+    # Stamped mark on the front: a little recessed square with the company blue inked in.
+    t.rect(5, 10, 8, 11, lit(ALLOY, -18))
+    t.set(5, 10, lit(ALLOY, -34)); t.set(6, 10, lit(ALLOY, -30)); t.set(5, 11, lit(ALLOY, -30))
+    t.set(6, 11, mix(lit(ALLOY, -10), COMPANY, 0.45)); t.set(7, 11, mix(lit(ALLOY, -10), COMPANY, 0.3))
+    t.set(8, 11, lit(ALLOY, 10))
+    for x in range(1, 13):
+        t.adjust(x, 12, -12)                                                      # ground contact
+    edge_outline(t, (44, 46, 56))
+    t.save('item/company_alloy.png')
+
+
+def union_card():
+    """The union card: a hand-cut paper card on worn stock, a purple band, three linked rings drawn by hand, a scribbled
+    name, a red ink dot where it was signed in a hurry, a folded corner and a staple."""
+    t = Tex(seed=1501)
+    card = (232, 226, 210)
+    for y in range(4, 13):
+        for x in range(1, 15):
+            if (x, y) in ((14, 4), (13, 4), (14, 5)):
+                continue                                                           # the folded corner
+            v = 8 - (y - 4) * 2 + t.rng.choice((0, 0, 0, 3, -3, -6))
+            t.set(x, y, lit(card, v))
+    t.set(13, 5, lit(card, -26)); t.set(13, 4, lit(card, -10)); t.set(14, 6, lit(card, -20))   # fold shadow
+    t.set(12, 4, lit(card, 14))
+    for y in (4, 5):
+        for x in range(1, 13):
+            t.set(x, y, lit(UNION_PURPLE, 12 - (y - 4) * 14 + t.rng.choice((0, 0, 4, -4))))
+    for y in range(6, 13):
+        t.set(1, y, lit(UNION_PURPLE, -12 - (y - 6) * 2))
+    for cx in (4, 7, 10):                                                          # hand-drawn rings
+        ring = ((cx, 7), (cx + 1, 7), (cx - 1, 8), (cx + 2, 8), (cx, 9), (cx + 1, 9))
+        for x, y in ring:
+            t.set(x, y, lit(UNION_PURPLE, -34))
+        t.set(cx, 7, lit(UNION_PURPLE, -12))
+    for x in range(3, 12):                                                         # scribbled name
+        if x % 3:
+            t.set(x, 11, (84, 82, 96) if x % 2 else (110, 108, 120))
+    t.set(12, 11, (200, 50, 60)); t.set(12, 10, (230, 110, 110))                   # red ink dot
+    t.set(3, 4, (190, 196, 206)); t.set(4, 4, (230, 234, 240)); t.set(5, 4, (150, 156, 168))   # staple
+    for x in range(2, 15):
+        t.adjust(x, 12, -16)
+    edge_outline(t, (52, 40, 64))
+    t.save('item/union_card.png')
+
+
+def pink_slip():
+    """The Pink Slip: a pink carbon-copy form with a darker header, typed fields, a stamp, a signature, a lifted corner
+    and a gel corner where the Enriched Goop Block it was printed on shows through."""
+    t = Tex(seed=1502)
+    pink = (246, 170, 196)
+    for y in range(2, 15):
+        for x in range(3, 13):
+            if (x, y) in ((12, 14), (11, 14), (12, 13)):
+                continue
+            t.set(x, y, lit(pink, 8 - (y - 2) - (x - 3) + t.rng.choice((0, 0, 3, -3))))
+    for y in (2, 3):
+        for x in range(3, 13):
+            t.set(x, y, lit(pink, -34 - (y - 2) * 6))
+    for x in (4, 5, 6, 8, 9):
+        t.set(x, 2, lit(pink, -12))                                                # header lettering
+    for y in (5, 7, 9):
+        t.set(4, y, (150, 90, 112))
+        for x in range(6, 12):
+            t.set(x, y, lit(pink, -16))                                            # field lines
+        for x in range(6, 6 + (y * 7) % 5 + 2):
+            t.set(x, y - 1, (110, 64, 86))                                          # typed text
+    for x, y in ((9, 10), (10, 10), (8, 11), (11, 11), (9, 12), (10, 12)):
+        t.set(x, y, (196, 44, 60))                                                  # round stamp
+    t.set(9, 11, (220, 80, 90)); t.set(10, 11, (176, 34, 50))
+    for x, y in ((4, 12), (5, 11), (6, 12), (7, 11)):
+        t.set(x, y, (60, 52, 70))                                                   # signature
+    t.set(11, 13, lit(pink, 24)); t.set(12, 12, lit(pink, -20)); t.set(10, 14, lit(pink, -12))   # lifted corner
+    for x, y in ((11, 12), (11, 11), (12, 11), (10, 13)):
+        t.set(x, y, (214, 236, 255))                                                # gel showing through
+    t.set(11, 11, (255, 255, 255))
+    edge_outline(t, (92, 40, 60))
+    t.save('item/pink_slip.png')
+
+
+def world_seed():
+    """The World Seed: a big, glossy seed with ridged husk, a crack glowing green, veins of light, and a two-leaf
+    sprout pushing out of the top."""
+    t = Tex(seed=1506)
+    shell = (150, 104, 60)
+    blob_shade(t, 7.6, 9.6, 4.8, 5.4, shell, hi=28, lo=-40)
+    for y in range(5, 15):
+        for x in range(3, 13):
+            if t.opaque(x, y) and (x * 2 + y) % 5 == 0:
+                t.adjust(x, y, -10)                                                 # husk ridges
+    for x, y in ((6, 8), (7, 9), (7, 10), (8, 11), (8, 12), (9, 12)):
+        t.set(x, y, (140, 240, 120))                                                # the crack
+    t.set(7, 9, (220, 255, 200))
+    for x, y in ((5, 10), (10, 10), (9, 8)):
+        t.blend(x, y, (120, 220, 100), 0.45)                                        # veins of light
+    t.set(5, 7, lit(shell, 50)); t.set(6, 6, lit(shell, 40))                         # gloss
+    for x, y in ((8, 4), (8, 3)):
+        t.set(x, y, (86, 170, 64))
+    for x, y in ((9, 2), (10, 2), (10, 1), (11, 1)):
+        t.set(x, y, (110, 200, 80))
+    for x, y in ((7, 2), (6, 2), (6, 1), (5, 1)):
+        t.set(x, y, (80, 160, 60))
+    t.set(11, 1, (170, 240, 130)); t.set(10, 1, (140, 225, 110))
+    edge_outline(t, (44, 30, 20))
+    t.glow(7.6, 10.5, 3.0, (120, 240, 110), 0.28)
+    t.save('item/world_seed.png')
+
+
+
+# -- smaller items, redrawn with more depth
+def module_item(name):
+    """A suit module: a rounded plastic cartridge with a brushed metal frame, a recessed glass window with the icon lit
+    from inside (with its own highlight and drop shadow), a label strip, two screws and gold edge contacts."""
+    color = MODULE_COLORS[name]
+    t = Tex(seed=500 + len(name))
+    for y in range(2, 13):
+        for x in range(4, 12):
+            if (x, y) in ((4, 2), (11, 2), (4, 12), (11, 12)):
+                continue
+            t.set(x, y, lit(PLASTIC, 12 - (y - 2) * 2 - (x - 4) + t.rng.choice((0, 0, 2, -2))))
+    for x in range(5, 11):
+        t.set(x, 2, lit((196, 200, 210), 16))                                     # frame lip
+    t.rect(5, 4, 10, 10, lit(color, -72))
+    for y in range(4, 11):
+        for x in range(5, 11):
+            t.adjust(x, y, 10 - (y - 4) * 3)
+    t.inset(5, 4, 10, 10, hi=16, lo=-34)
+    for x, y in MODULE_ICONS[name]:
+        t.set(x + 1, y + 1, lit(color, -96)) if not (x + 1, y + 1) in MODULE_ICONS[name] else None   # drop shadow
+    for x, y in MODULE_ICONS[name]:
+        t.set(x, y, color)
+    top = min(MODULE_ICONS[name], key=lambda p: (p[1], p[0]))
+    t.set(top[0], top[1], lit(color, 50))                                         # icon highlight
+    t.adjust(5, 4, 34); t.adjust(6, 4, 18); t.adjust(5, 5, 18)                    # glass glare
+    t.set(6, 11, lit(PLASTIC, -26)); t.set(7, 11, (236, 238, 242)); t.set(8, 11, (236, 238, 242)); t.set(9, 11, lit(PLASTIC, -26))
+    t.set(5, 3, color); t.blend(6, 3, color, 0.4)                                  # status light
+    t.screw(10, 3) if False else None
+    t.set(10, 3, lit(PLASTIC, -36)); t.adjust(10, 3, 0)
+    for x in range(5, 11):                                                        # gold contacts
+        if x % 2 == 1:
+            t.set(x, 13, (232, 196, 86)); t.set(x, 14, (176, 136, 48))
+        else:
+            t.set(x, 13, lit(PLASTIC, -40))
+    t.glow(7.5, 7.5, 3.5, color, 0.2)
+    t.light_from_top_left(16, -24)
+    t.outline(-70)
+    t.save('item/module_%s.png' % name)
+
+
+def paper_sheet(t, x0, y0, x1, y1, paper, curl=True):
+    """A sheet of paper: slightly warm at the top, a soft shadow toward the bottom right, fibres, a curled corner."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            v = 8 - 14 * ((y - y0) / max(1, y1 - y0)) * 0.7 - 6 * ((x - x0) / max(1, x1 - x0)) * 0.3
+            t.set(x, y, lit(paper, round(v) + t.rng.choice((0, 0, 0, 2, -2, -4))))
+    if curl:
+        t.set(x1, y1, (0, 0, 0), 0)
+        t.set(x1 - 1, y1, lit(paper, -30)); t.set(x1, y1 - 1, lit(paper, -30))
+        t.set(x1 - 1, y1 - 1, lit(paper, 20))
+
+
+def paper_item(seed, name, draw):
+    t = Tex(seed=seed)
+    paper = (240, 236, 222)
+    paper_sheet(t, 3, 1, 12, 14, paper)
+    for y in (1, 2):
+        for x in range(3, 13):
+            t.set(x, y, lit(COMPANY, 10 - (y - 1) * 14))
+    t.set(4, 1, lit(COMPANY, 40)); t.set(5, 1, (240, 244, 250))
+    draw(t)
+    t.light_from_top_left(16, -22)
+    edge_outline(t, (58, 62, 74))
+    t.save('item/' + name + '.png')
+
+
+def guard_contract():
+    def draw(t):
+        for y in range(4, 11):
+            half = 3 if y < 8 else 3 - (y - 7)
+            for x in range(8 - half, 8 + half):
+                t.set(x, y, lit(COMPANY_DARK, 16 - (y - 4) * 5 - (x - 5) * 2))
+        t.rect(7, 5, 8, 9, (236, 240, 246))
+        t.set(8, 5, (255, 255, 255)); t.set(8, 9, (200, 206, 216))
+        for x in range(4, 12):
+            t.set(x, 12, (110, 110, 120) if x % 4 else (150, 150, 160))
+        t.set(10, 11, (60, 60, 70)); t.set(11, 12, (60, 60, 70))
+    paper_item(55, 'guard_contract', draw)
+
+
+def branch_charter():
+    def draw(t):
+        for y in range(5, 12):
+            for x in range(5, 11):
+                t.set(x, y, lit((230, 232, 236), 8 - (x - 5) * 3))                 # tiny office building
+        for y in (6, 8):
+            for x in (6, 7, 9):
+                t.set(x, y, (120, 200, 240) if x != 9 else (90, 160, 210))
+        t.rect(7, 10, 8, 11, (90, 70, 50))
+        t.rect(4, 4, 11, 4, COMPANY_DARK)
+        t.set(4, 4, lit(COMPANY_DARK, 30))
+        for x, y in ((9, 12), (10, 12), (11, 12), (10, 13), (9, 11), (10, 11), (11, 11)):
+            t.set(x, y, (200, 40, 50))                                             # seal
+        t.set(9, 11, (240, 100, 100)); t.set(11, 12, (150, 24, 34))
+    paper_item(56, 'branch_charter', draw)
+
+
+def partnership_charter():
+    """A scroll: rolled ends with shading round the roll, letterhead, writing, signatures, a wax seal with a ribbon."""
+    t = Tex(seed=49)
+    paper = (238, 230, 206)
+    paper_sheet(t, 3, 3, 12, 12, paper, curl=False)
+    for y, sgn in ((1, 1), (2, 0), (13, 0), (14, -1)):
+        for x in range(2, 14):
+            v = (16, -4, 8, -26)[(1, 2, 13, 14).index(y)]
+            t.set(x, y, lit(paper, v - (x - 2) + t.rng.choice((0, 0, 2))))
+    for y in (1, 2, 13, 14):
+        t.set(2, y, lit(paper, -30)); t.set(13, y, lit(paper, -40))
+    t.rect(4, 4, 9, 4, COMPANY)
+    t.set(4, 4, lit(COMPANY, 30))
+    for y in (6, 8):
+        for x in range(4, 12):
+            if (x + y) % 5:
+                t.set(x, y, (110, 110, 120))
+    for x, y in ((8, 10), (9, 10), (10, 10), (8, 11), (9, 11), (10, 11), (9, 12)):
+        t.set(x, y, (200, 40, 50))
+    t.set(8, 10, (240, 100, 100)); t.set(10, 11, (150, 24, 34))
+    t.set(8, 12, (170, 30, 40)); t.set(10, 12, (170, 30, 40)); t.set(8, 13, (150, 24, 34)); t.set(10, 13, (150, 24, 34))
+    t.set(4, 11, (60, 60, 70)); t.set(5, 10, (60, 60, 70)); t.set(6, 11, (60, 60, 70))
+    t.light_from_top_left(14, -20)
+    edge_outline(t, (70, 56, 40))
+    t.save('item/partnership_charter.png')
+
+
+def eotm_plaque():
+    """Employee of the Month: a walnut plaque with grain and a bevel, a brass plate with a polished highlight, a framed
+    portrait, an engraved name and four brass pins."""
+    t = Tex(seed=57)
+    wood = (120, 78, 44)
+    for y in range(1, 15):
+        for x in range(2, 14):
+            grain = 6 if (x * 3 + (y // 3)) % 7 == 0 else 0
+            t.set(x, y, lit(wood, 6 - (y - 1) - grain + t.rng.choice((0, 0, 3, -3))))
+    t.bevel(2, 1, 13, 14, hi=24, lo=-30)
+    brass = (236, 196, 70)
+    for y in range(3, 13):
+        for x in range(4, 12):
+            t.set(x, y, lit(brass, 16 - (y - 3) * 3 - (x - 4) * 2))
+    t.inset(4, 3, 11, 12, hi=20, lo=-36)
+    for i in range(4):
+        t.adjust(5 + i, 7 - i, 26)                                                # polish streak
+    t.rect(6, 4, 9, 7, (60, 44, 30))
+    t.rect(7, 4, 8, 5, (210, 168, 132)); t.rect(6, 6, 9, 7, COMPANY_DARK)        # portrait
+    t.set(7, 4, (90, 66, 50)); t.set(8, 4, (90, 66, 50)); t.set(7, 6, (236, 240, 246))
+    for x in range(5, 11):
+        t.set(x, 9, lit(brass, -60) if x % 3 else lit(brass, -40))               # engraved name
+    t.set(7, 11, lit(brass, -60)); t.set(8, 11, lit(brass, -60))
+    for x, y in ((3, 2), (12, 2), (3, 13), (12, 13)):
+        t.set(x, y, (250, 224, 120)); t.adjust(x + 1, y + 1, -20)
+    t.outline(-70)
+    t.save('item/eotm_plaque.png')
+
+
+def cup(seed, name, lid):
+    """A paper coffee cup: tapered, rounded shading, a corrugated sleeve with the company mark, a ridged lid with a sip
+    hole, and a wisp of steam."""
+    t = Tex(seed=seed)
+    for y in range(5, 15):
+        inset = (y - 5) // 4
+        x0, x1 = 4 + inset, 11 - inset
+        for x in range(x0, x1 + 1):
+            e = (x - x0) / max(1, x1 - x0)
+            t.set(x, y, lit((242, 240, 232), round(14 - 34 * e * e) - (y - 5)))
+    for y in range(8, 11):
+        inset = (y - 5) // 4
+        x0, x1 = 4 + inset, 11 - inset
+        for x in range(x0, x1 + 1):
+            e = (x - x0) / max(1, x1 - x0)
+            t.set(x, y, lit((150, 100, 60), round(12 - 30 * e * e) + (4 if x % 2 else -4)))
+    t.set(7, 9, COMPANY); t.set(8, 9, lit(COMPANY, -20))
+    for x in range(3, 13):
+        e = (x - 3) / 9
+        t.set(x, 4, lit(lid, round(14 - 34 * e * e)))
+        t.set(x, 3, lit(lid, round(24 - 30 * e * e)))
+    for x in range(5, 11):
+        t.set(x, 2, lit(lid, 20 - (x - 5) * 4))
+    t.set(9, 2, (30, 30, 34))
+    for x, y in ((6, 1), (7, 0)):
+        t.set(x, y, (240, 240, 244), 120)
+    t.outline(-70)
+    t.save('item/' + name + '.png')
+
+
+def energy_bar():
+    """A wrapped energy bar on the diagonal: shiny foil wrapper in company blue with a gold stripe, crimped ends and a
+    torn corner showing the bar."""
+    t = Tex(seed=60)
+    blue, gold = (60, 140, 220), (240, 200, 70)
+    for i in range(10):
+        x, y = 3 + i, 11 - i // 2
+        for k, dy in enumerate(range(-2, 2)):
+            c = gold if i in (4, 5) else blue
+            if i == 9:
+                c = (150, 104, 60) if k > 0 else blue                              # torn end, bar showing
+            t.set(x, y + dy, lit(c, (22, 8, -6, -26)[k]))
+    for i in (0, 9):
+        x, y = 3 + i, 11 - i // 2
+        for dy in range(-2, 2):
+            t.adjust(x, y + dy, 10 if dy % 2 else -14)                              # crimps
+    t.set(6, 8, (255, 255, 255)); t.set(7, 8, (220, 240, 255))
+    t.set(10, 6, (255, 255, 255))
+    t.outline(-70)
+    t.save('item/energy_bar.png')
+
+
+def goop_gummies():
+    """A bag of gummies: crinkled foil-backed bag with a window, the gummies glossy and translucent inside."""
+    t = Tex(seed=61)
+    bag = (200, 220, 240)
+    for y in range(3, 15):
+        for x in range(3, 13):
+            t.set(x, y, lit(bag, 10 - (x - 3) * 2 - (y - 3) + (4 if (x + y * 2) % 5 == 0 else 0)))
+    for x in range(3, 13):
+        t.set(x, 3, lit(COMPANY, 16 if x % 2 else 4)); t.set(x, 4, lit(COMPANY, -10))
+    t.rect(4, 6, 11, 13, lit(bag, -40))                                            # window
+    t.inset(4, 6, 11, 13, hi=12, lo=-16)
+    for x, y, c in ((5, 7, (255, 120, 140)), (8, 8, GOOP), (10, 6, (140, 230, 160)), (5, 11, (250, 210, 90)),
+                    (9, 11, GOOP), (7, 10, (180, 140, 240))):
+        t.set(x, y, lit(c, 30)); t.set(x + 1, y, c); t.set(x, y + 1, c); t.set(x + 1, y + 1, lit(c, -30))
+    t.light_from_top_left(16, -22)
+    t.outline(-70)
+    t.save('item/goop_gummies.png')
+
+
+def mystery_meat():
+    """A slab of something: marbled fat, a cut face, an unidentified green fleck and a shine that shouldn't be there."""
+    t = Tex(seed=62)
+    meat = (170, 90, 100)
+    blob_shade(t, 7.8, 8.6, 5.4, 4.2, meat, hi=22, lo=-34)
+    for x, y in ((4, 8), (5, 7), (6, 7), (9, 9), (10, 9), (11, 8), (7, 10)):
+        t.set(x, y, lit((236, 206, 206), -(y - 7) * 6))                            # marbling
+    t.set(10, 6, (120, 200, 120)); t.set(11, 6, (90, 170, 90))
+    t.set(5, 6, (255, 236, 236)); t.set(6, 5, (255, 220, 220))
+    edge_outline(t, (60, 30, 36))
+    t.save('item/mystery_meat.png')
+
+
+def goop_sushi():
+    """Two pieces of goop maki: nori wrap with a sheen, rice grains, a glossy goop centre with a salmon-pink stripe."""
+    t = Tex(seed=63)
+    for cx, cy in ((5.0, 9.5), (10.5, 8.0)):
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.15)
+                if d >= 3.2:
+                    continue
+                if d > 2.4:
+                    c = lit((34, 56, 34), 14 if x + 0.5 < cx and y + 0.5 < cy else -6)
+                elif d > 1.3:
+                    c = lit((246, 244, 236), t.rng.choice((6, 0, -10)))
+                elif d > 0.6:
+                    c = (240, 130, 90)
+                else:
+                    c = GOOP
+                t.set(x, y, c)
+        t.set(int(cx) - 1, int(cy - 1), (255, 255, 255))
+    t.set(2, 8, (90, 120, 90)); t.set(8, 6, (90, 120, 90))
+    edge_outline(t, (20, 30, 20))
+    t.save('item/goop_sushi.png')
+
+
+def goop_smoothie():
+    """A smoothie: clear cup with condensation, pink smoothie with a goop swirl on top, a domed lid and a striped straw."""
+    t = Tex(seed=64)
+    for y in range(6, 15):
+        inset = (y - 6) // 5
+        x0, x1 = 5 + inset, 10 - inset
+        for x in range(x0, x1 + 1):
+            e = (x - x0) / max(1, x1 - x0)
+            t.set(x, y, lit((230, 140, 180), round(14 - 30 * e * e) - (y - 6) * 2))
+    for x, y in ((6, 9), (9, 11), (7, 12)):
+        t.set(x, y, (250, 210, 230))                                               # condensation
+    for x in range(5, 11):
+        t.set(x, 6, lit(GOOP, 6 - (x - 5) * 3)); t.set(x, 7, lit(GOOP, -10) if x % 2 else lit((230, 140, 180), 10))
+    for x in range(5, 11):
+        t.set(x, 5, (220, 226, 236, 255))
+    for x in range(6, 10):
+        t.set(x, 4, (236, 240, 248))
+    for y, c in ((3, (240, 240, 240)), (2, (230, 80, 90)), (1, (240, 240, 240))):
+        t.set(9, y, c)
+    t.set(10, 0, (230, 80, 90))
+    t.outline(-70)
+    t.save('item/goop_smoothie.png')
+
+
+def goop_pie():
+    """A goop pie: crimped golden crust with baked highlights, a lattice over a glossy goop filling."""
+    t = Tex(seed=65)
+    crust = (210, 160, 90)
+    for y in range(5, 14):
+        for x in range(1, 15):
+            d = ((x + 0.5 - 8) / 6.8) ** 2 + ((y + 0.5 - 9) / 4.0) ** 2
+            if d > 1:
+                continue
+            if d > 0.62:
+                c = lit(crust, 16 if y < 9 else -16)
+                if (x + y) % 2 == 0:
+                    c = lit(c, 10)                                                 # crimps
+            else:
+                c = lit(GOOP, 10 - (y - 6) * 5)
+                if (x + y) % 4 == 0 or (x - y) % 4 == 0:
+                    c = lit(crust, 6 - (y - 6) * 3)                                # lattice
+            t.set(x, y, c)
+    for x in range(3, 13):
+        if t.opaque(x, 13):
+            t.set(x, 13, lit(crust, -40))
+    t.set(5, 7, (255, 255, 255)); t.set(4, 6, lit(crust, 40))
+    t.outline(-70)
+    t.save('item/goop_pie.png')
+
+
+def key_to_the_village():
+    """A ceremonial key: polished gold bow with a set blue gem, a ribbed collar, a shaft with a bright edge, cut teeth."""
+    t = Tex(seed=50)
+    gold = (236, 196, 70)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 5, y - 5)
+            if 1.6 <= d < 3.7:
+                l = ((5 - x) + (5 - y)) / 4.0
+                t.set(x, y, lit(gold, round(24 * l)))
+    for i in range(7):
+        t.set(7 + i, 7 + i, lit(gold, 18)); t.set(8 + i, 7 + i, lit(gold, -26))
+    t.set(8, 8, lit(gold, -40)); t.set(7, 8, lit(gold, -10))                       # collar
+    for x, y in ((11, 13), (12, 13), (13, 11), (13, 10), (12, 11)):
+        t.set(x, y, lit(gold, -10))
+    t.set(5, 5, COMPANY); t.set(4, 4, lit(COMPANY, 60)); t.set(6, 6, lit(COMPANY, -40)); t.set(5, 4, lit(COMPANY, 20))
+    t.set(3, 3, (255, 250, 210))
+    edge_outline(t, (70, 50, 16))
+    t.save('item/key_to_the_village.png')
+
+
+def tenure_goop():
+    """Tenure Goop: a lump of goop shot through with gold, glossy, with veins that catch the light and a halo."""
+    t = Tex(seed=76)
+    gold = (246, 204, 92)
+    base = mix(GOOP, gold, 0.42)
+    blob_shade(t, 7.6, 8.8, 5.4, 4.8, base, hi=26, lo=-34)
+    for x, y in ((4, 9), (5, 8), (6, 8), (7, 9), (8, 10), (9, 10), (10, 9), (11, 9), (8, 7), (9, 6)):
+        t.set(x, y, lit(gold, 10 - (y - 6) * 6))
+    t.set(9, 6, (255, 250, 210))
+    for x, y in ((5, 6), (6, 5), (6, 6)):
+        t.set(x, y, (255, 255, 240))
+    edge_outline(t, (96, 74, 30))
+    t.glow(7.6, 8.8, 6.5, gold, 0.18)
+    t.save('item/tenure_goop.png')
+
+
+# ------------------------------------------------------------------ round 16: Herobrine's reward
+def goop_shard():
+    """A Goop Shard: a long, sharp sliver of crystallized goop, white-blue with a faint pink and cyan sheen on its
+    edges, a darker seam down the middle and a white-hot glint where the light catches it."""
+    t = Tex(seed=1601)
+    base = (206, 228, 246)
+    # The shard runs from bottom left to top right; across its width it is cut into two facets.
+    for y in range(16):
+        for x in range(16):
+            along = (x - (15 - y)) * 0.0 + (x + (15 - y)) / 2.0          # 0 at bottom left .. 15 at top right
+            across = (x - (15 - y)) / 2.0                                  # 0 on the ridge
+            # Angular, like a broken crystal: widens fast from the butt, then tapers straight to a sharp tip.
+            half = 2.9 * (along - 1.5) / 3.5 if along < 5.0 else 2.9 * (14.0 - along) / 9.0
+            if along < 1.5 or along > 14 or abs(across) > half:
+                continue
+            v = 26 if across < 0 else -14                                  # the lit facet and the shaded one
+            v += int(8 * math.sin(along * 0.9))                            # growth bands
+            c = lit(base, v + t.rng.choice((0, 0, 4, -4)))
+            if abs(across) > half - 0.9:                                   # iridescent edges
+                c = mix(c, (255, 170, 220) if across < 0 else (130, 230, 255), 0.45)
+            t.set(x, y, c)
+    for i in range(3, 13):
+        x, y = i, 15 - i
+        if t.opaque(x, y):
+            t.adjust(x, y, -34)                                            # the seam
+    for x, y in ((9, 5), (10, 4), (10, 5), (11, 4)):
+        if t.opaque(x, y):
+            t.set(x, y, (255, 255, 255))                                   # glint near the tip
+    if t.opaque(5, 9):
+        t.set(5, 9, (235, 248, 255))
+    edge_outline(t, (40, 60, 96))
+    t.glow(9.5, 6.5, 5.0, (170, 225, 255), 0.18)
+    t.save('item/goop_shard.png')
+
+
+def portal_swirl(t, oy, x0, y0, x1, y1, phase, round_mask=False):
+    """A slow white goop vortex filling a rectangle (or the circle inside it), turned by {phase} (0..1)."""
+    cx, cy = (x0 + x1 + 1) / 2.0, (y0 + y1 + 1) / 2.0
+    r = min(x1 - x0 + 1, y1 - y0 + 1) / 2.0
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            d = math.hypot(dx, dy)
+            if round_mask and d > r:
+                continue
+            a = math.atan2(dy, dx)
+            arm = math.sin(a * 3 + d * 0.9 - phase * math.tau)             # three spiral arms
+            v = 0.5 + 0.5 * arm
+            v *= max(0.25, 1.0 - d / (r + 3.0))                            # brighter toward the eye
+            c = mix((70, 96, 150), (246, 250, 255), v)
+            if d < 1.3:
+                c = (255, 255, 255)
+            t.set(x, oy + y, c)
+
+
+def goop_portal_side():
+    """The Goop Portal's sides: a heavy dark-alloy frame with company-blue conduits and corner bolts around a window
+    onto a turning goop vortex (animated)."""
+    frames = 16
+    t = Tex(16, 16 * frames, seed=1602)
+    for f in range(frames):
+        oy = 16 * f
+        sub = Tex(seed=1602)
+        shaded_panel(sub, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=6)
+        for x in range(16):
+            for y in range(16):
+                t.set(x, oy + y, sub.get(x, y)[:3])
+        portal_swirl(t, oy, 3, 3, 12, 12, f / frames)
+        for i in range(3, 13):                                             # recessed window lip
+            t.adjust(i, oy + 2, -40); t.adjust(2, oy + i, -40)
+            t.adjust(i, oy + 13, 18); t.adjust(13, oy + i, 18)
+        for i in (5, 10):                                                  # conduits into the window
+            t.set(i, oy + 1, COMPANY); t.set(i, oy + 14, COMPANY_DARK)
+            t.set(1, oy + i, COMPANY); t.set(14, oy + i, COMPANY_DARK)
+        for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+            t.set(x, oy + y, lit(STEEL, 20)); t.set(x + (1 if x < 8 else -1), oy + y + (1 if y < 8 else -1), lit(DARK_STEEL, -30))
+    t.save('block/goop_portal_side.png')
+    with open(os.path.join(ROOT, 'block', 'goop_portal_side.png.mcmeta'), 'w') as out:
+        out.write('{\n  "animation": {\n    "frametime": 3\n  }\n}\n')
+
+
+def goop_portal_top():
+    """The top: a round port onto the vortex inside a ring of company-blue lights (animated)."""
+    frames = 16
+    t = Tex(16, 16 * frames, seed=1603)
+    for f in range(frames):
+        oy = 16 * f
+        sub = Tex(seed=1603)
+        shaded_panel(sub, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=6)
+        for x in range(16):
+            for y in range(16):
+                t.set(x, oy + y, sub.get(x, y)[:3])
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+                if 5.6 < d <= 6.8:
+                    t.set(x, oy + y, lit(STEEL, 10 if x + y < 15 else -22))   # the ring
+        portal_swirl(t, oy, 3, 3, 12, 12, -f / frames, round_mask=True)
+        for k in range(8):                                                 # lights chasing round the ring
+            a = k / 8 * math.tau
+            x, y = int(8 + math.cos(a) * 6.2), int(8 + math.sin(a) * 6.2)
+            on = (k - f // 2) % 8 in (0, 1)
+            t.set(x, oy + y, (150, 225, 255) if on else COMPANY_DARK)
+    t.save('block/goop_portal_top.png')
+    with open(os.path.join(ROOT, 'block', 'goop_portal_top.png.mcmeta'), 'w') as out:
+        out.write('{\n  "animation": {\n    "frametime": 3\n  }\n}\n')
+
+
+def goop_portal_bottom():
+    t = Tex(seed=1604)
+    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=6)
+    t.rect(4, 4, 11, 11, lit(DARK_STEEL, -16))
+    t.inset(4, 4, 11, 11, hi=14, lo=-26)
+    for x, y in ((6, 6), (9, 6), (6, 9), (9, 9)):
+        t.set(x, y, COMPANY_DARK)                                           # power ports
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.screw(x, y)
+    t.save('block/goop_portal_bottom.png')
+
+
+def goop_shell():
+    """Herobrine's goop shell, drawn as a slow swirl over him (additive: black shows nothing). 64 by 32, tiling."""
+    t = Tex(64, 32, seed=1605)
+    for y in range(32):
+        for x in range(64):
+            u, v = x / 64.0 * math.tau, y / 32.0 * math.tau
+            w = math.sin(u * 2 + v * 1 + math.sin(v * 2) * 0.8) + 0.6 * math.sin(u * 3 - v * 2)
+            w = max(0.0, w - 0.4) / 1.2
+            n = t.rng.uniform(-0.05, 0.05)
+            k = max(0.0, min(1.0, w + n))
+            t.set(x, y, mix((0, 0, 0), (150, 190, 230), k ** 1.4))
+    t.save('entity/goop_shell.png')
+
+
+def round16():
+    goop_shard()
+    goop_portal_side()
+    goop_portal_top()
+    goop_portal_bottom()
+    goop_shell()
+
+
+def main():
+    for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
+              goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,
+              elevator_side, inbox_chute_front, reclamation_unit_front, reclamation_unit_top, synthesizer_front,
+              synthesizer_top, company_scanner_front, company_scanner_top,
+              company_goop, goop_blob, company_pager, keycard_item, guard_bolt, speeder_item, pocket_computer,
+              pocket_scanner, speeder_entity, cargo_ship_entity, guard_entity):
+        f()
+    keycard_reader(False)
+    keycard_reader(True)
+    pad_top('transit_pad_top', TEAL, transit_icon)
+    pad_top('desk_pad_top', COMPANY, desk_icon)
+    pad_top('transit_pad_private_top', PRIVATE_BLUE, private_icon)
+    for fill in range(5):
+        goop_canister_side(fill)
+    goop_canister_top()
+    privacy_module()
+    temporal_reassembler()
+    signal_jammer_side(False)
+    signal_jammer_side(True)
+    signal_jammer_top(False)
+    signal_jammer_top(True)
+    signal_jammer_bottom()
+    for f in (detector_module, enriched_goop, company_camera_front, company_camera_side, company_camera_top,
+              company_bookshelf, company_bookshelf_top, goop_enricher_side, goop_enricher_top,
+              territory_terminal_front, partnership_charter, key_to_the_village, guard_post_side, guard_post_top,
+              vending_machine_front, vending_machine_side, guard_contract, branch_charter, eotm_plaque, energy_bar,
+              goop_gummies, mystery_meat, goop_sushi, goop_smoothie, goop_pie, field_drone_parts):
+        f()
+    goop_enricher_front(False)
+    goop_enricher_front(True)
+    cup(58, 'coffee', (40, 40, 44))
+    cup(59, 'decaf', (60, 160, 90))
+    for f in (access_terminal_front, access_terminal_side, carrier_entity, freighter_entity, carrier_item, freighter_item):
+        f()
+    for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
+              drop_box_top, tenure_goop):
+        f()
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16):
+        f()
+    print('textures written to', os.path.normpath(ROOT))
+
+
+if __name__ == '__main__':
+    import sys
+    if len(sys.argv) > 1:
+        for name in sys.argv[1:]:
+            globals()[name]()   # e.g. python3 tools/textures.py round15 (just that round's textures)
+    else:
+        main()

@@ -1,0 +1,23 @@
+{
+  "options": [
+    {
+      "item": "minecraft:diamond_chestplate",
+      "count": 1
+    },
+    {
+      "item": "minecraft:raw_iron",
+      "count": 64
+    },
+    {
+      "credits": 30000
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    },
+    {
+      "item": "middlemanagement:temporal_reassembler",
+      "count": 1
+    }
+  ]
+}

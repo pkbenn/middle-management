@@ -1,0 +1,185 @@
+{
+  "tasks": [
+    {
+      "type": "specimen",
+      "min_level": 5,
+      "directive": true,
+      "target": "minecraft:iron_golem",
+      "count": 10,
+      "deliver": "minecraft:iron_ingot",
+      "deliver_count": 10,
+      "max_level": 7
+    },
+    {
+      "type": "specimen",
+      "min_level": 8,
+      "directive": true,
+      "target": "minecraft:elder_guardian",
+      "count": 1,
+      "max_level": 10
+    },
+    {
+      "type": "raid",
+      "min_level": 6,
+      "directive": true,
+      "count": 1,
+      "max_level": 8
+    },
+    {
+      "type": "specimen",
+      "min_level": 7,
+      "directive": true,
+      "target": "minecraft:wither_skeleton",
+      "count": 20,
+      "deliver": "minecraft:wither_skeleton_skull",
+      "deliver_count": 1,
+      "max_level": 9
+    },
+    {
+      "type": "survey",
+      "min_level": 8,
+      "directive": true,
+      "target": "minecraft:end_stone",
+      "location": "dim:minecraft:the_end",
+      "location_name": "middlemanagement.place.end",
+      "count": 64,
+      "deliver": "minecraft:end_stone",
+      "deliver_count": 16,
+      "max_level": 10
+    },
+    {
+      "type": "specimen",
+      "min_level": 2,
+      "directive": true,
+      "target": "minecraft:zombie",
+      "count": 40,
+      "deliver": "minecraft:rotten_flesh",
+      "deliver_count": 10,
+      "max_level": 4
+    },
+    {
+      "type": "specimen",
+      "min_level": 2,
+      "directive": true,
+      "target": "minecraft:skeleton",
+      "count": 30,
+      "deliver": "minecraft:bone",
+      "deliver_count": 8,
+      "max_level": 4
+    },
+    {
+      "type": "survey",
+      "min_level": 6,
+      "directive": true,
+      "target": "minecraft:ancient_debris",
+      "location": "dim:minecraft:the_nether",
+      "location_name": "middlemanagement.place.nether",
+      "count": 4,
+      "deliver": "minecraft:ancient_debris",
+      "deliver_count": 4,
+      "max_level": 8
+    },
+    {
+      "type": "specimen",
+      "min_level": 11,
+      "directive": true,
+      "target": "minecraft:warden",
+      "count": 1,
+      "max_level": 12
+    },
+    {
+      "type": "specimen",
+      "min_level": 10,
+      "directive": true,
+      "target": "minecraft:wither",
+      "count": 1,
+      "max_level": 12
+    },
+    {
+      "type": "scan",
+      "min_level": 8,
+      "directive": true,
+      "target": "minecraft:warden",
+      "count": 1,
+      "title": "middlemanagement.task.title.scan_warden",
+      "max_level": 10
+    },
+    {
+      "type": "scan",
+      "min_level": 7,
+      "directive": true,
+      "target": "minecraft:elder_guardian",
+      "count": 1,
+      "title": "middlemanagement.task.title.scan_elder",
+      "max_level": 9
+    },
+    {
+      "type": "scan",
+      "min_level": 9,
+      "directive": true,
+      "target": "minecraft:wither",
+      "count": 1,
+      "title": "middlemanagement.task.title.scan_wither",
+      "max_level": 11
+    },
+    {
+      "type": "scan",
+      "min_level": 10,
+      "directive": true,
+      "target": "minecraft:ender_dragon",
+      "count": 1,
+      "title": "middlemanagement.task.title.scan_dragon",
+      "max_level": 12
+    },
+    {
+      "type": "specimen",
+      "directive": true,
+      "target": "minecraft:spider",
+      "count": 30,
+      "deliver": "minecraft:string",
+      "deliver_count": 8,
+      "min_level": 3,
+      "max_level": 5
+    },
+    {
+      "type": "specimen",
+      "directive": true,
+      "target": "minecraft:creeper",
+      "count": 20,
+      "deliver": "minecraft:gunpowder",
+      "deliver_count": 5,
+      "min_level": 4,
+      "max_level": 6
+    },
+    {
+      "type": "specimen",
+      "directive": true,
+      "target": "minecraft:enderman",
+      "count": 12,
+      "deliver": "minecraft:ender_pearl",
+      "deliver_count": 2,
+      "min_level": 5,
+      "max_level": 7
+    },
+    {
+      "type": "specimen",
+      "directive": true,
+      "target": "minecraft:blaze",
+      "count": 20,
+      "deliver": "minecraft:blaze_rod",
+      "deliver_count": 3,
+      "min_level": 7,
+      "max_level": 9
+    },
+    {
+      "type": "specimen",
+      "directive": true,
+      "target": "minecraft:shulker",
+      "count": 12,
+      "deliver": "minecraft:shulker_shell",
+      "deliver_count": 2,
+      "min_level": 10,
+      "max_level": 12
+    }
+  ]
+}

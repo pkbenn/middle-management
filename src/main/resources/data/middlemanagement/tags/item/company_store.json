@@ -1,0 +1,148 @@
+{
+  "values": [
+    {
+      "id": "middlemanagement:filing_cabinet",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:keycard_reader",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:elevator",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:transit_pad",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:inbox_chute",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:reclamation_unit",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:synthesizer",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:speeder",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:company_scanner",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:pocket_scanner",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:pocket_computer",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:temporal_reassembler",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:goop_canister",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:privacy_module",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:access_terminal",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:carrier",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:freighter",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:maintenance_desk",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:drop_box",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:id_badge",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:pedometer",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:wristwatch",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:pocket_protector",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:executive_cufflinks",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:security_helmet",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:security_chestplate",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:security_leggings",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:security_boots",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:riot_helmet",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:riot_chestplate",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:riot_leggings",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:riot_boots",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:asset_protection_helmet",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:asset_protection_chestplate",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:asset_protection_leggings",
+      "required": false
+    },
+    {
+      "id": "middlemanagement:asset_protection_boots",
+      "required": false
+    }
+  ]
+}

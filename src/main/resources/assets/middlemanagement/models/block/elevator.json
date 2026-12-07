@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "middlemanagement:block/elevator_top",
+    "bottom": "middlemanagement:block/terminal_top",
+    "side": "middlemanagement:block/elevator_side"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "options": [
+    {
+      "item": "minecraft:iron_pickaxe",
+      "count": 1
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1
+    },
+    {
+      "item": "middlemanagement:company_goop",
+      "count": 32
+    },
+    {
+      "item": "minecraft:white_bed",
+      "count": 1
+    },
+    {
+      "item": "minecraft:torch",
+      "count": 64
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 16
+    }
+  ]
+}

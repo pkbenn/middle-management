@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " L ",
+    "ICI",
+    "IBI"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lantern"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:crossbow"
+    },
+    "B": {
+      "item": "minecraft:light_blue_banner"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:guard_post",
+    "count": 1
+  }
+}

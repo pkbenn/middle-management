@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "private=false": {
+      "model": "middlemanagement:block/transit_pad"
+    },
+    "private=true": {
+      "model": "middlemanagement:block/transit_pad_private"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:netherite_scrap",
+    "minecraft:ancient_debris",
+    {
+      "id": "#c:ingots/iridium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/platinum",
+      "required": false
+    }
+  ]
+}

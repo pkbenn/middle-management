@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "middlemanagement:block/signal_jammer"
+    },
+    "lit=true": {
+      "model": "middlemanagement:block/signal_jammer_on"
+    }
+  }
+}

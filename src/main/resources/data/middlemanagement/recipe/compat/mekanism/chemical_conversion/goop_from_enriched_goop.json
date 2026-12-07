@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "mekanism:chemical_conversion",
+  "input": {
+    "count": 1,
+    "item": "middlemanagement:enriched_goop"
+  },
+  "output": {
+    "amount": 40,
+    "id": "middlemanagement:goop"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "options": [
+    {
+      "credits": 490000
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 3
+    },
+    {
+      "item": "minecraft:totem_of_undying",
+      "count": 2
+    },
+    {
+      "item": "minecraft:beacon",
+      "count": 1
+    }
+  ]
+}

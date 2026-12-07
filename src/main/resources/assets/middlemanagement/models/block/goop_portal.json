@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "middlemanagement:block/goop_portal_side",
+    "top": "middlemanagement:block/goop_portal_top",
+    "bottom": "middlemanagement:block/goop_portal_bottom"
+  }
+}

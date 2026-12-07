@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/desk_computer"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/desk_computer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/desk_computer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/desk_computer",
+      "y": 270
+    }
+  }
+}

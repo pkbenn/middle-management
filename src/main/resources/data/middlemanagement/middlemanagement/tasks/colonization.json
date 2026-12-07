@@ -1,0 +1,123 @@
+{
+  "tasks": [
+    {
+      "type": "supply",
+      "min_level": 10,
+      "deliver": "minecraft:netherite_ingot",
+      "deliver_count": 2,
+      "title": "middlemanagement.title.task.branch_development",
+      "weight": 5,
+      "max_level": 12
+    },
+    {
+      "type": "specimen",
+      "min_level": 10,
+      "target": "minecraft:shulker",
+      "count": 4,
+      "deliver": "minecraft:shulker_shell",
+      "deliver_count": 1,
+      "max_level": 12
+    },
+    {
+      "type": "specimen",
+      "min_level": 10,
+      "target": "minecraft:evoker",
+      "count": 1,
+      "deliver": "minecraft:totem_of_undying",
+      "deliver_count": 1,
+      "weight": 5,
+      "max_level": 12
+    },
+    {
+      "type": "survey",
+      "min_level": 10,
+      "target": "minecraft:purpur_block",
+      "location": "structure:minecraft:end_city",
+      "location_name": "middlemanagement.place.end_city",
+      "count": 16,
+      "deliver": "minecraft:purpur_block",
+      "deliver_count": 16,
+      "max_level": 12
+    },
+    {
+      "type": "production",
+      "min_level": 10,
+      "target": "minecraft:beacon",
+      "count": 1,
+      "deliver": "minecraft:beacon",
+      "deliver_count": 1,
+      "weight": 4,
+      "max_level": 12
+    },
+    {
+      "type": "renovation",
+      "min_level": 11,
+      "target": "minecraft:quartz_pillar",
+      "count": 48,
+      "title": "middlemanagement.title.task.executive_suite",
+      "max_level": 12
+    },
+    {
+      "type": "production",
+      "target": "minecraft:end_crystal",
+      "count": 4,
+      "deliver": "minecraft:end_crystal",
+      "deliver_count": 4,
+      "min_level": 10,
+      "max_level": 12
+    },
+    {
+      "type": "supply",
+      "deliver": "minecraft:dragon_breath",
+      "deliver_count": 6,
+      "weight": 6,
+      "min_level": 11,
+      "max_level": 12
+    },
+    {
+      "type": "supply",
+      "deliver": "minecraft:shulker_box",
+      "deliver_count": 2,
+      "min_level": 11,
+      "max_level": 12
+    },
+    {
+      "type": "production",
+      "target": "minecraft:conduit",
+      "count": 1,
+      "deliver": "minecraft:conduit",
+      "deliver_count": 1,
+      "weight": 4,
+      "min_level": 11,
+      "max_level": 12
+    },
+    {
+      "type": "supply",
+      "deliver": "minecraft:netherite_scrap",
+      "deliver_count": 4,
+      "min_level": 10,
+      "max_level": 11
+    },
+    {
+      "type": "specimen",
+      "target": "minecraft:ravager",
+      "count": 2,
+      "deliver": "minecraft:saddle",
+      "deliver_count": 1,
+      "weight": 6,
+      "min_level": 10,
+      "max_level": 12
+    },
+    {
+      "type": "survey",
+      "target": "minecraft:end_stone_bricks",
+      "location": "structure:minecraft:end_city",
+      "location_name": "middlemanagement.place.end_city",
+      "count": 32,
+      "deliver": "minecraft:end_stone_bricks",
+      "deliver_count": 32,
+      "min_level": 10,
+      "max_level": 12
+    }
+  ]
+}

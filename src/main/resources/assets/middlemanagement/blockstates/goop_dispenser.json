@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/goop_dispenser"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/goop_dispenser",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/goop_dispenser",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/goop_dispenser",
+      "y": 270
+    }
+  }
+}

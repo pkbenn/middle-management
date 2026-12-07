@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "middlemanagement:block/uplink_front",
+    "side": "middlemanagement:block/uplink_side",
+    "top": "middlemanagement:block/uplink_top"
+  }
+}

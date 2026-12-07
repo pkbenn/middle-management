@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "minecraft:dried_kelp"
+    },
+    {
+      "item": "minecraft:cod"
+    }
+  ],
+  "result": {
+    "id": "middlemanagement:goop_sushi",
+    "count": 2
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "options": [
+    {
+      "credits": 52000
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "count": 1
+    },
+    {
+      "item": "minecraft:experience_bottle",
+      "count": 64
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 4
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 32
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    }
+  ],
+  "result": {
+    "id": "middlemanagement:company_alloy",
+    "count": 1
+  }
+}

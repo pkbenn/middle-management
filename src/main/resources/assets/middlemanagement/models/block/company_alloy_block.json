@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "middlemanagement:block/company_alloy_block"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "middlemanagement:filing_cabinet",
+    "middlemanagement:keycard_reader",
+    "middlemanagement:elevator",
+    "middlemanagement:transit_pad",
+    "middlemanagement:inbox_chute",
+    "middlemanagement:reclamation_unit",
+    "middlemanagement:synthesizer",
+    "middlemanagement:company_scanner",
+    "middlemanagement:desk_pad",
+    "middlemanagement:signal_jammer",
+    "middlemanagement:company_camera",
+    "middlemanagement:goop_enricher",
+    "middlemanagement:territory_terminal",
+    "middlemanagement:access_terminal",
+    "middlemanagement:guard_post",
+    "middlemanagement:vending_machine",
+    "middlemanagement:goop_canister",
+    "middlemanagement:maintenance_desk",
+    "middlemanagement:drop_box",
+    "middlemanagement:armor_station",
+    "middlemanagement:company_alloy_block",
+    "middlemanagement:goop_portal"
+  ]
+}

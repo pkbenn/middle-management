@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "middlemanagement:block/goop_enricher"
+    },
+    "facing=north,lit=true": {
+      "model": "middlemanagement:block/goop_enricher_on"
+    },
+    "facing=east,lit=false": {
+      "model": "middlemanagement:block/goop_enricher",
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "middlemanagement:block/goop_enricher_on",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "middlemanagement:block/goop_enricher",
+      "y": 180
+    },
+    "facing=south,lit=true": {
+      "model": "middlemanagement:block/goop_enricher_on",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "middlemanagement:block/goop_enricher",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "middlemanagement:block/goop_enricher_on",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/drop_box"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/drop_box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/drop_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/drop_box",
+      "y": 270
+    }
+  }
+}

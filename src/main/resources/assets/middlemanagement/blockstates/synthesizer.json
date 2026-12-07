@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/synthesizer"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/synthesizer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/synthesizer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/synthesizer",
+      "y": 270
+    }
+  }
+}

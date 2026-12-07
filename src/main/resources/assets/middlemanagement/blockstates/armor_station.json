@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/armor_station"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/armor_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/armor_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/armor_station",
+      "y": 270
+    }
+  }
+}

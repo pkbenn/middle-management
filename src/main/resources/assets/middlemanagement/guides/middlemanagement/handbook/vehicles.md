@@ -1,0 +1,37 @@
+---
+navigation:
+  title: "Company Vehicles"
+  icon: middlemanagement:speeder
+  parent: travel.md
+  position: 1
+item_ids:
+  - middlemanagement:speeder
+  - middlemanagement:carrier
+  - middlemanagement:freighter
+---
+
+# Company Vehicles
+
+<Unlock when="level:3">
+
+<Row>
+  <ItemImage id="middlemanagement:speeder" scale="2" />
+  <ItemImage id="middlemanagement:carrier" scale="2" />
+  <ItemImage id="middlemanagement:freighter" scale="2" />
+</Row>
+
+| Vehicle | Level | Seats | Notes |
+| --- | --- | --- | --- |
+| Speeder | 3 | 1 | Quick and nimble |
+| Carrier | 5 | 6 | Passengers need no keycard |
+| Freighter | 6 | 2 | A double chest of cargo in the back |
+
+Vehicles run on goop, bio fuel or Enriched Goop: a full tank is fifteen minutes of flight, and fuel only burns while
+you're moving. One goop adds a minute and a half, one Enriched Goop seven and a half. Right-click with fuel to open the
+tank. Driving needs keycard clearance (3, 5 or 6); passengers need none. Each vehicle is issued at its level, and the
+shop sells more. Vehicles can't be damaged. Sneak and right-click with an empty hand to pick one up, fuel and cargo
+and all.
+
+The company's own ships fly between branches. Wave at the pilots. They don't wave back.
+
+</Unlock>

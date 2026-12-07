@@ -1,0 +1,19 @@
+{
+  "options": [
+    {
+      "credits": 860000
+    },
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 4
+    },
+    {
+      "item": "minecraft:enchanted_golden_apple",
+      "count": 2
+    }
+  ]
+}

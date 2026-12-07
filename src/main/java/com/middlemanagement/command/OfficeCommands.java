@@ -1,0 +1,178 @@
+package com.middlemanagement.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
+import com.middlemanagement.MiddleManagement;
+import com.middlemanagement.career.CareerData;
+import com.middlemanagement.career.CareerLevels;
+import com.middlemanagement.career.CareerService;
+import com.middlemanagement.economy.ItemValues;
+import com.middlemanagement.worldgen.TowerService;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+import java.nio.file.Path;
+
+/**
+ * Admin commands (operators only), mainly for testing and running a server:
+ * <pre>
+ * /middlemanagement career info|hire|reset &lt;player&gt;
+ * /middlemanagement career setlevel &lt;player&gt; &lt;0-12&gt;
+ * /middlemanagement career addpoints &lt;player&gt; &lt;n&gt;
+ * /middlemanagement career addcredits &lt;player&gt; &lt;n&gt;
+ * /middlemanagement tower place          builds a 5-floor tower where you stand
+ * /middlemanagement transit on|off|status  company cargo ships flying between towers
+ * /middlemanagement values unpriced      writes every item without a value to middlemanagement-unpriced.txt
+ * /middlemanagement takeover start|stop|status  the Level 12 ending (Goop Grass creeping out from towers)
+ * /middlemanagement takeover undo      stops it for good and turns Goop Grass back into grass near players
+ * /middlemanagement takeover founder     puts the Founder on the Goop Grass behind you, for testing
+ * </pre>
+ */
+@EventBusSubscriber(modid = MiddleManagement.MODID)
+public final class OfficeCommands {
+    private OfficeCommands() {}
+
+    @SubscribeEvent
+    static void register(RegisterCommandsEvent event) {
+        CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
+        d.register(Commands.literal("middlemanagement").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("career")
+                        .then(Commands.literal("info").then(Commands.argument("player", EntityArgument.player())
+                                .executes(c -> info(c.getSource(), EntityArgument.getPlayer(c, "player")))))
+                        .then(Commands.literal("hire").then(Commands.argument("player", EntityArgument.player())
+                                .executes(c -> setLevel(c.getSource(), EntityArgument.getPlayer(c, "player"), 1))))
+                        .then(Commands.literal("reset").then(Commands.argument("player", EntityArgument.player())
+                                .executes(c -> setLevel(c.getSource(), EntityArgument.getPlayer(c, "player"), 0))))
+                        .then(Commands.literal("setlevel").then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("level", IntegerArgumentType.integer(0, CareerLevels.MAX_LEVEL))
+                                        .executes(c -> setLevel(c.getSource(), EntityArgument.getPlayer(c, "player"),
+                                                IntegerArgumentType.getInteger(c, "level"))))))
+                        .then(Commands.literal("addpoints").then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("points", IntegerArgumentType.integer(1, 1000))
+                                        .executes(c -> addPoints(c.getSource(), EntityArgument.getPlayer(c, "player"),
+                                                IntegerArgumentType.getInteger(c, "points"))))))
+                        .then(Commands.literal("addcredits").then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("credits", LongArgumentType.longArg())
+                                        .executes(c -> addCredits(c.getSource(), EntityArgument.getPlayer(c, "player"),
+                                                LongArgumentType.getLong(c, "credits")))))))
+                .then(Commands.literal("tower")
+                        .then(Commands.literal("place").executes(c -> {
+                            ServerPlayer player = c.getSource().getPlayerOrException();
+                            TowerService.placeTowerNow(player.serverLevel(), player.blockPosition());
+                            c.getSource().sendSuccess(() -> Component.literal("Placing an office tower here."), true);
+                            return 1;
+                        })))
+                .then(Commands.literal("transit")
+                        .then(Commands.literal("on").executes(c -> transit(c.getSource(), true)))
+                        .then(Commands.literal("off").executes(c -> transit(c.getSource(), false)))
+                        .then(Commands.literal("status").executes(c -> {
+                            boolean on = com.middlemanagement.transit.TransitService.enabled(c.getSource().getServer());
+                            c.getSource().sendSuccess(() -> Component.literal("Ship traffic is " + (on ? "on" : "off")), false);
+                            return on ? 1 : 0;
+                        })))
+                .then(Commands.literal("takeover")
+                        .then(Commands.literal("start").executes(c -> {
+                            com.middlemanagement.ending.TakeoverService.start(c.getSource().getServer(), c.getSource().getPlayer());
+                            c.getSource().sendSuccess(() -> Component.translatable("middlemanagement.takeover.started"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("stop").executes(c -> {
+                            com.middlemanagement.ending.TakeoverService.stop(c.getSource().getServer());
+                            c.getSource().sendSuccess(() -> Component.translatable("middlemanagement.takeover.stopped"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("undo").executes(c -> {
+                            com.middlemanagement.ending.TakeoverService.undo(c.getSource().getServer());
+                            c.getSource().sendSuccess(() -> Component.translatable("middlemanagement.takeover.undone"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("status").executes(c -> takeoverStatus(c.getSource())))
+                        .then(Commands.literal("founder").executes(c -> {
+                            ServerPlayer player = c.getSource().getPlayerOrException();
+                            boolean ok = com.middlemanagement.ending.FounderSighting.summonBehind(player) != null;
+                            c.getSource().sendSuccess(() -> Component.translatable(ok ? "middlemanagement.takeover.founder"
+                                    : "middlemanagement.takeover.founder.none"), false);
+                            return ok ? 1 : 0;
+                        })))
+                .then(Commands.literal("values")
+                        .then(Commands.literal("unpriced").executes(c -> {
+                            try {
+                                Path path = ItemValues.writeUnpricedReport(c.getSource().getServer());
+                                c.getSource().sendSuccess(() -> Component.literal("Wrote " + path), false);
+                                return 1;
+                            } catch (java.io.IOException e) {
+                                c.getSource().sendFailure(Component.literal("Could not write report: " + e.getMessage()));
+                                return 0;
+                            }
+                        }))));
+        // For everyone: the company's places, listed in chat and re-sent to the map.
+        d.register(Commands.literal("company")
+                .then(Commands.literal("waypoints").executes(c ->
+                        com.middlemanagement.company.WaypointService.list(c.getSource().getPlayerOrException()))));
+    }
+
+    private static int takeoverStatus(CommandSourceStack source) {
+        var data = com.middlemanagement.ending.TakeoverData.get(source.getServer());
+        if (data.reverting) {
+            source.sendSuccess(() -> Component.translatable("middlemanagement.takeover.status.reverting"), false);
+            return 0;
+        }
+        if (!data.begun) {
+            source.sendSuccess(() -> Component.translatable("middlemanagement.takeover.status.never"), false);
+            return 0;
+        }
+        int front = (int) com.middlemanagement.ending.TakeoverService.frontRadius(data);
+        source.sendSuccess(() -> Component.translatable("middlemanagement.takeover.status",
+                Component.translatable(data.active ? "middlemanagement.takeover.state.active" : "middlemanagement.takeover.state.paused"),
+                front, data.byName.isEmpty() ? "an admin" : data.byName), false);
+        return data.active ? 1 : 0;
+    }
+
+    private static int transit(CommandSourceStack source, boolean on) {
+        com.middlemanagement.transit.TransitService.setEnabled(source.getServer(), on);
+        source.sendSuccess(() -> Component.literal(on ? "Ship traffic on: cargo ships will fly between towers."
+                : "Ship traffic off: ships in the air will leave and no new ones come."), true);
+        return 1;
+    }
+
+    private static int info(CommandSourceStack source, ServerPlayer player) {
+        CareerData d = CareerService.get(player);
+        source.sendSuccess(() -> Component.literal(String.format(
+                "%s: hired=%s level=%d (%s) points=%d/%d credits=%,d tasks done=%d active=%d directives banked=%d desk=%s",
+                player.getGameProfile().getName(), d.hired, d.level, CareerLevels.title(d.level), d.points,
+                d.pointsForNextLevel(), d.credits, d.tasksCompleted, d.active.size(), d.directiveCharges,
+                d.desk == null ? "none" : d.desk.toShortString())), false);
+        return 1;
+    }
+
+    private static int setLevel(CommandSourceStack source, ServerPlayer player, int level) {
+        CareerService.setLevel(player, level);
+        source.sendSuccess(() -> Component.literal("Set " + player.getGameProfile().getName() + " to level " + level), true);
+        return 1;
+    }
+
+    private static int addPoints(CommandSourceStack source, ServerPlayer player, int points) {
+        if (!CareerService.get(player).hired) {
+            CareerService.setLevel(player, 1);
+        }
+        CareerService.addPoints(player, CareerService.get(player), points);
+        CareerService.sync(player);
+        source.sendSuccess(() -> Component.literal("Gave " + points + " points"), true);
+        return 1;
+    }
+
+    private static int addCredits(CommandSourceStack source, ServerPlayer player, long credits) {
+        CareerData d = CareerService.get(player);
+        d.credits = Math.max(0, d.credits + credits);
+        CareerService.sync(player);
+        source.sendSuccess(() -> Component.literal("Credits now " + d.credits), true);
+        return 1;
+    }
+}

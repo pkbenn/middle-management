@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EAE",
+    "SSS",
+    "EAE"
+  ],
+  "key": {
+    "E": {
+      "item": "middlemanagement:enriched_goop_block"
+    },
+    "A": {
+      "item": "middlemanagement:company_alloy_block"
+    },
+    "S": {
+      "item": "middlemanagement:goop_shard"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:goop_portal",
+    "count": 1
+  }
+}

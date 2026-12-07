@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/filing_cabinet"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/filing_cabinet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/filing_cabinet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/filing_cabinet",
+      "y": 270
+    }
+  }
+}

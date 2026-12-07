@@ -1,0 +1,49 @@
+name: Release
+
+# Publish a release on GitHub (Releases > Draft a new release, tag like v0.4.0) and this builds the mod,
+# runs the game tests, and attaches the jar to that release. The tag must be v + mod_version from
+# gradle.properties, or the run fails and nothing is attached.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check the tag matches mod_version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          if [ "v$version" != "$TAG" ]; then
+            echo "Tag $TAG does not match mod_version=$version in gradle.properties" >&2
+            exit 1
+          fi
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: Run game tests (boots a headless server with the mod)
+        run: ./gradlew runGameTestServer
+
+      - name: Attach the jar to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: build/libs/middlemanagement-*.jar
+          fail_on_unmatched_files: true

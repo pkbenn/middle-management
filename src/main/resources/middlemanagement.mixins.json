@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.middlemanagement.compat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.middlemanagement.compat.CompatMixinPlugin",
+  "mixins": [
+    "ap.PlayerDetectorMixin",
+    "ftbchunks.LongRangePlayerTrackerMixin"
+  ],
+  "client": [
+    "ftbchunks.VisibleClientPlayersMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

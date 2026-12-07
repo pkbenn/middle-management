@@ -1,0 +1,19 @@
+{
+  "options": [
+    {
+      "credits": 280000
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:elytra",
+      "count": 1
+    },
+    {
+      "item": "minecraft:totem_of_undying",
+      "count": 2
+    }
+  ]
+}

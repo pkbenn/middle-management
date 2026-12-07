@@ -1,0 +1,189 @@
+{
+  "tasks": [
+    {
+      "type": "supply",
+      "min_level": 7,
+      "deliver": "minecraft:hopper",
+      "deliver_count": 4,
+      "title": "middlemanagement.title.task.quota",
+      "max_level": 9
+    },
+    {
+      "type": "supply",
+      "min_level": 7,
+      "deliver": "minecraft:lightning_rod",
+      "deliver_count": 8,
+      "title": "middlemanagement.title.task.quota",
+      "max_level": 8
+    },
+    {
+      "type": "supply",
+      "min_level": 7,
+      "deliver": "minecraft:gold_ingot",
+      "deliver_count": 16,
+      "title": "middlemanagement.title.task.quota",
+      "max_level": 9
+    },
+    {
+      "type": "supply",
+      "min_level": 7,
+      "deliver": "#c:ingots/osmium",
+      "deliver_count": 16,
+      "title": "middlemanagement.title.task.quota",
+      "max_level": 9
+    },
+    {
+      "type": "specimen",
+      "min_level": 6,
+      "target": "minecraft:blaze",
+      "count": 6,
+      "deliver": "minecraft:blaze_rod",
+      "deliver_count": 1,
+      "max_level": 8
+    },
+    {
+      "type": "specimen",
+      "min_level": 5,
+      "target": "minecraft:iron_golem",
+      "count": 2,
+      "deliver": "minecraft:iron_ingot",
+      "deliver_count": 2,
+      "title": "middlemanagement.title.task.defense_assessment",
+      "max_level": 7
+    },
+    {
+      "type": "specimen",
+      "min_level": 8,
+      "target": "minecraft:wither_skeleton",
+      "count": 6,
+      "deliver": "minecraft:coal",
+      "deliver_count": 1,
+      "max_level": 10
+    },
+    {
+      "type": "specimen",
+      "min_level": 7,
+      "target": "minecraft:ghast",
+      "count": 3,
+      "deliver": "minecraft:ghast_tear",
+      "deliver_count": 1,
+      "max_level": 9
+    },
+    {
+      "type": "survey",
+      "min_level": 8,
+      "target": "minecraft:end_stone",
+      "location": "dim:minecraft:the_end",
+      "location_name": "middlemanagement.place.end",
+      "count": 16,
+      "deliver": "minecraft:end_stone",
+      "deliver_count": 16,
+      "max_level": 10
+    },
+    {
+      "type": "survey",
+      "min_level": 4,
+      "target": "#minecraft:base_stone_overworld",
+      "location": "#minecraft:is_mountain",
+      "location_name": "middlemanagement.place.mountain",
+      "count": 64,
+      "deliver": "minecraft:cobblestone",
+      "deliver_count": 64,
+      "max_level": 6
+    },
+    {
+      "type": "production",
+      "min_level": 7,
+      "target": "minecraft:observer",
+      "count": 8,
+      "deliver": "minecraft:observer",
+      "deliver_count": 8,
+      "max_level": 9
+    },
+    {
+      "type": "production",
+      "min_level": 8,
+      "target": "minecraft:respawn_anchor",
+      "count": 1,
+      "deliver": "minecraft:respawn_anchor",
+      "deliver_count": 1,
+      "weight": 5,
+      "max_level": 10
+    },
+    {
+      "type": "supply",
+      "min_level": 8,
+      "deliver": "minecraft:ender_eye",
+      "deliver_count": 6,
+      "title": "middlemanagement.title.task.branch_development",
+      "max_level": 10
+    },
+    {
+      "type": "supply",
+      "min_level": 8,
+      "deliver": "minecraft:cake",
+      "deliver_count": 4,
+      "title": "middlemanagement.title.task.branch_development",
+      "max_level": 10
+    },
+    {
+      "type": "specimen",
+      "min_level": 7,
+      "target": "minecraft:pillager",
+      "count": 10,
+      "deliver": "minecraft:crossbow",
+      "deliver_count": 1,
+      "title": "middlemanagement.title.task.local_resistance",
+      "max_level": 9
+    },
+    {
+      "type": "survey",
+      "min_level": 8,
+      "target": "minecraft:sculk",
+      "location": "minecraft:deep_dark",
+      "location_name": "middlemanagement.place.deep_dark",
+      "count": 16,
+      "deliver": "minecraft:sculk",
+      "deliver_count": 16,
+      "max_level": 10
+    },
+    {
+      "type": "survey",
+      "target": "minecraft:blackstone",
+      "location": "structure:minecraft:bastion_remnant",
+      "location_name": "middlemanagement.place.bastion",
+      "count": 24,
+      "deliver": "minecraft:blackstone",
+      "deliver_count": 24,
+      "min_level": 7,
+      "max_level": 9
+    },
+    {
+      "type": "specimen",
+      "target": "minecraft:piglin_brute",
+      "count": 2,
+      "weight": 6,
+      "min_level": 8,
+      "max_level": 10
+    },
+    {
+      "type": "specimen",
+      "target": "minecraft:magma_cube",
+      "count": 8,
+      "deliver": "minecraft:magma_cream",
+      "deliver_count": 1,
+      "min_level": 6,
+      "max_level": 8
+    },
+    {
+      "type": "production",
+      "target": "minecraft:golden_apple",
+      "count": 2,
+      "deliver": "minecraft:golden_apple",
+      "deliver_count": 2,
+      "weight": 6,
+      "min_level": 7,
+      "max_level": 9
+    }
+  ]
+}

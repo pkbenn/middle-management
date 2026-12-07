@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "middlemanagement:block/uplink" },
+    "facing=east": { "model": "middlemanagement:block/uplink", "y": 90 },
+    "facing=south": { "model": "middlemanagement:block/uplink", "y": 180 },
+    "facing=west": { "model": "middlemanagement:block/uplink", "y": 270 }
+  }
+}

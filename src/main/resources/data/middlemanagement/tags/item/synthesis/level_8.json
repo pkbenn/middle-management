@@ -1,0 +1,32 @@
+{
+  "values": [
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:glowstone_dust",
+    {
+      "id": "#c:ingots/osmium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/nickel",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/silver",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/uranium",
+      "required": false
+    },
+    {
+      "id": "#c:gems/certus_quartz",
+      "required": false
+    },
+    {
+      "id": "#c:gems/fluorite",
+      "required": false
+    }
+  ]
+}

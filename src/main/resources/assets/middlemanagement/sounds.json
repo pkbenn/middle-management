@@ -1,0 +1,74 @@
+{
+  "terminal_click": {
+    "sounds": [
+      "middlemanagement:terminal_click"
+    ],
+    "subtitle": "middlemanagement.subtitle.terminal_click"
+  },
+  "terminal_boot": {
+    "sounds": [
+      "middlemanagement:terminal_boot"
+    ],
+    "subtitle": "middlemanagement.subtitle.terminal_boot"
+  },
+  "elevator_ding": {
+    "sounds": [
+      "middlemanagement:elevator_ding"
+    ],
+    "subtitle": "middlemanagement.subtitle.elevator_ding"
+  },
+  "keycard_accept": {
+    "sounds": [
+      "middlemanagement:keycard_accept"
+    ],
+    "subtitle": "middlemanagement.subtitle.keycard_accept"
+  },
+  "keycard_deny": {
+    "sounds": [
+      "middlemanagement:keycard_deny"
+    ],
+    "subtitle": "middlemanagement.subtitle.keycard_deny"
+  },
+  "transit_whoosh": {
+    "sounds": [
+      "middlemanagement:transit_whoosh"
+    ],
+    "subtitle": "middlemanagement.subtitle.transit_whoosh"
+  },
+  "task_filed": {
+    "sounds": [
+      "middlemanagement:task_filed"
+    ],
+    "subtitle": "middlemanagement.subtitle.task_filed"
+  },
+  "promotion_chime": {
+    "sounds": [
+      "middlemanagement:promotion_chime"
+    ],
+    "subtitle": "middlemanagement.subtitle.promotion_chime"
+  },
+  "vending_dispense": {
+    "sounds": [
+      "middlemanagement:vending_dispense"
+    ],
+    "subtitle": "middlemanagement.subtitle.vending_dispense"
+  },
+  "synthesizer_run": {
+    "sounds": [
+      "middlemanagement:synthesizer_run"
+    ],
+    "subtitle": "middlemanagement.subtitle.synthesizer_run"
+  },
+  "office_hum": {
+    "sounds": [
+      "middlemanagement:office_hum"
+    ],
+    "subtitle": "middlemanagement.subtitle.office_hum"
+  },
+  "laser_shot": {
+    "sounds": [
+      "middlemanagement:laser_shot"
+    ],
+    "subtitle": "middlemanagement.subtitle.laser_shot"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "options": [
+    {
+      "credits": 1500000
+    },
+    {
+      "item": "minecraft:nether_star",
+      "count": 2
+    },
+    {
+      "item": "minecraft:beacon",
+      "count": 1
+    },
+    {
+      "item": "minecraft:heavy_core",
+      "count": 1
+    }
+  ]
+}

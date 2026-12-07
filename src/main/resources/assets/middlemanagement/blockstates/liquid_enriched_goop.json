@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "middlemanagement:block/liquid_enriched_goop"
+    }
+  }
+}

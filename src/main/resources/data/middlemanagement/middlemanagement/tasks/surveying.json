@@ -1,0 +1,266 @@
+{
+  "tasks": [
+    {
+      "type": "survey",
+      "min_level": 2,
+      "target": "minecraft:sand",
+      "location": "#minecraft:is_badlands",
+      "location_name": "middlemanagement.place.badlands",
+      "count": 16,
+      "deliver": "minecraft:red_sand",
+      "deliver_count": 16,
+      "weight": 3,
+      "max_level": 5
+    },
+    {
+      "type": "survey",
+      "min_level": 2,
+      "target": "minecraft:sand",
+      "location": "minecraft:desert",
+      "location_name": "middlemanagement.place.desert",
+      "count": 16,
+      "deliver": "minecraft:sand",
+      "deliver_count": 16,
+      "max_level": 4
+    },
+    {
+      "type": "survey",
+      "min_level": 2,
+      "target": "minecraft:mud",
+      "location": "#c:is_swamp",
+      "location_name": "middlemanagement.place.swamp",
+      "count": 16,
+      "deliver": "minecraft:mud",
+      "deliver_count": 16,
+      "max_level": 4
+    },
+    {
+      "type": "survey",
+      "min_level": 2,
+      "target": "minecraft:jungle_log",
+      "location": "#minecraft:is_jungle",
+      "location_name": "middlemanagement.place.jungle",
+      "count": 16,
+      "deliver": "minecraft:jungle_log",
+      "deliver_count": 16,
+      "max_level": 5
+    },
+    {
+      "type": "survey",
+      "min_level": 3,
+      "target": "#minecraft:logs",
+      "location": "#minecraft:is_taiga",
+      "location_name": "middlemanagement.place.taiga",
+      "count": 16,
+      "deliver": "minecraft:spruce_log",
+      "deliver_count": 16,
+      "max_level": 5
+    },
+    {
+      "type": "survey",
+      "min_level": 3,
+      "target": "minecraft:deepslate",
+      "location": "below:0",
+      "location_name": "middlemanagement.place.deep",
+      "count": 16,
+      "deliver": "minecraft:cobbled_deepslate",
+      "deliver_count": 16,
+      "max_level": 6
+    },
+    {
+      "type": "survey",
+      "min_level": 5,
+      "target": "minecraft:netherrack",
+      "location": "dim:minecraft:the_nether",
+      "location_name": "middlemanagement.place.nether",
+      "count": 16,
+      "deliver": "minecraft:netherrack",
+      "deliver_count": 16,
+      "max_level": 7
+    },
+    {
+      "type": "survey",
+      "min_level": 4,
+      "target": "#minecraft:stone_bricks",
+      "location": "structure:#minecraft:village",
+      "location_name": "middlemanagement.place.village",
+      "count": 8,
+      "deliver": "#minecraft:stone_bricks",
+      "deliver_count": 8,
+      "weight": 4,
+      "max_level": 6
+    },
+    {
+      "type": "survey",
+      "min_level": 6,
+      "target": "minecraft:prismarine",
+      "location": "structure:minecraft:monument",
+      "location_name": "middlemanagement.place.monument",
+      "count": 16,
+      "deliver": "minecraft:prismarine",
+      "deliver_count": 16,
+      "weight": 4,
+      "max_level": 8
+    },
+    {
+      "type": "survey",
+      "min_level": 3,
+      "target": "minecraft:snow_block",
+      "location": "#c:is_snowy",
+      "location_name": "middlemanagement.place.snowy",
+      "count": 16,
+      "deliver": "minecraft:snowball",
+      "deliver_count": 16,
+      "weight": 6,
+      "max_level": 5
+    },
+    {
+      "type": "specimen",
+      "min_level": 3,
+      "target": "minecraft:creeper",
+      "count": 4,
+      "deliver": "minecraft:gunpowder",
+      "deliver_count": 1,
+      "max_level": 5
+    },
+    {
+      "type": "specimen",
+      "min_level": 4,
+      "target": "minecraft:enderman",
+      "count": 4,
+      "deliver": "minecraft:ender_pearl",
+      "deliver_count": 1,
+      "max_level": 6
+    },
+    {
+      "type": "specimen",
+      "min_level": 4,
+      "target": "minecraft:witch",
+      "count": 2,
+      "deliver": "minecraft:glass_bottle",
+      "deliver_count": 1,
+      "weight": 4,
+      "max_level": 6
+    },
+    {
+      "type": "production",
+      "min_level": 3,
+      "target": "minecraft:bookshelf",
+      "count": 4,
+      "deliver": "minecraft:bookshelf",
+      "deliver_count": 4,
+      "max_level": 5
+    },
+    {
+      "type": "production",
+      "min_level": 3,
+      "target": "minecraft:lantern",
+      "count": 8,
+      "deliver": "minecraft:lantern",
+      "deliver_count": 8,
+      "max_level": 5
+    },
+    {
+      "type": "production",
+      "min_level": 4,
+      "target": "minecraft:compass",
+      "count": 2,
+      "deliver": "minecraft:compass",
+      "deliver_count": 2,
+      "max_level": 6
+    },
+    {
+      "type": "production",
+      "min_level": 5,
+      "target": "minecraft:map",
+      "count": 4,
+      "deliver": "minecraft:map",
+      "deliver_count": 4,
+      "weight": 6,
+      "max_level": 7
+    },
+    {
+      "type": "renovation",
+      "min_level": 5,
+      "target": "minecraft:glowstone",
+      "count": 12,
+      "title": "middlemanagement.title.task.new_lighting",
+      "max_level": 7
+    },
+    {
+      "type": "supply",
+      "min_level": 4,
+      "deliver": "#c:ingots/steel",
+      "deliver_count": 8,
+      "title": "middlemanagement.title.task.vendor",
+      "max_level": 7
+    },
+    {
+      "type": "supply",
+      "min_level": 4,
+      "deliver": "#c:ingots/tin",
+      "deliver_count": 16,
+      "title": "middlemanagement.title.task.vendor",
+      "max_level": 6
+    },
+    {
+      "type": "supply",
+      "min_level": 4,
+      "deliver": "#c:ingots/lead",
+      "deliver_count": 16,
+      "title": "middlemanagement.title.task.vendor",
+      "max_level": 6
+    },
+    {
+      "type": "supply",
+      "min_level": 5,
+      "deliver": "#c:gems/certus_quartz",
+      "deliver_count": 16,
+      "title": "middlemanagement.title.task.vendor",
+      "max_level": 7
+    },
+    {
+      "type": "supply",
+      "min_level": 5,
+      "deliver": "#c:silicon",
+      "deliver_count": 8,
+      "title": "middlemanagement.title.task.vendor",
+      "max_level": 7
+    },
+    {
+      "type": "supply",
+      "min_level": 5,
+      "deliver": "minecraft:redstone",
+      "deliver_count": 32,
+      "max_level": 7
+    },
+    {
+      "type": "scan",
+      "min_level": 5,
+      "target": "minecraft:breeze",
+      "count": 1,
+      "max_level": 7
+    },
+    {
+      "type": "scan",
+      "min_level": 5,
+      "target": "minecraft:sniffer",
+      "count": 1,
+      "max_level": 7
+    },
+    {
+      "type": "scan",
+      "min_level": 5,
+      "target": "minecraft:allay",
+      "count": 1,
+      "max_level": 7
+    },
+    {
+      "type": "scan",
+      "min_level": 4,
+      "target": "minecraft:axolotl",
+      "count": 1,
+      "max_level": 6
+    }
+  ]
+}

@@ -1,0 +1,427 @@
+package com.middlemanagement.ending;
+
+import com.middlemanagement.MiddleManagement;
+import com.middlemanagement.OfficeConfig;
+import com.middlemanagement.registry.ModBlocks;
+import com.middlemanagement.registry.ModTags;
+import com.middlemanagement.worldgen.TowerData;
+import com.middlemanagement.worldgen.TowerService;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * The Level 12 ending. Once the first employee reads the last memo, Goop Grass starts creeping out from every office
+ * tower, and tower guards start clearing animals off company turf.
+ *
+ * <p>Two ways the grass grows:
+ * <ul>
+ *   <li><b>The creep.</b> Each tower has a front that moves outward ({@code takeover.blocksPerMinute}, up to
+ *   {@code takeover.maxRadius}). The edge is ragged on purpose, so it reaches out in fingers. Ground only turns where a
+ *   player can see it happen: around each online player, a few random surface blocks inside the front turn every
+ *   half second. Walk into the front and the grass goes white under you.</li>
+ *   <li><b>Deaths.</b> Like sculk: when anything dies within a few blocks of Goop Grass, the grass grows outward from
+ *   there, more for bigger things. This works anywhere, takeover or not, so grass a player carries off with Silk Touch
+ *   keeps the habit.</li>
+ * </ul>
+ * Only bare dirt, grass, podzol, mud, moss and sand turn (block tag {@code middlemanagement:goop_replaceable}); crops on
+ * farmland, paths, stone and anything built are left alone. Plants on top die.
+ */
+@EventBusSubscriber(modid = MiddleManagement.MODID)
+public final class TakeoverService {
+    private TakeoverService() {}
+
+    /** Where the front starts, from a tower's middle: the tower grounds and a bit of lawn turn first. */
+    public static final int START_RADIUS = 44;
+    /** How far around each player the creep looks for ground to turn. */
+    static final int SAMPLE_RADIUS = 40;
+    static final int SAMPLES = 24;
+    static final int CYCLE = 10;
+    /** How far a vein of grass can reach ahead of the front, and how far a stubborn patch can hold out behind it. */
+    public static final int LEAD = 32;
+    public static final int LAG = 18;
+    /** Death spread: how far from the body the grass can be, and the most blocks one death can turn. */
+    static final int DEATH_REACH = 5;
+    static final int MAX_CHARGE = 48;
+
+    // ---------------------------------------------------------------- state
+
+    public static boolean active(MinecraftServer server) {
+        return OfficeConfig.takeoverEnabled() && TakeoverData.get(server).active;
+    }
+
+    public static boolean active(Level level) {
+        return level instanceof ServerLevel server && active(server.getServer());
+    }
+
+    /** Starts the ending the first time anyone reaches Level 12. Later Level 12s change nothing. */
+    public static void begin(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        if (server == null || !OfficeConfig.takeoverEnabled()) return;
+        TakeoverData data = TakeoverData.get(server);
+        if (data.begun) return;
+        start(server, player);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            p.sendSystemMessage(Component.translatable("middlemanagement.takeover.begun").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        }
+    }
+
+    public static void start(MinecraftServer server, @Nullable ServerPlayer by) {
+        TakeoverData data = TakeoverData.get(server);
+        data.active = true;
+        data.begun = true;
+        data.reverting = false;
+        data.stalemate = false;   // an admin restarting it overrides Brian's defeat
+        if (by != null && data.by == null) {
+            data.by = by.getUUID();
+            data.byName = by.getGameProfile().getName();
+        }
+        data.setDirty();
+        com.middlemanagement.union.UnionService.inviteAll(server);
+    }
+
+    public static void stop(MinecraftServer server) {
+        TakeoverData data = TakeoverData.get(server);
+        data.active = false;
+        data.setDirty();
+    }
+
+    /**
+     * For servers that want to keep playing after the ending: stops the takeover, puts its front back at the towers and
+     * turns Goop Grass back into grass wherever players go (the same way it spread: only near players, so it's cheap).
+     * It won't start again by itself; {@code takeover start} begins it again.
+     */
+    public static void undo(MinecraftServer server) {
+        TakeoverData data = TakeoverData.get(server);
+        data.active = false;
+        data.ticks = 0;
+        data.reverting = true;
+        data.setDirty();
+        REVERT_CURSOR.clear();
+    }
+
+    /** Chunks each player's revert sweep has reached, so each tick does a few more. */
+    private static final java.util.Map<java.util.UUID, Integer> REVERT_CURSOR = new java.util.HashMap<>();
+    /** Chunks around a player the sweep covers (a 13x13 square) and how many it does a tick. */
+    public static final int REVERT_RADIUS_CHUNKS = 6, REVERT_CHUNKS_PER_TICK = 4;
+
+    /** Turns Goop Grass back into grass in a few more loaded chunks around each player. Returns blocks changed. */
+    public static int revertTick(MinecraftServer server) {
+        int changed = 0;
+        int side = REVERT_RADIUS_CHUNKS * 2 + 1;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ServerLevel level = player.serverLevel();
+            int cursor = REVERT_CURSOR.getOrDefault(player.getUUID(), 0);
+            for (int i = 0; i < REVERT_CHUNKS_PER_TICK; i++, cursor = (cursor + 1) % (side * side)) {
+                int cx = player.chunkPosition().x - REVERT_RADIUS_CHUNKS + cursor % side;
+                int cz = player.chunkPosition().z - REVERT_RADIUS_CHUNKS + cursor / side;
+                var chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk != null) changed += revertChunk(level, chunk);
+            }
+            REVERT_CURSOR.put(player.getUUID(), cursor);
+        }
+        return changed;
+    }
+
+    /** Every Goop Grass block at or just under the surface of one loaded chunk goes back to grass. */
+    public static int revertChunk(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk) {
+        int changed = 0;
+        Block goop = ModBlocks.GOOP_GRASS.get();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+        for (int dx = 0; dx < 16; dx++) {
+            for (int dz = 0; dz < 16; dz++) {
+                int top = chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, dx, dz);
+                for (int y = top; y >= top - 3; y--) {
+                    pos.set(x0 + dx, y, z0 + dz);
+                    if (chunk.getBlockState(pos).is(goop)) {
+                        level.setBlock(pos, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+                        changed++;
+                    }
+                }
+            }
+        }
+        return changed;
+    }
+
+    /** How far the front has moved from each tower's middle. */
+    public static double frontRadius(TakeoverData data) {
+        double moved = data.ticks / 1200.0 * OfficeConfig.takeoverRate();
+        return Math.min(OfficeConfig.takeoverMaxRadius(), START_RADIUS + moved);
+    }
+
+    // ---------------------------------------------------------------- the creep
+
+    @SubscribeEvent
+    static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        TakeoverData data = TakeoverData.get(server);
+        if (data.reverting) {
+            if (server.getTickCount() % 5 == 0) revertTick(server);
+            return;
+        }
+        if (server.getTickCount() % CYCLE != 0 || !OfficeConfig.takeoverEnabled()) return;
+        if (!data.active) return;
+        data.ticks += CYCLE;
+        data.setDirty();
+        double front = frontRadius(data);
+        holdBrokenFronts(server);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ServerLevel level = player.serverLevel();
+            List<BlockPos> centers = new ArrayList<>();
+            // Towers whose Uplink a Union member broke have their own (held back) front: group centers by front.
+            java.util.Map<Double, List<BlockPos>> byFront = new java.util.HashMap<>();
+            double reach = front + LEAD + SAMPLE_RADIUS;
+            for (TowerData.Tower t : TowerService.towers(level)) {
+                BlockPos c = t.center();
+                double dx = c.getX() - player.getX();
+                double dz = c.getZ() - player.getZ();
+                if (dx * dx + dz * dz <= reach * reach) {
+                    centers.add(c);
+                    byFront.computeIfAbsent(towerFront(data, t), k -> new ArrayList<>()).add(c);
+                }
+            }
+            if (centers.isEmpty()) continue;
+            int samples = Math.max(1, SAMPLES / byFront.size());
+            for (var e : byFront.entrySet()) creepAround(level, player.blockPosition(), e.getKey(), e.getValue(), player.getRandom(), samples);
+            FounderSighting.maybeAppear(player, centers, front);
+        }
+    }
+
+    /** How far the front has moved from this tower: the server's front, less the time this tower's Uplink was down. */
+    public static double towerFront(TakeoverData data, TowerData.Tower tower) {
+        if (tower.frontLag <= 0) return frontRadius(data);
+        double moved = Math.max(0, data.ticks - tower.frontLag) / 1200.0 * OfficeConfig.takeoverRate();
+        return Math.min(OfficeConfig.takeoverMaxRadius(), START_RADIUS + moved);
+    }
+
+    /** While a tower's Uplink is broken its front stands still: it builds up lag at the rate the clock runs. */
+    private static void holdBrokenFronts(MinecraftServer server) {
+        long now = server.overworld().getGameTime();
+        for (ServerLevel level : server.getAllLevels()) {
+            boolean changed = false;
+            for (TowerData.Tower t : TowerService.towers(level)) {
+                if (t.uplinkDownUntil > now) {
+                    t.frontLag += CYCLE;
+                    changed = true;
+                }
+            }
+            if (changed) TowerData.get(level).setDirty();
+        }
+    }
+
+    /** Turns some random surface blocks near {@code around} that are inside the front of any of {@code centers}. */
+    public static int creepAround(ServerLevel level, BlockPos around, double front, List<BlockPos> centers,
+                                  RandomSource random, int samples) {
+        int turned = 0;
+        for (int i = 0; i < samples; i++) {
+            int x = around.getX() + random.nextInt(SAMPLE_RADIUS * 2 + 1) - SAMPLE_RADIUS;
+            int z = around.getZ() + random.nextInt(SAMPLE_RADIUS * 2 + 1) - SAMPLE_RADIUS;
+            if (creepColumn(level, x, z, front, centers, random, turned < 2)) turned++;
+        }
+        return turned;
+    }
+
+    /** Turns the top of one column if it's inside the front and bare ground. */
+    public static boolean creepColumn(ServerLevel level, int x, int z, double front, List<BlockPos> centers,
+                                      RandomSource random, boolean sound) {
+        if (!level.hasChunk(x >> 4, z >> 4) || !insideFront(x, z, front, centers)) return false;
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+        return take(level, new BlockPos(x, y, z), random, sound);
+    }
+
+    public static boolean insideFront(int x, int z, double front, List<BlockPos> centers) {
+        double edge = front - jag(x, z);
+        if (edge <= 0) return false;
+        for (BlockPos c : centers) {
+            double dx = x - c.getX();
+            double dz = z - c.getZ();
+            if (dx * dx + dz * dz <= edge * edge) return true;
+        }
+        return false;
+    }
+
+    /**
+     * How far behind (positive) or ahead (negative) of the front this column turns. A slow wobble, small teeth, and
+     * thin veins (ridges in the noise) that run out ahead of the rest like roots. Always between -LEAD and +LAG.
+     */
+    static double jag(int x, int z) {
+        double ridge = 1.0 - Math.abs(2.0 * valueNoise(x, z, 7) - 1.0);
+        ridge = ridge * ridge * ridge * ridge;
+        return valueNoise(x, z, 24) * 20.0 + valueNoise(x, z, 3) * 4.0 - ridge * 26.0 - 6.0;
+    }
+
+    private static double valueNoise(int x, int z, int cell) {
+        int cx = Math.floorDiv(x, cell);
+        int cz = Math.floorDiv(z, cell);
+        double fx = (x - cx * cell) / (double) cell;
+        double fz = (z - cz * cell) / (double) cell;
+        double sx = fx * fx * (3 - 2 * fx);
+        double sz = fz * fz * (3 - 2 * fz);
+        double top = Mth.lerp(sx, hash(cx, cz), hash(cx + 1, cz));
+        double bottom = Mth.lerp(sx, hash(cx, cz + 1), hash(cx + 1, cz + 1));
+        return Mth.lerp(sz, top, bottom);
+    }
+
+    private static double hash(int x, int z) {
+        long h = x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL;
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    // ---------------------------------------------------------------- turning one block
+
+    /** Whether {@code pos} is ground the grass can take: bare soil (or soil under a plant), open to the sky above it. */
+    public static boolean canTake(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(ModTags.GOOP_REPLACEABLE) || state.is(ModBlocks.GOOP_GRASS.get())) return false;
+        BlockState above = level.getBlockState(pos.above());
+        if (above.isAir()) return true;
+        if (!above.getFluidState().isEmpty()) return false;
+        return above.canBeReplaced() || above.getBlock() instanceof BushBlock;
+    }
+
+    /** Turns {@code pos} into Goop Grass, killing any plant on it. Returns false if the ground can't be taken. */
+    public static boolean take(ServerLevel level, BlockPos pos, RandomSource random, boolean sound) {
+        if (!canTake(level, pos) || com.middlemanagement.union.UnionService.shielded(level, pos)) return false;
+        BlockPos up = pos.above();
+        if (!level.getBlockState(up).isAir()) level.destroyBlock(up, false);
+        level.setBlock(pos, ModBlocks.GOOP_GRASS.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.sendParticles(ParticleTypes.WHITE_ASH, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5,
+                8, 0.4, 0.05, 0.4, 0.0);
+        if (sound) {
+            level.playSound(null, pos, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 0.6F, 0.7F + random.nextFloat() * 0.3F);
+        }
+        return true;
+    }
+
+    /**
+     * {@link #take} without the particles, sound or block-breaking effects, for turning a lot of ground at once (Brian's
+     * arrival). Still refuses ground that can't be taken or that a liberated village shields.
+     */
+    public static boolean takeQuietly(ServerLevel level, BlockPos pos) {
+        if (!canTake(level, pos) || com.middlemanagement.union.UnionService.shielded(level, pos)) return false;
+        BlockPos up = pos.above();
+        if (!level.getBlockState(up).isAir()) level.setBlock(up, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(pos, ModBlocks.GOOP_GRASS.get().defaultBlockState(), Block.UPDATE_ALL);
+        return true;
+    }
+
+    // ---------------------------------------------------------------- deaths feed it
+
+    /** Lowest priority, so a death that insurance or a perk cancels never feeds the grass. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onDeath(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        // Living goop going back into the grass is no growth: otherwise every one killed (and its splits) spreads it.
+        if (dead instanceof ArmorStand || dead instanceof LivingGoopEntity || !(dead.level() instanceof ServerLevel level)) return;
+        TakeoverData data = TakeoverData.get(level.getServer());
+        if (data.reverting || data.stalemate) return;
+        grow(level, dead.blockPosition(), charge(dead), dead.getRandom());
+    }
+
+    /** How many blocks a death turns: half its health, so a chicken barely registers and a golem feeds a lawn. */
+    public static int charge(LivingEntity dead) {
+        return Mth.clamp(Math.round(dead.getMaxHealth() / 2.0F), 1, MAX_CHARGE);
+    }
+
+    /**
+     * Sculk-style growth: find Goop Grass near {@code at}, then spend {@code charge} turning ground at the edge of that
+     * patch, travelling through grass that's already there. Returns how many blocks turned.
+     */
+    public static int grow(ServerLevel level, BlockPos at, int charge, RandomSource random) {
+        BlockPos seed = nearestGrass(level, at);
+        if (seed == null) return 0;
+        List<BlockPos> frontier = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        frontier.add(seed);
+        seen.add(seed);
+        int turned = 0;
+        int steps = 0;
+        Block grass = ModBlocks.GOOP_GRASS.get();
+        List<Direction> dirs = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+        while (charge > 0 && !frontier.isEmpty() && steps++ < 512) {
+            BlockPos p = frontier.remove(random.nextInt(frontier.size()));
+            java.util.Collections.shuffle(dirs, new java.util.Random(random.nextLong()));
+            for (Direction dir : dirs) {
+                for (int dy : new int[] {0, 1, -1}) {
+                    BlockPos next = p.relative(dir).above(dy);
+                    if (!seen.add(next)) continue;
+                    if (level.getBlockState(next).is(grass)) {
+                        frontier.add(next);
+                        break;
+                    }
+                    if (charge > 0 && take(level, next, random, turned % 4 == 0)) {
+                        charge--;
+                        turned++;
+                        frontier.add(next);
+                        break;
+                    }
+                }
+            }
+        }
+        return turned;
+    }
+
+    @Nullable
+    static BlockPos nearestGrass(ServerLevel level, BlockPos at) {
+        Block grass = ModBlocks.GOOP_GRASS.get();
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-DEATH_REACH, -3, -DEATH_REACH), at.offset(DEATH_REACH, 1, DEATH_REACH))) {
+            if (!level.getBlockState(p).is(grass)) continue;
+            double d = p.distSqr(at);
+            if (d < bestDist) {
+                bestDist = d;
+                best = p.immutable();
+            }
+        }
+        return best;
+    }
+
+    // ---------------------------------------------------------------- guards
+
+    /**
+     * Animals the tower guards clear off company turf during the takeover. Pets are spared (tamed or wearing a name
+     * tag), so nobody's dog gets shot on the way to work.
+     */
+    public static boolean isQuarry(LivingEntity target) {
+        if (!(target instanceof Animal animal) || !OfficeConfig.guardsHuntAnimals()) return false;
+        if (animal.hasCustomName() || animal.isLeashed()) return false;
+        if (animal instanceof TamableAnimal tame && tame.isTame()) return false;
+        return !(animal instanceof AbstractHorse horse && horse.isTamed());
+    }
+}

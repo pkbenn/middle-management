@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "middlemanagement:block/company_bookshelf_top",
+    "side": "middlemanagement:block/company_bookshelf"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "middlemanagement:block/maintenance_desk_front",
+    "side": "middlemanagement:block/maintenance_desk_side",
+    "top": "middlemanagement:block/maintenance_desk_top"
+  }
+}

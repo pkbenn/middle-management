@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    }
+  ],
+  "result": {
+    "id": "middlemanagement:employee_handbook",
+    "count": 1
+  }
+}

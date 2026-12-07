@@ -1,0 +1,186 @@
+package com.middlemanagement.gametest;
+
+import com.middlemanagement.MiddleManagement;
+import com.middlemanagement.career.CareerData;
+import com.middlemanagement.career.CareerLevels;
+import com.middlemanagement.career.CareerService;
+import com.middlemanagement.economy.ShopRules;
+import com.middlemanagement.gear.Badge;
+import com.middlemanagement.gear.CompanyArmor;
+import com.middlemanagement.gear.GearItems;
+import com.middlemanagement.gear.GearService;
+import com.middlemanagement.gear.Module;
+import com.middlemanagement.gear.ModuleItem;
+import com.middlemanagement.gear.SuitPower;
+import com.middlemanagement.gear.SynergyArmorItem;
+import com.middlemanagement.npc.GuardEntity;
+import com.middlemanagement.registry.ModEntities;
+import com.middlemanagement.registry.ModItems;
+import com.middlemanagement.research.ResearchService;
+import com.middlemanagement.research.SpecialProjects;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Round 10: badges, company armor and guard tiers, Synergy modules, the R&amp;D program, Special Projects, handbook. */
+@GameTestHolder(MiddleManagement.MODID)
+@PrefixGameTestTemplate(false)
+public final class GearGameTests {
+    private GearGameTests() {}
+
+    private static int count(ServerPlayer player, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (ItemStack s : player.getInventory().items) if (s.is(item)) n += s.getCount();
+        for (EquipmentSlot slot : CompanyArmor.ARMOR_SLOTS) if (player.getItemBySlot(slot).is(item)) n++;
+        return n;
+    }
+
+    @GameTest(template = "test_pad")
+    public static void badgesGrowWithLevel(GameTestHelper helper) {
+        helper.assertValueEqual(Badge.ID_BADGE.tier(1), 1, "ID badge at hire");
+        helper.assertValueEqual(Badge.ID_BADGE.tier(4), 2, "improves at 4");
+        helper.assertValueEqual(Badge.ID_BADGE.tier(12), 4, "caps at 4");
+        helper.assertValueEqual(Badge.PEDOMETER.tier(2), 0, "pedometer inactive below 3");
+        helper.assertValueEqual(Badge.EXECUTIVE_CUFFLINKS.tier(12), 2, "cufflinks tier 2 at 12");
+        helper.assertValueEqual(Badge.WRISTWATCH.nextTierLevel(5), 8, "wristwatch next at 8");
+
+        ServerPlayer player = TestPlayers.mock(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        CareerService.setLevel(player, 7);
+        helper.assertValueEqual(count(player, GearItems.badge(Badge.PEDOMETER)), 1, "pedometer issued at 3");
+        helper.assertValueEqual(count(player, GearItems.badge(Badge.WRISTWATCH)), 1, "wristwatch issued at 5");
+        helper.assertValueEqual(count(player, GearItems.badge(Badge.POCKET_PROTECTOR)), 1, "pocket protector issued at 7");
+        helper.assertValueEqual(count(player, GearItems.SECURITY_CHESTPLATE.get()), 1, "uniform issued at 3");
+        player.getInventory().add(new ItemStack(GearItems.badge(Badge.ID_BADGE)));
+        GearService.refresh(player);   // no Curios on the test server: badges count from the inventory
+        helper.assertTrue(GearService.badges(player).contains(Badge.ID_BADGE), "ID badge worn");
+        helper.assertValueEqual(player.getAttributeValue(Attributes.MAX_HEALTH), 20.0 + 3 * Badge.HEALTH_PER_TIER, "tier 3 ID badge at Level 7");
+        helper.assertTrue(player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(
+                ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "badge.pedometer")) != null, "pedometer speeds you up");
+
+        // Company gear in the shop unlocks with level.
+        var riot = GearItems.RIOT_CHESTPLATE.get();
+        var asset = GearItems.ASSET_CHESTPLATE.get();
+        helper.assertValueEqual(ShopRules.check(riot, 4, 65536, java.util.Map.of(), java.util.Set.of()), ShopRules.Verdict.GATED, "riot gear gated at 4");
+        helper.assertValueEqual(ShopRules.check(riot, 5, 65536, java.util.Map.of(), java.util.Set.of()), ShopRules.Verdict.OK, "riot gear at 5");
+        helper.assertValueEqual(ShopRules.check(asset, 7, 122880, java.util.Map.of(), java.util.Set.of()), ShopRules.Verdict.GATED, "asset protection gated at 7");
+        helper.assertValueEqual(ShopRules.check(GearItems.SYNERGY_CHESTPLATE.get(), 12, 1, java.util.Map.of(), java.util.Set.of()),
+                ShopRules.Verdict.EXCLUDED, "the Synergy Suit is never for sale");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void armorLinesAndGuardTiers(GameTestHelper helper) {
+        ArmorItem netherite = (ArmorItem) Items.NETHERITE_CHESTPLATE;
+        ArmorItem synergy = GearItems.SYNERGY_CHESTPLATE.get();
+        helper.assertTrue(synergy.getDefense() < netherite.getDefense(), "an uninfused Synergy frame is light on its own");
+        helper.assertTrue(new ItemStack(synergy).has(net.minecraft.core.component.DataComponents.UNBREAKABLE), "and never breaks");
+        helper.assertValueEqual(GearItems.ASSET_CHESTPLATE.get().getDefense(), netherite.getDefense(), "Asset Protection matches netherite");
+
+        helper.assertValueEqual(GuardEntity.tierFor(2), 0, "rookie guards at Level 2");
+        helper.assertValueEqual(GuardEntity.tierFor(5), 2, "riot gear at 5");
+        GuardEntity guard = ModEntities.GUARD.get().create(helper.getLevel());
+        guard.moveTo(helper.absolutePos(new BlockPos(1, 2, 1)).getCenter());
+        helper.getLevel().addFreshEntity(guard);
+        guard.setTier(0);
+        helper.assertTrue(guard.getItemBySlot(EquipmentSlot.CHEST).isEmpty(), "tier 0 wears no armor");
+        helper.assertValueEqual((double) guard.getMaxHealth(), 30.0, "tier 0 health");
+        guard.setTier(2);
+        helper.assertTrue(guard.getItemBySlot(EquipmentSlot.CHEST).is(GearItems.RIOT_CHESTPLATE.get()), "tier 2 wears riot gear");
+        helper.assertValueEqual((double) guard.getMaxHealth(), 50.0, "tier 2 health");
+        helper.assertTrue(guard.boltFactor() < 1.0, "tier 2 bolts aren't full strength");
+        guard.setTier(3);
+        helper.assertTrue(guard.getItemBySlot(EquipmentSlot.HEAD).is(GearItems.ASSET_HELMET.get()), "tier 3 wears asset protection");
+        helper.assertValueEqual(guard.boltFactor(), 1.0, "full strength at tier 3");
+        guard.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void synergyModules(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 10);
+        ModuleItem.Result none = ModuleItem.install(player, Module.GOLDEN_PARACHUTE);
+        helper.assertTrue(!none.ok(), "needs the boots on");
+        ItemStack boots = new ItemStack(GearItems.SYNERGY_BOOTS.get());
+        SuitPower.setCharge(boots, SuitPower.PIECE_CAPACITY);
+        player.setItemSlot(EquipmentSlot.FEET, boots);
+        helper.assertTrue(ModuleItem.install(player, Module.GOLDEN_PARACHUTE).ok(), "fits");
+        helper.assertTrue(!ModuleItem.install(player, Module.GOLDEN_PARACHUTE).ok(), "no doubles");
+        helper.assertTrue(ModuleItem.install(player, Module.UPWARD_MOBILITY).ok(), "second module fits");
+        helper.assertValueEqual(SynergyArmorItem.modules(player.getItemBySlot(EquipmentSlot.FEET)).size(), 2, "two modules");
+        helper.assertTrue(!ModuleItem.install(player, Module.FAST_TRACK).ok(), "leggings module refuses the boots");
+        GearService.refresh(player);
+        helper.assertTrue(GearService.modules(player).contains(Module.UPWARD_MOBILITY), "active while worn");
+        helper.assertValueEqual(player.getAttributeValue(Attributes.STEP_HEIGHT), 0.6 + 0.5, "Upward Mobility steps up full blocks");
+        helper.assertValueEqual(ModuleItem.ejectAll(player), 2, "both modules come out");
+        helper.assertValueEqual(count(player, GearItems.module(Module.GOLDEN_PARACHUTE)), 1, "returned to the inventory");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void researchProgram(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 3);
+        CareerData d = CareerService.get(player);
+        helper.assertTrue(!ResearchService.unlocked(d), "program starts at Level 4");
+        CareerService.setLevel(player, 4);
+        for (EquipmentSlot slot : CompanyArmor.ARMOR_SLOTS) player.setItemSlot(slot, CompanyArmor.piece(CompanyArmor.Line.SECURITY, slot));
+        helper.assertTrue(ResearchService.ready(d, player), "four company pieces on");
+        ResearchService.claim(player);
+        helper.assertValueEqual(ResearchService.done(d), 1, "test 1 done");
+        helper.assertValueEqual(count(player, GearItems.SYNERGY_BOOTS.get()), 1, "boots issued");
+        helper.assertValueEqual(count(player, GearItems.module(Module.GOLDEN_PARACHUTE)), 1, "with Golden Parachute");
+        helper.assertTrue(!ResearchService.unlocked(d), "test 2 waits for Level 5");
+        CareerService.setLevel(player, 5);
+        helper.assertTrue(!ResearchService.ready(d, player), "no kills yet");
+        d.extras.putInt(ResearchService.KILLS_KEY, ResearchService.KILLS);
+        helper.assertTrue(ResearchService.ready(d, player), "30 kills");
+        ResearchService.claim(player);
+        helper.assertValueEqual(count(player, GearItems.SYNERGY_LEGGINGS.get()), 1, "leggings issued");
+        helper.assertTrue(ResearchService.forSale(d, Module.CAREER_LADDER), "leggings modules for sale once earned");
+        helper.assertTrue(!ResearchService.forSale(d, Module.NIGHT_SHIFT), "helmet modules not yet");
+        helper.assertTrue(!ResearchService.forSale(d, Module.EXECUTIVE_FLIGHT), "flight is never for sale");
+        CareerService.setLevel(player, 6);
+        player.getInventory().add(new ItemStack(Items.ECHO_SHARD));
+        player.getInventory().add(new ItemStack(Items.HEART_OF_THE_SEA));
+        ResearchService.claim(player);
+        helper.assertValueEqual(count(player, Items.ECHO_SHARD), 0, "echo shard handed in");
+        helper.assertValueEqual(count(player, GearItems.SYNERGY_HELMET.get()), 1, "helmet issued");
+        helper.assertValueEqual(ResearchService.done(d), 3, "three tests done");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void specialProjectsAndHandbook(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 6);
+        CareerData d = CareerService.get(player);
+        long before = d.credits;
+        var wither = SpecialProjects.byId("wither");
+        helper.assertTrue(SpecialProjects.complete(player, wither), "filed");
+        helper.assertTrue(!SpecialProjects.complete(player, wither), "only once");
+        helper.assertValueEqual(count(player, GearItems.badge(Badge.HAZMAT_BADGE)), 1, "Hazmat Badge awarded");
+        helper.assertTrue(d.credits - before >= 4 * CareerLevels.taskPay(6), "four task pays");
+        int policies = com.middlemanagement.company.Benefits.policies(d);
+        SpecialProjects.complete(player, SpecialProjects.byId("totem"));
+        helper.assertValueEqual(com.middlemanagement.company.Benefits.policies(d), policies + 1, "free Life Insurance policy");
+        helper.assertValueEqual(SpecialProjects.doneCount(d), 2, "two filed");
+
+        // Handbook: a book and one Goop.
+        var recipe = helper.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "employee_handbook"));
+        helper.assertTrue(recipe.isPresent(), "handbook recipe");
+        helper.assertTrue(recipe.get().value().getResultItem(helper.getLevel().registryAccess()).is(ModItems.EMPLOYEE_HANDBOOK.get()), "makes a handbook");
+        helper.succeed();
+    }
+}

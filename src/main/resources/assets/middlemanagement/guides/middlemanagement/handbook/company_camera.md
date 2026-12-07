@@ -1,0 +1,24 @@
+---
+navigation:
+  title: "Company Camera"
+  icon: middlemanagement:company_camera
+  parent: equipment.md
+  position: 2
+item_ids:
+  - middlemanagement:company_camera
+---
+
+# Company Camera
+
+<Unlock when="item:company_camera">
+
+<BlockImage id="middlemanagement:company_camera" scale="2" />
+
+A Company Camera looks the way you were facing when you placed it. Its feed is watched from the **CAMERAS** tab of your
+desk. Some outreach assignments ask you to place cameras in a village.
+
+A Signal Jammer nearby turns the feed to static.
+
+<RecipeFor id="middlemanagement:company_camera" />
+
+</Unlock>

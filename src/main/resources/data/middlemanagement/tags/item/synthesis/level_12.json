@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:netherite_ingot",
+    {
+      "id": "allthemodium:vibranium_ingot",
+      "required": false
+    },
+    {
+      "id": "allthemodium:unobtainium_ingot",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "middlemanagement:block/guard_post_top",
+    "side": "middlemanagement:block/guard_post_side"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "middlemanagement:block/inbox_chute_front",
+    "side": "middlemanagement:block/filing_cabinet_side",
+    "top": "middlemanagement:block/filing_cabinet_top"
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "tasks": [
+    {
+      "type": "specimen",
+      "target": "minecraft:zombie",
+      "count": 8,
+      "deliver": "minecraft:rotten_flesh",
+      "deliver_count": 2,
+      "max_level": 4,
+      "min_level": 1
+    },
+    {
+      "type": "specimen",
+      "target": "minecraft:skeleton",
+      "count": 6,
+      "deliver": "minecraft:bone",
+      "deliver_count": 2,
+      "max_level": 4,
+      "min_level": 1
+    },
+    {
+      "type": "specimen",
+      "target": "minecraft:spider",
+      "count": 5,
+      "deliver": "minecraft:string",
+      "deliver_count": 1,
+      "max_level": 4,
+      "min_level": 1
+    },
+    {
+      "type": "specimen",
+      "target": "minecraft:cow",
+      "count": 4,
+      "deliver": "minecraft:leather",
+      "deliver_count": 1,
+      "max_level": 3,
+      "weight": 6,
+      "min_level": 1
+    },
+    {
+      "type": "supply",
+      "deliver": "#minecraft:logs",
+      "deliver_count": 32,
+      "max_level": 3,
+      "min_level": 1
+    },
+    {
+      "type": "supply",
+      "deliver": "minecraft:cobblestone",
+      "deliver_count": 64,
+      "max_level": 3,
+      "weight": 6,
+      "min_level": 1
+    },
+    {
+      "type": "supply",
+      "deliver": "minecraft:wheat",
+      "deliver_count": 24,
+      "max_level": 4,
+      "weight": 6,
+      "min_level": 1
+    },
+    {
+      "type": "supply",
+      "deliver": "minecraft:torch",
+      "deliver_count": 32,
+      "max_level": 3,
+      "weight": 6,
+      "min_level": 1
+    },
+    {
+      "type": "renovation",
+      "target": "minecraft:sea_lantern",
+      "count": 12,
+      "title": "middlemanagement.title.task.ceiling_lights",
+      "max_level": 7,
+      "min_level": 5
+    },
+    {
+      "type": "renovation",
+      "target": "#minecraft:wool_carpets",
+      "count": 24,
+      "title": "middlemanagement.title.task.recarpet",
+      "max_level": 5,
+      "min_level": 1
+    },
+    {
+      "type": "renovation",
+      "target": "minecraft:cauldron",
+      "count": 1,
+      "title": "middlemanagement.title.task.water_cooler",
+      "max_level": 3,
+      "weight": 5,
+      "min_level": 1
+    },
+    {
+      "type": "renovation",
+      "target": "#minecraft:flower_pots",
+      "count": 4,
+      "title": "middlemanagement.title.task.plants",
+      "max_level": 4,
+      "weight": 5,
+      "min_level": 1
+    },
+    {
+      "type": "wellness",
+      "target": "middlemanagement:company_goop",
+      "count": 3,
+      "title": "middlemanagement.title.task.eat_goop",
+      "max_level": 6,
+      "weight": 6,
+      "min_level": 1
+    },
+    {
+      "type": "paperwork",
+      "title": "middlemanagement.title.task.form",
+      "weight": 8,
+      "min_level": 1,
+      "max_level": 6
+    },
+    {
+      "type": "specimen",
+      "target": "minecraft:chicken",
+      "count": 4,
+      "deliver": "minecraft:feather",
+      "deliver_count": 1,
+      "weight": 6,
+      "min_level": 1,
+      "max_level": 3
+    },
+    {
+      "type": "supply",
+      "deliver": "minecraft:coal",
+      "deliver_count": 24,
+      "weight": 6,
+      "min_level": 1,
+      "max_level": 3
+    },
+    {
+      "type": "production",
+      "target": "minecraft:chest",
+      "count": 4,
+      "deliver": "minecraft:chest",
+      "deliver_count": 4,
+      "weight": 6,
+      "min_level": 1,
+      "max_level": 2
+    },
+    {
+      "type": "supply",
+      "deliver": "minecraft:iron_ingot",
+      "deliver_count": 8,
+      "min_level": 2,
+      "max_level": 4
+    },
+    {
+      "type": "specimen",
+      "target": "minecraft:drowned",
+      "count": 5,
+      "deliver": "minecraft:rotten_flesh",
+      "deliver_count": 1,
+      "weight": 6,
+      "min_level": 3,
+      "max_level": 5
+    },
+    {
+      "type": "production",
+      "target": "minecraft:shield",
+      "count": 2,
+      "deliver": "minecraft:shield",
+      "deliver_count": 2,
+      "weight": 6,
+      "min_level": 2,
+      "max_level": 4
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "options": [
+    {
+      "credits": 2600000
+    },
+    {
+      "item": "minecraft:dragon_head",
+      "count": 1
+    },
+    {
+      "item": "minecraft:dragon_egg",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_block",
+      "count": 1
+    }
+  ]
+}

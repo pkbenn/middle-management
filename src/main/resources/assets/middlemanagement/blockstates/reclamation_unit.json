@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/reclamation_unit"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/reclamation_unit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/reclamation_unit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/reclamation_unit",
+      "y": 270
+    }
+  }
+}

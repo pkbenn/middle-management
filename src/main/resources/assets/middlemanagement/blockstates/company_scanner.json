@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/company_scanner"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/company_scanner",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/company_scanner",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/company_scanner",
+      "y": 270
+    }
+  }
+}

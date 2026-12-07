@@ -1,0 +1,366 @@
+package com.middlemanagement;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Server owner settings, saved to serverconfig/middlemanagement-server.toml in each world.
+ * Everything a playtest is likely to want to tune lives here so it never needs a rebuild.
+ */
+public final class OfficeConfig {
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.DoubleValue PACING = BUILDER
+            .comment("Multiplies the task points needed for every promotion. 1.0 = Level 12 in about 8 weeks at 5 hours a week.",
+                    "Use 2.0 for a server that runs twice as long, 0.5 for half as long.")
+            .defineInRange("career.pacingMultiplier", 1.0, 0.05, 20.0);
+
+    public static final ModConfigSpec.IntValue FIRST_PROMOTION = BUILDER
+            .comment("Task points for the first promotion (Level 1 to 2). Each later promotion needs career.levelGrowth times",
+                    "the one before, up to career.maxPointsPerLevel. Defaults: 2, 3, 5, 7, 10, 15, 23, then 24 a level (161 in all).")
+            .defineInRange("career.firstPromotion", 2, 1, 1000);
+
+    public static final ModConfigSpec.DoubleValue LEVEL_GROWTH = BUILDER
+            .comment("How much more each promotion asks than the one before. 1.5 = half again as many task points.")
+            .defineInRange("career.levelGrowth", 1.5, 1.0, 4.0);
+
+    public static final ModConfigSpec.IntValue MAX_POINTS_PER_LEVEL = BUILDER
+            .comment("Most task points any one promotion can need, so the last levels stay about a week and a half each.")
+            .defineInRange("career.maxPointsPerLevel", 24, 1, 100_000);
+
+    public static final ModConfigSpec.DoubleValue CREDITS = BUILDER
+            .comment("Multiplies all credit payouts (tasks, directives, mob drop sales).")
+            .defineInRange("economy.creditMultiplier", 1.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.IntValue OVERTIME = BUILDER
+            .comment("Extra task boards an employee can request per day after clearing the board, pooled weekly (3 = 21 a real week,",
+                    "used whenever you play). 0 turns overtime off.")
+            .defineInRange("career.overtimeRoundsPerDay", 3, 0, 100);
+
+    public static final ModConfigSpec.IntValue RATION = BUILDER
+            .comment("Company Goop handed out by the Goop Dispenser once per Minecraft day.")
+            .defineInRange("goop.dailyRation", 3, 0, 64);
+
+    public static final ModConfigSpec.BooleanValue DIGESTION = BUILDER
+            .comment("Whether goop blocks hurt mobs standing on them.")
+            .define("goop.digestion", true);
+
+    public static final ModConfigSpec.DoubleValue FARM_RATE = BUILDER
+            .comment("Share of a digested mob's worth (loot value + experience + toughness) paid out as Goop Blobs.",
+                    "0.25 = a zombie gives about 5 blobs, a warden about 45 goop, a wither about 550 goop.")
+            .defineInRange("goop.farmRate", 0.25, 0.0, 10.0);
+
+    public static final ModConfigSpec.IntValue BLOCK_APPETITE = BUILDER
+            .comment("Mob farms: how much goop one goop block can pay out in an hour (256 = four stacks).",
+                    "A block holds an hour's worth: once it's full it only pays as fast as it settles. Breaking and",
+                    "replacing the block empties it. Bosses ignore this. 0 = no limit.")
+            .defineInRange("goop.blockAppetitePerHour", 256, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue SYNTH_FE = BUILDER
+            .comment("Power (FE) the Synthesizer uses per Company Goop spent. 500 = 64,000 FE for a diamond.")
+            .defineInRange("machines.synthFePerGoop", 500, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue GUARD_RADIUS = BUILDER
+            .comment("Blocks around a tower's center where guards fight and hostile mobs can't spawn.")
+            .defineInRange("guards.protectionRadius", 48, 8, 256);
+
+    public static final ModConfigSpec.DoubleValue GUARD_DAMAGE = BUILDER
+            .comment("Armor-piercing damage per guard shot. 17 with a shot every half second = 3 guards kill a warden in ~5 s.")
+            .defineInRange("guards.boltDamage", 17.0, 0.0, 1000.0);
+
+    public static final ModConfigSpec.IntValue GUARD_FIRE_TICKS = BUILDER
+            .comment("Ticks between a guard's shots. 20 ticks = 1 second.")
+            .defineInRange("guards.ticksBetweenShots", 10, 2, 200);
+
+    public static final ModConfigSpec.BooleanValue GUARDS_VS_PLAYERS = BUILDER
+            .comment("Whether guards attack players who hurt an employee near the tower.")
+            .define("guards.defendAgainstPlayers", true);
+
+    public static final ModConfigSpec.IntValue FLOOR_BLOCKS_PER_TICK = BUILDER
+            .comment("How many blocks per tick the tower places while a new floor goes up. Lower is gentler on the server.")
+            .defineInRange("tower.blocksPerTick", 48, 1, 4096);
+
+    public static final ModConfigSpec.IntValue LOCATE_COST = BUILDER
+            .comment("Credits it costs to locate another player from your desk (level 9 and up).")
+            .defineInRange("tracking.locateCost", 25_000, 0, Integer.MAX_VALUE);
+
+    public static final ModConfigSpec.IntValue VIEW_COST = BUILDER
+            .comment("Credits it costs to see through another player's eyes.")
+            .defineInRange("tracking.viewCost", 100_000, 0, Integer.MAX_VALUE);
+
+    public static final ModConfigSpec.IntValue VIEW_SECONDS = BUILDER
+            .comment("How long one remote view lasts, in seconds.")
+            .defineInRange("tracking.viewSeconds", 30, 5, 600);
+
+    public static final ModConfigSpec.IntValue JAMMER_RADIUS = BUILDER
+            .comment("Signal Jammer reach in blocks, out from the jammer along x and z (120 = a 240 x 240 area, full height).")
+            .defineInRange("jammer.radius", 120, 8, 1024);
+
+    public static final ModConfigSpec.IntValue JAMMER_TICKS_PER_GOOP = BUILDER
+            .comment("How long one Company Goop runs a Signal Jammer, in ticks (12000 = 10 minutes). A Goop Block is 9 goop, an Enriched Goop 6.")
+            .defineInRange("jammer.ticksPerGoop", 12_000, 20, 10_000_000);
+
+    public static final ModConfigSpec.IntValue CAMERA_SECONDS = BUILDER
+            .comment("How long one look through a Company Camera lasts, in seconds. Camera feeds are free.")
+            .defineInRange("cameras.viewSeconds", 120, 5, 3600);
+
+    public static final ModConfigSpec.IntValue GOOP_PER_EMERALD = BUILDER
+            .comment("In company villages, what villagers charge in Company Goop for each emerald a trade used to cost.",
+                    "Costs over a stack are charged in Goop Blocks. Villagers still pay 1 goop where they used to pay 1 emerald.",
+                    "An emerald is worth 256 goop, so at 1 a partner armorer sells diamond gear the Reclamation Unit turns into more goop than it cost.")
+            .defineInRange("villages.goopPerEmerald", 8, 1, 64);
+
+    public static final ModConfigSpec.DoubleValue PREMIUM = BUILDER
+            .comment("Extra price on endgame items (tag middlemanagement:premium: elytra, nether star, netherite, totems...).",
+                    "Price x (1 + this x (12 - level) / 8): 3 means 4x at Level 4, 2.5x at Level 8, normal price at Level 12.",
+                    "Lets new employees buy the cool stuff early, but not cheaply.")
+            .defineInRange("shop.premium", 3.0, 0.0, 50.0);
+
+    public static final ModConfigSpec.BooleanValue EMPLOYEES = BUILDER
+            .comment("Whether company employees turn up out in the world near office towers (busy 9 to 5, trading after hours).")
+            .define("employees.enabled", true);
+
+    public static final ModConfigSpec.IntValue EMPLOYEE_RADIUS = BUILDER
+            .comment("How far from an office tower, in blocks, company employees can turn up.")
+            .defineInRange("employees.radius", 1000, 64, 30_000);
+
+    public static final ModConfigSpec.DoubleValue EMPLOYEE_CHANCE = BUILDER
+            .comment("Chance each minute that an employee turns up near a player inside that radius (at most 2 near anyone).")
+            .defineInRange("employees.spawnChance", 0.2, 0.0, 1.0);
+
+    public static final ModConfigSpec.BooleanValue TAKEOVER = BUILDER
+            .comment("Whether the Level 12 ending runs: once anyone reaches Level 12, goop grass creeps out from every office tower",
+                    "and tower guards start shooting animals near the tower. /middlemanagement takeover stop pauses it.")
+            .define("takeover.enabled", true);
+
+    public static final ModConfigSpec.DoubleValue TAKEOVER_RATE = BUILDER
+            .comment("How many blocks per minute the goop grass front moves outward from each tower during the takeover.")
+            .defineInRange("takeover.blocksPerMinute", 1.0, 0.0, 64.0);
+
+    public static final ModConfigSpec.IntValue TAKEOVER_MAX = BUILDER
+            .comment("How far from a tower, in blocks, the takeover creep can reach. Things dying near goop grass still grow it anywhere.")
+            .defineInRange("takeover.maxRadius", 640, 32, 30_000);
+
+    public static final ModConfigSpec.BooleanValue TAKEOVER_HUNT = BUILDER
+            .comment("Whether tower guards shoot animals inside their patrol range during the takeover (tamed and name-tagged animals are spared).")
+            .define("takeover.guardsHuntAnimals", true);
+
+    public static final ModConfigSpec.BooleanValue TAKEOVER_SIGHTINGS = BUILDER
+            .comment("Whether the Founder is sometimes seen standing on goop grass at night during the takeover.")
+            .define("takeover.founderSightings", true);
+
+    public static final ModConfigSpec.BooleanValue LIVING_GOOP = BUILDER
+            .comment("Whether living goop (a goop slime) gets up out of goop grass near players. It hunts Union members and anyone never hired.")
+            .define("takeover.livingGoop", true);
+
+    public static final ModConfigSpec.IntValue LIVING_GOOP_PER_PLAYER = BUILDER
+            .comment("How many living goop can be around one player (within 48 blocks) before no more get up. 0 turns them off.")
+            .defineInRange("takeover.livingGoopPerPlayer", 4, 0, 32);
+
+    public static final ModConfigSpec.BooleanValue UNION = BUILDER
+            .comment("Whether the fight-back questline runs: once the takeover starts, Dr. Pike invites every employee to the Union.")
+            .define("union.enabled", true);
+
+    public static final ModConfigSpec.BooleanValue UNION_BOUNTIES = BUILDER
+            .comment("Whether a rebel caught damaging company property is reported to every other employee, with a bonus for",
+                    "taking them down (player against player). Off: guards still hunt them, nobody else is told.")
+            .define("union.bounties", true);
+
+    public static final ModConfigSpec.IntValue UNION_OPEN_LEVEL = BUILDER
+            .comment("12 = the Union opens when the takeover starts. Lower: it opens for anyone who reaches this level, even before",
+                    "(steps that need goop grass still wait for the takeover).")
+            .defineInRange("union.openLevel", 12, 1, 12);
+
+    public static final ModConfigSpec.IntValue UPLINK_DAYS = BUILDER
+            .comment("Minecraft days a broken Uplink stays down (the tower's goop grass front stops moving meanwhile).")
+            .defineInRange("union.uplinkDownDays", 3, 0, 365);
+
+    public static final ModConfigSpec.BooleanValue BRIAN_REMATCH = BUILDER
+            .comment("Whether the goop pyramid can summon Herobrine again after he's been sent home (each defeat gives every fighter a Goop Shard).")
+            .define("union.rematch", true);
+
+    public static final ModConfigSpec.LongValue GOOP_PORTAL_FE_PER_DAY = BUILDER
+            .comment("FE one Goop Portal hands out per Minecraft day (20 minutes). Default 48 billion: about 2 million FE a tick averaged over the day.")
+            .defineInRange("goopPortal.fePerDay", 48_000_000_000L, 0L, Long.MAX_VALUE);
+
+    public static final ModConfigSpec.IntValue GOOP_PORTAL_MAX_FE_PER_TICK = BUILDER
+            .comment("Most FE one Goop Portal hands out in a single tick, across all six sides.")
+            .defineInRange("goopPortal.maxFePerTick", 8_000_000, 0, Integer.MAX_VALUE);
+
+    public static final ModConfigSpec.BooleanValue MAP_WAYPOINTS = BUILDER
+            .comment("Whether employees get map waypoints for company towers, transit pads and company villages (needs a supported map mod on the client).")
+            .define("map.waypoints", true);
+
+    public static final ModConfigSpec SPEC = BUILDER.build();
+
+    public static double premium() {
+        return SPEC.isLoaded() ? PREMIUM.get() : 3.0;
+    }
+
+    public static boolean mapWaypoints() {
+        return !SPEC.isLoaded() || MAP_WAYPOINTS.get();
+    }
+
+    public static boolean employeesEnabled() {
+        return !SPEC.isLoaded() || EMPLOYEES.get();
+    }
+
+    public static int employeeRadius() {
+        return SPEC.isLoaded() ? EMPLOYEE_RADIUS.get() : 1000;
+    }
+
+    public static double employeeChance() {
+        return SPEC.isLoaded() ? EMPLOYEE_CHANCE.get() : 0.2;
+    }
+
+    public static boolean takeoverEnabled() {
+        return !SPEC.isLoaded() || TAKEOVER.get();
+    }
+
+    public static double takeoverRate() {
+        return SPEC.isLoaded() ? TAKEOVER_RATE.get() : 1.0;
+    }
+
+    public static int takeoverMaxRadius() {
+        return SPEC.isLoaded() ? TAKEOVER_MAX.get() : 640;
+    }
+
+    public static boolean guardsHuntAnimals() {
+        return !SPEC.isLoaded() || TAKEOVER_HUNT.get();
+    }
+
+    public static boolean founderSightings() {
+        return !SPEC.isLoaded() || TAKEOVER_SIGHTINGS.get();
+    }
+
+    public static boolean livingGoop() {
+        return !SPEC.isLoaded() || LIVING_GOOP.get();
+    }
+
+    public static int livingGoopPerPlayer() {
+        return SPEC.isLoaded() ? LIVING_GOOP_PER_PLAYER.get() : 4;
+    }
+
+    public static boolean unionEnabled() {
+        return !SPEC.isLoaded() || UNION.get();
+    }
+
+    public static boolean unionBounties() {
+        return !SPEC.isLoaded() || UNION_BOUNTIES.get();
+    }
+
+    public static int unionOpenLevel() {
+        return SPEC.isLoaded() ? UNION_OPEN_LEVEL.get() : 12;
+    }
+
+    public static int uplinkDownDays() {
+        return SPEC.isLoaded() ? UPLINK_DAYS.get() : 3;
+    }
+
+    public static boolean brianRematch() {
+        return !SPEC.isLoaded() || BRIAN_REMATCH.get();
+    }
+
+    public static long goopPortalFePerDay() {
+        return SPEC.isLoaded() ? GOOP_PORTAL_FE_PER_DAY.get() : 48_000_000_000L;
+    }
+
+    public static int goopPortalMaxFePerTick() {
+        return SPEC.isLoaded() ? GOOP_PORTAL_MAX_FE_PER_TICK.get() : 8_000_000;
+    }
+
+    public static int goopPerEmerald() {
+        return SPEC.isLoaded() ? GOOP_PER_EMERALD.get() : 8;
+    }
+
+    public static int cameraSeconds() {
+        return SPEC.isLoaded() ? CAMERA_SECONDS.get() : 120;
+    }
+
+    public static int locateCost() {
+        return SPEC.isLoaded() ? LOCATE_COST.get() : 25_000;
+    }
+
+    public static int viewCost() {
+        return SPEC.isLoaded() ? VIEW_COST.get() : 100_000;
+    }
+
+    public static int viewSeconds() {
+        return SPEC.isLoaded() ? VIEW_SECONDS.get() : 30;
+    }
+
+    public static int jammerRadius() {
+        return SPEC.isLoaded() ? JAMMER_RADIUS.get() : 120;
+    }
+
+    public static int jammerTicksPerGoop() {
+        return SPEC.isLoaded() ? JAMMER_TICKS_PER_GOOP.get() : 12_000;
+    }
+
+    private OfficeConfig() {}
+
+    // The values are only readable once the world's config has loaded. These helpers fall back to defaults before
+    // that (for example on the client's title screen) instead of crashing.
+    public static int firstPromotion() {
+        return SPEC.isLoaded() ? FIRST_PROMOTION.get() : 2;
+    }
+
+    public static double levelGrowth() {
+        return SPEC.isLoaded() ? LEVEL_GROWTH.get() : 1.5;
+    }
+
+    public static int maxPointsPerLevel() {
+        return SPEC.isLoaded() ? MAX_POINTS_PER_LEVEL.get() : 24;
+    }
+
+    public static double pacingMultiplier() {
+        return SPEC.isLoaded() ? PACING.get() : 1.0;
+    }
+
+    public static double creditMultiplier() {
+        return SPEC.isLoaded() ? CREDITS.get() : 1.0;
+    }
+
+    public static int overtimeRounds() {
+        return SPEC.isLoaded() ? OVERTIME.get() : 3;
+    }
+
+    public static int dailyRation() {
+        return SPEC.isLoaded() ? RATION.get() : 3;
+    }
+
+    public static boolean digestion() {
+        return !SPEC.isLoaded() || DIGESTION.get();
+    }
+
+    public static double goopFarmRate() {
+        return SPEC.isLoaded() ? FARM_RATE.get() : 0.25;
+    }
+
+    public static int goopBlockAppetitePerHour() {
+        return SPEC.isLoaded() ? BLOCK_APPETITE.get() : 256;
+    }
+
+    public static int synthFePerGoop() {
+        return SPEC.isLoaded() ? SYNTH_FE.get() : 500;
+    }
+
+    public static int guardRadius() {
+        return SPEC.isLoaded() ? GUARD_RADIUS.get() : 48;
+    }
+
+    public static double guardBoltDamage() {
+        return SPEC.isLoaded() ? GUARD_DAMAGE.get() : 17.0;
+    }
+
+    public static int guardFireTicks() {
+        return SPEC.isLoaded() ? GUARD_FIRE_TICKS.get() : 10;
+    }
+
+    public static boolean guardsVsPlayers() {
+        return !SPEC.isLoaded() || GUARDS_VS_PLAYERS.get();
+    }
+
+    public static int floorBlocksPerTick() {
+        return SPEC.isLoaded() ? FLOOR_BLOCKS_PER_TICK.get() : 48;
+    }
+}

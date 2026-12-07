@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "allthetweaks:atm_star",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:atm_star_shard",
+      "required": false
+    }
+  ]
+}

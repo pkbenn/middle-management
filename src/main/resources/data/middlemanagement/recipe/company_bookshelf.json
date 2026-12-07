@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "minecraft:bookshelf"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    }
+  ],
+  "result": {
+    "id": "middlemanagement:company_bookshelf",
+    "count": 1
+  }
+}

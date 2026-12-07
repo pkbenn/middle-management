@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": {
+    "middlemanagement:company_goop": {
+      "burn_time": 3200
+    },
+    "middlemanagement:goop_block": {
+      "burn_time": 28800
+    },
+    "middlemanagement:enriched_goop": {
+      "burn_time": 19200
+    },
+    "middlemanagement:enriched_goop_block": {
+      "burn_time": 172800
+    },
+    "middlemanagement:goop_bucket": {
+      "burn_time": 25600
+    },
+    "middlemanagement:enriched_goop_bucket": {
+      "burn_time": 153600
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/unobtainium",
+      "required": false
+    },
+    {
+      "id": "allthemodium:allthemodium_ingot",
+      "required": false
+    },
+    {
+      "id": "allthemodium:vibranium_ingot",
+      "required": false
+    },
+    {
+      "id": "allthemodium:unobtainium_ingot",
+      "required": false
+    },
+    {
+      "id": "allthemodium:raw_allthemodium",
+      "required": false
+    },
+    {
+      "id": "allthemodium:raw_vibranium",
+      "required": false
+    },
+    {
+      "id": "allthemodium:raw_unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/unobtainium",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:atm_star",
+      "required": false
+    },
+    {
+      "id": "allthetweaks:atm_star_shard",
+      "required": false
+    }
+  ]
+}

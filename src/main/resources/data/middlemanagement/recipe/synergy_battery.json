@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ACA",
+    "ARA",
+    "AEA"
+  ],
+  "key": {
+    "A": {
+      "item": "middlemanagement:company_alloy"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "E": {
+      "item": "middlemanagement:enriched_goop"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:synergy_battery",
+    "count": 1
+  }
+}

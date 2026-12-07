@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "GAG",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "A": {
+      "item": "minecraft:anvil"
+    },
+    "G": {
+      "item": "middlemanagement:company_goop"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:maintenance_desk",
+    "count": 1
+  }
+}

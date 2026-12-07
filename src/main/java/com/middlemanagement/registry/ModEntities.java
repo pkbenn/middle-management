@@ -1,0 +1,159 @@
+package com.middlemanagement.registry;
+
+import com.middlemanagement.MiddleManagement;
+import com.middlemanagement.npc.GuardEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Supplier;
+
+@EventBusSubscriber(modid = MiddleManagement.MODID)
+public final class ModEntities {
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MiddleManagement.MODID);
+
+    public static final Supplier<EntityType<GuardEntity>> GUARD = ENTITIES.register("guard",
+            () -> EntityType.Builder.of(GuardEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(10)
+                    .build("middlemanagement:guard"));
+
+    public static final Supplier<EntityType<com.middlemanagement.transit.CargoShipEntity>> CARGO_SHIP = ENTITIES.register("cargo_ship",
+            () -> EntityType.Builder.<com.middlemanagement.transit.CargoShipEntity>of(com.middlemanagement.transit.CargoShipEntity::new, MobCategory.MISC)
+                    .sized(4.0F, 2.0F)
+                    .clientTrackingRange(16)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .build("middlemanagement:cargo_ship"));
+
+    public static final Supplier<EntityType<com.middlemanagement.npc.GuardBolt>> GUARD_BOLT = ENTITIES.register("guard_bolt",
+            () -> EntityType.Builder.<com.middlemanagement.npc.GuardBolt>of(com.middlemanagement.npc.GuardBolt::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(4)
+                    .updateInterval(10)
+                    .build("middlemanagement:guard_bolt"));
+
+    /** Company Alloy Rifle lasers (players and guards). */
+    public static final Supplier<EntityType<com.middlemanagement.gear.LaserBolt>> LASER_BOLT = ENTITIES.register("laser_bolt",
+            () -> EntityType.Builder.<com.middlemanagement.gear.LaserBolt>of(com.middlemanagement.gear.LaserBolt::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(6)
+                    .updateInterval(1)
+                    .build("middlemanagement:laser_bolt"));
+
+    public static final Supplier<EntityType<com.middlemanagement.vehicle.SpeederEntity>> SPEEDER = ENTITIES.register("speeder",
+            () -> EntityType.Builder.of(com.middlemanagement.vehicle.SpeederEntity::new, MobCategory.MISC)
+                    .sized(1.6F, 0.9F)
+                    .clientTrackingRange(10)
+                    .build("middlemanagement:speeder"));
+
+    public static final Supplier<EntityType<com.middlemanagement.vehicle.CarrierEntity>> CARRIER = ENTITIES.register("carrier",
+            () -> EntityType.Builder.of(com.middlemanagement.vehicle.CarrierEntity::new, MobCategory.MISC)
+                    .sized(2.6F, 1.0F)
+                    .clientTrackingRange(10)
+                    .build("middlemanagement:carrier"));
+
+    public static final Supplier<EntityType<com.middlemanagement.vehicle.FreighterEntity>> FREIGHTER = ENTITIES.register("freighter",
+            () -> EntityType.Builder.of(com.middlemanagement.vehicle.FreighterEntity::new, MobCategory.MISC)
+                    .sized(2.8F, 1.6F)
+                    .clientTrackingRange(10)
+                    .build("middlemanagement:freighter"));
+
+    public static final Supplier<EntityType<com.middlemanagement.tracking.CameraEyeEntity>> CAMERA_EYE = ENTITIES.register("camera_eye",
+            () -> EntityType.Builder.<com.middlemanagement.tracking.CameraEyeEntity>of(com.middlemanagement.tracking.CameraEyeEntity::new, MobCategory.MISC)
+                    .sized(0.2F, 0.2F)
+                    .eyeHeight(0.1F)
+                    .noSummon()
+                    .fireImmune()
+                    .clientTrackingRange(8)
+                    .updateInterval(20)
+                    .build("middlemanagement:camera_eye"));
+
+    public static final Supplier<EntityType<com.middlemanagement.company.DroneEntity>> DRONE = ENTITIES.register("field_drone",
+            () -> EntityType.Builder.<com.middlemanagement.company.DroneEntity>of(com.middlemanagement.company.DroneEntity::new, MobCategory.MISC)
+                    .sized(0.7F, 0.4F)
+                    .eyeHeight(0.2F)
+                    .fireImmune()
+                    .noSummon()
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("middlemanagement:field_drone"));
+
+    public static final Supplier<EntityType<com.middlemanagement.research.ResearcherEntity>> RESEARCHER = ENTITIES.register("researcher",
+            () -> EntityType.Builder.<com.middlemanagement.research.ResearcherEntity>of(com.middlemanagement.research.ResearcherEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(10)
+                    .build("middlemanagement:researcher"));
+
+    public static final Supplier<EntityType<com.middlemanagement.npc.EmployeeEntity>> EMPLOYEE = ENTITIES.register("company_employee",
+            () -> EntityType.Builder.<com.middlemanagement.npc.EmployeeEntity>of(com.middlemanagement.npc.EmployeeEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(10)
+                    .build("middlemanagement:company_employee"));
+
+    public static final Supplier<EntityType<com.middlemanagement.ending.FounderEntity>> FOUNDER = ENTITIES.register("the_founder",
+            () -> EntityType.Builder.<com.middlemanagement.ending.FounderEntity>of(com.middlemanagement.ending.FounderEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(12)
+                    .build("middlemanagement:the_founder"));
+
+    /** Round 15: Brian in person, his goop bolts, and his thralls. */
+    public static final Supplier<EntityType<com.middlemanagement.ending.BrianEntity>> BRIAN = ENTITIES.register("brian",
+            () -> EntityType.Builder.<com.middlemanagement.ending.BrianEntity>of(com.middlemanagement.ending.BrianEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .fireImmune()
+                    .clientTrackingRange(16)
+                    .build("middlemanagement:brian"));
+
+    /** Herobrine's goop cores: while one stands, his shell grows back. */
+    public static final Supplier<EntityType<com.middlemanagement.ending.GoopCoreEntity>> GOOP_CORE = ENTITIES.register("goop_core",
+            () -> EntityType.Builder.<com.middlemanagement.ending.GoopCoreEntity>of(com.middlemanagement.ending.GoopCoreEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .fireImmune()
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .build("middlemanagement:goop_core"));
+    public static final Supplier<EntityType<com.middlemanagement.ending.GoopBoltEntity>> GOOP_BOLT = ENTITIES.register("goop_bolt",
+            () -> EntityType.Builder.<com.middlemanagement.ending.GoopBoltEntity>of(com.middlemanagement.ending.GoopBoltEntity::new, MobCategory.MISC)
+                    .sized(0.3F, 0.3F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .build("middlemanagement:goop_bolt"));
+
+    public static final Supplier<EntityType<com.middlemanagement.ending.GoopThrallEntity>> GOOP_THRALL = ENTITIES.register("goop_thrall",
+            () -> EntityType.Builder.<com.middlemanagement.ending.GoopThrallEntity>of(com.middlemanagement.ending.GoopThrallEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(8)
+                    .build("middlemanagement:goop_thrall"));
+
+    /** Round 15: goop grass getting up and moving about. A slime underneath: it sizes itself from these 0.52 blocks. */
+    public static final Supplier<EntityType<com.middlemanagement.ending.LivingGoopEntity>> LIVING_GOOP = ENTITIES.register("living_goop",
+            () -> EntityType.Builder.<com.middlemanagement.ending.LivingGoopEntity>of(com.middlemanagement.ending.LivingGoopEntity::new, MobCategory.MONSTER)
+                    .sized(0.52F, 0.52F)
+                    .eyeHeight(0.325F)
+                    .spawnDimensionsScale(4.0F)
+                    .clientTrackingRange(10)
+                    .build("middlemanagement:living_goop"));
+
+    private ModEntities() {}
+
+    public static void register(IEventBus modEventBus) {
+        ENTITIES.register(modEventBus);
+    }
+
+    @SubscribeEvent
+    static void onAttributes(EntityAttributeCreationEvent event) {
+        event.put(GUARD.get(), GuardEntity.createAttributes().build());
+        event.put(RESEARCHER.get(), com.middlemanagement.research.ResearcherEntity.createAttributes().build());
+        event.put(EMPLOYEE.get(), com.middlemanagement.npc.EmployeeEntity.createAttributes().build());
+        event.put(FOUNDER.get(), com.middlemanagement.ending.FounderEntity.createAttributes().build());
+        event.put(BRIAN.get(), com.middlemanagement.ending.BrianEntity.createAttributes().build());
+        event.put(GOOP_THRALL.get(), com.middlemanagement.ending.GoopThrallEntity.createAttributes().build());
+        event.put(LIVING_GOOP.get(), net.minecraft.world.entity.monster.Monster.createMonsterAttributes().build());
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "middlemanagement:block/company_alloy_block"
+    }
+  }
+}

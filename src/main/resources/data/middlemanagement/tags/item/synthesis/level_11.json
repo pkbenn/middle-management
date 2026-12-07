@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:echo_shard",
+    "minecraft:shulker_shell",
+    {
+      "id": "allthemodium:allthemodium_ingot",
+      "required": false
+    }
+  ]
+}

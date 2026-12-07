@@ -1,0 +1,26 @@
+---
+navigation:
+  title: "The Field Tests"
+  icon: middlemanagement:synergy_boots
+  parent: rnd.md
+  position: 0
+---
+
+# The Field Tests
+
+<Unlock when="level:4">
+
+*Clearance: Levels 4 to 10*
+
+| Test | Level | Objective | Reward |
+| --- | --- | --- | --- |
+| 1 | 4 | Wear four pieces of company armor | Synergy Boots, Golden Parachute, an Armor Station |
+| 2 | 5 | Defeat 30 hostile creatures in the boots | Synergy Leggings, Fast Track |
+| 3 | 6 | Bring an Echo Shard and a Heart of the Sea | Synergy Helmet, Night Shift |
+| 4 | 8 | Defeat an Elder Guardian in three Synergy pieces | Synergy Chestplate, Hazard Pay |
+| 5 | 10 | Defeat the Wither in the full suit | Executive Flight |
+
+A teammate's kill within 48 blocks counts. Once a test is passed, Dr. Pike sells spare modules and replacement pieces
+for credits.
+
+</Unlock>

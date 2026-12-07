@@ -1,0 +1,177 @@
+package com.middlemanagement.registry;
+
+import com.middlemanagement.MiddleManagement;
+import net.minecraft.world.food.FoodProperties;
+import com.middlemanagement.item.PagerItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Every item the mod adds is declared here. */
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MiddleManagement.MODID);
+
+    /** Same food values as vanilla's baked potato: 5 hunger (2.5 drumsticks), 0.6 saturation modifier. */
+    public static final FoodProperties COMPANY_GOOP_FOOD = new FoodProperties.Builder()
+            .nutrition(5)
+            .saturationModifier(0.6F)
+            .build();
+
+    public static final DeferredItem<Item> COMPANY_GOOP = ITEMS.registerSimpleItem(
+            "company_goop", new Item.Properties().food(COMPANY_GOOP_FOOD));
+
+    /** What a guard's shot looks like in flight. Not obtainable. */
+    public static final DeferredItem<Item> GUARD_BOLT = ITEMS.registerSimpleItem("guard_bolt", new Item.Properties());
+    /** What a Goop block leaves behind when it digests a mob. 9 craft into 1 Company Goop. */
+    public static final DeferredItem<Item> GOOP_BLOB = ITEMS.registerSimpleItem("goop_blob", new Item.Properties());
+
+    public static final DeferredItem<BlockItem> GOOP_BLOCK = ITEMS.registerSimpleBlockItem("goop_block", ModBlocks.GOOP_BLOCK);
+    public static final DeferredItem<BlockItem> GOOP_GRASS = ITEMS.registerSimpleBlockItem("goop_grass", ModBlocks.GOOP_GRASS);
+    public static final DeferredItem<BlockItem> ENRICHED_GOOP_BLOCK = ITEMS.registerSimpleBlockItem("enriched_goop_block", ModBlocks.ENRICHED_GOOP_BLOCK);
+    public static final DeferredItem<BlockItem> COMPANY_ALLOY_BLOCK = ITEMS.registerSimpleBlockItem("company_alloy_block", ModBlocks.COMPANY_ALLOY_BLOCK);
+    public static final DeferredItem<BlockItem> UPLINK = ITEMS.registerSimpleBlockItem("uplink", ModBlocks.UPLINK);
+    /** Round 15: the Union. */
+    public static final DeferredItem<com.middlemanagement.union.UnionCardItem> UNION_CARD = ITEMS.registerItem("union_card",
+            com.middlemanagement.union.UnionCardItem::new, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+    public static final DeferredItem<com.middlemanagement.union.PinkSlipItem> PINK_SLIP = ITEMS.registerItem("pink_slip",
+            com.middlemanagement.union.PinkSlipItem::new, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<com.middlemanagement.union.WorldSeedItem> WORLD_SEED = ITEMS.registerItem("world_seed",
+            com.middlemanagement.union.WorldSeedItem::new, new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+    /** Eight Goop (or Enriched Goop) to a bucket. The bucket comes back when you craft the Goop out again. */
+    public static final DeferredItem<net.minecraft.world.item.BucketItem> GOOP_BUCKET = ITEMS.register("goop_bucket",
+            () -> new net.minecraft.world.item.BucketItem(com.middlemanagement.goop.GoopFluids.GOOP.get(), com.middlemanagement.goop.GoopFluids.bucketProperties()));
+    public static final DeferredItem<net.minecraft.world.item.BucketItem> ENRICHED_GOOP_BUCKET = ITEMS.register("enriched_goop_bucket",
+            () -> new net.minecraft.world.item.BucketItem(com.middlemanagement.goop.GoopFluids.ENRICHED.get(), com.middlemanagement.goop.GoopFluids.bucketProperties()));
+    public static final DeferredItem<BlockItem> HIRING_TERMINAL = ITEMS.registerSimpleBlockItem("hiring_terminal", ModBlocks.HIRING_TERMINAL);
+    public static final DeferredItem<BlockItem> DESK_COMPUTER = ITEMS.registerSimpleBlockItem("desk_computer", ModBlocks.DESK_COMPUTER);
+    public static final DeferredItem<BlockItem> GOOP_DISPENSER = ITEMS.registerSimpleBlockItem("goop_dispenser", ModBlocks.GOOP_DISPENSER);
+
+    /** Handheld desk: see, accept and track tasks from anywhere. Issued at hiring. */
+    public static final DeferredItem<PagerItem> COMPANY_PAGER = ITEMS.register("company_pager",
+            () -> new PagerItem(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<BlockItem> FILING_CABINET = ITEMS.registerSimpleBlockItem("filing_cabinet", ModBlocks.FILING_CABINET);
+    public static final DeferredItem<BlockItem> KEYCARD_READER = ITEMS.registerSimpleBlockItem("keycard_reader", ModBlocks.KEYCARD_READER);
+
+    public static final DeferredItem<BlockItem> ELEVATOR = ITEMS.registerSimpleBlockItem("elevator", ModBlocks.ELEVATOR);
+    public static final DeferredItem<BlockItem> DESK_PAD = ITEMS.registerSimpleBlockItem("desk_pad", ModBlocks.DESK_PAD);
+    public static final DeferredItem<BlockItem> TRANSIT_PAD = ITEMS.registerSimpleBlockItem("transit_pad", ModBlocks.TRANSIT_PAD);
+    public static final DeferredItem<BlockItem> INBOX_CHUTE = ITEMS.registerSimpleBlockItem("inbox_chute", ModBlocks.INBOX_CHUTE);
+
+    public static final DeferredItem<BlockItem> RECLAMATION_UNIT = ITEMS.registerSimpleBlockItem("reclamation_unit", ModBlocks.RECLAMATION_UNIT);
+    public static final DeferredItem<BlockItem> SYNTHESIZER = ITEMS.registerSimpleBlockItem("synthesizer", ModBlocks.SYNTHESIZER);
+
+    /** One-seat hover bike. Given at Level 3, sold in the shop. */
+    public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> SPEEDER = ITEMS.register("speeder",
+            () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1)));
+
+    /** Six-seat people mover. Given at Level 5, sold in the shop. */
+    public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> CARRIER = ITEMS.register("carrier",
+            () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.CARRIER));
+    /** Two seats and a 54-slot cargo hold. Given at Level 6, sold in the shop. */
+    public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> FREIGHTER = ITEMS.register("freighter",
+            () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.FREIGHTER));
+
+    public static final DeferredItem<BlockItem> SIGNAL_JAMMER = ITEMS.registerSimpleBlockItem("signal_jammer", ModBlocks.SIGNAL_JAMMER);
+    /** Jammer upgrade: lists and announces everyone in the jammer's area. */
+    public static final DeferredItem<Item> DETECTOR_MODULE = ITEMS.registerSimpleItem("detector_module", new Item.Properties().stacksTo(16));
+    /** Four Goop pressed into one, holding six Goop's worth of fuel. Made in the Goop Enricher. */
+    public static final DeferredItem<Item> ENRICHED_GOOP = ITEMS.registerSimpleItem("enriched_goop", new Item.Properties());
+
+    public static final DeferredItem<BlockItem> COMPANY_CAMERA = ITEMS.registerSimpleBlockItem("company_camera", ModBlocks.COMPANY_CAMERA);
+    public static final DeferredItem<BlockItem> COMPANY_BOOKSHELF = ITEMS.registerSimpleBlockItem("company_bookshelf", ModBlocks.COMPANY_BOOKSHELF);
+    public static final DeferredItem<BlockItem> GOOP_ENRICHER = ITEMS.registerSimpleBlockItem("goop_enricher", ModBlocks.GOOP_ENRICHER);
+    public static final DeferredItem<com.middlemanagement.outreach.PartnershipCharterItem> PARTNERSHIP_CHARTER = ITEMS.registerItem("partnership_charter",
+            com.middlemanagement.outreach.PartnershipCharterItem::new, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+    public static final DeferredItem<Item> KEY_TO_THE_VILLAGE = ITEMS.registerSimpleItem("key_to_the_village",
+            new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)
+                    .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+    public static final DeferredItem<BlockItem> GOOP_CANISTER = ITEMS.registerSimpleBlockItem("goop_canister", ModBlocks.GOOP_CANISTER);
+    /** Round 16: Herobrine's shards and what they build. */
+    public static final DeferredItem<com.middlemanagement.ending.GoopShardItem> GOOP_SHARD = ITEMS.registerItem("goop_shard",
+            com.middlemanagement.ending.GoopShardItem::new, new Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+    public static final DeferredItem<BlockItem> GOOP_PORTAL = ITEMS.registerItem("goop_portal",
+            p -> new BlockItem(ModBlocks.GOOP_PORTAL.get(), p), new Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+    public static final DeferredItem<BlockItem> ARMOR_STATION = ITEMS.registerSimpleBlockItem("armor_station", ModBlocks.ARMOR_STATION);
+    /** Fits a Transit Pad you placed: the pad only lists, and only lets on, people who type its code. */
+    public static final DeferredItem<Item> PRIVACY_MODULE = ITEMS.registerSimpleItem("privacy_module", new Item.Properties().stacksTo(16));
+    /** Pocket teleporter priced in credits by distance. Sold in the company shop. */
+    public static final DeferredItem<com.middlemanagement.reassembler.TemporalReassemblerItem> TEMPORAL_REASSEMBLER = ITEMS.registerItem("temporal_reassembler",
+            com.middlemanagement.reassembler.TemporalReassemblerItem::new, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+    /** One section per level, released as you're promoted. Issued at hire; a book and one Goop make another. */
+    public static final DeferredItem<com.middlemanagement.item.EmployeeHandbookItem> EMPLOYEE_HANDBOOK = ITEMS.registerItem("employee_handbook",
+            com.middlemanagement.item.EmployeeHandbookItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<BlockItem> TERRITORY_TERMINAL = ITEMS.registerSimpleBlockItem("territory_terminal", ModBlocks.TERRITORY_TERMINAL);
+    public static final DeferredItem<BlockItem> ACCESS_TERMINAL = ITEMS.registerSimpleBlockItem("access_terminal", ModBlocks.ACCESS_TERMINAL);
+    private static net.minecraft.world.food.FoodProperties.Builder food(int nutrition, float saturation) {
+        return new net.minecraft.world.food.FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation);
+    }
+
+    private static net.minecraft.world.effect.MobEffectInstance effect(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, int seconds, int amp) {
+        return new net.minecraft.world.effect.MobEffectInstance(effect, seconds * 20, amp);
+    }
+
+    public static final DeferredItem<Item> GUARD_CONTRACT = ITEMS.registerSimpleItem("guard_contract", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<com.middlemanagement.company.BranchCharterItem> BRANCH_CHARTER = ITEMS.registerItem("branch_charter",
+            com.middlemanagement.company.BranchCharterItem::new, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+    public static final DeferredItem<com.middlemanagement.company.DroneItem> FIELD_DRONE = ITEMS.registerItem("field_drone",
+            com.middlemanagement.company.DroneItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> EOTM_PLAQUE = ITEMS.registerSimpleItem("eotm_plaque",
+            new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC));
+    public static final DeferredItem<BlockItem> GUARD_POST = ITEMS.registerSimpleBlockItem("guard_post", ModBlocks.GUARD_POST);
+    public static final DeferredItem<BlockItem> VENDING_MACHINE = ITEMS.registerSimpleBlockItem("vending_machine", ModBlocks.VENDING_MACHINE);
+    public static final DeferredItem<BlockItem> MAINTENANCE_DESK = ITEMS.registerSimpleBlockItem("maintenance_desk", ModBlocks.MAINTENANCE_DESK);
+    public static final DeferredItem<BlockItem> DROP_BOX = ITEMS.registerSimpleBlockItem("drop_box", ModBlocks.DROP_BOX);
+    /** Anvil it onto a tool or armor piece and it never breaks. The Synthesizer makes it from Level 9. */
+    /** Iron infused with Goop (in an infuser that takes Goop, or crafted the slow way). Makes Synergy Battery Packs. */
+    public static final DeferredItem<Item> COMPANY_ALLOY = ITEMS.registerSimpleItem("company_alloy", new Item.Properties());
+    /** Installed at an Armor Station: doubles one Synergy piece's charge. One per piece, permanent. */
+    public static final DeferredItem<Item> SYNERGY_BATTERY = ITEMS.registerSimpleItem("synergy_battery",
+            new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+
+    public static final DeferredItem<Item> TENURE_GOOP = ITEMS.registerSimpleItem("tenure_goop",
+            new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC));
+
+    public static final DeferredItem<com.middlemanagement.company.SnackItem> COFFEE = ITEMS.registerItem("coffee",
+            p -> new com.middlemanagement.company.SnackItem(p, true, false), new Item.Properties().food(food(1, 0.2F).alwaysEdible()
+                    .effect(() -> effect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 90, 0), 1.0F)
+                    .effect(() -> effect(net.minecraft.world.effect.MobEffects.DIG_SPEED, 90, 0), 1.0F).build()));
+    public static final DeferredItem<com.middlemanagement.company.SnackItem> ENERGY_BAR = ITEMS.registerItem("energy_bar",
+            p -> new com.middlemanagement.company.SnackItem(p, false, false), new Item.Properties().food(food(6, 0.8F).fast().build()));
+    public static final DeferredItem<com.middlemanagement.company.SnackItem> GOOP_GUMMIES = ITEMS.registerItem("goop_gummies",
+            p -> new com.middlemanagement.company.SnackItem(p, false, false), new Item.Properties().food(food(2, 0.3F).fast().alwaysEdible()
+                    .effect(() -> effect(net.minecraft.world.effect.MobEffects.ABSORPTION, 60, 0), 1.0F).build()));
+    public static final DeferredItem<com.middlemanagement.company.SnackItem> MYSTERY_MEAT = ITEMS.registerItem("mystery_meat",
+            p -> new com.middlemanagement.company.SnackItem(p, false, false), new Item.Properties().food(food(8, 0.8F)
+                    .effect(() -> effect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 60, 0), 0.4F)
+                    .effect(() -> effect(net.minecraft.world.effect.MobEffects.CONFUSION, 8, 0), 0.3F).build()));
+    public static final DeferredItem<com.middlemanagement.company.SnackItem> DECAF = ITEMS.registerItem("decaf",
+            p -> new com.middlemanagement.company.SnackItem(p, true, true), new Item.Properties().food(food(1, 0.1F).alwaysEdible().build()));
+    public static final DeferredItem<com.middlemanagement.company.SnackItem> GOOP_SUSHI = ITEMS.registerItem("goop_sushi",
+            p -> new com.middlemanagement.company.SnackItem(p, false, false), new Item.Properties().food(food(7, 0.7F).build()));
+    public static final DeferredItem<com.middlemanagement.company.SnackItem> GOOP_SMOOTHIE = ITEMS.registerItem("goop_smoothie",
+            p -> new com.middlemanagement.company.SnackItem(p, true, false), new Item.Properties().stacksTo(16).food(food(6, 0.6F)
+                    .effect(() -> effect(net.minecraft.world.effect.MobEffects.REGENERATION, 6, 0), 1.0F).build()));
+    public static final DeferredItem<com.middlemanagement.company.SnackItem> GOOP_PIE = ITEMS.registerItem("goop_pie",
+            p -> new com.middlemanagement.company.SnackItem(p, false, false), new Item.Properties().food(food(9, 0.6F).build()));
+    public static final DeferredItem<BlockItem> COMPANY_SCANNER = ITEMS.registerSimpleBlockItem("company_scanner", ModBlocks.COMPANY_SCANNER);
+    public static final DeferredItem<com.middlemanagement.scanner.PocketScannerItem> POCKET_SCANNER = ITEMS.register("pocket_scanner",
+            () -> new com.middlemanagement.scanner.PocketScannerItem(new Item.Properties().stacksTo(1)));
+    /** Level 4 upgrade of the pager: also does the shop and mob drop sales. */
+    public static final DeferredItem<PagerItem> POCKET_COMPUTER = ITEMS.register("pocket_computer",
+            () -> new PagerItem(new Item.Properties().stacksTo(1), true));
+
+    /** One per employee, printed at the lobby terminal. Kept on death. */
+    public static final DeferredItem<com.middlemanagement.keycard.KeycardItem> KEYCARD = ITEMS.register("keycard",
+            () -> new com.middlemanagement.keycard.KeycardItem(new Item.Properties().stacksTo(1).fireResistant()));
+
+    private ModItems() {}
+
+    public static void register(IEventBus modEventBus) {
+        com.middlemanagement.gear.GearItems.bootstrap();
+        com.middlemanagement.gear.CompanyArmor.register(modEventBus);
+        ITEMS.register(modEventBus);
+    }
+}

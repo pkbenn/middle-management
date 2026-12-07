@@ -1,0 +1,77 @@
+name: Screenshots
+
+# Boots the real game client in a virtual display, builds a tower in a flat world, and takes screenshots
+# (see client/ScreenshotDirector.java). Results: the "screenshots" artifact on the run, and the
+# "screenshots" branch of this repository (overwritten each run).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tools/**'
+      - 'build.gradle'
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install a virtual display and software OpenGL
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb libgl1 libgl1-mesa-dri libglx-mesa0 mesa-utils
+
+      - name: Run the screenshot client
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+        run: |
+          mkdir -p run-screenshots
+          cp tools/screenshots/options.txt run-screenshots/options.txt
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runScreenshots --no-daemon
+          ls -la run-screenshots/screenshots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            run-screenshots/screenshots/*.png
+            run-screenshots/screenshots/*.txt
+            run-screenshots/logs/latest.log
+            run-screenshots/crash-reports/*
+
+      - name: Publish to the screenshots branch
+        run: |
+          mkdir -p /tmp/shots
+          cp run-screenshots/screenshots/*.png /tmp/shots/
+          cp run-screenshots/screenshots/*.txt /tmp/shots/ 2>/dev/null || true
+          cd /tmp/shots
+          printf '# Screenshots\n\nFrom commit %s.\n\n' "${GITHUB_SHA::7}" > README.md
+          if [ -f qa-flight.txt ]; then printf '## Flight QA\n\n```\n' >> README.md; cat qa-flight.txt >> README.md; printf '```\n\n' >> README.md; fi
+          for f in *.png; do printf '### %s\n![%s](%s)\n\n' "$f" "$f" "$f" >> README.md; done
+          git init -q -b screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Screenshots for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" screenshots

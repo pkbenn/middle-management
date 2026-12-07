@@ -1,0 +1,1301 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "middle_management"
+	group: ""
+	icon: {
+		id: "middlemanagement:company_goop"
+	}
+	id: "4D4D4D0000000001"
+	images: [ ]
+	order_index: 0
+	progression_mode: "flexible"
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [ ]
+			icon: {
+				id: "middlemanagement:hiring_terminal"
+			}
+			id: "4D4D4D0000000101"
+			rewards: [
+				{
+					id: "4D4D4D0000000103"
+					type: "xp"
+					xp: 100
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					id: "4D4D4D0000000102"
+					type: "checkmark"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000101"]
+			id: "4D4D4D0000000104"
+			rewards: [
+				{
+					id: "4D4D4D0000000106"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000105"
+					item: {
+						count: 1
+						id: "middlemanagement:company_pager"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000101"]
+			id: "4D4D4D0000000107"
+			rewards: [
+				{
+					id: "4D4D4D0000000109"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000108"
+					item: {
+						count: 1
+						id: "middlemanagement:keycard"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000104", "4D4D4D0000000107"]
+			icon: {
+				id: "middlemanagement:desk_computer"
+			}
+			id: "4D4D4D000000010A"
+			rewards: [
+				{
+					id: "4D4D4D000000010C"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000010B"
+					type: "checkmark"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000101"]
+			id: "4D4D4D000000010D"
+			rewards: [
+				{
+					id: "4D4D4D000000010F"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000010E"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["4D4D4D000000010D"]
+			id: "4D4D4D0000000110"
+			rewards: [
+				{
+					id: "4D4D4D0000000112"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000111"
+					item: {
+						count: 1
+						id: "middlemanagement:goop_block"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000110"]
+			id: "4D4D4D0000000113"
+			rewards: [
+				{
+					id: "4D4D4D0000000115"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000114"
+					item: {
+						count: 1
+						id: "middlemanagement:goop_enricher"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000113"]
+			icon: {
+				id: "middlemanagement:enriched_goop"
+			}
+			id: "4D4D4D0000000116"
+			rewards: [
+				{
+					id: "4D4D4D0000000118"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000117"
+					type: "checkmark"
+				}
+			]
+			x: 8.0d
+			y: -2.5d
+		}
+		{
+			dependencies: ["4D4D4D000000010A"]
+			id: "4D4D4D0000000119"
+			rewards: [
+				{
+					id: "4D4D4D000000011B"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000011A"
+					item: {
+						count: 1
+						id: "middlemanagement:reclamation_unit"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000119"]
+			id: "4D4D4D000000011C"
+			rewards: [
+				{
+					id: "4D4D4D000000011E"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000011D"
+					item: {
+						count: 1
+						id: "middlemanagement:synthesizer"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D000000010A"]
+			id: "4D4D4D000000011F"
+			rewards: [
+				{
+					id: "4D4D4D0000000121"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000120"
+					item: {
+						count: 1
+						id: "middlemanagement:company_scanner"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4D4D4D000000011F"]
+			id: "4D4D4D0000000122"
+			rewards: [
+				{
+					id: "4D4D4D0000000124"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000123"
+					item: {
+						count: 1
+						id: "middlemanagement:pocket_computer"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000122"]
+			id: "4D4D4D0000000125"
+			rewards: [
+				{
+					id: "4D4D4D0000000127"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000126"
+					item: {
+						count: 1
+						id: "middlemanagement:temporal_reassembler"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4D4D4D000000010A"]
+			id: "4D4D4D0000000128"
+			rewards: [
+				{
+					id: "4D4D4D000000012A"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000129"
+					item: {
+						count: 1
+						id: "middlemanagement:transit_pad"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000128"]
+			id: "4D4D4D000000012B"
+			rewards: [
+				{
+					id: "4D4D4D000000012D"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000012C"
+					item: {
+						count: 1
+						id: "middlemanagement:goop_canister"
+					}
+					type: "item"
+				}
+			]
+			x: 2.5d
+			y: 4.5d
+		}
+		{
+			dependencies: ["4D4D4D000000012B"]
+			id: "4D4D4D000000012E"
+			rewards: [
+				{
+					id: "4D4D4D0000000130"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000012F"
+					item: {
+						count: 1
+						id: "middlemanagement:privacy_module"
+					}
+					type: "item"
+				}
+			]
+			x: 0.75d
+			y: 5.75d
+		}
+		{
+			dependencies: ["4D4D4D0000000128"]
+			id: "4D4D4D0000000131"
+			rewards: [
+				{
+					id: "4D4D4D0000000133"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000132"
+					item: {
+						count: 1
+						id: "middlemanagement:territory_terminal"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["4D4D4D000000010A"]
+			id: "4D4D4D0000000134"
+			rewards: [
+				{
+					id: "4D4D4D0000000136"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000135"
+					item: {
+						count: 1
+						id: "middlemanagement:speeder"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000134"]
+			id: "4D4D4D0000000137"
+			rewards: [
+				{
+					id: "4D4D4D0000000139"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000138"
+					item: {
+						count: 1
+						id: "middlemanagement:carrier"
+					}
+					type: "item"
+				}
+			]
+			x: -1.5d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000137"]
+			id: "4D4D4D000000013A"
+			rewards: [
+				{
+					id: "4D4D4D000000013C"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000013B"
+					item: {
+						count: 1
+						id: "middlemanagement:freighter"
+					}
+					type: "item"
+				}
+			]
+			x: -1.5d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000131"]
+			id: "4D4D4D000000013D"
+			rewards: [
+				{
+					id: "4D4D4D000000013F"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000013E"
+					item: {
+						count: 1
+						id: "middlemanagement:access_terminal"
+					}
+					type: "item"
+				}
+			]
+			x: 3.0d
+			y: 5.25d
+		}
+		{
+			dependencies: ["4D4D4D000000013D"]
+			id: "4D4D4D0000000140"
+			rewards: [
+				{
+					id: "4D4D4D0000000142"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000141"
+					item: {
+						count: 1
+						id: "middlemanagement:company_camera"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4D4D4D000000013D"]
+			id: "4D4D4D0000000143"
+			rewards: [
+				{
+					id: "4D4D4D0000000145"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000144"
+					item: {
+						count: 1
+						id: "middlemanagement:company_bookshelf"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000140", "4D4D4D0000000143"]
+			id: "4D4D4D0000000146"
+			rewards: [
+				{
+					id: "4D4D4D0000000148"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000147"
+					item: {
+						count: 1
+						id: "middlemanagement:partnership_charter"
+					}
+					type: "item"
+				}
+			]
+			x: 3.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000146"]
+			id: "4D4D4D0000000149"
+			rewards: [
+				{
+					id: "4D4D4D000000014B"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000014A"
+					item: {
+						count: 1
+						id: "middlemanagement:key_to_the_village"
+					}
+					type: "item"
+				}
+			]
+			x: 3.0d
+			y: 9.0d
+		}
+		{
+			dependencies: ["4D4D4D000000010A"]
+			icon: {
+				id: "middlemanagement:keycard"
+			}
+			id: "4D4D4D000000014C"
+			rewards: [
+				{
+					id: "4D4D4D000000014E"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000014D"
+					type: "checkmark"
+				}
+			]
+			x: 6.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4D4D4D000000014C"]
+			id: "4D4D4D000000014F"
+			rewards: [
+				{
+					id: "4D4D4D0000000151"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000150"
+					item: {
+						count: 1
+						id: "middlemanagement:guard_post"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 5.5d
+		}
+		{
+			dependencies: ["4D4D4D000000014C"]
+			id: "4D4D4D0000000152"
+			rewards: [
+				{
+					id: "4D4D4D0000000154"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000153"
+					item: {
+						count: 1
+						id: "middlemanagement:field_drone"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 7.0d
+		}
+		{
+			dependencies: ["4D4D4D000000014C"]
+			id: "4D4D4D0000000155"
+			rewards: [
+				{
+					id: "4D4D4D0000000157"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000156"
+					item: {
+						count: 1
+						id: "middlemanagement:branch_charter"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["4D4D4D000000010A"]
+			id: "4D4D4D0000000158"
+			rewards: [
+				{
+					id: "4D4D4D000000015A"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000159"
+					item: {
+						count: 1
+						id: "middlemanagement:coffee"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["4D4D4D000000014C"]
+			id: "4D4D4D000000015B"
+			rewards: [
+				{
+					id: "4D4D4D000000015D"
+					type: "xp"
+					xp: 200
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "4D4D4D000000015C"
+					item: {
+						count: 1
+						id: "middlemanagement:eotm_plaque"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 6.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000101"]
+			id: "4D4D4D000000015E"
+			rewards: [
+				{
+					id: "4D4D4D0000000160"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000015F"
+					item: {
+						count: 1
+						id: "middlemanagement:signal_jammer"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4D4D4D000000015E"]
+			id: "4D4D4D0000000161"
+			rewards: [
+				{
+					id: "4D4D4D0000000163"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000162"
+					item: {
+						count: 1
+						id: "middlemanagement:detector_module"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000101"]
+			icon: {
+				id: "middlemanagement:coffee"
+			}
+			id: "4D4D4D0000000164"
+			rewards: [
+				{
+					id: "4D4D4D0000000166"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000165"
+					type: "checkmark"
+				}
+			]
+			x: -2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000101"]
+			id: "4D4D4D0000000167"
+			rewards: [
+				{
+					id: "4D4D4D0000000169"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000168"
+					item: {
+						count: 1
+						id: "middlemanagement:employee_handbook"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000101"]
+			id: "4D4D4D000000016A"
+			rewards: [
+				{
+					id: "4D4D4D000000016C"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000016B"
+					item: {
+						count: 1
+						id: "middlemanagement:id_badge"
+					}
+					type: "item"
+				}
+			]
+			x: 12.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4D4D4D000000016A"]
+			id: "4D4D4D000000016D"
+			rewards: [
+				{
+					id: "4D4D4D000000016F"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000016E"
+					item: {
+						count: 1
+						id: "middlemanagement:pedometer"
+					}
+					type: "item"
+				}
+			]
+			x: 13.5d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4D4D4D000000016D"]
+			id: "4D4D4D0000000170"
+			rewards: [
+				{
+					id: "4D4D4D0000000172"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000171"
+					item: {
+						count: 1
+						id: "middlemanagement:wristwatch"
+					}
+					type: "item"
+				}
+			]
+			x: 15.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000170"]
+			id: "4D4D4D0000000173"
+			rewards: [
+				{
+					id: "4D4D4D0000000175"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000174"
+					item: {
+						count: 1
+						id: "middlemanagement:pocket_protector"
+					}
+					type: "item"
+				}
+			]
+			x: 16.5d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000173"]
+			id: "4D4D4D0000000176"
+			rewards: [
+				{
+					id: "4D4D4D0000000178"
+					type: "xp"
+					xp: 50
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "4D4D4D0000000177"
+					item: {
+						count: 1
+						id: "middlemanagement:executive_cufflinks"
+					}
+					type: "item"
+				}
+			]
+			x: 18.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4D4D4D000000010A"]
+			id: "4D4D4D0000000179"
+			rewards: [
+				{
+					id: "4D4D4D000000017B"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000017A"
+					item: {
+						count: 1
+						id: "middlemanagement:security_chestplate"
+					}
+					type: "item"
+				}
+			]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000179"]
+			id: "4D4D4D000000017C"
+			rewards: [
+				{
+					id: "4D4D4D000000017E"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000017D"
+					item: {
+						count: 1
+						id: "middlemanagement:riot_chestplate"
+					}
+					type: "item"
+				}
+			]
+			x: 13.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D4D4D000000017C"]
+			id: "4D4D4D000000017F"
+			rewards: [
+				{
+					id: "4D4D4D0000000181"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000180"
+					item: {
+						count: 1
+						id: "middlemanagement:asset_protection_chestplate"
+					}
+					type: "item"
+				}
+			]
+			x: 15.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D4D4D0000000179"]
+			id: "4D4D4D0000000182"
+			rewards: [
+				{
+					id: "4D4D4D0000000184"
+					type: "xp"
+					xp: 50
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					id: "4D4D4D0000000183"
+					item: {
+						count: 1
+						id: "middlemanagement:synergy_boots"
+					}
+					type: "item"
+				}
+			]
+			x: 13.5d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000182"]
+			id: "4D4D4D0000000185"
+			rewards: [
+				{
+					id: "4D4D4D0000000187"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000186"
+					item: {
+						count: 1
+						id: "middlemanagement:synergy_leggings"
+					}
+					type: "item"
+				}
+			]
+			x: 15.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000185"]
+			id: "4D4D4D0000000188"
+			rewards: [
+				{
+					id: "4D4D4D000000018A"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000189"
+					item: {
+						count: 1
+						id: "middlemanagement:synergy_helmet"
+					}
+					type: "item"
+				}
+			]
+			x: 16.5d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000188"]
+			id: "4D4D4D000000018B"
+			rewards: [
+				{
+					id: "4D4D4D000000018D"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000018C"
+					item: {
+						count: 1
+						id: "middlemanagement:synergy_chestplate"
+					}
+					type: "item"
+				}
+			]
+			x: 18.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D000000018B"]
+			id: "4D4D4D000000018E"
+			rewards: [
+				{
+					id: "4D4D4D0000000190"
+					type: "xp"
+					xp: 500
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "4D4D4D000000018F"
+					item: {
+						count: 1
+						id: "middlemanagement:module_executive_flight"
+					}
+					type: "item"
+				}
+			]
+			x: 19.5d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000182"]
+			id: "4D4D4D0000000191"
+			rewards: [
+				{
+					id: "4D4D4D0000000193"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000192"
+					item: {
+						count: 1
+						id: "middlemanagement:armor_station"
+					}
+					type: "item"
+				}
+			]
+			x: 13.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000191"]
+			icon: {
+				id: "middlemanagement:synergy_chestplate"
+			}
+			id: "4D4D4D0000000194"
+			rewards: [
+				{
+					id: "4D4D4D0000000196"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000195"
+					type: "checkmark"
+				}
+			]
+			x: 15.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000191"]
+			id: "4D4D4D0000000197"
+			rewards: [
+				{
+					id: "4D4D4D0000000199"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D0000000198"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+			]
+			x: 16.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["4D4D4D0000000122"]
+			icon: {
+				id: "middlemanagement:hiring_terminal"
+			}
+			id: "4D4D4D000000019A"
+			rewards: [
+				{
+					id: "4D4D4D000000019C"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000019B"
+					type: "checkmark"
+				}
+			]
+			x: 10.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["4D4D4D000000010A"]
+			icon: {
+				id: "middlemanagement:hazmat_badge"
+			}
+			id: "4D4D4D000000019D"
+			rewards: [
+				{
+					id: "4D4D4D000000019F"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D000000019E"
+					type: "checkmark"
+				}
+			]
+			x: 12.0d
+			y: 3.5d
+		}
+		{
+			dependencies: ["4D4D4D000000019D"]
+			id: "4D4D4D00000001A0"
+			rewards: [
+				{
+					id: "4D4D4D00000001A2"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D00000001A1"
+					item: {
+						count: 1
+						id: "middlemanagement:hazmat_badge"
+					}
+					type: "item"
+				}
+			]
+			x: 13.5d
+			y: 3.5d
+		}
+		{
+			dependencies: ["4D4D4D000000019D"]
+			id: "4D4D4D00000001A3"
+			rewards: [
+				{
+					id: "4D4D4D00000001A5"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D00000001A4"
+					item: {
+						count: 1
+						id: "middlemanagement:noise_cancelling_headphones"
+					}
+					type: "item"
+				}
+			]
+			x: 15.0d
+			y: 3.5d
+		}
+		{
+			dependencies: ["4D4D4D000000019D"]
+			id: "4D4D4D00000001A6"
+			rewards: [
+				{
+					id: "4D4D4D00000001A8"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D00000001A7"
+					item: {
+						count: 1
+						id: "middlemanagement:module_upward_mobility"
+					}
+					type: "item"
+				}
+			]
+			x: 16.5d
+			y: 3.5d
+		}
+	]
+}

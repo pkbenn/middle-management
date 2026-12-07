@@ -1,0 +1,41 @@
+{
+  "tasks": [
+    {
+      "type": "outreach",
+      "min_level": 3,
+      "target": "middlemanagement:company_camera",
+      "count": 3,
+      "title": "middlemanagement.task.title.neighborhood_watch",
+      "weight": 6,
+      "max_level": 6
+    },
+    {
+      "type": "outreach",
+      "min_level": 4,
+      "target": "middlemanagement:company_bookshelf",
+      "count": 3,
+      "title": "middlemanagement.task.title.reading_program",
+      "weight": 6,
+      "max_level": 7
+    },
+    {
+      "type": "survey",
+      "min_level": 10,
+      "target": "minecraft:bookshelf",
+      "location": "village",
+      "location_name": "middlemanagement.place.village",
+      "count": 12,
+      "title": "middlemanagement.task.title.library_modernization",
+      "weight": 5,
+      "max_level": 12
+    },
+    {
+      "type": "acquire",
+      "min_level": 5,
+      "count": 1,
+      "title": "middlemanagement.task.title.partnership",
+      "weight": 4,
+      "max_level": 10
+    }
+  ]
+}

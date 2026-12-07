@@ -1,0 +1,19 @@
+{
+  "options": [
+    {
+      "credits": 160000
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 2
+    },
+    {
+      "item": "minecraft:shulker_shell",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_block",
+      "count": 3
+    }
+  ]
+}
