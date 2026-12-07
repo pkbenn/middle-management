@@ -320,7 +320,7 @@ public final class CoworkerService {
             for (TowerData.Tower tower : towers) {
                 BlockPos centre = tower.center();
                 if (!level.isLoaded(centre)) continue;
-                if (level.getNearestPlayer(centre.getX() + 0.5, centre.getY(), centre.getZ() + 0.5, NEAR, false) == null) continue;
+                if (level.getNearestPlayer(centre.getX() + 0.5, centre.getY(), centre.getZ() + 0.5, NEAR, e -> true) == null) continue;
                 CoworkerData.Roster r = rosterFor(level, tower);
                 if (!r.boardPlaced) placeBoard(level, r);
                 progress(level, tower, r);

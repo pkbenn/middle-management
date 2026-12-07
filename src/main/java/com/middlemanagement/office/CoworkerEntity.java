@@ -128,7 +128,7 @@ public class CoworkerEntity extends PathfinderMob {
     }
 
     private void steer() {
-        if (level().getNearestPlayer(this, 128) == null) {
+        if (level().getNearestPlayer(getX(), getY(), getZ(), 128, e -> true) == null) {
             discard();          // nobody about: the roster brings them back when someone is
             return;
         }
@@ -174,6 +174,13 @@ public class CoworkerEntity extends PathfinderMob {
         if (getNavigation().isDone() || leaveTicks % 60 == 0) {
             getNavigation().moveTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 0.6);
         }
+    }
+
+    /** Puts them straight into a seat (screenshots, admin tools). */
+    public void settle(CoworkerService.Spot at) {
+        standUp();
+        spot = at;
+        sit();
     }
 
     void sit() {

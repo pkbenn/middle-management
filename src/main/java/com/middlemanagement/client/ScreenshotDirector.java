@@ -1117,7 +1117,130 @@ public final class ScreenshotDirector {
                 new Shot("97d_herobrine_shell_and_cores", Vec3.atLowerCornerOf(pyramidSite()).add(0.5, 9.0, 24.0), Vec3.atLowerCornerOf(pyramidSite()).add(0.5, 4.0, 0.5), null, 2,
                         null, true, SETTLE_TICKS),
                 new Shot("97e_goop_barrage", Vec3.atLowerCornerOf(pyramidSite()).add(4.5, 2.6, 11.5), Vec3.atLowerCornerOf(pyramidSite()).add(0.5, 4.5, 0.5), null, 2,
-                        server -> goopBarrage(server.overworld()), true, 6));
+                        server -> goopBarrage(server.overworld()), true, 6),
+                // Round 18: goop wildlife, the auditor, coworkers, the Staff Directory and the R&D Annex.
+                new Shot("r18a_goop_wildlife", Vec3.atLowerCornerOf(wildSite()).add(0.5, 2.4, 8.5), Vec3.atLowerCornerOf(wildSite()).add(0.5, 0.9, 0.5), null, 2,
+                        server -> buildWildSite(server.overworld()), false, SETTLE_TICKS),
+                new Shot("r18b_goop_nest_drifters", Vec3.atLowerCornerOf(wildSite()).add(1.5, 4.5, 5.5), Vec3.atLowerCornerOf(wildSite()).add(6.5, 5.5, -2.5), null),
+                new Shot("r18c_auditor_and_residue", at(20.5, 2.6, 37.5), at(20.5, 1.6, 32.5), null, 2,
+                        server -> auditorScene(server.overworld()), false, SETTLE_TICKS),
+                new Shot("r18d_coworkers_at_desks", at(38.5, 3.2, 17.5), at(33, 1.3, 12), null, 2,
+                        server -> coworkerScene(server.overworld()), false, SETTLE_TICKS),
+                new Shot("r18e_staff_directory", at(15.5, 2.6, 33.5), at(15.5, 2.3, 30.5), null, 2,
+                        server -> directoryScene(server), true, SETTLE_TICKS),
+                new Shot("r18f_annex_outside", at(-36, 18, 50), at(-10, 6, 20), null, 2,
+                        server -> annexScene(server.overworld()), false, SETTLE_TICKS),
+                new Shot("r18g_sky_bridge", at(5.5, f3 + 2.6, 20.5), at(-9, f3 + 1.8, 20.5), null),
+                new Shot("r18h_annex_lab", at(-8.5, f3 + 2.6, 26.5), at(-12, f3 + 1.4, 20.5), null));
+    }
+
+    // ---------------------------------------------------------------- round 18 scenes
+
+    private static BlockPos wildSite() {
+        BlockPos base = origin.offset(110, 0, 170);
+        return new BlockPos(base.getX(), origin.getY(), base.getZ());
+    }
+
+    /** Goop grass with a rotted husk tree and a nest, four goop animals in a row, and drifters round the nest. */
+    private static void buildWildSite(ServerLevel level) {
+        BlockPos w = wildSite();
+        for (int x = -10; x <= 12; x++) {
+            for (int z = -8; z <= 12; z++) {
+                level.setBlock(w.offset(x, -1, z), (x + z * 3) % 7 == 0 ? Blocks.GRASS_BLOCK.defaultBlockState()
+                        : ModBlocks.GOOP_GRASS.get().defaultBlockState(), Block.UPDATE_ALL);
+                for (int y = 0; y <= 12; y++) level.setBlock(w.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        BlockPos trunk = w.offset(6, 0, -3);
+        for (int y = 0; y <= 4; y++) level.setBlock(trunk.above(y), ModBlocks.GOOP_HUSK.get().defaultBlockState(), Block.UPDATE_ALL);
+        for (Direction d : Direction.Plane.HORIZONTAL) level.setBlock(trunk.above(4).relative(d), ModBlocks.GOOP_HUSK.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(trunk.above(5), ModBlocks.GOOP_NEST.get().defaultBlockState(), Block.UPDATE_ALL);
+        List<EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.GOOP_COW.get(), ModEntities.GOOP_PIG.get(),
+                ModEntities.GOOP_SHEEP.get(), ModEntities.GOOP_CHICKEN.get());
+        for (int i = 0; i < types.size(); i++) {
+            var e = types.get(i).create(level);
+            if (e == null) continue;
+            e.moveTo(w.getX() - 3.5 + i * 2.4, w.getY(), w.getZ() + 0.5 + (i % 2), 10 - i * 8, 0);
+            e.setYHeadRot(10 - i * 8);
+            e.setNoAi(true);
+            e.setPersistenceRequired();
+            level.addFreshEntity(e);
+        }
+        double[][] drift = {{5.5, 6.2, -1.5}, {7.8, 6.8, -2.0}, {6.4, 7.4, -0.4}};
+        for (double[] p : drift) {
+            var d = ModEntities.GOOP_DRIFTER.get().create(level);
+            if (d == null) continue;
+            d.moveTo(w.getX() + p[0], w.getY() + p[1], w.getZ() + p[2], 200, 0);
+            d.setNoAi(true);
+            d.setPersistenceRequired();
+            level.addFreshEntity(d);
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static TowerData.Tower shotTower(ServerLevel level) {
+        return TowerData.get(level).towers().get(origin);
+    }
+
+    /** A surprise audit at reception, and a little residue on the lobby floor from a breach that got away. */
+    private static void auditorScene(ServerLevel level) {
+        level.setDayTime(4000);
+        var auditor = ModEntities.AUDITOR.get().create(level);
+        if (auditor != null) {
+            auditor.post(origin.offset(20, 1, 32), 0.0F, level.getGameTime() + 20 * 60 * 5);
+            level.addFreshEntity(auditor);
+        }
+        for (int[] p : new int[][] {{23, 34}, {24, 35}, {17, 35}}) {
+            BlockPos at = origin.offset(p[0], 1, p[1]);
+            if (level.getBlockState(at).isAir()) level.setBlock(at, ModBlocks.GOOP_RESIDUE.get().defaultBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    /** The roster in at their desks at ten in the morning. */
+    private static void coworkerScene(ServerLevel level) {
+        level.setDayTime(4000);
+        TowerData.Tower tower = shotTower(level);
+        if (tower == null) return;
+        var roster = com.middlemanagement.office.CoworkerService.rosterFor(level, tower);
+        for (var c : roster.staff) {
+            if (!c.in() || c.desk == null) continue;
+            var spot = com.middlemanagement.office.CoworkerService.deskSpot(c.desk);
+            var e = com.middlemanagement.office.CoworkerService.spawn(level, roster, c, spot.approach());
+            if (e != null) e.settle(spot);
+        }
+    }
+
+    /** Two names crossed off the board, and the directory read out in chat. */
+    private static void directoryScene(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        TowerData.Tower tower = shotTower(level);
+        if (tower == null) return;
+        com.middlemanagement.office.CoworkerService.forceVanish(level, tower);
+        com.middlemanagement.office.CoworkerService.forceVanish(level, tower);
+        ServerPlayer viewer = viewer(server);
+        for (var line : com.middlemanagement.office.CoworkerService.directory(com.middlemanagement.office.CoworkerService.rosterFor(level, tower))) {
+            viewer.sendSystemMessage(line);
+        }
+    }
+
+    /** The annex, built in one go, Dr. Pike moved in, and both bridge doors propped open for the camera. */
+    private static void annexScene(ServerLevel level) {
+        level.setDayTime(5000);
+        TowerData.Tower tower = shotTower(level);
+        if (tower == null) return;
+        if (tower.annexState != com.middlemanagement.department.AnnexService.DONE) {
+            com.middlemanagement.department.AnnexService.begin(level, tower, true);
+            for (int guard = 0; guard < 50 && tower.annexState != com.middlemanagement.department.AnnexService.DONE; guard++) {
+                com.middlemanagement.department.AnnexService.buildSome(level, tower, Integer.MAX_VALUE);
+            }
+        }
+        com.middlemanagement.research.ResearchService.staff(level, tower);
+        int y = TowerLayout.floorBaseY(com.middlemanagement.department.AnnexLayout.BRIDGE_FLOOR) + 1;
+        for (int x : new int[] {0, com.middlemanagement.department.AnnexLayout.MAX_X}) {
+            BlockPos door = origin.offset(x, y, com.middlemanagement.department.AnnexLayout.BRIDGE_DOOR_Z);
+            BlockState s = level.getBlockState(door);
+            if (s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock db) db.setOpen(null, level, s, door, true);
+        }
     }
 
     /** Round 15: the goop pyramid on an all-goop arena, and Herobrine standing on it with his boss bar up. */
