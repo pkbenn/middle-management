@@ -622,8 +622,9 @@ GATE = re.compile(r"<!-- gate: (.*?) -->(.*?)<!-- /gate -->", re.S)
 def mechanics_pages():
     """
     The "How it works" pages (the person's ask, 0.6.0): detailed mechanics, written for the wiki only (the in-game
-    handbook stays in the company's voice). Every page sits behind a spoiler button, and the biggest spoilers inside a
-    page behind a second one. Returns [(id, title, summary, html)].
+    handbook stays in the company's voice). Pages sit behind a spoiler button unless their front matter says
+    "spoilers: false" (the machines guide, 0.6.1), and the biggest spoilers inside a page behind a second one.
+    Returns [(id, title, summary, html, spoiler)].
     """
     out = []
     for f in sorted(MECHANICS.glob("*.md")):
@@ -633,7 +634,8 @@ def mechanics_pages():
         h = GATE.sub(lambda m: (f'<div class="gate spoil"><button class="reveal" type="button" aria-expanded="false">'
                                 f'{html.escape(m.group(1))}</button><div class="hide" aria-hidden="true">{m.group(2)}</div></div>'), h)
         stem = re.sub(r"^\d+_", "", f.stem)
-        out.append(("how-" + stem.replace("_", "-"), meta.get("title", nice(stem)), meta.get("summary", ""), h))
+        spoil = meta.get("spoilers", "true").lower() != "false"
+        out.append(("how-" + stem.replace("_", "-"), meta.get("title", nice(stem)), meta.get("summary", ""), h, spoil))
     return out
 
 
@@ -808,14 +810,19 @@ def main():
     for p in endgame:
         add(p, "Endgame (spoilers)", "endgame", spoil=True)
     mechanics = mechanics_pages()
-    for mid, title, summary, body in mechanics:
-        articles.append(
-            f'<article id="{mid}" data-cat="mechanics" hidden><p class="crumb"><a href="#mechanics">How it works (spoilers)</a></p>'
-            f'<header class="ph"><div><h1>{html.escape(title)}</h1><p class="stamp">{html.escape(summary)}</p></div></header>'
-            f'<div class="gate spoil page"><p><strong>Spoilers.</strong> This page explains how things work under the hood, '
-            f'with real numbers, including parts of the game you may not have reached yet.</p><button class="reveal" type="button" '
-            f'aria-expanded="false">Show the page</button><div class="hide" aria-hidden="true"><div class="prose">{body}</div></div></div></article>')
-        search.append({"id": mid, "t": title, "c": "How it works", "x": summary, "s": 1})
+    for mid, title, summary, body, spoil in mechanics:
+        head = (f'<article id="{mid}" data-cat="mechanics" hidden><p class="crumb"><a href="#mechanics">How it works</a></p>'
+                f'<header class="ph"><div><h1>{html.escape(title)}</h1><p class="stamp">{html.escape(summary)}</p></div></header>')
+        if spoil:
+            articles.append(head +
+                f'<div class="gate spoil page"><p><strong>Spoilers.</strong> This page explains how things work under the hood, '
+                f'with real numbers, including parts of the game you may not have reached yet.</p><button class="reveal" type="button" '
+                f'aria-expanded="false">Show the page</button><div class="hide" aria-hidden="true"><div class="prose">{body}</div></div></div></article>')
+            search.append({"id": mid, "t": title, "c": "How it works", "x": summary, "s": 1})
+        else:
+            articles.append(head + f'<div class="prose">{body}</div></article>')
+            plain = re.sub(r"<[^>]+>", " ", GATE.sub("", body))
+            search.append({"id": mid, "t": title, "c": "How it works", "x": html.unescape(re.sub(r"\s+", " ", plain))[:4000], "s": 0})
 
     # Start page content comes from the handbook's own index.
     start = render_body(pages["index"], pages, where, recipes)
@@ -830,8 +837,8 @@ def main():
                         f'<span>{html.escape(ch["title"])}</span></a><ul>{items}</ul></li>')
     toc_html.append('<li class="cat"><a class="ch" href="#endgame"><i class="ic glyph" aria-hidden="true">!</i><span>Endgame (spoilers)</span></a><ul>'
                     + "".join(f'<li><a href="#{p["id"]}">{html.escape(p["title"])}</a></li>' for p in endgame) + "</ul></li>")
-    toc_html.append('<li class="cat"><a class="ch" href="#mechanics"><i class="ic glyph" aria-hidden="true">?</i><span>How it works (spoilers)</span></a><ul>'
-                    + "".join(f'<li><a href="#{m[0]}">{html.escape(m[1])}</a></li>' for m in mechanics) + "</ul></li>")
+    toc_html.append('<li class="cat"><a class="ch" href="#mechanics"><i class="ic glyph" aria-hidden="true">?</i><span>How it works</span></a><ul>'
+                    + "".join(f'<li><a href="#{m[0]}">{html.escape(m[1])}{" (spoilers)" if m[4] else ""}</a></li>' for m in mechanics) + "</ul></li>")
     toc_html.append('<li class="cat"><a class="ch" href="#story"><i class="ic glyph" aria-hidden="true">&#167;</i><span>Story (spoilers)</span></a></li>')
     toc_html.append('<li class="cat"><a class="ch" href="#server-owners"><i class="ic glyph" aria-hidden="true">#</i><span>Server owners</span></a></li>')
     toc_html.append('<li class="cat"><a class="ch" href="#inspirations"><i class="ic glyph" aria-hidden="true">&#9733;</i><span>Credits and inspirations</span></a></li>')
@@ -844,13 +851,14 @@ def main():
                  f'<span><b>Endgame</b><small>{len(endgame)} pages, spoilers</small></span></a>')
 
     cards.append('<a class="card hazard" href="#mechanics"><i class="ic glyph big" aria-hidden="true">?</i>'
-                 f'<span><b>How it works</b><small>{len(mechanics)} pages, spoilers</small></span></a>')
-    mech_list = "".join(f'<a class="sub" href="#{m[0]}"><span>{html.escape(m[1])}</span></a>' for m in mechanics)
+                 f'<span><b>How it works</b><small>{len(mechanics)} pages, mostly spoilers</small></span></a>')
+    mech_list = "".join(f'<a class="sub" href="#{m[0]}"><span>{html.escape(m[1])}{" (spoilers)" if m[4] else ""}</span></a>' for m in mechanics)
     articles.append(
-        '<article id="mechanics" data-cat="mechanics" hidden><header class="ph"><div><h1>How it works (spoilers)</h1>'
+        '<article id="mechanics" data-cat="mechanics" hidden><header class="ph"><div><h1>How it works</h1>'
         '<p class="stamp">The numbers and rules behind the mod</p></div></header><div class="prose">'
-        '<p>Creatures and enemies, goop grass, goop farms, guards and villages, and office life, with real numbers. Each page '
-        'asks before it shows anything, and the biggest spoilers inside a page ask again.</p>' f'<nav class="subs">{mech_list}</nav></div></article>')
+        '<p>Creatures and enemies, goop grass, goop farms, guards and villages, office life, and how the machines work '
+        'together, with real numbers. Spoiler pages ask before they show anything, and the biggest spoilers inside a page '
+        'ask again. The machines guide is safe to read.</p>' f'<nav class="subs">{mech_list}</nav></div></article>')
     endgame_list = "".join(f'<a class="sub" href="#{p["id"]}"><span>{html.escape(p["title"])}</span></a>' for p in endgame)
     articles.append(
         '<article id="endgame" data-cat="endgame" hidden><header class="ph"><div><h1>Endgame (spoilers)</h1>'
