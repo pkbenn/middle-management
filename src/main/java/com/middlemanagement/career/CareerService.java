@@ -378,6 +378,7 @@ public final class CareerService {
         }
         com.middlemanagement.gear.GearService.issueFor(player, level);
         TowerService.onPromoted(player, data);
+        com.middlemanagement.ending.TakeoverService.notePeak(player, level);
         if (level == CareerLevels.MAX_LEVEL) {
             // The last memo says what the company is for. Outside, the grass starts to change.
             com.middlemanagement.ending.TakeoverService.begin(player);

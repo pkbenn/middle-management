@@ -213,6 +213,8 @@ public final class ScreenshotDirector {
             TowerData.Tower tower = TowerService.buildNow(level, origin, TowerLayout.START_FLOORS);
             ServerPlayer player = viewer(server);
             CareerService.setLevel(player, 9);
+            // Level 9 would start the early goop grass stages; keep the scene's lawns green for the other shots.
+            com.middlemanagement.ending.TakeoverData.get(server).halted = true;
             CareerService.get(player).credits = 5_000_000;
             CareerService.sync(player);
 

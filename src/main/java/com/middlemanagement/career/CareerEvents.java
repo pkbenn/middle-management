@@ -15,8 +15,10 @@ public final class CareerEvents {
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            CareerService.tick(player, CareerService.get(player));
+            CareerData data = CareerService.get(player);
+            CareerService.tick(player, data);
             CareerService.sync(player);
+            if (data.hired) com.middlemanagement.ending.TakeoverService.notePeak(player, data.level);
         }
     }
 

@@ -140,6 +140,23 @@ public final class OfficeConfig {
             .comment("How far from a tower, in blocks, the takeover creep can reach. Things dying near goop grass still grow it anywhere.")
             .defineInRange("takeover.maxRadius", 640, 32, 30_000);
 
+    public static final ModConfigSpec.BooleanValue TAKEOVER_EARLY = BUILDER
+            .comment("Whether goop grass shows up before the takeover: company grounds and company villages turn white once any",
+                    "employee reaches takeover.landscapingLevel, and start creeping slowly at takeover.expansionLevel.")
+            .define("takeover.earlyStages", true);
+
+    public static final ModConfigSpec.IntValue TAKEOVER_LANDSCAPING = BUILDER
+            .comment("The level (reached by anyone on the server) at which company grounds and villages first turn to goop grass.")
+            .defineInRange("takeover.landscapingLevel", 4, 1, 12);
+
+    public static final ModConfigSpec.IntValue TAKEOVER_EXPANSION = BUILDER
+            .comment("The level (reached by anyone on the server) at which that goop grass starts creeping outward, slowly.")
+            .defineInRange("takeover.expansionLevel", 8, 1, 12);
+
+    public static final ModConfigSpec.IntValue TAKEOVER_VILLAGE_MAX = BUILDER
+            .comment("How far from a company village, in blocks, the takeover creep can reach.")
+            .defineInRange("takeover.villageMaxRadius", 320, 16, 30_000);
+
     public static final ModConfigSpec.BooleanValue TAKEOVER_HUNT = BUILDER
             .comment("Whether tower guards shoot animals inside their patrol range during the takeover (tamed and name-tagged animals are spared).")
             .define("takeover.guardsHuntAnimals", true);
@@ -222,6 +239,22 @@ public final class OfficeConfig {
 
     public static int takeoverMaxRadius() {
         return SPEC.isLoaded() ? TAKEOVER_MAX.get() : 640;
+    }
+
+    public static boolean takeoverEarlyStages() {
+        return !SPEC.isLoaded() || TAKEOVER_EARLY.get();
+    }
+
+    public static int takeoverLandscapingLevel() {
+        return SPEC.isLoaded() ? TAKEOVER_LANDSCAPING.get() : 4;
+    }
+
+    public static int takeoverExpansionLevel() {
+        return SPEC.isLoaded() ? TAKEOVER_EXPANSION.get() : 8;
+    }
+
+    public static int takeoverVillageMaxRadius() {
+        return SPEC.isLoaded() ? TAKEOVER_VILLAGE_MAX.get() : 320;
     }
 
     public static boolean guardsHuntAnimals() {

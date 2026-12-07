@@ -64,6 +64,13 @@ public final class TakeoverService {
 
     /** Where the front starts, from a tower's middle: the tower grounds and a bit of lawn turn first. */
     public static final int START_RADIUS = 44;
+    /** Round 17: where it starts around a company village (its bell or Access Terminal). */
+    public static final int VILLAGE_START = 12;
+    /** Round 17: how far the slow expansion stage reaches from towers and villages, and how fast (a block per ten minutes). */
+    public static final int EXPANSION_TOWER_MAX = 96, EXPANSION_VILLAGE_MAX = 48;
+    public static final double EXPANSION_BLOCKS_PER_TICK = 1.0 / 12_000;
+    /** Round 17 stages: nothing yet, company landscaping (still), slow expansion, the Level 12 takeover. */
+    public static final int NONE = 0, LANDSCAPING = 1, EXPANSION = 2, TAKEOVER = 3;
     /** How far around each player the creep looks for ground to turn. */
     static final int SAMPLE_RADIUS = 40;
     static final int SAMPLES = 24;
@@ -85,6 +92,76 @@ public final class TakeoverService {
         return level instanceof ServerLevel server && active(server.getServer());
     }
 
+    /**
+     * Which stage the goop is at. Early stages follow the highest level anyone on the server has reached; the takeover
+     * itself starts at Level 12 as before. Beating Herobrine, or an admin stopping it, ends every stage.
+     */
+    public static int stage(TakeoverData data) {
+        if (!OfficeConfig.takeoverEnabled() || data.stalemate || data.reverting) return NONE;
+        if (data.active) return TAKEOVER;
+        if (data.halted || !OfficeConfig.takeoverEarlyStages()) return NONE;
+        if (data.peakLevel >= OfficeConfig.takeoverExpansionLevel()) return EXPANSION;
+        if (data.peakLevel >= OfficeConfig.takeoverLandscapingLevel()) return LANDSCAPING;
+        return NONE;
+    }
+
+    public static int stage(MinecraftServer server) {
+        return stage(TakeoverData.get(server));
+    }
+
+    /** Someone reached {@code level}. Moves the early stages on, and tells employees in company words when it does. */
+    public static void notePeak(MinecraftServer server, int level) {
+        TakeoverData data = TakeoverData.get(server);
+        if (level <= data.peakLevel) return;
+        int before = stage(data);
+        data.peakLevel = level;
+        data.setDirty();
+        int after = stage(data);
+        if (after <= before || after == TAKEOVER) return;
+        String key = after == LANDSCAPING ? "middlemanagement.takeover.landscaping" : "middlemanagement.takeover.expansion";
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (com.middlemanagement.career.CareerService.get(p).hired) {
+                p.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+            }
+        }
+    }
+
+    /** A promotion or a login. Game tests set levels all the time, so their server keeps its stage still. */
+    public static void notePeak(ServerPlayer player, int level) {
+        MinecraftServer server = player.getServer();
+        if (server == null || server instanceof net.minecraft.gametest.framework.GameTestServer) return;
+        notePeak(server, level);
+    }
+
+    /** How far the early stages reach from a source that starts at {@code start}: still, then creeping to {@code max}. */
+    static double earlyFront(TakeoverData data, int start, int max) {
+        int stage = stage(data);
+        if (stage == NONE) return 0;
+        if (stage == LANDSCAPING || data.expansionTicks <= 0) return start;
+        return Math.min(max, start + data.expansionTicks * EXPANSION_BLOCKS_PER_TICK);
+    }
+
+    /** How far the goop reaches from a company village right now. */
+    public static double villageFront(TakeoverData data) {
+        double early = earlyFront(data, VILLAGE_START, EXPANSION_VILLAGE_MAX);
+        if (!data.active) return early;
+        double moved = data.ticks / 1200.0 * OfficeConfig.takeoverRate();
+        return Math.max(early, Math.min(OfficeConfig.takeoverVillageMaxRadius(), VILLAGE_START + moved));
+    }
+
+    /** Company villages in {@code level} the goop grows from: charter villages and Access Terminal claims, not freed ones. */
+    public static List<BlockPos> villageSources(ServerLevel level) {
+        List<BlockPos> out = new ArrayList<>();
+        var territory = com.middlemanagement.outreach.TerritoryData.get(level.getServer());
+        for (var v : territory.villages) {
+            if (v.dim.equals(level.dimension()) && !v.liberated) out.add(v.bell);
+        }
+        for (var c : territory.claims) {
+            if (c.dim.equals(level.dimension()) && !com.middlemanagement.union.UnionService.shielded(level, c.pos)) out.add(c.pos);
+        }
+        return out;
+    }
+
     /** Starts the ending the first time anyone reaches Level 12. Later Level 12s change nothing. */
     public static void begin(ServerPlayer player) {
         MinecraftServer server = player.getServer();
@@ -102,6 +179,7 @@ public final class TakeoverService {
         data.active = true;
         data.begun = true;
         data.reverting = false;
+        data.halted = false;
         data.stalemate = false;   // an admin restarting it overrides Brian's defeat
         if (by != null && data.by == null) {
             data.by = by.getUUID();
@@ -114,6 +192,7 @@ public final class TakeoverService {
     public static void stop(MinecraftServer server) {
         TakeoverData data = TakeoverData.get(server);
         data.active = false;
+        data.halted = true;
         data.setDirty();
     }
 
@@ -126,6 +205,8 @@ public final class TakeoverService {
         TakeoverData data = TakeoverData.get(server);
         data.active = false;
         data.ticks = 0;
+        data.expansionTicks = 0;
+        data.halted = true;
         data.reverting = true;
         data.setDirty();
         REVERT_CURSOR.clear();
@@ -192,38 +273,52 @@ public final class TakeoverService {
             return;
         }
         if (server.getTickCount() % CYCLE != 0 || !OfficeConfig.takeoverEnabled()) return;
-        if (!data.active) return;
-        data.ticks += CYCLE;
-        data.setDirty();
+        int stage = stage(data);
+        if (stage == NONE) return;
+        if (stage == TAKEOVER) data.ticks += CYCLE;
+        else if (stage == EXPANSION) data.expansionTicks += CYCLE;
+        if (stage >= EXPANSION) data.setDirty();
+        if (stage == TAKEOVER) holdBrokenFronts(server);
         double front = frontRadius(data);
-        holdBrokenFronts(server);
+        double villageFront = villageFront(data);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
-            List<BlockPos> centers = new ArrayList<>();
-            // Towers whose Uplink a Union member broke have their own (held back) front: group centers by front.
+            List<BlockPos> towers = new ArrayList<>();
+            // Each source's front can differ (a broken Uplink holds a tower's back; villages start smaller): group by front.
             java.util.Map<Double, List<BlockPos>> byFront = new java.util.HashMap<>();
-            double reach = front + LEAD + SAMPLE_RADIUS;
             for (TowerData.Tower t : TowerService.towers(level)) {
-                BlockPos c = t.center();
-                double dx = c.getX() - player.getX();
-                double dz = c.getZ() - player.getZ();
-                if (dx * dx + dz * dz <= reach * reach) {
-                    centers.add(c);
-                    byFront.computeIfAbsent(towerFront(data, t), k -> new ArrayList<>()).add(c);
+                double f = towerFront(data, t);
+                if (near(player, t.center(), f)) {
+                    towers.add(t.center());
+                    byFront.computeIfAbsent(f, k -> new ArrayList<>()).add(t.center());
                 }
             }
-            if (centers.isEmpty()) continue;
+            if (villageFront > 0) {
+                for (BlockPos v : villageSources(level)) {
+                    if (near(player, v, villageFront)) byFront.computeIfAbsent(villageFront, k -> new ArrayList<>()).add(v);
+                }
+            }
+            if (byFront.isEmpty()) continue;
             int samples = Math.max(1, SAMPLES / byFront.size());
             for (var e : byFront.entrySet()) creepAround(level, player.blockPosition(), e.getKey(), e.getValue(), player.getRandom(), samples);
-            FounderSighting.maybeAppear(player, centers, front);
+            if (stage == TAKEOVER && !towers.isEmpty()) FounderSighting.maybeAppear(player, towers, front);
         }
+    }
+
+    private static boolean near(ServerPlayer player, BlockPos center, double front) {
+        double reach = front + LEAD + SAMPLE_RADIUS;
+        double dx = center.getX() - player.getX();
+        double dz = center.getZ() - player.getZ();
+        return dx * dx + dz * dz <= reach * reach;
     }
 
     /** How far the front has moved from this tower: the server's front, less the time this tower's Uplink was down. */
     public static double towerFront(TakeoverData data, TowerData.Tower tower) {
-        if (tower.frontLag <= 0) return frontRadius(data);
+        double early = earlyFront(data, START_RADIUS, EXPANSION_TOWER_MAX);
+        if (!data.active) return early;
+        if (tower.frontLag <= 0) return Math.max(early, frontRadius(data));
         double moved = Math.max(0, data.ticks - tower.frontLag) / 1200.0 * OfficeConfig.takeoverRate();
-        return Math.min(OfficeConfig.takeoverMaxRadius(), START_RADIUS + moved);
+        return Math.max(early, Math.min(OfficeConfig.takeoverMaxRadius(), START_RADIUS + moved));
     }
 
     /** While a tower's Uplink is broken its front stands still: it builds up lag at the rate the clock runs. */
@@ -262,7 +357,8 @@ public final class TakeoverService {
     }
 
     public static boolean insideFront(int x, int z, double front, List<BlockPos> centers) {
-        double edge = front - jag(x, z);
+        // A small front (a village's lawn) gets a gentler edge, so its veins don't run three times its size.
+        double edge = front - jag(x, z) * Math.min(1.0, front / START_RADIUS);
         if (edge <= 0) return false;
         for (BlockPos c : centers) {
             double dx = x - c.getX();
@@ -350,6 +446,7 @@ public final class TakeoverService {
         if (dead instanceof ArmorStand || dead instanceof LivingGoopEntity || !(dead.level() instanceof ServerLevel level)) return;
         TakeoverData data = TakeoverData.get(level.getServer());
         if (data.reverting || data.stalemate) return;
+        if (stage(data) == LANDSCAPING) return;   // company landscaping stays where it was put
         grow(level, dead.blockPosition(), charge(dead), dead.getRandom());
     }
 

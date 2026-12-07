@@ -29,6 +29,12 @@ public final class TakeoverData extends SavedData {
     public boolean stalemate;
     /** How many times he's been beaten (union.rematch lets the pyramid call him again). */
     public int brianDefeats;
+    /** Round 17: the highest career level any employee on this server has reached. Sets the early stages. */
+    public int peakLevel;
+    /** Round 17: game ticks the expansion stage (before the takeover) has been creeping. */
+    public long expansionTicks;
+    /** Round 17: an admin stopped or undid it. Nothing creeps again, early stages included, until "takeover start". */
+    public boolean halted;
 
     public static TakeoverData get(MinecraftServer server) {
         return server.overworld().getDataStorage()
@@ -45,6 +51,9 @@ public final class TakeoverData extends SavedData {
         tag.putString("byName", byName);
         tag.putBoolean("stalemate", stalemate);
         tag.putInt("brianDefeats", brianDefeats);
+        tag.putInt("peakLevel", peakLevel);
+        tag.putLong("expansionTicks", expansionTicks);
+        tag.putBoolean("halted", halted);
         return tag;
     }
 
@@ -58,6 +67,10 @@ public final class TakeoverData extends SavedData {
         data.byName = tag.getString("byName");
         data.stalemate = tag.getBoolean("stalemate");
         data.brianDefeats = tag.getInt("brianDefeats");
+        data.peakLevel = tag.getInt("peakLevel");
+        data.expansionTicks = tag.getLong("expansionTicks");
+        // Saves from before round 17: a takeover that had begun and was paused stays paused.
+        data.halted = tag.contains("halted") ? tag.getBoolean("halted") : data.begun && !data.active && !data.stalemate;
         return data;
     }
 }

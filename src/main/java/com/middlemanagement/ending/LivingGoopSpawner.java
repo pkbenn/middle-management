@@ -36,6 +36,8 @@ public final class LivingGoopSpawner {
     static void onTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % INTERVAL != 37 || !OfficeConfig.livingGoop()) return;
+        // Company landscaping (the first early stage) is just lawn: nothing crawls out of it yet.
+        if (TakeoverService.stage(server) == TakeoverService.LANDSCAPING) return;
         int cap = OfficeConfig.livingGoopPerPlayer();
         if (cap <= 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {

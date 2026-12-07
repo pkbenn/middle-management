@@ -1449,5 +1449,11 @@
   "middlemanagement.handbook.locked.level": "This entry opens at clearance Level %s.",
   "middlemanagement.handbook.locked.item": "This entry opens the first time you have a %s.",
   "middlemanagement.handbook.locked.hired": "This entry opens once you're hired.",
-  "middlemanagement.handbook.locked.classified": "This page is classified."
+  "middlemanagement.handbook.locked.classified": "This page is classified.",
+  "item.middlemanagement.living_goop_spawn_egg": "Living Goop Spawn Egg",
+  "item.middlemanagement.guard_spawn_egg": "Company Guard Spawn Egg",
+  "item.middlemanagement.company_employee_spawn_egg": "Company Employee Spawn Egg",
+  "item.middlemanagement.goop_thrall_spawn_egg": "Goop Thrall Spawn Egg",
+  "middlemanagement.takeover.landscaping": "Facilities has started low-maintenance landscaping on company grounds and in partner communities. Please keep off the new lawn while it settles.",
+  "middlemanagement.takeover.expansion": "Facilities reports the new company turf is thriving and may spread a little past company grounds. This is normal and requires no action."
 }

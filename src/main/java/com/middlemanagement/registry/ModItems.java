@@ -167,6 +167,16 @@ public final class ModItems {
     public static final DeferredItem<com.middlemanagement.keycard.KeycardItem> KEYCARD = ITEMS.register("keycard",
             () -> new com.middlemanagement.keycard.KeycardItem(new Item.Properties().stacksTo(1).fireResistant()));
 
+    // Spawn eggs, for testing in creative.
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> LIVING_GOOP_SPAWN_EGG = ITEMS.register("living_goop_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.LIVING_GOOP, 0xF4F1EA, 0xB9D3EC, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GUARD_SPAWN_EGG = ITEMS.register("guard_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GUARD, 0x23272F, 0x2350C6, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> EMPLOYEE_SPAWN_EGG = ITEMS.register("company_employee_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.EMPLOYEE, 0x3B4252, 0xE8E2D4, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_THRALL_SPAWN_EGG = ITEMS.register("goop_thrall_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_THRALL, 0xE9E4D8, 0x5C6370, new Item.Properties()));
+
     private ModItems() {}
 
     public static void register(IEventBus modEventBus) {
