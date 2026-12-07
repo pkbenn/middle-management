@@ -376,6 +376,11 @@ public final class OfficeGameTests {
         com.middlemanagement.transit.CargoShipEntity ship = com.middlemanagement.registry.ModEntities.CARGO_SHIP.get().create(level);
         ship.setRoute(pad, new net.minecraft.world.phys.Vec3(1, 0, 0), pad.y + 4);
         ship.moveTo(pad.x + 6, pad.y + 4, pad.z, 0, 0);
+        // The ship starts 6 blocks out, which can be the next chunk over, outside the chunks the test server keeps
+        // ticking. Then it never moves and the test times out (it failed that way once, on the v0.6.0 release run).
+        net.minecraft.world.level.ChunkPos shipChunk = new net.minecraft.world.level.ChunkPos(ship.blockPosition());
+        boolean wasForced = level.getForcedChunks().contains(shipChunk.toLong());
+        level.setChunkForced(shipChunk.x, shipChunk.z, true);
         level.addFreshEntity(ship);
         helper.assertTrue(!ship.hurt(level.damageSources().generic(), 1000F), "ships can't be hurt");
         helper.startSequence()
@@ -384,6 +389,9 @@ public final class OfficeGameTests {
                 .thenExecute(() -> com.middlemanagement.transit.TransitService.setEnabled(level.getServer(), false))
                 .thenWaitUntil(() -> helper.assertTrue(ship.isRemoved(), "transit off sends ships away"))
                 .thenExecute(() -> com.middlemanagement.transit.TransitService.setEnabled(level.getServer(), true))
+                .thenExecute(() -> {
+                    if (!wasForced) level.setChunkForced(shipChunk.x, shipChunk.z, false);
+                })
                 .thenSucceed();
     }
 
