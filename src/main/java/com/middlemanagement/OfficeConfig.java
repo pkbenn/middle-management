@@ -133,6 +133,13 @@ public final class OfficeConfig {
             .comment("Chance each minute that an employee turns up near a player inside that radius (at most 2 near anyone).")
             .defineInRange("employees.spawnChance", 0.2, 0.0, 1.0);
 
+    public static final ModConfigSpec.BooleanValue BARRACKS = BUILDER
+            .comment("Whether each tower gets a Company Barracks: a bunkhouse north-west of the tower with eight bunks, levelled and",
+                    "built by the crew over natural ground only (admins: /middlemanagement barracks force or skip). After dark, employees",
+                    "out in the world head for the nearest company property within 160 blocks (a tower or a partner village) and sleep in",
+                    "the barracks or stay close by; the rest go home. Without a barracks they stay near the tower's front steps.")
+            .define("employees.barracks", true);
+
     public static final ModConfigSpec.BooleanValue TAKEOVER = BUILDER
             .comment("Whether the Level 12 ending runs: once anyone reaches Level 12, goop grass creeps out from every office tower",
                     "and tower guards start shooting animals near the tower. /middlemanagement takeover stop pauses it.")
@@ -371,6 +378,10 @@ public final class OfficeConfig {
 
     public static double incidentMaxDays() {
         return SPEC.isLoaded() ? INCIDENT_MAX_DAYS.get() : 2.0;
+    }
+
+    public static boolean barracks() {
+        return !SPEC.isLoaded() || BARRACKS.get();
     }
 
     public static boolean annex() {

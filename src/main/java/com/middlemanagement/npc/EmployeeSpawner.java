@@ -39,6 +39,7 @@ public final class EmployeeSpawner {
             if (player.isSpectator()) continue;
             ServerLevel level = player.serverLevel();
             if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) continue;
+            if (EmployeeNights.night(level)) continue;     // nobody starts an assignment after dark
             if (player.getRandom().nextDouble() >= OfficeConfig.employeeChance()) continue;
             trySpawnNear(level, player.blockPosition(), player.getRandom());
         }

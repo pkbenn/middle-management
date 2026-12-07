@@ -26,6 +26,9 @@ surveying, sampling, counting things.
 * Lost? While you're trading, press **Where's your office?** and they'll tell you where their branch is, how far,
   and which way.
 * They're never out for long. After a day and a half they head back to the branch.
+* **After dark** they make for the nearest company property: a branch, a partner village or a terminal. At a branch
+  they turn in at the **Company Barracks**, the bunkhouse just north-west of the building, or wait by the front steps
+  if the bunks are full. Staff with no company property nearby simply go home. Please don't wake anyone.
 
 Field staff are people, and people bruise. Please don't test this. Staff who are struck will defend themselves, their
 colleagues nearby will help, and nobody in the department will do business with you for the rest of the shift.

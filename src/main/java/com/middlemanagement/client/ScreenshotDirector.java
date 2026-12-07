@@ -1131,7 +1131,12 @@ public final class ScreenshotDirector {
                 new Shot("r18f_annex_outside", at(-36, 18, 50), at(-10, 6, 20), null, 2,
                         server -> annexScene(server.overworld()), false, SETTLE_TICKS),
                 new Shot("r18g_sky_bridge", at(5.5, f3 + 2.6, 20.5), at(-9, f3 + 1.8, 20.5), null),
-                new Shot("r18h_annex_lab", at(-8.5, f3 + 2.6, 26.5), at(-12, f3 + 1.4, 20.5), null));
+                new Shot("r18h_annex_lab", at(-8.5, f3 + 2.6, 26.5), at(-12, f3 + 1.4, 20.5), null),
+                // 0.6.0 review: the Company Barracks, outside by day and its bunks at night.
+                new Shot("r18i_barracks_outside", at(-31, 9, -15), at(-14, 2, 3), null, 2,
+                        server -> barracksScene(server.overworld(), false), false, SETTLE_TICKS),
+                new Shot("r18j_barracks_bunks", at(-9.5, 2.7, 3.5), at(-19, 1.0, 3.5), null, 2,
+                        server -> barracksScene(server.overworld(), true), false, SETTLE_TICKS));
     }
 
     // ---------------------------------------------------------------- round 18 scenes
@@ -1224,6 +1229,30 @@ public final class ScreenshotDirector {
     }
 
     /** The annex, built in one go, Dr. Pike moved in, and both bridge doors propped open for the camera. */
+    /** Builds the barracks at the shot tower; at night, puts three employees to bed in it. */
+    private static void barracksScene(ServerLevel level, boolean night) {
+        level.setDayTime(night ? 18000 : 5000);
+        TowerData.Tower tower = shotTower(level);
+        if (tower == null) return;
+        if (!com.middlemanagement.department.BarracksService.done(tower)) {
+            com.middlemanagement.department.BarracksService.begin(level, tower, true);
+            for (int guard = 0; guard < 50 && !com.middlemanagement.department.BarracksService.done(tower); guard++) {
+                com.middlemanagement.department.BarracksService.buildSome(level, tower, Integer.MAX_VALUE);
+            }
+        }
+        if (!night) return;
+        java.util.List<BlockPos> beds = com.middlemanagement.department.BarracksService.beds(tower);
+        for (int i = 0; i < 3 && i < beds.size(); i++) {
+            BlockPos head = beds.get(i * 2 + 1 < beds.size() ? i * 2 + 1 : i);
+            var e = com.middlemanagement.registry.ModEntities.EMPLOYEE.get().create(level);
+            if (e == null) continue;
+            e.hire(tower.origin, level.getRandom());
+            e.moveTo(head.getX() + 0.5, head.getY(), head.getZ() + 0.5, 0, 0);
+            level.addFreshEntity(e);
+            e.startSleeping(head);
+        }
+    }
+
     private static void annexScene(ServerLevel level) {
         level.setDayTime(5000);
         TowerData.Tower tower = shotTower(level);

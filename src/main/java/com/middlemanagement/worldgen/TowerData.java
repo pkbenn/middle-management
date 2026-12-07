@@ -47,6 +47,9 @@ public final class TowerData extends SavedData {
         /** Round 18: the R&amp;D Annex (see AnnexService): not started, building, done, blocked by a build, or skipped. */
         public int annexState;
         public int annexCursor;
+        /** 0.6.0: the Company Barracks (same states as the annex, see department/AnnexService) and its build cursor. */
+        public int barracksState;
+        public int barracksCursor;
 
         Tower(BlockPos origin, int builtFloors) {
             this.origin = origin;
@@ -101,6 +104,8 @@ public final class TowerData extends SavedData {
             tag.put("budgets", budget);
             tag.putInt("annex", annexState);
             tag.putInt("annexCursor", annexCursor);
+            tag.putInt("barracks", barracksState);
+            tag.putInt("barracksCursor", barracksCursor);
             return tag;
         }
 
@@ -134,6 +139,8 @@ public final class TowerData extends SavedData {
             for (String key : budget.getAllKeys()) t.budgets.put(key, budget.getInt(key));
             t.annexState = tag.getInt("annex");
             t.annexCursor = tag.getInt("annexCursor");
+            t.barracksState = tag.getInt("barracks");
+            t.barracksCursor = tag.getInt("barracksCursor");
             return t;
         }
     }

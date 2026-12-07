@@ -24,9 +24,11 @@ of the tower. Nobody needs to lift a finger. It goes up a block at a time, so yo
   **Floor 3** is Dr. Pike's lab. He moves in as soon as it's finished.
 * Containment issues happen in the Annex once it's open.
 
-The crew only builds on open ground. If anything has been built where the Annex goes, they stop and let the branch
-know where, and check again every few minutes. Your server's administrator can tell them to go ahead anyway, or not
-to build it at all.
+The crew levels the lot themselves: hills come down, hollows and ponds are filled, and the ground is eased back into
+the landscape around it. They won't touch anything somebody built, though. If something is in the way, the branch gets
+a **Clear the Lot** assignment: the lot is marked out while you're nearby, `/company lot` lists what's on it, and
+whoever is there when it's clear is paid one assignment's pay for their trouble. Your server's administrator can tell
+the crew to go ahead anyway, or not to build it at all.
 
 R&D is always glad of a fresh **Goop Specimen**.
 

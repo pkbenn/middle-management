@@ -133,6 +133,9 @@ public final class OfficeCommands {
                                         java.util.Arrays.stream(com.middlemanagement.department.Department.values()).map(dd -> dd.id), b))
                                 .executes(c -> com.middlemanagement.department.DepartmentService.pick(c.getSource().getPlayerOrException(),
                                         com.mojang.brigadier.arguments.StringArgumentType.getString(c, "name")))))
+                // 0.6.0: what's in the way of a building the crew is waiting to put up (the chat notice runs this).
+                .then(Commands.literal("lot")
+                        .executes(c -> com.middlemanagement.department.Outbuildings.lotReport(c.getSource().getPlayerOrException())))
                 // Round 18: answering the auditor (the chat options run this).
                 .then(Commands.literal("audit").then(Commands.argument("answer", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
                         .executes(c -> Math.max(0, com.middlemanagement.office.IncidentService.answer(c.getSource().getPlayerOrException(),
@@ -151,11 +154,52 @@ public final class OfficeCommands {
                         .then(Commands.literal("start").executes(c -> annex(c.getSource(), "start")))
                         .then(Commands.literal("force").executes(c -> annex(c.getSource(), "force")))
                         .then(Commands.literal("skip").executes(c -> annex(c.getSource(), "skip"))))
+                // 0.6.0: the nearest tower's Company Barracks.
+                .then(Commands.literal("barracks")
+                        .then(Commands.literal("status").executes(c -> barracks(c.getSource(), "status")))
+                        .then(Commands.literal("start").executes(c -> barracks(c.getSource(), "start")))
+                        .then(Commands.literal("force").executes(c -> barracks(c.getSource(), "force")))
+                        .then(Commands.literal("skip").executes(c -> barracks(c.getSource(), "skip"))))
                 // Round 18: the nearest tower's staff roster.
                 .then(Commands.literal("coworkers")
                         .then(Commands.literal("list").executes(c -> coworkers(c.getSource(), "list")))
                         .then(Commands.literal("vanish").executes(c -> coworkers(c.getSource(), "vanish")))
                         .then(Commands.literal("restore").executes(c -> coworkers(c.getSource(), "restore")))));
+    }
+
+    /** The nearest tower's barracks: say where it's at, start it (checking the lot), force it, or skip it. */
+    private static int barracks(CommandSourceStack source, String what) {
+        var level = source.getLevel();
+        var found = com.middlemanagement.worldgen.TowerService.nearestTower(level, net.minecraft.core.BlockPos.containing(source.getPosition()), 160);
+        if (found.isEmpty()) {
+            source.sendFailure(Component.translatable("middlemanagement.incident.cmd.no_tower"));
+            return 0;
+        }
+        var tower = found.get();
+        switch (what) {
+            case "start", "force" -> {
+                if (tower.barracksState == com.middlemanagement.department.Outbuildings.DONE) {
+                    source.sendFailure(Component.translatable("middlemanagement.barracks.status.2", 0));
+                    return 0;
+                }
+                var blocked = com.middlemanagement.department.BarracksService.begin(level, tower, what.equals("force"));
+                if (blocked != null) {
+                    source.sendFailure(Component.translatable("middlemanagement.lot.cmd.blocked", blocked.getX(), blocked.getY(), blocked.getZ()));
+                    return 0;
+                }
+                source.sendSuccess(() -> Component.translatable("middlemanagement.barracks.cmd.started"), true);
+                return 1;
+            }
+            case "skip" -> {
+                com.middlemanagement.department.BarracksService.skip(level, tower);
+                source.sendSuccess(() -> Component.translatable("middlemanagement.barracks.cmd.skipped"), true);
+                return 1;
+            }
+            default -> {
+                source.sendSuccess(() -> com.middlemanagement.department.BarracksService.status(tower), false);
+                return tower.barracksState;
+            }
+        }
     }
 
     /** The nearest tower's annex: say where it's at, start it (checking the ground), force it, or skip it. */

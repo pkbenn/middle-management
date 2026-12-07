@@ -48,6 +48,9 @@ import java.util.EnumSet;
  * they're busy and say so. After 5 they trade like a villager, for Goop, and will tell you where their branch is if
  * you ask. They wander, and head back to the branch after a day and a half out, once nobody is close enough to watch.
  *
+ * <p>After dark they head for company property and sleep in the Company Barracks, or stay close by (see
+ * {@link EmployeeNights}).
+ *
  * <p>They can be hurt, and they hit back: about a Level 1 guard (30 health, light armor, 5 damage a swing), and their
  * coworkers nearby join in. They never start a fight. Someone who hits them gets nothing more from them that shift.
  */
@@ -85,6 +88,12 @@ public class EmployeeEntity extends PathfinderMob implements Merchant {
     @Nullable
     private MerchantOffers offers;
     private int chatCooldown;
+    /** After dark: where they're spending the night, the bunk they're heading for, and how long they've been at it. */
+    @Nullable
+    private EmployeeNights.Rest rest;
+    @Nullable
+    private BlockPos bedTarget;
+    private int restAge, bedTicks;
     /** Players who hit this employee. They get no trades and no directions until the employee clocks out. */
     private final java.util.Set<java.util.UUID> grudges = new java.util.HashSet<>();
 
@@ -93,6 +102,9 @@ public class EmployeeEntity extends PathfinderMob implements Merchant {
         setCanPickUpLoot(false);
         xpReward = 5;
         setDropChance(EquipmentSlot.MAINHAND, 0.0F);          // the scanner and the coffee are company property
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) {
+            ground.setCanOpenDoors(true);                      // the barracks has a door
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -113,9 +125,12 @@ public class EmployeeEntity extends PathfinderMob implements Merchant {
 
     @Override
     protected void registerGoals() {
+        goalSelector.addGoal(0, new SleepGoal());
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
         goalSelector.addGoal(2, new FaceCustomerGoal());
+        goalSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
+        goalSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 0.6));
         goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.6));
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -188,11 +203,129 @@ public class EmployeeEntity extends PathfinderMob implements Merchant {
             wasWorking = working;
             ItemStack want = working ? new ItemStack(ModItems.POCKET_SCANNER.get()) : new ItemStack(ModItems.COFFEE.get());
             if (!ItemStack.isSameItem(getMainHandItem(), want)) setItemSlot(EquipmentSlot.MAINHAND, want);
+            if (level() instanceof ServerLevel server) nights(server);
         }
         if (shiftLeft > 0) shiftLeft--;
         if (shiftLeft <= 0 && tradingPlayer == null && tickCount % 20 == 0 && level().getNearestPlayer(this, 24) == null) {
             clockOut();
         }
+    }
+
+    // ---------------------------------------------------------------- after dark
+
+    /** Once a second: off to company property after dark, into a bunk if there's one going, and up again at dawn. */
+    private void nights(ServerLevel server) {
+        if (!EmployeeNights.night(server)) {
+            if (isSleeping()) stopSleeping();
+            if (rest != null || bedTarget != null) {
+                rest = null;
+                bedTarget = null;
+                clearRestriction();
+            }
+            return;
+        }
+        if (isSleeping()) {
+            BlockPos bed = getSleepingPos().orElse(null);
+            if (bed == null || !(server.getBlockState(bed).getBlock() instanceof net.minecraft.world.level.block.BedBlock)) stopSleeping();
+            return;
+        }
+        if (tradingPlayer != null || getTarget() != null) return;
+        if (rest == null || ++restAge > 15) {
+            rest = EmployeeNights.nearest(server, blockPosition());
+            restAge = 0;
+        }
+        boolean watched = server.getNearestPlayer(this, 24) != null;
+        if (rest == null) {
+            if (!watched) clockOut();              // no company property near: home for the night
+            return;
+        }
+        if (rest.barracks() && bedTarget == null) {
+            bedTarget = com.middlemanagement.department.BarracksService.freeBed(server, rest.tower(), this::bedTaken);
+            bedTicks = 0;
+        }
+        BlockPos goal = bedTarget != null ? bedTarget : rest.centre();
+        double d = distanceToSqr(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5);
+        if (d > 32 * 32) {
+            if (!watched && server.isLoaded(goal)) {
+                BlockPos arrive = bedTarget != null ? com.middlemanagement.department.BarracksService.inside(rest.tower()) : standNear(server, goal);
+                if (arrive == null) clockOut();
+                else hop(server, arrive);
+            } else if (getNavigation().isDone()) {
+                walkToward(server, goal);
+            }
+            return;
+        }
+        if (bedTarget != null) {
+            bedTicks++;
+            if (d < 9 || (bedTicks > 30 && !watched)) {
+                getNavigation().stop();
+                clearRestriction();
+                startSleeping(bedTarget);
+            } else if (getNavigation().isDone()) {
+                var path = getNavigation().createPath(bedTarget, 1);
+                if (path != null) getNavigation().moveTo(path, 0.6);
+            }
+            return;
+        }
+        if (!hasRestriction() || !getRestrictCenter().equals(rest.centre())) restrictTo(rest.centre(), EmployeeNights.LINGER);
+        if (d > (EmployeeNights.LINGER + 4) * (EmployeeNights.LINGER + 4) && getNavigation().isDone()) walkToward(server, goal);
+    }
+
+    /** Whether another employee is already heading for that bunk. */
+    private boolean bedTaken(BlockPos head) {
+        return !level().getEntitiesOfClass(EmployeeEntity.class, new net.minecraft.world.phys.AABB(head).inflate(48),
+                e -> e != this && head.equals(e.bedTarget)).isEmpty();
+    }
+
+    /** Walks toward somewhere, a dozen blocks at a time (they can't plan a path much further than that). */
+    private void walkToward(ServerLevel server, BlockPos goal) {
+        double dx = goal.getX() + 0.5 - getX(), dz = goal.getZ() + 0.5 - getZ();
+        double len = Math.sqrt(dx * dx + dz * dz);
+        if (len <= 14) {
+            getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 0.6);
+            return;
+        }
+        int x = (int) Math.floor(getX() + dx / len * 12), z = (int) Math.floor(getZ() + dz / len * 12);
+        int y = server.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        getNavigation().moveTo(x + 0.5, y, z + 0.5, 0.6);
+    }
+
+    /** Somewhere to stand within a few blocks of {@code centre}, or null. */
+    @Nullable
+    private BlockPos standNear(ServerLevel server, BlockPos centre) {
+        for (int i = 0; i < 12; i++) {
+            int x = centre.getX() + random.nextInt(9) - 4, z = centre.getZ() + random.nextInt(9) - 4;
+            int y = server.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos feet = new BlockPos(x, y, z);
+            if (Math.abs(y - centre.getY()) > 6) continue;
+            if (!server.getBlockState(feet.below()).isFaceSturdy(server, feet.below(), net.minecraft.core.Direction.UP)) continue;
+            if (!server.getBlockState(feet).getFluidState().isEmpty()) continue;
+            if (server.getBlockState(feet).getCollisionShape(server, feet).isEmpty()
+                    && server.getBlockState(feet.above()).getCollisionShape(server, feet.above()).isEmpty()) {
+                return feet;
+            }
+        }
+        return null;
+    }
+
+    /** Gone from here and there in an instant, with nobody watching: a puff of purple at both ends. */
+    private void hop(ServerLevel server, BlockPos to) {
+        server.sendParticles(ParticleTypes.PORTAL, getX(), getY() + 1.0, getZ(), 30, 0.3, 0.6, 0.3, 0.2);
+        getNavigation().stop();
+        moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, getYRot(), getXRot());
+        server.sendParticles(ParticleTypes.PORTAL, getX(), getY() + 1.0, getZ(), 30, 0.3, 0.6, 0.3, 0.2);
+    }
+
+    @Nullable
+    public BlockPos bedTarget() {
+        return bedTarget;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        // Leaving for good while asleep: give the bunk back.
+        if (reason.shouldDestroy() && isSleeping() && !level().isClientSide()) stopSleeping();
+        super.remove(reason);
     }
 
     /** Off back to the branch: gone in a puff of purple, if anyone had been looking. */
@@ -210,6 +343,10 @@ public class EmployeeEntity extends PathfinderMob implements Merchant {
         if (hand != InteractionHand.MAIN_HAND || !isAlive()) return InteractionResult.PASS;
         if (level().isClientSide()) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+        if (isSleeping()) {
+            sp.displayClientMessage(Component.translatable("middlemanagement.employee.asleep", getName()), true);
+            return InteractionResult.CONSUME;
+        }
         if (holdsGrudge(player) || getTarget() == player) {
             say(sp, "grudge", GRUDGE_LINES);
             return InteractionResult.CONSUME;
@@ -415,6 +552,23 @@ public class EmployeeEntity extends PathfinderMob implements Merchant {
                         o.removeIf(offer -> offer.getResult().is(net.minecraft.world.item.Items.FILLED_MAP));   // old paper-for-map trade
                         offers = o;
                     });
+        }
+    }
+
+    /** Asleep in a bunk: no walking, looking about or hopping until they're up. */
+    private final class SleepGoal extends Goal {
+        SleepGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return isSleeping();
+        }
+
+        @Override
+        public void start() {
+            getNavigation().stop();
         }
     }
 

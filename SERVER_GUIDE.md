@@ -66,6 +66,7 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | `villages.guardMoods` | true | Village guards grow stricter as the company grows (watchful from `takeover.expansionLevel`, a daily assembly once the takeover starts) and relax after Herobrine. They never harm villagers. False keeps them friendly. |
 | `employees.enabled` | true | Company employees wander the world near towers. Turn off to remove them entirely. |
 | `employees.radius` | 1000 | How far from a tower employees can turn up. |
+| `employees.barracks` | true | Each tower gets a Company Barracks: an 8-bunk bunkhouse north-west of the tower, levelled and built by the crew over natural ground (see building lots below). After dark (about 6:30 PM to 5:30 AM), employees head for the nearest company property within 160 blocks (a tower or a partner village or terminal claim), sleep in the barracks or stay within 10 blocks, and go home if there's none near. No new employees turn up after dark. Without a barracks they wait by the tower's front steps. |
 | `employees.spawnChance` | 0.2 | Chance per minute an employee turns up near a player (at most 2 near anyone). Lower it if they feel crowded. |
 | `map.waypoints` | true | Players get map waypoints for towers, transit pads and company villages. |
 
@@ -81,10 +82,14 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | `annex.enabled` | true | The R&D Annex: a three-story lab built west of each tower and joined to floor 3 by a glass sky bridge, once someone at that tower reaches `annex.level` and the tower has 3 floors. The crew builds it at the same pace as new floors (`tower.blocksPerTick`). Dr. Pike moves into it, and containment breaches happen there once it's up. |
 | `annex.level` | 4 | The level someone at a tower must reach before its annex goes up. |
 
-The annex only builds over natural ground (grass, dirt, stone, sand, water, plants, logs and the like). If a player build is in
-its footprint, the bridge path or the 4-block margin around it, it doesn't start: everyone with a desk at that tower is told
-the first blocked spot, and it checks again every 5 minutes. Admins can force it (it builds over whatever is there) or skip it for
-that tower. Departments, which players pick at Level 4, have no settings.
+**Building lots (the annex and the barracks).** The crew levels its own lots: hills are cut down and dips and water filled to
+the lobby's ground height, with a 2-block flat margin, and the ground eases back to its natural height over the next 8 blocks.
+It only ever moves natural blocks (grass, dirt, stone, sand, water, plants, logs and the like): any column with something built
+in it is left exactly as it is. If a player build is on the lot itself (the footprint, the annex's front path or under the sky
+bridge), the building waits and the tower's employees get a "Clear the Lot" assignment: the lot is outlined while they're near
+it, `/company lot` lists what's in the way, and players near the lot when it clears are paid one assignment's pay (once per
+building). It checks every 10 seconds while someone is near, otherwise every 5 minutes. Admins can force a building (it builds
+over whatever is there) or skip it for that tower. Departments, which players pick at Level 4, have no settings.
 
 ### Goop grass and the Level 12 ending (the takeover)
 
@@ -142,6 +147,7 @@ All of these need operator level 2 unless noted.
 | `/middlemanagement values unpriced` | Writes a report of modded items with no company value, so you can price them (see below). |
 | `/middlemanagement incident start <breach\|drill\|audit\|package>` | Starts that incident at the nearest tower now (for testing). |
 | `/middlemanagement incident stop` | Ends the nearest tower's incident with no reward and removes its breach goop. |
+| `/middlemanagement barracks status` / `start` / `force` / `skip` | The nearest tower's Company Barracks, like the annex commands below. `force` builds over anything in the way. |
 | `/middlemanagement coworkers list` | Lists the nearest tower's roster and who's still coming in. |
 | `/middlemanagement coworkers vanish` | Makes the next coworker on the roster stop coming in (for testing). |
 | `/middlemanagement coworkers restore` | Brings every missing coworker back and clears the crossed-out names on the Staff Directory. If the goop is still spreading they start going missing again, a day at a time. |
@@ -151,6 +157,7 @@ All of these need operator level 2 unless noted.
 | `/middlemanagement annex skip` | This tower never gets an annex. Run `annex start` later to change your mind. |
 | `/company waypoints` | Anyone: lists their company places in chat and re-sends them to their map. |
 | `/company department [rd\|security\|logistics\|facilities]` | Anyone Level 4 or up: shows their department, or joins one (one switch every 7 Minecraft days). |
+| `/company lot` | Anyone: lists what's in the way of a building the nearest tower's crew is waiting to put up. |
 | `/company audit <1-3>` | Anyone: answers the current surprise audit question (the chat line is clickable, so players rarely type it). |
 
 ## Turning things off
@@ -166,6 +173,7 @@ All of these need operator level 2 unless noted.
 | No office incidents | `incidents.enabled = false` |
 | No coworkers at the desks | `coworkers.enabled = false` |
 | No R&D Annex next to towers | `annex.enabled = false` (or `/middlemanagement annex skip` for one tower) |
+| No barracks next to towers | `employees.barracks = false` (or `/middlemanagement barracks skip` for one tower) |
 | No goop animals, drifters or nests | `takeover.wildlife = false` |
 | Stop ships flying between towers | `/middlemanagement transit off` |
 | Stop guards fighting players | `guards.defendAgainstPlayers = false` |
@@ -222,5 +230,6 @@ The heavy parts, and the setting for each:
 - Goop grass during the takeover: `takeover.blocksPerMinute` (it only spreads near online players).
 - Goop Block mob farms: `goop.digestion`.
 - Wandering employees: `employees.spawnChance`.
-- The R&D Annex going up: it shares `tower.blocksPerTick` with new floors.
+- The R&D Annex and the Company Barracks going up: they share `tower.blocksPerTick` with new floors (levelling a column of
+  ground counts as 6 blocks).
 - Coworkers: `coworkers.enabled` (they only walk around while a player is within 128 blocks of the tower).
