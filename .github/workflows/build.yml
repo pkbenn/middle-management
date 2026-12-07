@@ -1,6 +1,7 @@
 name: Build
 
-on: [push, pull_request]
+# workflow_dispatch: lets a build be started by hand (Actions tab, "Run workflow") after a GitHub outage, without a new commit.
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
   build:
