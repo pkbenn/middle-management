@@ -61,6 +61,7 @@ public final class ScannerService {
             if (data.scanned.add(other)) family++;
         }
         com.middlemanagement.company.TeamGoals.onScan(player);
+        com.middlemanagement.department.DepartmentService.onScan(player);
         player.level().playSound(null, player.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 0.8F, 1.3F);
         player.sendSystemMessage(Component.translatable(family > 0 ? "middlemanagement.scanner.filed_family" : "middlemanagement.scanner.filed",
                 name, data.scanned.size(), family).withStyle(ChatFormatting.GREEN));

@@ -97,6 +97,8 @@ public final class IncidentService {
         public final Set<UUID> paid = new HashSet<>();
         public final List<UUID> goop = new ArrayList<>();
         public int floor;
+        /** Round 18: whether this breach is in the R&amp;D Annex rather than the tower. */
+        public boolean annex;
         @Nullable
         public UUID auditor;
         @Nullable
@@ -204,11 +206,14 @@ public final class IncidentService {
         switch (kind) {
             case BREACH -> {
                 a = new Active(kind, level.dimension(), tower.origin, now, BREACH_TICKS);
-                a.floor = tower.builtFloors >= 2 ? 2 + random.nextInt(tower.builtFloors - 1) : 1;
-                List<BlockPos> spots = floorSpots(level, tower, a.floor, 3 + random.nextInt(3), random);
+                // Round 18: once the R&D Annex is open, specimens get out there instead.
+                a.annex = com.middlemanagement.department.AnnexService.done(tower);
+                a.floor = a.annex ? 1 + random.nextInt(2) : tower.builtFloors >= 2 ? 2 + random.nextInt(tower.builtFloors - 1) : 1;
+                List<BlockPos> spots = breachSpots(level, tower, a, 3 + random.nextInt(3), random);
                 if (spots.isEmpty()) return null;
                 a.goop.addAll(spawnBreach(level, spots));
-                announce(level, tower, Component.translatable(late(level, "middlemanagement.incident.breach.start"), a.floor));
+                announce(level, tower, Component.translatable(late(level, a.annex ? "middlemanagement.incident.breach.annex"
+                        : "middlemanagement.incident.breach.start"), a.floor));
             }
             case DRILL -> {
                 a = new Active(kind, level.dimension(), tower.origin, now, DRILL_TICKS);
@@ -259,6 +264,11 @@ public final class IncidentService {
     }
 
     /** Up to {@code count} standing spots on {@code floor}'s open office space (solid floor, two blocks of air). */
+    static List<BlockPos> breachSpots(ServerLevel level, TowerData.Tower tower, Active a, int count, RandomSource random) {
+        return a.annex ? com.middlemanagement.department.AnnexService.spots(level, tower, a.floor, count, random)
+                : floorSpots(level, tower, a.floor, count, random);
+    }
+
     public static List<BlockPos> floorSpots(ServerLevel level, TowerData.Tower tower, int floor, int count, RandomSource random) {
         List<BlockPos> out = new ArrayList<>();
         int y = tower.origin.getY() + TowerLayout.floorBaseY(floor) + 1;
@@ -330,7 +340,7 @@ public final class IncidentService {
                             e.discard();
                         }
                     }
-                    for (BlockPos p : floorSpots(level, tower, a.floor, 3, level.random)) {
+                    for (BlockPos p : breachSpots(level, tower, a, 3, level.random)) {
                         if (stain(level, p)) stains++;
                     }
                     announce(level, tower, Component.translatable("middlemanagement.incident.breach.vents"));

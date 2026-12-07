@@ -43,7 +43,7 @@ public final class TowerService {
     private TowerService() {}
 
     /** The dimension of the player's current tower (the overworld if they have none yet). */
-    private static ServerLevel towerLevel(ServerPlayer player, CareerData data) {
+    public static ServerLevel towerLevel(ServerPlayer player, CareerData data) {
         ServerLevel level = player.server.getLevel(data.towerDim);
         return level != null ? level : player.server.overworld();
     }
@@ -55,7 +55,7 @@ public final class TowerService {
     }
 
     @Nullable
-    private static TowerData.Tower towerOf(ServerPlayer player, CareerData data) {
+    public static TowerData.Tower towerOf(ServerPlayer player, CareerData data) {
         if (data.tower == null) return null;
         return TowerData.get(towerLevel(player, data)).at(data.tower);
     }

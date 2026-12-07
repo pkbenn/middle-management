@@ -20,9 +20,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * @param directive     true for daily directives (harder, can't be rerolled, pays 10x)
  * @param weight        how often it's picked relative to others
  * @param title         optional translation key for a flavor title ("Replace the burnt-out ceiling lights")
+ * @param department    round 18: a department id ("rd", "security", "logistics", "facilities") for that department's
+ *                      one extra task a day; empty for ordinary tasks
  */
 public record TaskTemplate(TaskType type, int minLevel, int maxLevel, String target, String location, String locationKey,
-                           int count, String deliver, int deliverCount, boolean directive, int weight, String title) {
+                           int count, String deliver, int deliverCount, boolean directive, int weight, String title,
+                           String department) {
+
+    public TaskTemplate(TaskType type, int minLevel, int maxLevel, String target, String location, String locationKey,
+                        int count, String deliver, int deliverCount, boolean directive, int weight, String title) {
+        this(type, minLevel, maxLevel, target, location, locationKey, count, deliver, deliverCount, directive, weight, title, "");
+    }
 
     public static final Codec<TaskType> TYPE_CODEC = Codec.STRING.xmap(
             s -> TaskType.valueOf(s.toUpperCase(java.util.Locale.ROOT)), t -> t.name().toLowerCase(java.util.Locale.ROOT));
@@ -39,7 +47,8 @@ public record TaskTemplate(TaskType type, int minLevel, int maxLevel, String tar
             Codec.INT.optionalFieldOf("deliver_count", 0).forGetter(TaskTemplate::deliverCount),
             Codec.BOOL.optionalFieldOf("directive", false).forGetter(TaskTemplate::directive),
             Codec.INT.optionalFieldOf("weight", 10).forGetter(TaskTemplate::weight),
-            Codec.STRING.optionalFieldOf("title", "").forGetter(TaskTemplate::title)
+            Codec.STRING.optionalFieldOf("title", "").forGetter(TaskTemplate::title),
+            Codec.STRING.optionalFieldOf("department", "").forGetter(TaskTemplate::department)
     ).apply(i, TaskTemplate::new));
 
     public static final Codec<java.util.List<TaskTemplate>> FILE_CODEC =

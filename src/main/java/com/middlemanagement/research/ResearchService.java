@@ -192,7 +192,7 @@ public final class ResearchService {
     private static void buy(ServerPlayer player, Module m) {
         CareerData d = CareerService.get(player);
         if (m == null || !forSale(d, m) || d.level < CareerLevels.CREDITS_LEVEL) return;
-        long price = modulePrice(d.level);
+        long price = com.middlemanagement.department.DepartmentService.modulePrice(d, modulePrice(d.level));
         if (d.credits < price) {
             player.displayClientMessage(Component.translatable("middlemanagement.research.too_poor").withStyle(ChatFormatting.RED), true);
             return;
@@ -271,18 +271,26 @@ public final class ResearchService {
 
     /** Makes sure the tower has its researcher. */
     public static void staff(ServerLevel level, TowerData.Tower tower) {
-        BlockPos at = tower.origin.offset(POST);
+        BlockPos at = tower.origin.offset(com.middlemanagement.department.AnnexService.pikePost(tower));
         if (!level.isLoaded(at) || tower.builtFloors < 1) return;
         if (level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), 96, false) == null) return;
-        List<ResearcherEntity> staff = level.getEntitiesOfClass(ResearcherEntity.class, new AABB(at).inflate(48),
+        List<ResearcherEntity> staff = level.getEntitiesOfClass(ResearcherEntity.class, new AABB(tower.center()).inflate(64),
                 r -> tower.origin.equals(r.towerOrigin()));
-        if (!staff.isEmpty()) return;
+        if (!staff.isEmpty()) {
+            // Round 18: once the R&D Annex opens, he moves into his new lab.
+            float yaw = com.middlemanagement.department.AnnexService.pikeYaw(tower);
+            for (ResearcherEntity r : staff) {
+                if (!at.equals(r.home())) r.assign(tower.origin, at, yaw);
+            }
+            return;
+        }
         spawn(level, tower);
     }
 
     /** Puts a researcher at the tower's cafeteria post. */
     public static ResearcherEntity spawn(ServerLevel level, TowerData.Tower tower) {
-        BlockPos at = tower.origin.offset(POST);
+        BlockPos at = tower.origin.offset(com.middlemanagement.department.AnnexService.pikePost(tower));
+        float POST_YAW = com.middlemanagement.department.AnnexService.pikeYaw(tower);
         ResearcherEntity r = ModEntities.RESEARCHER.get().create(level);
         if (r == null) return null;
         r.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, POST_YAW, 0);

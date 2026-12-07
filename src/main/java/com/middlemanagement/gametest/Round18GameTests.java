@@ -5,6 +5,10 @@ import com.middlemanagement.career.CareerData;
 import com.middlemanagement.career.CareerLevels;
 import com.middlemanagement.career.CareerService;
 import com.middlemanagement.ending.LivingGoopEntity;
+import com.middlemanagement.department.AnnexLayout;
+import com.middlemanagement.department.AnnexService;
+import com.middlemanagement.department.Department;
+import com.middlemanagement.department.DepartmentService;
 import com.middlemanagement.office.CoworkerData;
 import com.middlemanagement.office.CoworkerEntity;
 import com.middlemanagement.office.CoworkerService;
@@ -440,6 +444,116 @@ public final class Round18GameTests {
             if (e != null) e.discard();
             dropRoster(helper, origin);
         }
+        helper.succeed();
+    }
+
+    // ---- departments and the R&D Annex -----------------------------------------------------------------------------
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void departmentsStartAtLevelFour(GameTestHelper helper) {
+        ServerPlayer p = employee(helper, 3);
+        CareerData d = CareerService.get(p);
+        helper.assertTrue(DepartmentService.pick(p, "rd") == 0 && DepartmentService.of(d) == null, "not before Level 4");
+        d.level = 4;
+        helper.assertTrue(DepartmentService.pick(p, "rd") == 1 && DepartmentService.of(d) == Department.RD, "joined R&D");
+        helper.assertTrue(DepartmentService.daysUntilSwitch(helper.getLevel(), d) == DepartmentService.SWITCH_DAYS, "a week before the next transfer");
+        helper.assertTrue(d.board.stream().filter(DepartmentService::isDepartmentTask).count() == 1, "one department task on the board");
+        DepartmentService.addBoardTask(p, d);
+        helper.assertTrue(d.board.stream().filter(DepartmentService::isDepartmentTask).count() == 1, "never two");
+        helper.assertTrue(DepartmentService.pick(p, "security") == 1, "creative skips the wait");
+        helper.assertTrue(d.board.stream().filter(DepartmentService::isDepartmentTask).count() == 1, "the task swaps with the department");
+        helper.assertTrue(DepartmentService.pick(p, "accounting") == 0, "no such department");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void departmentPerksChangeTheRightPrices(GameTestHelper helper) {
+        ServerPlayer p = employee(helper, 6);
+        CareerData d = CareerService.get(p);
+        helper.assertTrue(DepartmentService.modulePrice(d, 1000) == 1000 && DepartmentService.contractPrice(d, 1000) == 1000, "no department, no perk");
+        DepartmentService.pick(p, "rd");
+        helper.assertTrue(DepartmentService.modulePrice(d, 1000) == 800 && DepartmentService.contractPrice(d, 1000) == 1000, "R&D: cheaper modules");
+        long before = d.credits;
+        helper.assertTrue(DepartmentService.onScan(p) > 0 && d.credits > before, "R&D: scan bounty");
+        DepartmentService.pick(p, "security");
+        helper.assertTrue(DepartmentService.modulePrice(d, 1000) == 1000 && DepartmentService.contractPrice(d, 1000) == 850, "Security: cheaper contracts");
+        helper.assertTrue(DepartmentService.onScan(p) == 0, "no scan bounty outside R&D");
+        DepartmentService.pick(p, "logistics");
+        helper.assertTrue(DepartmentService.freePads(p) && DepartmentService.freeFuelTick(p, 8) && !DepartmentService.freeFuelTick(p, 9), "Logistics: free pads, a quarter less fuel");
+        DepartmentService.pick(p, "facilities");
+        helper.assertFalse(DepartmentService.freePads(p), "only Logistics rides free");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void securityBountyIsForHostilesOnCompanyGrounds(GameTestHelper helper) {
+        BlockPos origin = fakeTower(helper);
+        net.minecraft.world.entity.monster.Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
+        Cow cow = helper.spawn(EntityType.COW, new BlockPos(3, 2, 3));
+        try {
+            ServerPlayer guard = employee(helper, 6), clerk = employee(helper, 6);
+            DepartmentService.pick(guard, "security");
+            DepartmentService.pick(clerk, "rd");
+            helper.assertTrue(DepartmentService.securityBounty(guard, zombie) > 0, "a hostile on the grounds pays");
+            helper.assertTrue(DepartmentService.securityBounty(guard, cow) == 0, "a cow doesn't");
+            helper.assertTrue(DepartmentService.securityBounty(clerk, zombie) == 0, "only Security");
+            for (int i = 1; i < DepartmentService.SECURITY_BOUNTIES_PER_DAY; i++) DepartmentService.securityBounty(guard, zombie);
+            helper.assertTrue(DepartmentService.securityBounty(guard, zombie) == 0, "25 a day");
+        } finally {
+            zombie.discard();
+            cow.discard();
+            dropTower(helper, origin);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void annexSitsWestAndMeetsFloorThree(GameTestHelper helper) {
+        java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> blocks = new java.util.HashMap<>();
+        AnnexLayout.forEachBlock(blocks::put);
+        int bridgeY = TowerLayout.floorBaseY(AnnexLayout.BRIDGE_FLOOR);
+        for (BlockPos rel : blocks.keySet()) {
+            if (rel.getX() < 0) continue;
+            helper.assertTrue(rel.getX() == 0 && rel.getY() > bridgeY && rel.getY() < bridgeY + TowerLayout.FLOOR_HEIGHT
+                    && Math.abs(rel.getZ() - AnnexLayout.BRIDGE_DOOR_Z) <= 1, "only the doorway touches the tower: " + rel);
+        }
+        helper.assertTrue(blocks.get(new BlockPos(0, bridgeY + 1, AnnexLayout.BRIDGE_DOOR_Z)).is(Blocks.IRON_DOOR), "a door into floor 3");
+        helper.assertTrue(blocks.get(new BlockPos(AnnexLayout.MAX_X, bridgeY + 1, AnnexLayout.BRIDGE_DOOR_Z)).is(Blocks.IRON_DOOR), "and into the annex");
+        for (int x = AnnexLayout.BRIDGE_MIN_X; x <= AnnexLayout.BRIDGE_MAX_X; x++) {
+            BlockPos floor = new BlockPos(x, bridgeY, AnnexLayout.BRIDGE_DOOR_Z), head = floor.above(2);
+            helper.assertTrue(blocks.get(floor).isSolid() && blocks.get(floor.above()).isAir() && blocks.get(head).isAir(), "a clear walk over the bridge at x " + x);
+        }
+        BlockPos post = AnnexLayout.PIKE_POST;
+        helper.assertTrue(blocks.get(post).isAir() && blocks.get(post.above()).isAir() && blocks.get(post.below()).isSolid(), "room for Dr. Pike");
+        helper.assertTrue(blocks.get(new BlockPos(AnnexLayout.ENTRANCE_X, 1, AnnexLayout.MAX_Z)).is(Blocks.IRON_DOOR), "a ground entrance");
+        helper.assertTrue(blocks.get(new BlockPos(AnnexLayout.ENTRANCE_X, 1, AnnexLayout.MAX_Z + 1)).isAir(), "with a path out");
+        BlockPos origin = fakeTower(helper);
+        try {
+            TowerData.Tower tower = TowerData.get(helper.getLevel()).towers().get(origin);
+            helper.assertTrue(AnnexService.pikePost(tower).equals(com.middlemanagement.research.ResearchService.POST), "Pike in the cafeteria first");
+            tower.annexState = AnnexService.DONE;
+            helper.assertTrue(AnnexService.pikePost(tower).equals(AnnexLayout.PIKE_POST), "then in his lab");
+        } finally {
+            dropTower(helper, origin);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void annexOnlyBuildsOverNaturalGround(GameTestHelper helper) {
+        for (Block b : List.of(Blocks.GRASS_BLOCK, Blocks.STONE, Blocks.DEEPSLATE, Blocks.OAK_LOG, Blocks.OAK_LEAVES, Blocks.WATER,
+                Blocks.SHORT_GRASS, Blocks.SAND, Blocks.GRAVEL, Blocks.IRON_ORE, ModBlocks.GOOP_GRASS.get(), ModBlocks.GOOP_HUSK.get())) {
+            helper.assertTrue(AnnexService.isNatural(b.defaultBlockState()), "natural: " + b);
+        }
+        for (Block b : List.of(Blocks.STONE_BRICKS, Blocks.CHEST, Blocks.CRAFTING_TABLE, Blocks.WHITE_CONCRETE, Blocks.GLASS,
+                Blocks.OAK_PLANKS, Blocks.TORCH, Blocks.FURNACE, ModBlocks.GOOP_BLOCK.get())) {
+            helper.assertFalse(AnnexService.isNatural(b.defaultBlockState()), "built: " + b);
+        }
+        List<BlockPos> area = new java.util.ArrayList<>();
+        for (int x = 1; x <= 3; x++) for (int z = 1; z <= 3; z++) area.add(helper.absolutePos(new BlockPos(x, 2, z)));
+        helper.assertTrue(AnnexService.firstObstruction(helper.getLevel(), area) == null, "clear");
+        helper.setBlock(new BlockPos(2, 2, 2), Blocks.CHEST);
+        helper.assertTrue(helper.absolutePos(new BlockPos(2, 2, 2)).equals(AnnexService.firstObstruction(helper.getLevel(), area)), "the chest stops it");
         helper.succeed();
     }
 

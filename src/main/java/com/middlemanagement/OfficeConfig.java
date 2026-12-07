@@ -219,6 +219,16 @@ public final class OfficeConfig {
             .comment("How many coworkers are on a tower's roster when it's first staffed (later changes only affect new towers).")
             .defineInRange("coworkers.perTower", 8, 2, 16);
 
+    public static final ModConfigSpec.BooleanValue ANNEX = BUILDER
+            .comment("Whether a tower gets its R&D Annex: a three-story lab west of the tower, joined to floor 3 by a glass sky bridge,",
+                    "built by the crew once someone there reaches annex.level. It only builds over natural ground; if a player build",
+                    "is in the way it stops and says where (admins: /middlemanagement annex force or skip).")
+            .define("annex.enabled", true);
+
+    public static final ModConfigSpec.IntValue ANNEX_LEVEL = BUILDER
+            .comment("The level someone at a tower must reach before its R&D Annex goes up.")
+            .defineInRange("annex.level", 4, 1, 12);
+
     public static final ModConfigSpec.BooleanValue UNION = BUILDER
             .comment("Whether the fight-back questline runs: once the takeover starts, Dr. Pike invites every employee to the Union.")
             .define("union.enabled", true);
@@ -361,6 +371,14 @@ public final class OfficeConfig {
 
     public static double incidentMaxDays() {
         return SPEC.isLoaded() ? INCIDENT_MAX_DAYS.get() : 2.0;
+    }
+
+    public static boolean annex() {
+        return !SPEC.isLoaded() || ANNEX.get();
+    }
+
+    public static int annexLevel() {
+        return SPEC.isLoaded() ? ANNEX_LEVEL.get() : 4;
     }
 
     public static boolean coworkers() {

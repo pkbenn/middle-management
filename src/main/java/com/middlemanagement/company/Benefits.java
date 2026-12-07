@@ -49,6 +49,12 @@ public final class Benefits {
      * id, level needed, price in percent of a task's pay at your level, one-use or service, how many percent the
      * price rises each level past 4, and the Goop price at Levels 2 and 3 (before credits exist; 0 = not on offer).
      */
+    /** What an offer costs this employee: Security pays less for Guard Contracts (round 18 departments). */
+    public static long priceFor(Offer offer, com.middlemanagement.career.CareerData d) {
+        long price = offer.price(d.level);
+        return offer.id().equals("guard_contract") ? com.middlemanagement.department.DepartmentService.contractPrice(d, price) : price;
+    }
+
     public record Offer(String id, int level, int pricePercent, boolean service, int risePercent, int goopL2, int goopL3) {
         Offer(String id, int level, int pricePercent, boolean service) {
             this(id, level, pricePercent, service, 0, 0, 0);
@@ -137,7 +143,7 @@ public final class Benefits {
             }
         } else {
             if (data.level < CareerLevels.CREDITS_LEVEL) return;
-            long price = offer.price(data.level);
+            long price = priceFor(offer, data);
             if (data.credits < price) {
                 player.displayClientMessage(Component.translatable("middlemanagement.benefits.too_poor").withStyle(ChatFormatting.RED), true);
                 return;

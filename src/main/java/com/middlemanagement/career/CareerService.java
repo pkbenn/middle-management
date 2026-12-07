@@ -87,6 +87,7 @@ public final class CareerService {
         data.boardDay = day;
         data.board.clear();
         data.board.addAll(roll(player, data, false, PromotionPerks.boardSize(data.level)));
+        com.middlemanagement.department.DepartmentService.addBoardTask(player, data);
     }
 
     public static void topUpDirectives(ServerPlayer player, CareerData data) {
@@ -111,7 +112,7 @@ public final class CareerService {
         List<Map.Entry<String, TaskTemplate>> pool = new ArrayList<>();
         for (Map.Entry<String, TaskTemplate> e : OfficeData.tasks().entrySet()) {
             TaskTemplate t = e.getValue();
-            if (t.directive() != directive || !t.availableAt(data.level) || !isPossible(t)) continue;
+            if (t.directive() != directive || !t.availableAt(data.level) || !isPossible(t) || !t.department().isEmpty()) continue;
             boolean taken = data.active.stream().anyMatch(a -> a.templateId.equals(e.getKey()));
             if (!taken) pool.add(e);
         }
@@ -321,6 +322,7 @@ public final class CareerService {
         addPoints(player, data, points);
         Shares.add(player, task.directive ? Shares.DIRECTIVE : Shares.TASK);
         com.middlemanagement.company.TeamGoals.onTask(player, task.directive);
+        com.middlemanagement.department.DepartmentService.onTaskDone(player, data, task);
         sync(player);
     }
 
@@ -378,6 +380,7 @@ public final class CareerService {
         }
         com.middlemanagement.gear.GearService.issueFor(player, level);
         TowerService.onPromoted(player, data);
+        com.middlemanagement.department.DepartmentService.onPromoted(player, data);
         com.middlemanagement.ending.TakeoverService.notePeak(player, level);
         if (level == CareerLevels.MAX_LEVEL) {
             // The last memo says what the company is for. Outside, the grass starts to change.

@@ -60,7 +60,7 @@ public final class GoopAppetite {
 
     /** Blobs a meal of {@code blobs} actually pays on the block at {@code pos}; the block eats the rest. */
     public static double digest(ServerLevel level, BlockPos pos, double blobs) {
-        double cap = capacity();
+        double cap = capacity() * com.middlemanagement.department.DepartmentService.farmCapFactor(level, pos);
         if (cap <= 0 || blobs <= 0) return blobs;
         sweep(level);
         double[] b = belly(level, pos, true);

@@ -269,7 +269,7 @@ public class SpeederEntity extends Entity {
             lastY = getY();
             lastZ = getZ();
             if (rider != null && fuel() > 0 && moved > 0.0025) {
-                setFuel(fuel() - 1);
+                if (!com.middlemanagement.department.DepartmentService.freeFuelTick(rider, tickCount)) setFuel(fuel() - 1);
                 if (fuel() == 0 && rider instanceof Player p) {
                     p.displayClientMessage(Component.translatable("middlemanagement.speeder.empty").withStyle(ChatFormatting.RED), true);
                 }

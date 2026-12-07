@@ -125,6 +125,14 @@ public final class OfficeCommands {
         d.register(Commands.literal("company")
                 .then(Commands.literal("waypoints").executes(c ->
                         com.middlemanagement.company.WaypointService.list(c.getSource().getPlayerOrException())))
+                // Round 18: departments (the chat choices run this).
+                .then(Commands.literal("department")
+                        .executes(c -> com.middlemanagement.department.DepartmentService.status(c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(com.middlemanagement.department.Department.values()).map(dd -> dd.id), b))
+                                .executes(c -> com.middlemanagement.department.DepartmentService.pick(c.getSource().getPlayerOrException(),
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "name")))))
                 // Round 18: answering the auditor (the chat options run this).
                 .then(Commands.literal("audit").then(Commands.argument("answer", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
                         .executes(c -> Math.max(0, com.middlemanagement.office.IncidentService.answer(c.getSource().getPlayerOrException(),
@@ -137,11 +145,56 @@ public final class OfficeCommands {
                                                 .map(com.middlemanagement.office.IncidentService.Kind::id), b))
                                 .executes(c -> incident(c.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind")))))
                         .then(Commands.literal("stop").executes(c -> incident(c.getSource(), null))))
+                // Round 18: the nearest tower's R&D Annex.
+                .then(Commands.literal("annex")
+                        .then(Commands.literal("status").executes(c -> annex(c.getSource(), "status")))
+                        .then(Commands.literal("start").executes(c -> annex(c.getSource(), "start")))
+                        .then(Commands.literal("force").executes(c -> annex(c.getSource(), "force")))
+                        .then(Commands.literal("skip").executes(c -> annex(c.getSource(), "skip"))))
                 // Round 18: the nearest tower's staff roster.
                 .then(Commands.literal("coworkers")
                         .then(Commands.literal("list").executes(c -> coworkers(c.getSource(), "list")))
                         .then(Commands.literal("vanish").executes(c -> coworkers(c.getSource(), "vanish")))
                         .then(Commands.literal("restore").executes(c -> coworkers(c.getSource(), "restore")))));
+    }
+
+    /** The nearest tower's annex: say where it's at, start it (checking the ground), force it, or skip it. */
+    private static int annex(CommandSourceStack source, String what) {
+        var level = source.getLevel();
+        var found = com.middlemanagement.worldgen.TowerService.nearestTower(level, net.minecraft.core.BlockPos.containing(source.getPosition()), 160);
+        if (found.isEmpty()) {
+            source.sendFailure(Component.translatable("middlemanagement.incident.cmd.no_tower"));
+            return 0;
+        }
+        var tower = found.get();
+        switch (what) {
+            case "start", "force" -> {
+                if (tower.annexState == com.middlemanagement.department.AnnexService.DONE) {
+                    source.sendFailure(Component.translatable("middlemanagement.annex.status.2", 0));
+                    return 0;
+                }
+                if (tower.builtFloors < com.middlemanagement.department.AnnexLayout.BRIDGE_FLOOR) {
+                    source.sendFailure(Component.translatable("middlemanagement.annex.cmd.floors"));
+                    return 0;
+                }
+                var blocked = com.middlemanagement.department.AnnexService.begin(level, tower, what.equals("force"));
+                if (blocked != null) {
+                    source.sendFailure(Component.translatable("middlemanagement.annex.cmd.blocked", blocked.getX(), blocked.getY(), blocked.getZ()));
+                    return 0;
+                }
+                source.sendSuccess(() -> Component.translatable("middlemanagement.annex.cmd.started"), true);
+                return 1;
+            }
+            case "skip" -> {
+                com.middlemanagement.department.AnnexService.skip(level, tower);
+                source.sendSuccess(() -> Component.translatable("middlemanagement.annex.cmd.skipped"), true);
+                return 1;
+            }
+            default -> {
+                source.sendSuccess(() -> com.middlemanagement.department.AnnexService.status(tower), false);
+                return tower.annexState;
+            }
+        }
     }
 
     /** Lists the nearest tower's roster, makes the next coworker stop coming in, or brings everyone back. */

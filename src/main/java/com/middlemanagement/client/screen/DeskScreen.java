@@ -1113,7 +1113,7 @@ public class DeskScreen extends TerminalScreen {
                     || (id.equals("branch") && d.extras.getBoolean("branchBought"));
             boolean affordable = offer.paysInGoop(d.level)
                     ? com.middlemanagement.economy.GoopWallet.held(minecraft.player) >= offer.goopPrice(d.level)
-                    : d.level >= CareerLevels.CREDITS_LEVEL && d.credits >= offer.price(d.level);
+                    : d.level >= CareerLevels.CREDITS_LEVEL && d.credits >= com.middlemanagement.company.Benefits.priceFor(offer, d);
             buy.active = d.level >= offer.level() && affordable && !owned;
             addRenderableWidget(buy);
         }
@@ -1164,7 +1164,7 @@ public class DeskScreen extends TerminalScreen {
             }
             Component price = offer.paysInGoop(d.level)
                     ? Component.translatable("middlemanagement.benefits.goop_price", offer.goopPrice(d.level))
-                    : d.level < CareerLevels.CREDITS_LEVEL ? Component.literal("-") : Component.literal(compact(offer.price(d.level)) + " CR");
+                    : d.level < CareerLevels.CREDITS_LEVEL ? Component.literal("-") : Component.literal(compact(com.middlemanagement.company.Benefits.priceFor(offer, d)) + " CR");
             text(g, price, priceX - font.width(price), ry, AMBER);
             int stateX = x + 4 + 104;
             text(g, clip(state, priceX - font.width(price) - 8 - stateX), stateX, ry, color);

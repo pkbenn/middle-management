@@ -224,7 +224,7 @@ public final class PadService {
         tag.putString("label", here != null ? here.label()
                 : Component.translatable("middlemanagement.territory.pad_label", src.pos().getX(), src.pos().getZ()).getString());
         tag.putBoolean("owner", here != null && player.getUUID().equals(here.owner()));
-        tag.putInt("cost", costsGoop(kind) ? GOOP_PER_TRIP : 0);
+        tag.putInt("cost", costsGoop(kind) && !com.middlemanagement.department.DepartmentService.freePads(player) ? GOOP_PER_TRIP : 0);
         tag.putInt("goop", costsGoop(kind) ? GoopCanisterBlockEntity.around(level, src.pos()) : 0);
         tag.putBoolean("pending", here != null && "".equals(here.code()));
         tag.putBoolean("locked", here != null && here.isPrivate() && !unlocked(player, here));
@@ -263,7 +263,7 @@ public final class PadService {
                 return;
             }
         }
-        if (costsGoop(kind) && !player.getAbilities().instabuild) {
+        if (costsGoop(kind) && !player.getAbilities().instabuild && !com.middlemanagement.department.DepartmentService.freePads(player)) {
             if (!GoopCanisterBlockEntity.burn(here, from, GOOP_PER_TRIP)) {
                 player.displayClientMessage(Component.translatable("middlemanagement.transit.no_goop").withStyle(ChatFormatting.RED), true);
                 return;

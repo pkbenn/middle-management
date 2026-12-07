@@ -42,6 +42,11 @@ public final class TowerData extends SavedData {
         public long uplinkDownUntil;
         /** Ticks the takeover front here has spent standing still (subtracted from the server's front). */
         public long frontLag;
+        /** Round 18: each department's budget points at this tower (from department tasks). */
+        public final Map<String, Integer> budgets = new HashMap<>();
+        /** Round 18: the R&amp;D Annex (see AnnexService): not started, building, done, blocked by a build, or skipped. */
+        public int annexState;
+        public int annexCursor;
 
         Tower(BlockPos origin, int builtFloors) {
             this.origin = origin;
@@ -91,6 +96,11 @@ public final class TowerData extends SavedData {
             tag.putBoolean("alloy", alloyUnlocked);
             tag.putLong("uplinkDown", uplinkDownUntil);
             tag.putLong("frontLag", frontLag);
+            CompoundTag budget = new CompoundTag();
+            budgets.forEach(budget::putInt);
+            tag.put("budgets", budget);
+            tag.putInt("annex", annexState);
+            tag.putInt("annexCursor", annexCursor);
             return tag;
         }
 
@@ -120,6 +130,10 @@ public final class TowerData extends SavedData {
             t.alloyUnlocked = tag.getBoolean("alloy");
             t.uplinkDownUntil = tag.getLong("uplinkDown");
             t.frontLag = tag.getLong("frontLag");
+            CompoundTag budget = tag.getCompound("budgets");
+            for (String key : budget.getAllKeys()) t.budgets.put(key, budget.getInt(key));
+            t.annexState = tag.getInt("annex");
+            t.annexCursor = tag.getInt("annexCursor");
             return t;
         }
     }

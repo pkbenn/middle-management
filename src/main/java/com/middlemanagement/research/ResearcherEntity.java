@@ -52,6 +52,11 @@ public class ResearcherEntity extends PathfinderMob {
     }
 
     @Nullable
+    @org.jetbrains.annotations.Nullable
+    public BlockPos home() {
+        return home;
+    }
+
     public BlockPos towerOrigin() {
         return towerOrigin;
     }

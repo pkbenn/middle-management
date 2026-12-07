@@ -65,7 +65,7 @@ public class ResearchScreen extends TerminalScreen {
             TerminalButton buy = new TerminalButton(0, spareRowY(i), Component.translatable("middlemanagement.research.buy"),
                     () -> send(ResearchService.BUY, m.id(), entityId));
             buy.setX(left + PANEL_W - 12 - buy.getWidth());
-            buy.active = shop && d.credits >= ResearchService.modulePrice(d.level);
+            buy.active = shop && d.credits >= com.middlemanagement.department.DepartmentService.modulePrice(d, ResearchService.modulePrice(d.level));
             addRenderableWidget(buy);
             i++;
         }
@@ -138,7 +138,7 @@ public class ResearchScreen extends TerminalScreen {
     private void renderSpares(GuiGraphics g, CareerData d) {
         int y = top + 26;
         Component head = d.level >= CareerLevels.CREDITS_LEVEL
-                ? Component.translatable("middlemanagement.research.spares_head", String.format("%,d", ResearchService.modulePrice(d.level)))
+                ? Component.translatable("middlemanagement.research.spares_head", String.format("%,d", com.middlemanagement.department.DepartmentService.modulePrice(d, ResearchService.modulePrice(d.level))))
                 : Component.translatable("middlemanagement.research.spares_locked", CareerLevels.CREDITS_LEVEL);
         text(g, head, left + 14, y, DIM);
         int i = 0;

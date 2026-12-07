@@ -1,0 +1,180 @@
+{
+  "tasks": [
+    {
+      "type": "supply",
+      "department": "rd",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.rd_samples",
+      "deliver": "middlemanagement:goop_blob",
+      "deliver_count": 8
+    },
+    {
+      "type": "supply",
+      "department": "rd",
+      "min_level": 8,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.rd_specimen",
+      "deliver": "middlemanagement:goop_specimen",
+      "deliver_count": 1
+    },
+    {
+      "type": "scan",
+      "department": "rd",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 6,
+      "title": "middlemanagement.title.task.rd_field",
+      "target": "minecraft:frog",
+      "count": 2
+    },
+    {
+      "type": "scan",
+      "department": "rd",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 6,
+      "title": "middlemanagement.title.task.rd_field_bees",
+      "target": "minecraft:bee",
+      "count": 3
+    },
+    {
+      "type": "specimen",
+      "department": "security",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.sec_sweep",
+      "target": "minecraft:zombie",
+      "count": 12,
+      "deliver": "minecraft:rotten_flesh",
+      "deliver_count": 12
+    },
+    {
+      "type": "specimen",
+      "department": "security",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.sec_patrol",
+      "target": "minecraft:skeleton",
+      "count": 10,
+      "deliver": "minecraft:bone",
+      "deliver_count": 10
+    },
+    {
+      "type": "specimen",
+      "department": "security",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.sec_pests",
+      "target": "minecraft:spider",
+      "count": 8,
+      "deliver": "minecraft:string",
+      "deliver_count": 8
+    },
+    {
+      "type": "specimen",
+      "department": "security",
+      "min_level": 6,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.sec_hazard",
+      "target": "minecraft:creeper",
+      "count": 5,
+      "deliver": "minecraft:gunpowder",
+      "deliver_count": 5
+    },
+    {
+      "type": "production",
+      "department": "logistics",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.log_freight",
+      "target": "minecraft:rail",
+      "count": 32,
+      "deliver": "minecraft:rail",
+      "deliver_count": 32
+    },
+    {
+      "type": "survey",
+      "department": "logistics",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.log_nether",
+      "target": "minecraft:netherrack",
+      "location": "dim:minecraft:the_nether",
+      "location_name": "middlemanagement.place.nether",
+      "count": 32,
+      "deliver": "minecraft:netherrack",
+      "deliver_count": 32
+    },
+    {
+      "type": "supply",
+      "department": "logistics",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.log_labels",
+      "deliver": "minecraft:paper",
+      "deliver_count": 24
+    },
+    {
+      "type": "production",
+      "department": "logistics",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.log_crates",
+      "target": "minecraft:barrel",
+      "count": 8,
+      "deliver": "minecraft:barrel",
+      "deliver_count": 8
+    },
+    {
+      "type": "supply",
+      "department": "facilities",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.fac_windows",
+      "deliver": "minecraft:glass",
+      "deliver_count": 32
+    },
+    {
+      "type": "renovation",
+      "department": "facilities",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.fac_lighting",
+      "target": "minecraft:lantern",
+      "count": 8
+    },
+    {
+      "type": "supply",
+      "department": "facilities",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 10,
+      "title": "middlemanagement.title.task.fac_foundation",
+      "deliver": "minecraft:stone_bricks",
+      "deliver_count": 48
+    },
+    {
+      "type": "renovation",
+      "department": "facilities",
+      "min_level": 4,
+      "max_level": 12,
+      "weight": 6,
+      "title": "middlemanagement.title.task.fac_carpet",
+      "target": "minecraft:white_carpet",
+      "count": 16
+    }
+  ]
+}
