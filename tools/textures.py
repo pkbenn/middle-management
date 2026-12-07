@@ -1822,27 +1822,164 @@ def round12():
 
 
 # ------------------------------------------------------------------ round 12b: the takeover
+VEIN = (172, 194, 216)          # the goop's blue-grey veins (living goop's spot colour, a touch darker)
+VEIN_CORE = (146, 170, 198)
+GRASS_FRAY = (92, 138, 62)
+PULSE_FRAMES = 20
+
+
+def _torus_seeds(n, seed, min_d=4.2):
+    """Cell centres on a 16x16 torus (distances wrap), kept apart so the cells come out even-ish."""
+    rng = random.Random(seed)
+    pts = []
+    while len(pts) < n:
+        x, y = rng.uniform(0, 16), rng.uniform(0, 16)
+        if all(_wrap_d(x, y, a, b) >= min_d for a, b in pts):
+            pts.append((x, y))
+    return pts
+
+
+def _wrap_d(x0, y0, x1, y1):
+    dx = abs(x0 - x1)
+    dy = abs(y0 - y1)
+    return math.hypot(min(dx, 16 - dx), min(dy, 16 - dy))
+
+
+def _cells(x, y, seeds):
+    """Distance to the nearest and second-nearest cell centre (wrapping), and which cell this pixel is in."""
+    ds = sorted((_wrap_d(x + 0.5, y + 0.5, a, b), i) for i, (a, b) in enumerate(seeds))
+    return ds[0][0], ds[1][0], ds[0][1]
+
+
+def _wave_noise(x, y, seed):
+    """Smooth noise that repeats every 16 pixels both ways (sums of whole-period sines), for tiling textures."""
+    rng = random.Random(seed)
+    v = 0.0
+    for _ in range(4):
+        a, b = rng.choice((1, 1, 2)), rng.choice((0, 1, 1, 2))
+        ph, amp = rng.uniform(0, math.tau), rng.uniform(0.5, 1.0)
+        v += amp * math.sin(2 * math.pi * (a * x + b * y) / 16 + ph)
+    return v / 3.0
+
+
+GRASS_VARIANTS = ('', '_b', '_c')
+
+
+def _membrane(seeds):
+    out = [[0.0] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            d1, d2, _ = _cells(x, y, seeds)
+            out[y][x] = d2 - d1
+    return out
+
+
+def goop_grass_tissue(frame, variant=0):
+    """
+    Round 17: goop grass as one living tissue instead of a flat tile. Big soft lobes of goop packed edge to edge, with
+    blue-grey veins in the creases (thick in places, thread-thin in others) and faint capillaries across the lobes.
+    The pattern wraps at every edge, so veins run on into the next block and a lawn reads as one organism with no grid.
+    Three variants share exactly the same border but grow differently inside, and the game picks one per block, so the
+    lawn doesn't repeat. A pulse of brighter fluid travels diagonally through the veins (the same moment on every
+    block, so it rolls across the whole lawn) and the lobes swell very slightly with it.
+    """
+    t = Tex(seed=1720)
+    base_seeds = _torus_seeds(5, 1723, min_d=5.6)
+    border = _membrane(base_seeds)
+    inner = border
+    if variant:
+        # Grow differently inside: the variant splits the lobe nearest the middle (b) or shifts it over (c). Only the
+        # middle changes, so the blend below barely has to bend the veins to meet the shared border.
+        mid = min(range(len(base_seeds)), key=lambda i: _wrap_d(base_seeds[i][0], base_seeds[i][1], 8, 8))
+        seeds = list(base_seeds)
+        mx, my = seeds[mid]
+        if variant == 1:
+            seeds.append(((mx + 3.2) % 16, (my + 2.4) % 16))
+            seeds[mid] = ((mx - 1.2) % 16, (my - 0.9) % 16)
+        else:
+            seeds[mid] = ((mx - 2.2) % 16, (my + 2.0) % 16)
+        inner = _membrane(seeds)
+    fine = _torus_seeds(13, 1724 + variant, min_d=2.6)
+    rng = random.Random(1722 + variant)
+    membrane = [[0.0] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)                 # 0 on the border: every variant matches its neighbours there
+            w = min(1.0, max(0.0, (edge - 1) / 3.0))
+            membrane[y][x] = border[y][x] * (1 - w) + inner[y][x] * w
+    phase = frame / PULSE_FRAMES
+    for y in range(16):
+        for x in range(16):
+            m = membrane[y][x]
+            width = 0.55 + 0.45 * _wave_noise(x, y, 1726)          # veins swell and thin along their length
+            # light from the top left: each lobe a soft dome (on the border, compare with the wrapped border field)
+            up_left = membrane[y - 1][x - 1] if x and y else border[(y - 1) % 16][(x - 1) % 16]
+            slope = m - up_left
+            wave = math.cos(2 * math.pi * ((x + y) / 16.0 - phase))
+            crest = max(0.0, wave) ** 3
+            tint = _wave_noise(x, y, 1727)
+            surface = mix(GOOP, (234, 238, 242) if tint < 0 else (246, 238, 220), min(1.0, abs(tint)) * 0.6)
+            if m < width:                                            # vein
+                c = mix(VEIN_CORE, VEIN, min(1.0, m / max(0.2, width)))
+                c = mix(lit(c, int(30 * crest)), (222, 238, 252), 0.55 * crest)
+            elif m < width + 1.6:                                    # crease shading into the vein
+                k = (m - width) / 1.6
+                c = lit(mix(VEIN, surface, 0.45 + 0.55 * k), int(12 * crest * (1 - k)))
+            else:                                                    # the lobe's surface
+                h = min(1.0, (m - width - 1.6) / 3.0)
+                c = lit(surface, int(-4 + 6 * h + 2 * wave))
+                f1, f2, _ = _cells(x, y, fine)
+                if f2 - f1 < 0.45 and min(x, y, 15 - x, 15 - y) > 1:  # capillaries, barely there (not on the border)
+                    c = mix(c, VEIN, 0.22 + 0.2 * crest)
+            noise = rng.randint(-2, 2) if min(x, y, 15 - x, 15 - y) > 0 else 0   # border pixels identical in every variant
+            c = lit(c, int(max(-10, min(10, slope * 5))) + noise)
+            t.set(x, y, c)
+    glints = random.Random(1728 + variant)
+    for _ in range(3):                                               # wet glints on a few lobes
+        x, y = glints.randrange(2, 14), glints.randrange(2, 14)
+        if membrane[y][x] > 2.4:
+            t.set(x, y, (255, 255, 250))
+    return t
+
+
 def goop_grass_top():
-    """Company turf: Goop creeping over the grass, a few blades still showing through."""
-    t = Tex(seed=1210)
-    t.rect(0, 0, 15, 15, GOOP)
-    t.noise(0, 0, 15, 15, 4)
-    rng = random.Random(1211)
-    for _ in range(9):                                   # last green blades, going pale
-        x, y = rng.randrange(16), rng.randrange(16)
-        t.set(x, y, mix((96, 150, 60), GOOP, rng.uniform(0.2, 0.55)))
-    for _ in range(10):                                  # soft lumps
-        cx, cy, r = rng.uniform(0, 16), rng.uniform(0, 16), rng.uniform(1.4, 2.6)
-        for y in range(int(cy - r - 1), int(cy + r + 2)):
-            for x in range(int(cx - r - 1), int(cx + r + 2)):
-                d = math.hypot(x - cx, y - cy)
-                if d < r:
-                    t.adjust(x % 16, y % 16, int(8 * (1 - d / r)))
-                elif d < r + 1 and y > cy:
-                    t.adjust(x % 16, y % 16, -7)
-    for _ in range(4):                                   # glistening specks
-        t.set(rng.randrange(16), rng.randrange(16), (255, 255, 252))
-    t.save('block/goop_grass_top.png')
+    for v, suffix in enumerate(GRASS_VARIANTS):
+        strip = Image.new('RGBA', (16, 16 * PULSE_FRAMES))
+        for f in range(PULSE_FRAMES):
+            strip.paste(goop_grass_tissue(f, v).im, (0, 16 * f))
+        path = os.path.join(ROOT, 'block/goop_grass_top%s.png' % suffix)
+        strip.save(path)
+        with open(path + '.mcmeta', 'w') as out:
+            out.write('{\n  "animation": {\n    "frametime": 3,\n    "interpolate": true\n  }\n}\n')
+
+
+def goop_grass_edge():
+    """
+    Overlay for an edge of goop grass that borders anything else (drawn for the north edge; the model turns it for the
+    others). The goop thins into rounded lobes there: ground shows between them, under a thin film of goop at first and
+    in shadow right under the goop's soft lip.
+    """
+    t = Tex(seed=1730)
+    rng = random.Random(1731)
+    reach = []                                            # rows of ground showing per column (0 = a lobe reaches the edge)
+    for x in range(16):
+        w = 2.2 + 1.5 * math.sin(2 * math.pi * x / 8 + 0.9) + 0.8 * math.sin(2 * math.pi * x / 5.3 + 2.4)
+        reach.append(max(0, min(5, int(round(w)))))
+    reach[0] = reach[15] = min(reach[0], 1)               # corners meet the next edge's overlay cleanly
+    for x in range(16):
+        r = reach[x]
+        for y in range(r):
+            base = mix(GRASS_FRAY, (120, 92, 60), rng.choice([0.0, 0.0, 0.2, 0.45]))
+            if y == r - 1:
+                c = lit(base, -26)                        # shadow right under the lip
+            elif y == r - 2:
+                c = mix(lit(base, -10), GOOP, 0.35)       # a thin film of goop creeping ahead
+            else:
+                c = lit(base, rng.randint(-8, 2))
+            t.set(x, y, c)
+        if r > 0:
+            t.set(x, r, lit(GOOP, 7))                     # the goop's soft lit lip
+    t.save('block/goop_grass_edge.png')
 
 
 def dirt_fill(t, x0, y0, x1, y1, seed):
@@ -1854,20 +1991,43 @@ def dirt_fill(t, x0, y0, x1, y1, seed):
 
 
 def goop_grass_side():
+    """Dirt under a thick cap of goop tissue that hangs down in rounded lobes, wrapping at the sides so the cap runs on
+    along a slope, with a vein in its crease and thin blue-grey roots reaching down into the soil."""
     t = Tex(seed=1212)
     dirt_fill(t, 0, 0, 15, 15, 1213)
-    rng = random.Random(1214)
-    for x in range(16):                                  # Goop over the top edge, dripping down unevenly
-        depth = 3 + rng.choice([0, 0, 1, 1, 2, 3, 5])
+    rng = random.Random(1740)
+    depths = []
+    for x in range(16):                                   # periodic cap depth: seamless from block to block
+        d = 4.2 + 1.5 * math.sin(2 * math.pi * x / 16 + 0.8) + 1.0 * math.sin(2 * math.pi * 3 * x / 16 + 2.0)
+        depths.append(max(3, int(round(d))))
+    for x in range(16):
+        depth = depths[x]
         for y in range(depth):
-            t.set(x, y, GOOP)
-            t.adjust(x, y, rng.randint(-5, 5) + (6 if y == 0 else 0) - (8 if y == depth - 1 else 0))
+            if y == 0:
+                c = lit(GOOP, 10)                         # lit top edge, where it meets the top face
+            elif y == depth - 1:
+                c = lit(GOOP, -7)                         # underside of the lobe, in its own shadow
+            else:
+                c = lit(GOOP, rng.randint(-3, 3))
+            t.set(x, y, c)
+        crease = min(2, depth - 2)                        # a vein running along the cap
+        if crease >= 1 and (x % 5) != 2:
+            t.set(x, crease, mix(VEIN, GOOP, 0.5))
+        t.adjust(x, depth, -24)                           # shadow the cap casts on the soil
+    for x0 in (3, 9, 14):                                 # roots
+        x = x0
+        for y in range(depths[x0] + 1, 15):
+            if rng.random() < 0.3:
+                x = (x + rng.choice((-1, 1))) % 16
+            if rng.random() < 0.85:
+                t.set(x, y, mix(VEIN_CORE, (120, 90, 64), 0.2 + 0.04 * y))
     t.save('block/goop_grass_side.png')
 
 
 def round12b():
     goop_grass_top()
     goop_grass_side()
+    goop_grass_edge()
     founder_entity()
 
 

@@ -250,6 +250,27 @@ public final class Round17GameTests {
     }
 
     @GameTest(template = "test_pad", batch = "round17")
+    public static void goopGrassKnowsWhichSidesJoinTheLawn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var grass = ModBlocks.GOOP_GRASS.get();
+        helper.assertTrue(grass.defaultBlockState().getValue(com.middlemanagement.ending.GoopGrassBlock.NORTH),
+                "old lawns load joined on every side, so they show no seams");
+        BlockPos a = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos b = a.east();
+        level.setBlock(a, grass.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(b, grass.defaultBlockState(), Block.UPDATE_ALL);
+        var sa = level.getBlockState(a);
+        helper.assertTrue(sa.getValue(com.middlemanagement.ending.GoopGrassBlock.EAST), "joined toward more goop grass");
+        helper.assertFalse(sa.getValue(com.middlemanagement.ending.GoopGrassBlock.NORTH)
+                || sa.getValue(com.middlemanagement.ending.GoopGrassBlock.WEST), "open toward anything else: a frayed edge there");
+        helper.assertTrue(level.getBlockState(b).getValue(com.middlemanagement.ending.GoopGrassBlock.WEST), "both ways");
+        level.setBlock(b, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+        helper.assertFalse(level.getBlockState(a).getValue(com.middlemanagement.ending.GoopGrassBlock.EAST),
+                "when the neighbour turns back into grass, that side frays");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round17")
     public static void goopTakesGravelClayAndSnowButNotFarmland(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Block[] takes = {Blocks.GRAVEL, Blocks.CLAY, Blocks.SNOW_BLOCK, Blocks.GRASS_BLOCK};

@@ -1,0 +1,7 @@
+{
+  "parent": "middlemanagement:block/goop_grass",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "top": "middlemanagement:block/goop_grass_top_b"
+  }
+}

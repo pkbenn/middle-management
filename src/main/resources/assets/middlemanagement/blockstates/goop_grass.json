@@ -1,7 +1,52 @@
 {
-  "variants": {
-    "": {
-      "model": "middlemanagement:block/goop_grass"
+  "multipart": [
+    {
+      "apply": [
+        {
+          "model": "middlemanagement:block/goop_grass"
+        },
+        {
+          "model": "middlemanagement:block/goop_grass_b"
+        },
+        {
+          "model": "middlemanagement:block/goop_grass_c"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "middlemanagement:block/goop_grass_edge"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "middlemanagement:block/goop_grass_edge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "middlemanagement:block/goop_grass_edge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "middlemanagement:block/goop_grass_edge",
+        "y": 270
+      }
     }
-  }
+  ]
 }
