@@ -69,6 +69,23 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | `employees.spawnChance` | 0.2 | Chance per minute an employee turns up near a player (at most 2 near anyone). Lower it if they feel crowded. |
 | `map.waypoints` | true | Players get map waypoints for towers, transit pads and company villages. |
 
+### Office life (incidents, coworkers, the R&D Annex)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `incidents.enabled` | true | Office incidents at towers during office hours: containment breaches, fire drills, surprise audits and interoffice packages. They only happen when an employee is in or near the tower (within 48 blocks), never during the final fight. Each pays a quarter of a task (a package pays a third). |
+| `incidents.minDays` | 1.0 | Fewest Minecraft days between incidents at one tower. A quarter fewer once the goop is spreading. |
+| `incidents.maxDays` | 2.0 | Most Minecraft days between incidents at one tower. |
+| `coworkers.enabled` | true | Each tower gets a staff roster: named coworkers who keep office hours (8:30 to 5) at spare floor 1 desks, eat lunch in the cafeteria and remember players. As the goop spreads they stop coming in (one at Level 4, a few at Level 8, all but two in the takeover); about half come back after the stalemate. They can't be hurt. None of the disappearing happens with `takeover.enabled` off. |
+| `coworkers.perTower` | 8 | How many coworkers a tower's roster starts with (2 to 16). Only affects towers staffed after the change. |
+| `annex.enabled` | true | The R&D Annex: a three-story lab built west of each tower and joined to floor 3 by a glass sky bridge, once someone at that tower reaches `annex.level` and the tower has 3 floors. The crew builds it at the same pace as new floors (`tower.blocksPerTick`). Dr. Pike moves into it, and containment breaches happen there once it's up. |
+| `annex.level` | 4 | The level someone at a tower must reach before its annex goes up. |
+
+The annex only builds over natural ground (grass, dirt, stone, sand, water, plants, logs and the like). If a player build is in
+its footprint, the bridge path or the 4-block margin around it, it doesn't start: everyone with a desk at that tower is told
+the first blocked spot, and it checks again every 5 minutes. Admins can force it (it builds over whatever is there) or skip it for
+that tower. Departments, which players pick at Level 4, have no settings.
+
 ### Goop grass and the Level 12 ending (the takeover)
 
 | Setting | Default | What it does |
@@ -86,6 +103,7 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | `takeover.grassHarmsMobs` | true | Once goop grass is spreading, animals and monsters standing on it lose 1 health every 2 seconds. Players, guards, employees, villagers, golems, pets and named or leashed animals are never hurt. |
 | `takeover.treesRot` | true | Natural trees inside the spreading goop rot: logs turn to Goop Husk and the leaves fall away. Trees with only player-placed leaves, and log builds, are left alone. |
 | `takeover.livingGoopPerPlayer` | 4 | How many living goop can be around one player. 0 turns them off. |
+| `takeover.wildlife` | true | Once goop grass is spreading (Level 8), cows, pigs, sheep and chickens that die on it can get back up as goop animals, small herds turn up on goop lawns, Goop Drifters float over goop land at night, and rotting trees can grow Goop Nests. Pets and named or leashed animals never rise. |
 
 ### Fighting back (spoilers: the Union, Herobrine, the Goop Portal)
 
@@ -122,7 +140,18 @@ All of these need operator level 2 unless noted.
 | `/middlemanagement takeover undo` | Stops the ending and turns goop grass back into grass, a few chunks at a time around online players. Walk around the affected area to clean it. Start it again with `takeover start`. |
 | `/middlemanagement takeover founder` | Spawns a Founder sighting in front of you (for testing). |
 | `/middlemanagement values unpriced` | Writes a report of modded items with no company value, so you can price them (see below). |
+| `/middlemanagement incident start <breach\|drill\|audit\|package>` | Starts that incident at the nearest tower now (for testing). |
+| `/middlemanagement incident stop` | Ends the nearest tower's incident with no reward and removes its breach goop. |
+| `/middlemanagement coworkers list` | Lists the nearest tower's roster and who's still coming in. |
+| `/middlemanagement coworkers vanish` | Makes the next coworker on the roster stop coming in (for testing). |
+| `/middlemanagement coworkers restore` | Brings every missing coworker back and clears the crossed-out names on the Staff Directory. If the goop is still spreading they start going missing again, a day at a time. |
+| `/middlemanagement annex status` | Says whether the nearest tower's annex is waiting, building (and how far along), done, blocked or skipped. |
+| `/middlemanagement annex start` | Checks the ground and starts the annex now, even below `annex.level`. Says where it's blocked if it can't. |
+| `/middlemanagement annex force` | Builds the annex without the ground check. It replaces anything in the way, player builds included. |
+| `/middlemanagement annex skip` | This tower never gets an annex. Run `annex start` later to change your mind. |
 | `/company waypoints` | Anyone: lists their company places in chat and re-sends them to their map. |
+| `/company department [rd\|security\|logistics\|facilities]` | Anyone Level 4 or up: shows their department, or joins one (one switch every 7 Minecraft days). |
+| `/company audit <1-3>` | Anyone: answers the current surprise audit question (the chat line is clickable, so players rarely type it). |
 
 ## Turning things off
 
@@ -134,6 +163,10 @@ All of these need operator level 2 unless noted.
 | Keep animals and trees safe from goop grass | `takeover.grassHarmsMobs = false`, `takeover.treesRot = false` |
 | Clean up an ending that already ran | `/middlemanagement takeover undo`, then walk around the affected area |
 | Remove wandering employees | `employees.enabled = false` |
+| No office incidents | `incidents.enabled = false` |
+| No coworkers at the desks | `coworkers.enabled = false` |
+| No R&D Annex next to towers | `annex.enabled = false` (or `/middlemanagement annex skip` for one tower) |
+| No goop animals, drifters or nests | `takeover.wildlife = false` |
 | Stop ships flying between towers | `/middlemanagement transit off` |
 | Stop guards fighting players | `guards.defendAgainstPlayers = false` |
 | Stop goop mob farms | `goop.digestion = false` |
@@ -167,13 +200,18 @@ All optional. Each one is only used when it's installed.
 - **FTB Chunks, JourneyMap, Advanced Peripherals:** players inside a running Signal Jammer don't show on their trackers.
 - **GuideME:** the Employee Handbook opens as an illustrated guide.
 - **Curios:** company badges go in curio slots.
+- **Create:** a heated Mixer turns 4 Company Goop into Enriched Goop, a Mixer melts Company Goop into Liquid Goop, a Press
+  basin compacts 9 goop blobs or 125 mB of Liquid Goop into Company Goop, fans wash goop grass back to dirt and Goop
+  Husk to oak logs, Millstones grind goop grass to dirt, and Crushing Wheels break husk into bone meal and sticks.
+  None of it makes goop out of nothing.
 
 ## Saved data and backups
 
 The mod keeps its world-wide state in the world's `data` folder: `middlemanagement_towers.dat`,
 `middlemanagement_territory.dat` (village claims and pads), `middlemanagement_takeover.dat`,
 `middlemanagement_team_goals.dat`, `middlemanagement_transit.dat`, `middlemanagement_cameras.dat`,
-`middlemanagement_eotm.dat` and `middlemanagement_machines.dat`. Player careers are saved with each player. A normal
+`middlemanagement_eotm.dat`, `middlemanagement_machines.dat` and `middlemanagement_coworkers.dat` (tower staff
+rosters). Player careers are saved with each player. A normal
 world backup covers all of it.
 
 ## Performance
@@ -184,3 +222,5 @@ The heavy parts, and the setting for each:
 - Goop grass during the takeover: `takeover.blocksPerMinute` (it only spreads near online players).
 - Goop Block mob farms: `goop.digestion`.
 - Wandering employees: `employees.spawnChance`.
+- The R&D Annex going up: it shares `tower.blocksPerTick` with new floors.
+- Coworkers: `coworkers.enabled` (they only walk around while a player is within 128 blocks of the tower).
