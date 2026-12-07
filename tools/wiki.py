@@ -573,8 +573,11 @@ INSPIRATIONS = [
     ("Mekanism", "mod", "Company armor aims at MekaSuit level with modules, and the Goop Enricher is our take on the Enrichment Chamber. Mekanism also works with the mod directly (see below).", False),
     ("Minecraft's sculk", "vanilla", "Goop grass spreading where something has died.", False),
     ("Create Aeronautics", "mod", "A friend's favourite and the reference point for the company's vehicles and cargo ships.", False),
+    ("The SCP Foundation", "collaborative fiction", "The containment breach: something the lab was studying gets loose on a floor and staff are told to stay calm. Ours is living goop, it lasts three minutes, and catching it pays.", False),
+    ("Severance", "TV series", "Departments with their own wings, their own perks and a strange pride in each other. Ours are R&D, Security, Logistics and Facilities, you can switch once a week, and R&D gets a lab joined to the tower by a glass sky bridge.", False),
     ("Herobrine", "Minecraft community legend", "The one behind the company. Our version has his own story; the handbook and the Story files tell it.", True),
-    ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land. Ours wants people alive and working, so it leaves players, staff, villagers and pets alone.", True),
+    ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land, and the animals that get back up after dying on it. Ours wants people alive and working, so it leaves players, staff, villagers and pets alone, and never takes a pet or a named animal.", True),
+    ("The Stanley Parable", "game", "An office where your coworkers are simply not at their desks one day. Ours go one at a time as the goop spreads, leave a mug behind, and get crossed off the Staff Directory. About half come back, not quite the same.", True),
     ("The Hunger Games", "books and films", "The Peacekeepers and the reaping: the village guards' noon assembly once the takeover starts.", True),
     ("Draconic Evolution", "mod", "The Chaos Guardian is the bar the final fight's difficulty was set against.", True),
     ("Mekanism's creative energy cube", "mod", "The Goop Portal as an endgame power source, but with a daily limit.", True),
@@ -589,6 +592,7 @@ INTEGRATIONS = [
     ("Curios", "Company accessories go in accessory slots."),
     ("Mekanism", "Goop is a Mekanism chemical and infusion type; goop machines and tanks connect to Mekanism pipes."),
     ("Advanced Peripherals", "The Signal Jammer also blocks its player detector."),
+    ("Create", "Goop goes through Create's machines: a heated mixer enriches it, a press compacts blobs and Liquid Goop into Company Goop, fans wash goop grass and husk back to dirt and logs, and millstones and crushing wheels break them down. None of it makes goop from nothing."),
 ]
 
 
@@ -661,8 +665,58 @@ GALLERY = {
         ("goop-grass-lawn.png", "Goop grass, drawn from the mod's current textures: one living tissue with veins that run on "
                                 "from block to block, three variants so a lawn never repeats, and a frayed edge where it meets plain ground."),
         ("goop-grass-ingame.jpg", "In game: the edge of a company lawn. In motion, a slow pulse rolls through the veins."),
+        ("wildlife-ingame.jpg", "Goop animals grazing at the edge of the spreading goop, with a Goop Drifter overhead."),
+    ],
+    "incidents": [
+        ("auditor.png", "The Auditor, drawn from the mod's current texture. The Auditor turns up for surprise audits with three questions from this handbook."),
+        ("auditor-ingame.jpg", "In game: a surprise audit in the lobby."),
+    ],
+    "coworkers": [
+        ("coworkers-lineup.png", "The eight coworker looks, drawn from the mod's current textures. Each tower hires its own roster with its own names."),
+        ("staff-directory.png", "The Staff Directory board by reception, and a Company Mug."),
+        ("coworkers-ingame.jpg", "In game: coworkers at their desks on floor 1."),
+    ],
+    "rnd_annex": [
+        ("annex-ingame.jpg", "In game: the R&D Annex west of the tower, joined to floor 3 by the glass sky bridge."),
     ],
 }
+
+
+def skin_front(path, scale=6):
+    """The front of a 64x64 player-style skin, base layer and overlay, as a flat standing figure."""
+    im = Image.open(path).convert("RGBA")
+    fig = Image.new("RGBA", (16, 32))
+    parts = [((8, 8, 16, 16), (4, 0)), ((20, 20, 28, 32), (4, 8)), ((44, 20, 48, 32), (0, 8)), ((36, 52, 40, 64), (12, 8)),
+             ((4, 20, 8, 32), (4, 20)), ((20, 52, 24, 64), (8, 20)),
+             ((40, 8, 48, 16), (4, 0)), ((20, 36, 28, 48), (4, 8)), ((44, 36, 48, 48), (0, 8)), ((52, 52, 56, 64), (12, 8)),
+             ((4, 36, 8, 48), (4, 20)), ((4, 52, 8, 64), (8, 20))]
+    for box, at in parts:
+        fig.alpha_composite(im.crop(box), at)
+    return fig.resize((16 * scale, 32 * scale), Image.NEAREST)
+
+
+def people_pictures(out):
+    """Round 18 people and boards, drawn from the current textures each build: the coworker line-up, the Auditor, the
+    Staff Directory and a Company Mug."""
+    ent, blk, itm = ASSETS / "textures/entity", ASSETS / "textures/block", ASSETS / "textures/item"
+    bg = (34, 36, 40, 255)
+    skins = [ent / f"coworker_{i}.png" for i in range(8) if (ent / f"coworker_{i}.png").exists()]
+    if skins:
+        sheet = Image.new("RGBA", (len(skins) * 112 + 16, 224), bg)
+        for i, p in enumerate(skins):
+            sheet.alpha_composite(skin_front(p), (16 + i * 112, 16))
+        sheet.save(out / "coworkers-lineup.png", optimize=True)
+    if (ent / "auditor.png").exists():
+        sheet = Image.new("RGBA", (128, 224), bg)
+        sheet.alpha_composite(skin_front(ent / "auditor.png"), (16, 16))
+        sheet.save(out / "auditor.png", optimize=True)
+    if (blk / "staff_directory_0.png").exists() and (itm / "company_mug.png").exists():
+        board = Image.open(blk / "staff_directory_0.png").convert("RGBA").resize((192, 192), Image.NEAREST)
+        mug = Image.open(itm / "company_mug.png").convert("RGBA").resize((96, 96), Image.NEAREST)
+        sheet = Image.new("RGBA", (336, 224), bg)
+        sheet.alpha_composite(board, (16, 16))
+        sheet.alpha_composite(mug, (224, 112))
+        sheet.save(out / "staff-directory.png", optimize=True)
 
 
 def gallery_html(stem, out):
@@ -685,6 +739,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     where, cols = build_atlas(out)
     lawn_picture(out)
+    people_pictures(out)
     recipes = load_recipes()
     pages = read_pages()
     chapters = sorted([p for p in pages.values() if not p["parent"] and not p["classified"] and p["stem"] != "index"],
