@@ -713,6 +713,7 @@ GALLERY = {
     "partnership": [
         ("company-posters.png", "The company posters, drawn from the mod's current textures. Partner villages get a few on their "
                                 "outside walls, more as the company grows, and lose them all when liberated."),
+        ("posters-ingame.jpg", "In game: company posters on a village house."),
     ],
     "rnd_annex": [
         ("annex-ingame.jpg", "In game: the R&D Annex west of the tower, joined to floor 3 by the glass sky bridge."),

@@ -60,6 +60,13 @@ public class GoopifiedEndermanEntity extends EnderMan implements GoopifiedMob {
         return hit;
     }
 
+    /** Like any monster it leaves on Peaceful, unless it's a display piece: no AI and set to persist. */
+    @Override
+    public void checkDespawn() {
+        if (isNoAi() && isPersistenceRequired()) return;
+        super.checkDespawn();
+    }
+
     @Override
     public float getVoicePitch() {
         return super.getVoicePitch() * 0.7F;
