@@ -11,8 +11,6 @@ NeoForge, as shipped alongside All the Mods 10.
   your edited file into the server's `defaultconfigs` folder.
 - **Commands:** everything under `/middlemanagement` needs operator level 2. `/company waypoints` works for everyone.
 - **Turning off the ending:** set `takeover.enabled = false`. Already started? Run `/middlemanagement takeover undo`.
-- **Goop grass before the ending:** from 0.5.0 it shows up around towers and company villages once anyone reaches
-  Level 4, and creeps slowly from Level 8. `takeover.earlyStages = false` keeps it to Level 12 as before.
 
 ## Settings (middlemanagement-server.toml)
 
@@ -129,7 +127,7 @@ All of these need operator level 2 unless noted.
 | You want to... | Do this |
 |---|---|
 | Never have the ending | `takeover.enabled = false` |
-| No goop grass until Level 12 | `takeover.earlyStages = false` |
+| No company landscaping before Level 12 | `takeover.earlyStages = false` |
 | Keep village guards friendly | `villages.guardMoods = false` |
 | Clean up an ending that already ran | `/middlemanagement takeover undo`, then walk around the affected area |
 | Remove wandering employees | `employees.enabled = false` |
