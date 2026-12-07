@@ -105,6 +105,7 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
         goalSelector.addGoal(2, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(3, new ReturnToStationGoal());
         goalSelector.addGoal(4, new HoldStationGoal());
+        goalSelector.addGoal(4, new VillageDutyGoal());
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6) {
             @Override
             public boolean canUse() {
@@ -321,6 +322,152 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
             }
             yBodyRot = stationYaw;
             setYRot(stationYaw);
+        }
+    }
+
+    // ---------------------------------------------------------------- village duty (round 17)
+
+    /** What a village guard is doing with one villager (see {@link com.middlemanagement.outreach.GuardDuty}). */
+    public static final int DUTY_GREET = 1, DUTY_GOOP = 2, DUTY_SHADOW = 3, DUTY_CHECK = 4, DUTY_CURFEW = 5, DUTY_SHOVE = 6, DUTY_ESCORT = 7;
+    @Nullable
+    private net.minecraft.world.entity.npc.Villager dutyVillager;
+    private int dutyKind, dutyTicks;
+    @Nullable
+    private BlockPos dutyToward;
+
+    /** Sends this guard to {@code villager} for up to {@code ticks}. {@code toward} is where shoves push them. */
+    public void giveDuty(net.minecraft.world.entity.npc.Villager villager, int kind, int ticks, @Nullable BlockPos toward) {
+        dutyVillager = villager;
+        dutyKind = kind;
+        dutyTicks = ticks;
+        dutyToward = toward;
+    }
+
+    public boolean onDuty() {
+        return dutyVillager != null && dutyTicks > 0 && dutyVillager.isAlive() && dutyVillager.level() == level();
+    }
+
+    @Nullable
+    public net.minecraft.world.entity.npc.Villager dutyVillager() {
+        return onDuty() ? dutyVillager : null;
+    }
+
+    public int dutyKind() {
+        return onDuty() ? dutyKind : 0;
+    }
+
+    public void clearDuty() {
+        dutyVillager = null;
+        dutyKind = 0;
+        dutyTicks = 0;
+        dutyToward = null;
+    }
+
+    /**
+     * Village guards walk up to a villager and do one thing: say hello, hand over goop, follow them about, stop them for a
+     * look, steer them home after dark, or push them back toward the bell. Never a blow: pushes do no damage, and the
+     * villager is spared the fall if one goes wrong.
+     */
+    private class VillageDutyGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private net.minecraft.world.entity.npc.Villager current;
+        private int kind;
+        private int at;
+
+        VillageDutyGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return post != null && client == null && station == null && getTarget() == null && onDuty();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse() && dutyVillager == current;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            current = dutyVillager;
+            kind = dutyKind;
+            at = 0;
+            if (kind == DUTY_GOOP) {
+                setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(com.middlemanagement.registry.ModItems.COMPANY_GOOP.get()));
+                setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+            }
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+            if (getOffhandItem().is(com.middlemanagement.registry.ModItems.COMPANY_GOOP.get())) setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            if (kind == DUTY_CHECK && current != null) com.middlemanagement.outreach.GuardDuty.hold(current, com.middlemanagement.outreach.GuardDuty.CHECK_HOLD, false);
+            if (dutyVillager == current) clearDuty();
+            current = null;
+        }
+
+        @Override
+        public void tick() {
+            net.minecraft.world.entity.npc.Villager v = current;
+            if (v == null) return;
+            if (--dutyTicks <= 0) {
+                clearDuty();
+                return;
+            }
+            getLookControl().setLookAt(v, 30.0F, 30.0F);
+            double d2 = distanceToSqr(v);
+            if (kind == DUTY_SHADOW || kind == DUTY_ESCORT) {
+                double far = kind == DUTY_SHADOW ? 5 : 2.5;
+                if (d2 > far * far) getNavigation().moveTo(v, kind == DUTY_SHADOW ? 0.6 : 0.75);
+                else getNavigation().stop();
+                if (kind == DUTY_SHADOW && dutyTicks % 120 == 0) com.middlemanagement.outreach.GuardDuty.glance(v, GuardEntity.this);
+                return;
+            }
+            if (d2 > 2.4 * 2.4) {
+                boolean brisk = kind == DUTY_SHOVE || kind == DUTY_CURFEW;
+                if (getNavigation().isDone() || tickCount % 10 == 0) getNavigation().moveTo(v, brisk ? 0.9 : 0.7);
+                return;
+            }
+            getNavigation().stop();
+            at++;
+            switch (kind) {
+                case DUTY_GREET -> {
+                    if (at == 1) com.middlemanagement.outreach.GuardDuty.greet(GuardEntity.this, v);
+                    if (at >= 40) clearDuty();
+                }
+                case DUTY_GOOP -> {
+                    if (at == 1) {
+                        setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+                        swing(net.minecraft.world.InteractionHand.OFF_HAND);
+                        com.middlemanagement.outreach.GuardDuty.handGoop(GuardEntity.this, v);
+                    }
+                    if (at >= 30) clearDuty();
+                }
+                case DUTY_CHECK -> {
+                    if (at == 1) com.middlemanagement.outreach.GuardDuty.spotCheck(GuardEntity.this, v);
+                    if (at >= 70) clearDuty();
+                }
+                case DUTY_CURFEW -> {
+                    if (at % 20 == 1) com.middlemanagement.outreach.GuardDuty.steerHome(GuardEntity.this, v);
+                    if (!com.middlemanagement.outreach.GuardDuty.outdoors(v) || at > 200) clearDuty();
+                }
+                case DUTY_SHOVE -> {
+                    BlockPos to = dutyToward;
+                    if (to == null || v.distanceToSqr(to.getX() + 0.5, v.getY(), to.getZ() + 0.5) <= 8 * 8 || at > 200) {
+                        clearDuty();
+                    } else if (at % 20 == 1) {
+                        swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                        com.middlemanagement.outreach.GuardDuty.shove(GuardEntity.this, v, to);
+                    }
+                }
+                default -> clearDuty();
+            }
         }
     }
 

@@ -109,6 +109,12 @@ public final class OfficeConfig {
                     "An emerald is worth 256 goop, so at 1 a partner armorer sells diamond gear the Reclamation Unit turns into more goop than it cost.")
             .defineInRange("villages.goopPerEmerald", 8, 1, 64);
 
+    public static final ModConfigSpec.BooleanValue GUARD_MOODS = BUILDER
+            .comment("Company village guards change their manner as the company grows: friendly at first, watchful once anyone",
+                    "reaches the goop expansion level, a daily assembly at the bell once the Level 12 takeover starts, and friendly",
+                    "again after Herobrine is beaten. Guards never harm villagers either way. False keeps them friendly for good.")
+            .define("villages.guardMoods", true);
+
     public static final ModConfigSpec.DoubleValue PREMIUM = BUILDER
             .comment("Extra price on endgame items (tag middlemanagement:premium: elytra, nether star, netherite, totems...).",
                     "Price x (1 + this x (12 - level) / 8): 3 means 4x at Level 4, 2.5x at Level 8, normal price at Level 12.",
@@ -299,6 +305,10 @@ public final class OfficeConfig {
 
     public static int goopPortalMaxFePerTick() {
         return SPEC.isLoaded() ? GOOP_PORTAL_MAX_FE_PER_TICK.get() : 8_000_000;
+    }
+
+    public static boolean guardMoods() {
+        return !SPEC.isLoaded() || GUARD_MOODS.get();
     }
 
     public static int goopPerEmerald() {
