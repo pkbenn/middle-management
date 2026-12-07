@@ -124,7 +124,48 @@ public final class OfficeCommands {
         // For everyone: the company's places, listed in chat and re-sent to the map.
         d.register(Commands.literal("company")
                 .then(Commands.literal("waypoints").executes(c ->
-                        com.middlemanagement.company.WaypointService.list(c.getSource().getPlayerOrException()))));
+                        com.middlemanagement.company.WaypointService.list(c.getSource().getPlayerOrException())))
+                // Round 18: answering the auditor (the chat options run this).
+                .then(Commands.literal("audit").then(Commands.argument("answer", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
+                        .executes(c -> Math.max(0, com.middlemanagement.office.IncidentService.answer(c.getSource().getPlayerOrException(),
+                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "answer")))))));
+        d.register(Commands.literal("middlemanagement").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("incident")
+                        .then(Commands.literal("start").then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(com.middlemanagement.office.IncidentService.Kind.values())
+                                                .map(com.middlemanagement.office.IncidentService.Kind::id), b))
+                                .executes(c -> incident(c.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind")))))
+                        .then(Commands.literal("stop").executes(c -> incident(c.getSource(), null)))));
+    }
+
+    /** Starts an incident of {@code kind} at the nearest tower (within 160 blocks), or stops the one there if kind is null. */
+    private static int incident(CommandSourceStack source, @org.jetbrains.annotations.Nullable String kind) {
+        var level = source.getLevel();
+        var tower = com.middlemanagement.worldgen.TowerService.nearestTower(level, net.minecraft.core.BlockPos.containing(source.getPosition()), 160);
+        if (tower.isEmpty()) {
+            source.sendFailure(Component.translatable("middlemanagement.incident.cmd.no_tower"));
+            return 0;
+        }
+        if (kind == null) {
+            boolean stopped = com.middlemanagement.office.IncidentService.stop(level, tower.get().origin);
+            source.sendSuccess(() -> Component.translatable(stopped ? "middlemanagement.incident.cmd.stopped" : "middlemanagement.incident.cmd.none"), true);
+            return stopped ? 1 : 0;
+        }
+        com.middlemanagement.office.IncidentService.Kind k;
+        try {
+            k = com.middlemanagement.office.IncidentService.Kind.valueOf(kind.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            source.sendFailure(Component.translatable("middlemanagement.incident.cmd.unknown", kind));
+            return 0;
+        }
+        var started = com.middlemanagement.office.IncidentService.start(level, tower.get(), k);
+        if (started == null) {
+            source.sendFailure(Component.translatable("middlemanagement.incident.cmd.failed", kind));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("middlemanagement.incident.cmd.started", kind), true);
+        return 1;
     }
 
     private static int takeoverStatus(CommandSourceStack source) {

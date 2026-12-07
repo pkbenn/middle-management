@@ -51,6 +51,16 @@ public final class ModBlocks {
                     .sound(SoundType.SLIME_BLOCK)
                     .randomTicks()));
 
+    /** Round 18: what escaped goop leaves on the floor. A thin layer; never replaces a block. Breaks by hand, drops nothing. */
+    public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> GOOP_RESIDUE = BLOCKS.register("goop_residue",
+            () -> new net.minecraft.world.level.block.CarpetBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .strength(0.1F)
+                    .sound(SoundType.SLIME_BLOCK)
+                    .noOcclusion()
+                    .replaceable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
     /** Nine Company Alloy: storage, a beacon base, and the addition in every alloy smithing upgrade. */
     public static final DeferredBlock<net.minecraft.world.level.block.Block> COMPANY_ALLOY_BLOCK = BLOCKS.register("company_alloy_block",
             () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()

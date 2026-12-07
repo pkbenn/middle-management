@@ -4454,8 +4454,90 @@ def goop_specimen():
     t.save('item/goop_specimen.png')
 
 
+def auditor_entity():
+    """The auditor: a charcoal three-piece suit, white shirt, thin black tie, rimless glasses, hair combed flat, and a
+    clipboard tucked against one arm. Polite, unreadable."""
+    p = Person(1880)
+    skin, hair, suit, shirt, tie = (206, 168, 136), (52, 44, 40), (58, 60, 68), (242, 242, 240), (24, 24, 28)
+    draw_head(p, skin, hair, 'short', eyes='glasses', iris=(80, 86, 96), mouth='neutral')
+    F = 'front'
+    p.fill('body', suit, 'wool')
+    for j in range(0, 6):
+        for i in (3, 4):
+            p.px('body', F, i, j, lit(shirt, -j * 2))
+    for j in range(1, 8):
+        p.px('body', F, 3, j, lit(tie, 6 - j)); p.px('body', F, 4, j, lit(tie, -j))
+    for j in range(0, 12):
+        p.adj('body', F, 2, j, 10 if j < 6 else -4); p.adj('body', F, 5, j, 6 if j < 6 else -8)   # lapels, then the buttoned front
+    for j in (7, 9):
+        p.px('body', F, 4, j, lit(suit, -30))                                       # buttons
+    p.adj('body', F, 6, 3, -10); p.px('body', F, 6, 2, (240, 240, 236))             # pocket square
+    for part in ('rarm', 'larm'):
+        p.fill(part, suit, 'wool')
+        draw_hands(p, part, skin, cuff=lit(shirt, -4), cuff_row=9)
+    # Clipboard against the left arm: brown board, white sheet, a steel clip.
+    for j in range(3, 10):
+        for i in range(0, 4):
+            p.px('larm', 'front', i, j, (150, 108, 66) if i in (0, 3) or j in (3, 9) else (238, 236, 228))
+    p.px('larm', 'front', 1, 3, (200, 204, 210)); p.px('larm', 'front', 2, 3, (170, 174, 182))
+    for j in (5, 6, 7):
+        p.px('larm', 'front', 1, j, (120, 124, 136)); p.px('larm', 'front', 2, j, (150, 154, 166))
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, lit(suit, -4))
+        draw_shoes(p, part, (24, 22, 22))
+    p.save('entity/auditor.png')
+
+
+def goop_residue():
+    """What escaped goop leaves on the floor: thin, wet splotches with a glossy rim and a vein or two, the floor showing
+    through between them."""
+    t = Tex(seed=1890)
+    rng = random.Random(1891)
+    blobs = [(4.5, 5.0, 3.6), (11.0, 4.0, 2.8), (9.0, 11.0, 4.0), (3.0, 12.5, 2.2), (13.5, 12.5, 1.6)]
+    for y in range(16):
+        for x in range(16):
+            best = min(math.hypot(x + 0.5 - a, y + 0.5 - b) - r for a, b, r in blobs)
+            if best < 0:
+                rim = best > -0.9
+                c = lit(GOOP, (10 if rim else -2) + rng.choice((0, 0, -3, 2)))
+                if not rim and (x * 3 + y * 5) % 11 == 0:
+                    c = mix(c, VEIN, 0.5)
+                t.set(x, y, c, 235 if rim else 215)
+    for (x, y) in ((3, 4), (10, 10), (11, 3)):
+        t.set(x, y, (255, 255, 252))
+    t.save('block/goop_residue.png')
+
+
+def interoffice_package():
+    """A brown interoffice envelope tied with red string, a company-blue routing label and a 'DELIVER BY' stamp."""
+    t = Tex(seed=1895)
+    paper = (196, 160, 112)
+    for y in range(3, 14):
+        for x in range(1, 15):
+            t.set(x, y, lit(paper, 8 - (y - 3) * 2 + t.rng.choice((0, 0, -3, 2))))
+    for x in range(1, 15):
+        t.set(x, 3, lit(paper, 20))
+    for x in range(2, 14):                                                     # flap shadow
+        t.set(x, 4 + abs(x - 7) // 3, lit(paper, -16))
+    for y in range(3, 14):
+        t.set(8, y, (190, 40, 40))                                             # string
+    for (x, y) in ((7, 7), (9, 7), (8, 8)):
+        t.set(x, y, (150, 30, 30))
+    for x in range(2, 7):
+        for y in range(9, 12):
+            t.set(x, y, (246, 246, 240))
+    for x in range(2, 7):
+        t.set(x, 9, lit(COMPANY, 0))
+    t.set(3, 11, (90, 90, 96)); t.set(4, 11, (90, 90, 96)); t.set(5, 10, (90, 90, 96))
+    for x in range(10, 14):
+        t.set(x, 11, (170, 40, 50)); t.set(x, 12, (200, 70, 70))              # due-date stamp
+    t.outline()
+    t.save('item/interoffice_package.png')
+
+
 def round18():
-    for f in (goop_cow, goop_pig, goop_sheep, goop_chicken, goop_drifter, goop_nest_side, goop_nest_top, goop_specimen):
+    for f in (goop_cow, goop_pig, goop_sheep, goop_chicken, goop_drifter, goop_nest_side, goop_nest_top, goop_specimen,
+              auditor_entity, goop_residue, interoffice_package):
         f()
 
 

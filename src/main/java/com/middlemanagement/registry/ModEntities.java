@@ -157,6 +157,11 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.middlemanagement.wildlife.GoopDrifterEntity>of(com.middlemanagement.wildlife.GoopDrifterEntity::new, MobCategory.AMBIENT)
                     .sized(0.5F, 0.5F).eyeHeight(0.3F).clientTrackingRange(8).build("middlemanagement:goop_drifter"));
 
+    /** Round 18: the surprise audit's auditor, at reception for five minutes. */
+    public static final Supplier<EntityType<com.middlemanagement.office.AuditorEntity>> AUDITOR = ENTITIES.register("auditor",
+            () -> EntityType.Builder.<com.middlemanagement.office.AuditorEntity>of(com.middlemanagement.office.AuditorEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F).clientTrackingRange(10).build("middlemanagement:auditor"));
+
     private ModEntities() {}
 
     public static void register(IEventBus modEventBus) {
@@ -177,5 +182,6 @@ public final class ModEntities {
         event.put(GOOP_SHEEP.get(), com.middlemanagement.wildlife.GoopSheepEntity.createAttributes().build());
         event.put(GOOP_CHICKEN.get(), com.middlemanagement.wildlife.GoopChickenEntity.createAttributes().build());
         event.put(GOOP_DRIFTER.get(), com.middlemanagement.wildlife.GoopDrifterEntity.createAttributes().build());
+        event.put(AUDITOR.get(), com.middlemanagement.office.AuditorEntity.createAttributes().build());
     }
 }

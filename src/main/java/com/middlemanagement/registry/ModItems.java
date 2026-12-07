@@ -33,6 +33,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GOOP_NEST = ITEMS.registerSimpleBlockItem("goop_nest", ModBlocks.GOOP_NEST);
     /** Round 18: from a Goop Nest. R&amp;D wants these. */
     public static final DeferredItem<Item> GOOP_SPECIMEN = ITEMS.registerSimpleItem("goop_specimen", new Item.Properties());
+    public static final DeferredItem<BlockItem> GOOP_RESIDUE = ITEMS.registerSimpleBlockItem("goop_residue", ModBlocks.GOOP_RESIDUE);
+    /** Round 18: an incident's package, addressed to someone at the tower. */
+    public static final DeferredItem<com.middlemanagement.office.InterofficePackageItem> INTEROFFICE_PACKAGE = ITEMS.registerItem("interoffice_package",
+            com.middlemanagement.office.InterofficePackageItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> ENRICHED_GOOP_BLOCK = ITEMS.registerSimpleBlockItem("enriched_goop_block", ModBlocks.ENRICHED_GOOP_BLOCK);
     public static final DeferredItem<BlockItem> COMPANY_ALLOY_BLOCK = ITEMS.registerSimpleBlockItem("company_alloy_block", ModBlocks.COMPANY_ALLOY_BLOCK);
     public static final DeferredItem<BlockItem> UPLINK = ITEMS.registerSimpleBlockItem("uplink", ModBlocks.UPLINK);

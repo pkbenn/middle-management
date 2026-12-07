@@ -196,6 +196,19 @@ public final class OfficeConfig {
                     "land at night, and rotting trees can grow Goop Nests. Pets and named or leashed animals never rise.")
             .define("takeover.wildlife", true);
 
+    public static final ModConfigSpec.BooleanValue INCIDENTS = BUILDER
+            .comment("Whether office incidents happen at towers during office hours: containment breaches, fire drills, surprise",
+                    "audits and interoffice packages. Only when an employee is in or near the tower; never during the final fight.")
+            .define("incidents.enabled", true);
+
+    public static final ModConfigSpec.DoubleValue INCIDENT_MIN_DAYS = BUILDER
+            .comment("Fewest Minecraft days between incidents at one tower (a quarter fewer once the goop is spreading).")
+            .defineInRange("incidents.minDays", 1.0, 0.05, 30.0);
+
+    public static final ModConfigSpec.DoubleValue INCIDENT_MAX_DAYS = BUILDER
+            .comment("Most Minecraft days between incidents at one tower.")
+            .defineInRange("incidents.maxDays", 2.0, 0.05, 30.0);
+
     public static final ModConfigSpec.BooleanValue UNION = BUILDER
             .comment("Whether the fight-back questline runs: once the takeover starts, Dr. Pike invites every employee to the Union.")
             .define("union.enabled", true);
@@ -326,6 +339,18 @@ public final class OfficeConfig {
 
     public static boolean grassHarmsMobs() {
         return !SPEC.isLoaded() || TAKEOVER_HARMS_MOBS.get();
+    }
+
+    public static boolean incidents() {
+        return !SPEC.isLoaded() || INCIDENTS.get();
+    }
+
+    public static double incidentMinDays() {
+        return SPEC.isLoaded() ? INCIDENT_MIN_DAYS.get() : 1.0;
+    }
+
+    public static double incidentMaxDays() {
+        return SPEC.isLoaded() ? INCIDENT_MAX_DAYS.get() : 2.0;
     }
 
     public static boolean wildlife() {

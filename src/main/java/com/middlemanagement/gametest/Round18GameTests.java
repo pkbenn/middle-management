@@ -1,6 +1,17 @@
 package com.middlemanagement.gametest;
 
 import com.middlemanagement.MiddleManagement;
+import com.middlemanagement.career.CareerData;
+import com.middlemanagement.career.CareerLevels;
+import com.middlemanagement.career.CareerService;
+import com.middlemanagement.ending.LivingGoopEntity;
+import com.middlemanagement.office.IncidentService;
+import com.middlemanagement.office.InterofficePackageItem;
+import com.middlemanagement.registry.ModItems;
+import com.middlemanagement.worldgen.TowerData;
+import com.middlemanagement.worldgen.TowerLayout;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import com.middlemanagement.ending.TakeoverData;
 import com.middlemanagement.ending.TakeoverService;
 import com.middlemanagement.registry.ModBlocks;
@@ -29,6 +40,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
+import java.util.UUID;
 
 /** Round 18: goop wildlife, Create recipes, office incidents, coworkers, departments and the R&amp;D Annex. */
 @GameTestHolder(MiddleManagement.MODID)
@@ -155,6 +167,139 @@ public final class Round18GameTests {
         } finally {
             if (drifter != null) drifter.discard();
             for (GoopDrifterEntity d : level.getEntitiesOfClass(GoopDrifterEntity.class, new AABB(nest).inflate(4))) d.discard();
+        }
+        helper.succeed();
+    }
+
+    // ---- office incidents ------------------------------------------------------------------------------------------
+
+    /** A stand-in tower beside the test pad, on file only for the length of one test. */
+    private static BlockPos fakeTower(GameTestHelper helper) {
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(-20, -1, -20);
+        TowerData.get(helper.getLevel()).register(origin, 3);
+        return origin;
+    }
+
+    private static void dropTower(GameTestHelper helper, BlockPos origin) {
+        IncidentService.stop(helper.getLevel(), origin);
+        TowerData.get(helper.getLevel()).towers().remove(origin);
+    }
+
+    private static ServerPlayer employee(GameTestHelper helper, int level) {
+        ServerPlayer p = TestPlayers.mock(helper);
+        CareerData d = CareerService.get(p);
+        d.hired = true;
+        d.level = level;
+        return p;
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void incidentsPayAShareOfAnAssignment(GameTestHelper helper) {
+        ServerPlayer p = employee(helper, 6);
+        CareerData d = CareerService.get(p);
+        long before = d.credits;
+        long paid = IncidentService.reward(p, IncidentService.REWARD, "breach");
+        helper.assertTrue(paid > 0 && paid == Math.round(CareerLevels.taskPay(6) * IncidentService.REWARD), "a quarter of a Level 6 assignment: " + paid);
+        helper.assertTrue(d.credits == before + paid, "into the account");
+        d.level = 1;
+        helper.assertTrue(IncidentService.reward(p, IncidentService.REWARD, "drill") == 0, "no credits before Level 4");
+        helper.assertTrue(p.getInventory().countItem(ModItems.COMPANY_GOOP.get()) >= 2, "goop instead");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void breachCountsWhoHelpedAndKnowsWhenItsOver(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = fakeTower(helper);
+        try {
+            IncidentService.Active a = IncidentService.fileForTests(level, origin, IncidentService.Kind.BREACH, 2000);
+            List<UUID> ids = IncidentService.spawnBreach(level, List.of(helper.absolutePos(new BlockPos(1, 2, 1)), helper.absolutePos(new BlockPos(3, 2, 3))));
+            a.goop.addAll(ids);
+            helper.assertTrue(IncidentService.breachLeft(level, a) == 2, "two loose");
+            LivingGoopEntity g = (LivingGoopEntity) level.getEntity(ids.get(0));
+            helper.assertTrue(g != null && g.getTags().contains(IncidentService.BREACH_TAG) && g.getSize() == 1, "small, and marked");
+            ServerPlayer p = employee(helper, 5);
+            g.hurt(level.damageSources().playerAttack(p), 0.5F);
+            helper.assertTrue(a.helpers.contains(p.getUUID()), "a hit counts as helping");
+            for (UUID id : ids) {
+                var e = level.getEntity(id);
+                if (e != null) e.discard();
+            }
+            helper.assertTrue(IncidentService.breachLeft(level, a) == 0, "all gone");
+            BlockPos floor = helper.absolutePos(new BlockPos(2, 2, 2));
+            helper.assertTrue(IncidentService.stain(level, floor), "residue on an empty floor");
+            helper.assertTrue(level.getBlockState(floor).is(ModBlocks.GOOP_RESIDUE.get()), "Goop Residue");
+            helper.assertFalse(IncidentService.stain(level, floor.below()), "never over a block");
+            level.setBlock(floor, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        } finally {
+            dropTower(helper, origin);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void fireDrillMeetsOnTheFrontSteps(GameTestHelper helper) {
+        BlockPos origin = fakeTower(helper);
+        try {
+            TowerData.Tower tower = TowerData.get(helper.getLevel()).towers().get(origin);
+            BlockPos steps = origin.offset(TowerLayout.FRONT_STEPS);
+            helper.assertTrue(IncidentService.atAssembly(tower, Vec3.atBottomCenterOf(steps)), "on the steps");
+            helper.assertTrue(IncidentService.atAssembly(tower, Vec3.atBottomCenterOf(steps.east(3))), "near enough");
+            helper.assertFalse(IncidentService.atAssembly(tower, Vec3.atBottomCenterOf(tower.center())), "not from inside");
+            helper.assertFalse(IncidentService.atAssembly(tower, Vec3.atBottomCenterOf(steps.above(10))), "not from upstairs");
+        } finally {
+            dropTower(helper, origin);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void auditPaysForThreeRightAnswers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = fakeTower(helper);
+        try {
+            for (int i = 0; i < 30; i++) {
+                for (IncidentService.Question q : IncidentService.questionsFor(1, level.random)) {
+                    helper.assertTrue(q.minLevel() <= 1, "a new hire only gets questions they could know: " + q.id());
+                }
+            }
+            helper.assertTrue(IncidentService.questionsFor(9, level.random).size() == 3, "three questions");
+            IncidentService.Active a = IncidentService.fileForTests(level, origin, IncidentService.Kind.AUDIT, 2000);
+            List<IncidentService.Question> qs = IncidentService.QUESTIONS.subList(0, 3);
+            ServerPlayer good = employee(helper, 5), bad = employee(helper, 5);
+            long before = CareerService.get(good).credits;
+            IncidentService.auditForTests(good, a, qs);
+            for (IncidentService.Question q : qs) helper.assertTrue(IncidentService.answer(good, q.answer()) == 1, "right: " + q.id());
+            helper.assertTrue(CareerService.get(good).credits > before, "three right pays");
+            helper.assertTrue(a.helpers.contains(good.getUUID()), "and you're marked as reviewed");
+            long badBefore = CareerService.get(bad).credits;
+            IncidentService.auditForTests(bad, a, qs);
+            for (IncidentService.Question q : qs) IncidentService.answer(bad, q.answer() % 3 + 1);
+            helper.assertTrue(CareerService.get(bad).credits == badBefore, "wrong answers pay nothing");
+            helper.assertTrue(IncidentService.answer(bad, 1) == -1, "and the audit is over for them");
+        } finally {
+            dropTower(helper, origin);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void packagesGoOnlyToWhoTheyreFor(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer courier = employee(helper, 5), them = employee(helper, 5);
+        Cow cow = helper.spawn(EntityType.COW, new BlockPos(1, 2, 1));
+        try {
+            ItemStack pkg = InterofficePackageItem.addressed(them.getUUID(), "them", level.getGameTime() + 1000);
+            helper.assertFalse(IncidentService.deliver(courier, pkg, cow), "not for the cow");
+            helper.assertTrue(pkg.getCount() == 1, "still in hand");
+            long before = CareerService.get(courier).credits;
+            helper.assertTrue(IncidentService.deliver(courier, pkg, them), "handed over");
+            helper.assertTrue(pkg.isEmpty(), "gone from your hand");
+            helper.assertTrue(CareerService.get(courier).credits > before, "a tip");
+            ItemStack late = InterofficePackageItem.addressed(them.getUUID(), "them", level.getGameTime() - 1);
+            helper.assertTrue(InterofficePackageItem.expire(late, level, courier) && late.isEmpty(), "overdue packages go back");
+        } finally {
+            cow.discard();
         }
         helper.succeed();
     }
