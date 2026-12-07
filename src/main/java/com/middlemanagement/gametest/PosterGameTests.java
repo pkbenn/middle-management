@@ -33,6 +33,10 @@ public final class PosterGameTests {
                 level.setBlock(helper.absolutePos(new BlockPos(x, y, 4)), Blocks.STONE.defaultBlockState(), 3);
             }
         }
+        // Test pads have an invisible barrier ceiling just above the pad; the 3 tall poster needs that row clear.
+        for (int x = 0; x <= 4; x++) {
+            for (int y = 4; y <= 5; y++) level.setBlock(helper.absolutePos(new BlockPos(x, y, 3)), Blocks.AIR.defaultBlockState(), 3);
+        }
         BlockPos front = helper.absolutePos(new BlockPos(2, 3, 3));
         BlockPos bell = helper.absolutePos(new BlockPos(2, 2, 1));
         for (String name : PosterService.POSTERS) {
