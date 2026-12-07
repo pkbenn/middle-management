@@ -13,6 +13,7 @@ import com.middlemanagement.npc.EmployeeNights;
 import com.middlemanagement.registry.ModBlocks;
 import com.middlemanagement.registry.ModEntities;
 import com.middlemanagement.registry.ModItems;
+import com.middlemanagement.registry.ModTags;
 import com.middlemanagement.worldgen.TowerData;
 import com.middlemanagement.worldgen.TowerLayout;
 import net.minecraft.core.BlockPos;
@@ -22,8 +23,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -41,7 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 0.6.0 review changes: the Company Barracks, where employees go after dark, the crew's building lots, torches on goop and the Goop Portal recipe. */
+/** 0.6.0 review changes: the Company Barracks, where employees go after dark, the crew's building lots, torches on goop, the Goop Portal recipe and where every item comes from. */
 @GameTestHolder(MiddleManagement.MODID)
 @PrefixGameTestTemplate(false)
 public final class ReviewGameTests {
@@ -222,6 +225,55 @@ public final class ReviewGameTests {
         helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, small, level).isPresent(), "the inventory grid works too");
         CraftingInput two = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), ItemStack.EMPTY, ItemStack.EMPTY));
         helper.assertFalse(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, two, level).isPresent(), "two shards aren't enough");
+        helper.succeed();
+    }
+
+    /** Items the company hands out, or the world drops, instead of a recipe or the Company Store. */
+    private static final Set<String> HANDED_OUT = Set.of(
+            "goop_blob",                                                    // digested mobs, living goop, the Reclamation Unit
+            "goop_shard",                                                   // Herobrine, every win
+            "goop_grass", "goop_husk", "goop_specimen",                     // Silk Touch on the lawn, rotted trees, Goop Nests
+            "staff_directory", "company_mug", "desk_pad",                   // drop when broken where the tower put them
+            "interoffice_package",                                          // the package incident
+            "union_card", "uplink", "pink_slip", "world_seed",              // Dr. Pike and the Union
+            "keycard", "partnership_charter", "key_to_the_village",         // hiring, a village acquisition task, a grateful mayor
+            "eotm_plaque", "tenure_goop",                                   // Employee of the Month, shares and special projects
+            "guard_contract", "branch_charter", "field_drone",              // benefits bought at the terminal
+            "coffee", "decaf", "energy_bar", "goop_gummies", "mystery_meat"); // the vending machine and employee trades
+
+    /** Creative only, on purpose: projectiles, cosmetic gunk, things that would misbehave in a base, and company fixtures. */
+    private static final Set<String> CREATIVE_ONLY = Set.of(
+            "guard_bolt",                                                   // a guard's shot, not a real item
+            "goop_residue",                                                 // breaks to nothing by design
+            "goop_nest",                                                    // would release drifters wherever it's placed
+            "hiring_terminal", "desk_computer", "goop_dispenser");          // company property, placed by the company
+
+    /**
+     * The person's rule (0.6.0): everything can be had from a recipe, the Company Store, Dr. Pike or the company in
+     * survival, or at least in creative. Every item is in the creative tab by construction (ModCreativeTabs lists the
+     * whole registry); this test makes a new item fail until it has a survival source or is put on the creative-only list.
+     */
+    @GameTest(template = "test_pad")
+    public static void everyItemHasASource(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Set<Item> crafted = new HashSet<>();
+        for (RecipeHolder<?> recipe : level.getRecipeManager().getRecipes()) {
+            try {
+                ItemStack out = recipe.value().getResultItem(level.registryAccess());
+                if (!out.isEmpty()) crafted.add(out.getItem());
+            } catch (RuntimeException ignored) {
+                // another mod's special recipe with no fixed result
+            }
+        }
+        List<String> missing = new java.util.ArrayList<>();
+        for (var entry : ModItems.ITEMS.getEntries()) {
+            Item item = entry.get();
+            String id = entry.getId().getPath();
+            boolean store = new ItemStack(item).is(ModTags.COMPANY_STORE);
+            if (crafted.contains(item) || store || HANDED_OUT.contains(id) || CREATIVE_ONLY.contains(id) || id.endsWith("_spawn_egg")) continue;
+            missing.add(id);
+        }
+        helper.assertTrue(missing.isEmpty(), "no way to get these outside creative: " + missing);
         helper.succeed();
     }
 }
