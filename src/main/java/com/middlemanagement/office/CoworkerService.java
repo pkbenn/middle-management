@@ -78,7 +78,7 @@ public final class CoworkerService {
 
     private CoworkerService() {}
 
-    /** A seat: the chair block, which way you face sitting in it, and the spot in front of it you walk up to. */
+    /** A place to stand: the chair, which way to face (toward the desk or table), and the spot behind the chair where they stand. */
     public record Spot(BlockPos chair, float yaw, BlockPos approach) {}
 
     // ---------------------------------------------------------------- the clock
@@ -167,7 +167,7 @@ public final class CoworkerService {
         return changed;
     }
 
-    /** Where someone sits at a desk: its chair, facing the computer, walked up to from the aisle behind. */
+    /** Where someone works at a desk: standing in the aisle behind its chair, facing the computer. */
     public static Spot deskSpot(BlockPos desk) {
         BlockPos chair = TowerLayout.chairFor(desk);
         return new Spot(chair, 180.0F, chair.south());

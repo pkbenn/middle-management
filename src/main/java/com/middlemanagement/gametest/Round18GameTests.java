@@ -338,7 +338,7 @@ public final class Round18GameTests {
                 helper.assertTrue(c.desk != null && desks.add(c.desk), "a desk each: " + c.fullName());
                 helper.assertFalse(c.desk.equals(claimed), "not a desk a player has");
                 helper.assertTrue(c.desk.getY() == origin.getY() + TowerLayout.floorBaseY(1) + 2, "on floor 1");
-                helper.assertTrue(CoworkerService.deskSpot(c.desk).chair().equals(TowerLayout.chairFor(c.desk)), "sits in the desk's chair");
+                helper.assertTrue(CoworkerService.deskSpot(c.desk).approach().equals(TowerLayout.chairFor(c.desk).south()), "stands behind the desk's chair");
             }
             helper.assertTrue(firsts.size() == 8, "nobody shares a first name");
             CoworkerData.Coworker first = r.staff.get(0);

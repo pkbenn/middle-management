@@ -26,16 +26,15 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A coworker (round 18): one of the named staff on a tower's roster. Comes in at 8:30 through the security door,
- * sits at their desk, has lunch in the cafeteria at noon, and badges out at five. Talks to you (and remembers you),
+ * stands at their desk (the person's call: standing desks, not chairs), has lunch standing at a cafeteria table at noon,
+ * and badges out at five. Talks to you (and remembers you),
  * takes interoffice packages, and can't be hurt. Not saved with the world: the roster brings them back in each day.
  */
 public class CoworkerEntity extends PathfinderMob {
-    private static final EntityDataAccessor<Boolean> SITTING = SynchedEntityData.defineId(CoworkerEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> POSTED = SynchedEntityData.defineId(CoworkerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(CoworkerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> RETURNED = SynchedEntityData.defineId(CoworkerEntity.class, EntityDataSerializers.BOOLEAN);
 
-    /** How far below the chair block a sitting coworker's feet go, so they sit on the seat rather than hover. */
-    static final double SIT_DROP = 0.125;
     /** How long to try walking somewhere before slipping there unseen (they took the stairs). */
     static final int WALK_PATIENCE = 600;
 
@@ -62,7 +61,7 @@ public class CoworkerEntity extends PathfinderMob {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(SITTING, false);
+        builder.define(POSTED, false);
         builder.define(SKIN, 0);
         builder.define(RETURNED, false);
     }
@@ -95,8 +94,9 @@ public class CoworkerEntity extends PathfinderMob {
         return entityData.get(RETURNED);
     }
 
-    public boolean sitting() {
-        return entityData.get(SITTING);
+    /** Standing at their desk or lunch table, facing it. */
+    public boolean posted() {
+        return entityData.get(POSTED);
     }
 
     @Nullable
@@ -116,7 +116,7 @@ public class CoworkerEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (sitting() && spot != null) holdSeat();
+        if (posted() && spot != null) holdSpot();
     }
 
     @Override
@@ -139,20 +139,20 @@ public class CoworkerEntity extends PathfinderMob {
         }
         leaveTicks = 0;
         if (!want.equals(spot)) {
-            standUp();
+            leaveSpot();
             spot = want;
             walkTicks = 0;
         }
-        if (sitting()) return;
+        if (posted()) return;
         BlockPos a = spot.approach();
         double dx = getX() - (a.getX() + 0.5), dz = getZ() - (a.getZ() + 0.5);
         if (dx * dx + dz * dz < 1.0 && Math.abs(getY() - a.getY()) < 1.5) {
-            sit();
+            takeSpot();
             return;
         }
         walkTicks += 10;
         if (walkTicks > WALK_PATIENCE && level().getNearestPlayer(this, 8) == null) {
-            sit();
+            takeSpot();
             return;
         }
         if (getNavigation().isDone() || walkTicks % 60 == 0) {
@@ -162,7 +162,7 @@ public class CoworkerEntity extends PathfinderMob {
 
     /** Five o'clock (or they've stopped coming in): walk to the security door and badge out. */
     private void leave() {
-        standUp();
+        leaveSpot();
         spot = null;
         BlockPos out = CoworkerService.entry(tower);
         double d = distanceToSqr(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
@@ -176,36 +176,29 @@ public class CoworkerEntity extends PathfinderMob {
         }
     }
 
-    /** Puts them straight into a seat (screenshots, admin tools). */
+    /** Puts them straight at their spot (screenshots, admin tools). */
     public void settle(CoworkerService.Spot at) {
-        standUp();
+        leaveSpot();
         spot = at;
-        sit();
+        takeSpot();
     }
 
-    void sit() {
+    /** Stands behind the chair, facing the desk or table, and stays put until it's time to move on. */
+    void takeSpot() {
         if (spot == null) return;
         getNavigation().stop();
-        entityData.set(SITTING, true);
-        setNoGravity(true);
-        noPhysics = true;
-        holdSeat();
+        entityData.set(POSTED, true);
+        holdSpot();
     }
 
-    void standUp() {
-        if (!sitting()) return;
-        entityData.set(SITTING, false);
-        setNoGravity(false);
-        noPhysics = false;
-        if (spot != null) {
-            BlockPos a = spot.approach();
-            moveTo(a.getX() + 0.5, a.getY(), a.getZ() + 0.5, getYRot(), getXRot());
-        }
+    void leaveSpot() {
+        if (!posted()) return;
+        entityData.set(POSTED, false);
     }
 
-    private void holdSeat() {
-        BlockPos c = spot.chair();
-        setPos(c.getX() + 0.5, c.getY() - SIT_DROP, c.getZ() + 0.5);
+    private void holdSpot() {
+        BlockPos a = spot.approach();
+        setPos(a.getX() + 0.5, a.getY(), a.getZ() + 0.5);
         setDeltaMovement(Vec3.ZERO);
         setYRot(spot.yaw());
         yBodyRot = spot.yaw();
@@ -213,7 +206,7 @@ public class CoworkerEntity extends PathfinderMob {
 
     @Override
     protected float tickHeadTurn(float yRot, float animStep) {
-        if (sitting()) {
+        if (posted()) {
             yBodyRot = getYRot();       // the body faces the desk; only the head turns to look at people
             return animStep;
         }
@@ -222,12 +215,12 @@ public class CoworkerEntity extends PathfinderMob {
 
     @Override
     public boolean isPushable() {
-        return !sitting();
+        return !posted();
     }
 
     @Override
     protected void doPush(Entity entity) {
-        if (!sitting()) super.doPush(entity);
+        if (!posted()) super.doPush(entity);
     }
 
     // ---------------------------------------------------------------- people

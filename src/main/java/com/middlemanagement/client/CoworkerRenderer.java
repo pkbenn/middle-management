@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Coworkers: the player model in office clothes, eight looks, each with a returned version (after the stalemate)
- * whose eyes have gone pale. Sitting coworkers use the riding pose, so they sit on the chair.
+ * whose eyes have gone pale.
  */
 public class CoworkerRenderer extends HumanoidMobRenderer<CoworkerEntity, HumanoidModel<CoworkerEntity>> {
     private static final ResourceLocation[] TEXTURES = new ResourceLocation[CoworkerService.SKINS];
@@ -25,13 +25,7 @@ public class CoworkerRenderer extends HumanoidMobRenderer<CoworkerEntity, Humano
     }
 
     public CoworkerRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)) {
-            @Override
-            public void setupAnim(CoworkerEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-                riding = entity.sitting();
-                super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            }
-        }, 0.5F);
+        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
     }
 
     @Override
