@@ -1,0 +1,111 @@
+---
+title: Creatures and enemies
+summary: Every mob the mod adds, what it does, its numbers and what it drops.
+---
+
+Everything the mod puts in the world that moves. Health is in half-hearts (20 = ten hearts), like the game's own
+numbers.
+
+## At a glance
+
+| Creature | Where | Fights you? | Health | Drops |
+|---|---|---|---|---|
+| Company Guard | Towers, guard posts, partner villages | Only if you hurt an employee | 30 to 60 | Nothing |
+| Company Employee | Out in the world near towers | Only if hit | 30 | 5 XP |
+| Coworker | Floor 1 desks, 8:30 AM to 5 PM | Never, and can't be hurt | 20 | Nothing |
+| Dr. Pike | The cafeteria, then the R&D Annex lab | Never | 20 | Nothing |
+| Auditor | Reception, during a surprise audit | Never, and can't be hurt | 20 | Nothing |
+| Living Goop | Goop grass, from Level 8 | Only if hit | Like a slime | 0 to 1 goop blob (small ones) |
+| Goop Cow, Pig, Sheep, Chicken | Goop lawns, from Level 8 | Never | As the animal | 1 to 3 goop blobs |
+| Goop Drifter | Over goop land at night | Never | 4 | 0 to 1 goop blob |
+| Goop Thrall | The final fight | Yes | 24 | Nothing |
+| The Founder | Goop grass at night, during the takeover | Never, and can't be hurt | 20 | Nothing |
+| Brian (Herobrine) | The goop pyramid | Yes | 1,000 | See below |
+
+## Company staff
+
+**Company Guard.** Guards stand posts at their tower and stay within 48 blocks of it (`guards.protectionRadius`). They
+shoot hostile mobs that come near, and anyone who hurts an employee, players included unless the server turns that off.
+Their gear improves with the branch: a suit and crossbow at first, then Security Uniform (Level 3), Riot Gear (Level 5)
+and Asset Protection (Level 8). Health goes 30, 40, 50, 60 with it. They fire a bolt every half second for 30%, 50%,
+75% and then 100% of 17 damage. Bolts fly straight, ignore armor and the half-second of protection after a hit, and pass
+through other staff, so three guards together drop a Warden in about five seconds. Goop blocks never digest them. During
+the takeover they also shoot animals in range, but never tamed, leashed or name-tagged ones.
+
+**Company Employee.** Field staff. Once a minute, each player within 1,000 blocks of a tower has a 20% chance of one
+turning up 24 to 48 blocks away, never more than 2 near anyone, and never after dark. From 9 to 5 they're busy. After 5
+they trade for goop, and they'll point you to their branch. They have 30 health, light armor and hit for 5. They never
+start a fight, but nearby colleagues join in if you hit one, and none of them will trade with you for the rest of the
+shift. After a day and a half they go home in a puff of purple when nobody's watching. After dark they head for company
+property (see Office life).
+
+**Coworker.** Each tower has its own roster of 8 named coworkers. They arrive at 8:30, stand at the spare floor 1 desks,
+eat lunch in the cafeteria from noon to 1, and leave at 5. They remember you: how often you've talked, goop you gave
+them, packages you delivered and whether you hit them. They can't be hurt. They also don't stay. See Office life.
+
+**Dr. Pike** runs the prototype program from the cafeteria, and moves into the R&D Annex's top-floor lab once it's built.
+He doesn't move about.
+
+**Auditor.** Turns up at reception for a surprise audit and stays five minutes. Three questions each, drawn from handbook
+pages you've unlocked. Can't be hurt or pushed.
+
+## Goop creatures
+
+**Living Goop.** The goop grass getting up. It behaves like a slime: it hops, splits when killed, and the small ones are
+harmless. It appears once goop grass is spreading (Level 8): every 5 seconds each player has a 1 in 3 chance of one
+rising on goop grass 16 to 40 blocks away, until there are 4 within 48 blocks of them (`takeover.livingGoopPerPlayer`).
+Two in three are medium, one in three large. It leaves players alone until one hits it. Then it, and every living goop
+within 16 blocks, goes after that player for 30 seconds. It hunts animals and monsters, and never touches villagers,
+staff, golems, pets or named or leashed animals. It keeps rising after the ending: the grass stops growing, but it doesn't
+stop being alive. A World Seed is the cure.
+
+**Breach goop.** In a containment breach, 3 to 5 small living goop get loose on one floor (on the annex's lower floors
+once it's built). Clear them in 3 minutes. Any left slip into the vents and leave Goop Residue behind.
+
+**Goop animals.** Once goop grass is spreading, a cow, pig, sheep or chicken that dies on it has a 1 in 2 chance of
+getting back up as a goop version. Small herds also turn up on goop lawns: every 10 seconds, a 1 in 8 chance per player,
+24 to 48 blocks away, until 6 are around. They can't breed, be milked, sheared or ridden, and ignore everyone. About every
+30 seconds a grazing one turns a patch of plain grass next to goop grass into goop grass, but never past where the goop
+is allowed to reach yet. Their deaths don't feed the lawn, and the lawn doesn't bite them.
+
+**Goop Drifter.** Small floating jellies, 4 health, harmless. At night each player has a 1 in 4 chance every 10 seconds
+of a flock of 3 to 5 rising out of the goop nearby, up to 8 around. They drift together, roost in Goop Husk trees and
+sink back into the goop at sunrise. Nothing hunts them.
+
+**Goop Nest (a block).** One in three rotted trees grows a nest where its crown was. After dark it lets out drifters, up
+to 4 within 16 blocks. Breaking one gives a Goop Specimen and angers every living goop within 16 blocks.
+
+<!-- gate: Show the late game (big spoilers) -->
+
+## The late game
+
+**The Founder.** At night, inside the takeover, a figure sometimes stands on the goop grass behind you: about once a
+night for someone who stays out in it, never more than once every 10 minutes for the same player. It doesn't move, fight
+or take damage, and it's gone the moment you look straight at it for a second, walk toward it, or swing at it.
+`takeover.founderSightings` turns it off.
+
+**Goop Thrall.** Shambling white figures Brian makes from the goop during the fight: 24 health, 4 damage, like a zombie
+that doesn't burn in daylight. A new one every 30 seconds, up to 6. No drops, no XP.
+
+**Brian, who is Herobrine.** Called up with a Pink Slip on the goop pyramid's crown. He fights everyone in a 64 by 64
+arena around the pyramid until he dies or nobody's left standing in it, and goop grass spreads where he walks.
+
+- **Health and toughness.** 1,000 health and 10 armor. Each extra player at the start (up to 8) makes every hit count
+  25% less, and makes his shell and cores bigger.
+- **Hit cap.** No single hit does more than 40, and each attacker lands at most one hit every half second, so one-shot
+  weapons don't end the fight.
+- **Goop Shell.** A second bar, hit first: 800, plus 300 per extra player. Four Goop Cores float over the arena (150
+  health, plus 50 per extra player), and each one standing regrows the shell 25 a second. Only players can hurt a core,
+  30 at most per hit. A broken shell stays down for 15 seconds. Break the cores first.
+- **First phase attacks** (armor applies): goop bolt 7 (slows), a cone of goop pellets 5 each up close, a lobbed glob 9
+  that clears walls, a beam 14 (he roots himself for 2 seconds, the aim locks half a second before it fires, and it stops
+  at the first block), a 3-second barrage of falling globs 7, and an 8-second undertow when nobody can fly and anyone
+  high up drifts down slowly. Hide from him for 5 seconds and he appears next to you.
+- **Second phase** (half health): four new cores and a full shell. Every hit ignores armor and protection enchantments
+  but is capped at 6, so nothing is a one-hit kill. Shields and blocks still stop it. Bolts come in threes, he absorbs
+  thralls within 12 blocks every 15 seconds (healing 40 each), and lightning finds anyone under open sky.
+- **Winning.** Every fighter gets a Goop Shard and 5 Level 12 assignments' pay, every time. A fighter's first win adds a
+  World Seed and 16 Enriched Goop Blocks. The first win on the server ends the takeover for good. Three shards build a
+  Goop Portal.
+
+<!-- /gate -->

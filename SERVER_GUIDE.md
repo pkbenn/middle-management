@@ -70,7 +70,7 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | `employees.spawnChance` | 0.2 | Chance per minute an employee turns up near a player (at most 2 near anyone). Lower it if they feel crowded. |
 | `map.waypoints` | true | Players get map waypoints for towers, transit pads and company villages. |
 
-### Office life (incidents, coworkers, the R&D Annex)
+### Office life: incidents, coworkers, the R&D Annex (spoilers)
 
 | Setting | Default | What it does |
 |---|---|---|
