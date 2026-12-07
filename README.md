@@ -22,7 +22,7 @@ account needed.
 2. Put it in the `mods` folder of your game instance.
 3. On a server, put it in the server's `mods` folder too. Every player needs the same jar.
 
-Server owners: see [SERVER_GUIDE.md](SERVER_GUIDE.md) for settings and admin commands.
+Server owners: see [SERVER_GUIDE.md](SERVER_GUIDE.md) for settings, and [COMMANDS.md](COMMANDS.md) for every command.
 
 ## Wiki
 
