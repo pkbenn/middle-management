@@ -689,7 +689,7 @@ GALLERY = {
         ("goop-grass-lawn.png", "Goop grass, drawn from the mod's current textures: one living tissue with veins that run on "
                                 "from block to block, three variants so a lawn never repeats, and a frayed edge where it meets plain ground."),
         ("goop-grass-ingame.jpg", "In game: the edge of a company lawn. In motion, a slow pulse rolls through the veins."),
-        ("wildlife-ingame.jpg", "Goop animals grazing at the edge of the spreading goop, with a Goop Drifter overhead."),
+        ("wildlife-ingame.jpg", "In game: goop animals on a goop lawn, with Goop Drifters circling a nest on a rotted tree."),
     ],
     "incidents": [
         ("auditor.png", "The Auditor, drawn from the mod's current texture. The Auditor turns up for surprise audits with three questions from this handbook."),
@@ -698,7 +698,11 @@ GALLERY = {
     "coworkers": [
         ("coworkers-lineup.png", "The eight coworker looks, drawn from the mod's current textures. Each tower hires its own roster with its own names."),
         ("staff-directory.png", "The Staff Directory board by reception, and a Company Mug."),
-        ("coworkers-ingame.jpg", "In game: coworkers at their desks on floor 1."),
+        ("coworkers-ingame.jpg", "In game: coworkers standing at their desks on floor 1."),
+    ],
+    "field_staff": [
+        ("barracks-ingame.jpg", "In game: the Company Barracks, the low building beside the tower, with the R&D Annex behind it."),
+        ("barracks-bunks.jpg", "After dark: field staff asleep in the barracks bunks."),
     ],
     "rnd_annex": [
         ("annex-ingame.jpg", "In game: the R&D Annex west of the tower, joined to floor 3 by the glass sky bridge."),
