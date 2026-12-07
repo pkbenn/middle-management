@@ -696,6 +696,8 @@ GALLERY = {
         ("wildlife-ingame.jpg", "In game: goop animals on a goop lawn, with Goop Drifters circling a nest on a rotted tree."),
         ("goopified-lineup.png", "Goopified monsters, drawn from the mod's current textures: a zombie, skeleton, spider, creeper "
                                  "and enderman that died on goop grass and got back up. They leave you alone until you hit one."),
+        ("goopified-ingame.jpg", "In game: goopified monsters on a goop lawn."),
+        ("goopified-night.jpg", "The same lawn at night. The faint blue light in their eyes shows in the dark."),
     ],
     "incidents": [
         ("auditor.png", "The Auditor, drawn from the mod's current texture. The Auditor turns up for surprise audits with three questions from this handbook."),
