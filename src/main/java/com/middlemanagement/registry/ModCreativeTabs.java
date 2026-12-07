@@ -25,6 +25,15 @@ public final class ModCreativeTabs {
                         for (var entry : ModItems.ITEMS.getEntries()) {
                             if (entry.get() != ModItems.COMPANY_GOOP.get()) output.accept(entry.get());
                         }
+                        // Round 19: the company posters, as paintings that hang that poster.
+                        for (String poster : com.middlemanagement.outreach.PosterService.POSTERS) {
+                            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+                            tag.putString("id", "minecraft:painting");
+                            tag.putString("variant", MiddleManagement.MODID + ":" + poster);
+                            net.minecraft.world.item.ItemStack painting = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAINTING);
+                            painting.set(net.minecraft.core.component.DataComponents.ENTITY_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+                            output.accept(painting);
+                        }
                         // Executive Override keycards: set your career level for testing (creative or op only).
                         for (int level = 2; level <= com.middlemanagement.career.CareerLevels.MAX_LEVEL; level++) {
                             output.accept(com.middlemanagement.keycard.KeycardService.overrideCard(level));

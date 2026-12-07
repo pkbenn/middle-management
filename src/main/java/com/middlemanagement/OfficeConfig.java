@@ -115,6 +115,12 @@ public final class OfficeConfig {
                     "again after Herobrine is beaten. Guards never harm villagers either way. False keeps them friendly for good.")
             .define("villages.guardMoods", true);
 
+    public static final ModConfigSpec.BooleanValue VILLAGE_POSTERS = BUILDER
+            .comment("The company hangs its posters on the outside walls of partner villages: 3 per village, 4 once anyone reaches",
+                    "the landscaping level, 6 at the expansion level and 8 during the takeover, one at a time while a player is",
+                    "near. Liberated villages take theirs down. They're plain paintings and never touch a block. False stops it.")
+            .define("villages.posters", true);
+
     public static final ModConfigSpec.DoubleValue PREMIUM = BUILDER
             .comment("Extra price on endgame items (tag middlemanagement:premium: elytra, nether star, netherite, totems...).",
                     "Price x (1 + this x (12 - level) / 8): 3 means 4x at Level 4, 2.5x at Level 8, normal price at Level 12.",
@@ -410,6 +416,10 @@ public final class OfficeConfig {
 
     public static boolean guardMoods() {
         return !SPEC.isLoaded() || GUARD_MOODS.get();
+    }
+
+    public static boolean villagePosters() {
+        return !SPEC.isLoaded() || VILLAGE_POSTERS.get();
     }
 
     public static int goopPerEmerald() {

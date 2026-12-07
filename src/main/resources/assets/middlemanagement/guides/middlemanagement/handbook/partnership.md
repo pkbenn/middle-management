@@ -28,6 +28,9 @@ up to 30%. Finish them all and you get the Key to the village.
 
 Partner villages count as company grounds, so your promotion perks work there too.
 
+Company Communications decorates every partner village with a few cheerful posters, and adds more as your branch
+grows. If one falls down, it will be replaced.
+
 The two guards stationed in each partner village look after the residents personally. Expect a friendly hello and a
 little goop at lunchtime. As your branch grows, the guards' community programme grows with it.
 

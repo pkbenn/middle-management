@@ -64,6 +64,7 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 |---|---|---|
 | `villages.goopPerEmerald` | 8 | In company villages, goop charged per emerald a trade used to cost. |
 | `villages.guardMoods` | true | Village guards grow stricter as the company grows (watchful from `takeover.expansionLevel`, a daily assembly once the takeover starts) and relax after Herobrine. They never harm villagers. False keeps them friendly. |
+| `villages.posters` | true | The company hangs cheerful posters (paintings) on the outside walls of partner villages: 3 each, 4 from `takeover.landscapingLevel`, 6 from `takeover.expansionLevel`, 8 during the takeover, one at a time while a player is near. Liberated villages lose theirs. They never touch a block. False stops new ones (knock old ones down by hand). |
 | `employees.enabled` | true | Company employees wander the world near towers. Turn off to remove them entirely. |
 | `employees.radius` | 1000 | How far from a tower employees can turn up. |
 | `employees.barracks` | true | Each tower gets a Company Barracks: an 8-bunk bunkhouse north-west of the tower, levelled and built by the crew over natural ground (see building lots below). After dark (about 6:30 PM to 5:30 AM), employees head for the nearest company property within 160 blocks (a tower or a partner village or terminal claim), sleep in the barracks or stay within 10 blocks, and go home if there's none near. No new employees turn up after dark. Without a barracks they wait by the tower's front steps. |
@@ -167,6 +168,7 @@ All of these need operator level 2 unless noted.
 | Never have the ending | `takeover.enabled = false` |
 | No company landscaping before Level 12 | `takeover.earlyStages = false` |
 | Keep village guards friendly | `villages.guardMoods = false` |
+| No company posters in villages | `villages.posters = false` |
 | Keep animals and trees safe from goop grass | `takeover.grassHarmsMobs = false`, `takeover.treesRot = false` |
 | Clean up an ending that already ran | `/middlemanagement takeover undo`, then walk around the affected area |
 | Remove wandering employees | `employees.enabled = false` |

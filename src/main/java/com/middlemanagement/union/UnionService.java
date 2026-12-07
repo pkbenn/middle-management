@@ -288,6 +288,8 @@ public final class UnionService {
             villager.setCustomName(null);
         }
         v.mayor = null;
+        // The propaganda comes down with the charter.
+        com.middlemanagement.outreach.PosterService.tearDown(level, v.bell);
         rebel.sendSystemMessage(Component.translatable("middlemanagement.union.liberated", v.name).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 

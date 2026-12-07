@@ -575,6 +575,7 @@ INSPIRATIONS = [
     ("Create Aeronautics", "mod", "A friend's favourite and the reference point for the company's vehicles and cargo ships.", False),
     ("The SCP Foundation", "collaborative fiction", "The containment breach: something the lab was studying gets loose on a floor and staff are told to stay calm. Ours is living goop, it lasts three minutes, and catching it pays.", False),
     ("Severance", "TV series", "Departments with their own wings, their own perks and a strange pride in each other. Ours are R&D, Security, Logistics and Facilities, you can switch once a week, and R&D gets a lab joined to the tower by a glass sky bridge.", False),
+    ("Wartime recruiting posters", "history", "The company posters in partner villages, after the 1917 \"I Want You\" army poster and the cheerful home-front posters of the 1940s.", False),
     ("Herobrine", "Minecraft community legend", "The one behind the company. Our version has his own story; the handbook and the Story files tell it.", True),
     ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land, and the animals that get back up after dying on it. Ours wants people alive and working, so it leaves players, staff, villagers and pets alone, and never takes a pet or a named animal.", True),
     ("The Stanley Parable", "game", "An office where your coworkers are simply not at their desks one day. Ours go one at a time as the goop spreads, leave a mug behind, and get crossed off the Staff Directory. About half come back, not quite the same.", True),
@@ -706,6 +707,10 @@ GALLERY = {
         ("barracks-ingame.jpg", "In game: the Company Barracks, the low building beside the tower, with the R&D Annex behind it."),
         ("barracks-bunks.jpg", "After dark: field staff asleep in the barracks bunks."),
     ],
+    "partnership": [
+        ("company-posters.png", "The company posters, drawn from the mod's current textures. Partner villages get a few on their "
+                                "outside walls, more as the company grows, and lose them all when liberated."),
+    ],
     "rnd_annex": [
         ("annex-ingame.jpg", "In game: the R&D Annex west of the tower, joined to floor 3 by the glass sky bridge."),
     ],
@@ -749,6 +754,25 @@ def people_pictures(out):
         sheet.save(out / "staff-directory.png", optimize=True)
 
 
+def poster_pictures(out):
+    """Round 19: the six company posters side by side at their real proportions, drawn from the current textures."""
+    pdir = ASSETS / "textures/painting"
+    names = ["we_want_you", "goop_is_good", "happy_village", "friendly_guards", "now_hiring", "smile"]
+    ims = [Image.open(pdir / f"{n}.png").convert("RGBA") for n in names if (pdir / f"{n}.png").exists()]
+    if not ims:
+        return
+    scale, pad, bg = 3, 16, (34, 36, 40, 255)
+    width = sum(im.width * scale for im in ims) + pad * (len(ims) + 1)
+    height = max(im.height * scale for im in ims) + pad * 2
+    sheet = Image.new("RGBA", (width, height), bg)
+    x = pad
+    for im in ims:
+        big = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+        sheet.alpha_composite(big, (x, height - pad - big.height))
+        x += big.width + pad
+    sheet.save(out / "company-posters.png", optimize=True)
+
+
 def gallery_html(stem, out):
     pics = GALLERY.get(stem, [])
     figs = []
@@ -770,6 +794,7 @@ def main():
     where, cols = build_atlas(out)
     lawn_picture(out)
     people_pictures(out)
+    poster_pictures(out)
     recipes = load_recipes()
     pages = read_pages()
     chapters = sorted([p for p in pages.values() if not p["parent"] and not p["classified"] and p["stem"] != "index"],

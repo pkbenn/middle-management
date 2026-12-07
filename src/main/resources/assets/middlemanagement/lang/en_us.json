@@ -1706,5 +1706,17 @@
   "middlemanagement.barracks.status.4": "Company Barracks: skipped at this tower.",
   "middlemanagement.barracks.cmd.started": "The crew has started on the Company Barracks.",
   "middlemanagement.barracks.cmd.skipped": "The Company Barracks won't be built at this tower.",
-  "middlemanagement.employee.asleep": "%s is asleep. Off the clock."
+  "middlemanagement.employee.asleep": "%s is asleep. Off the clock.",
+  "painting.middlemanagement.we_want_you.title": "We Want You",
+  "painting.middlemanagement.we_want_you.author": "Company Communications",
+  "painting.middlemanagement.goop_is_good.title": "Goop Is Good",
+  "painting.middlemanagement.goop_is_good.author": "Company Communications",
+  "painting.middlemanagement.happy_village.title": "A Happy Village",
+  "painting.middlemanagement.happy_village.author": "Company Communications",
+  "painting.middlemanagement.friendly_guards.title": "Guards Are Friends",
+  "painting.middlemanagement.friendly_guards.author": "Company Communications",
+  "painting.middlemanagement.now_hiring.title": "Now Hiring",
+  "painting.middlemanagement.now_hiring.author": "Company Communications",
+  "painting.middlemanagement.smile.title": "Smile",
+  "painting.middlemanagement.smile.author": "Company Communications"
 }

@@ -4755,6 +4755,353 @@ def round18():
         f()
 
 
+# ------------------------------------------------------------------ round 19: company posters (paintings)
+# 5x7 capitals for poster lettering. Posters are 32 pixels a block so the lettering reads from across a village square.
+POSTER_FONT = {
+    'A': [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    'B': ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+    'C': [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
+    'D': ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    'E': ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+    'F': ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+    'G': [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".####"],
+    'H': ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    'I': [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+    'J': ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
+    'K': ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+    'L': ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+    'M': ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+    'N': ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+    'O': [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    'P': ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+    'R': ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    'S': [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+    'T': ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+    'U': ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    'V': ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+    'W': ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"],
+    'Y': ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+    '!': ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
+    '.': [".....", ".....", ".....", ".....", ".....", ".....", "..#.."],
+    ' ': [".....", ".....", ".....", ".....", ".....", ".....", "....."],
+}
+
+# 3x5 capitals for the small print.
+POSTER_SMALL = {
+    'A': [".#.", "#.#", "###", "#.#", "#.#"], 'C': [".##", "#..", "#..", "#..", ".##"],
+    'D': ["##.", "#.#", "#.#", "#.#", "##."], 'E': ["###", "#..", "##.", "#..", "###"],
+    'G': [".##", "#..", "#.#", "#.#", ".##"], 'I': ["###", ".#.", ".#.", ".#.", "###"],
+    'L': ["#..", "#..", "#..", "#..", "###"], 'M': ["#.#", "###", "#.#", "#.#", "#.#"],
+    'N': ["##.", "#.#", "#.#", "#.#", "#.#"], 'O': [".#.", "#.#", "#.#", "#.#", ".#."],
+    'P': ["##.", "#.#", "##.", "#..", "#.."], 'R': ["##.", "#.#", "##.", "#.#", "#.#"],
+    'S': [".##", "#..", ".#.", "..#", "##."], 'T': ["###", ".#.", ".#.", ".#.", ".#."],
+    'U': ["#.#", "#.#", "#.#", "#.#", "###"], 'W': ["#.#", "#.#", "#.#", "###", "#.#"],
+    'Y': ["#.#", "#.#", ".#.", ".#.", ".#."], '!': [".#.", ".#.", ".#.", "...", ".#."],
+    ' ': ["...", "...", "...", "...", "..."],
+}
+
+POSTER_PAPER = (234, 226, 202)
+POSTER_RED = (196, 70, 52)
+POSTER_INK = (34, 52, 78)
+POSTER_SUN = (244, 196, 70)
+
+
+def poster_text_width(text, scale=1):
+    return (len(text) * 6 - 1) * scale
+
+
+def poster_text(t, x, y, text, c, scale=1, shadow=None):
+    """Lettering, with an optional one-pixel drop shadow like a two-colour print run slightly off register."""
+    for layer in ((shadow, 1), (c, 0)) if shadow else ((c, 0),):
+        col, off = layer
+        cx = x
+        for ch in text:
+            glyph = POSTER_FONT[ch]
+            for gy, row in enumerate(glyph):
+                for gx, bit in enumerate(row):
+                    if bit == '#':
+                        for sy in range(scale):
+                            for sx in range(scale):
+                                t.set(cx + gx * scale + sx + off, y + gy * scale + sy + off, col)
+            cx += 6 * scale
+
+
+def poster_centered(t, y, text, c, scale=1, shadow=None, x0=0, x1=None):
+    x1 = t.w if x1 is None else x1
+    poster_text(t, x0 + (x1 - x0 - poster_text_width(text, scale)) // 2, y, text, c, scale, shadow)
+
+
+def poster_small(t, y, text, c):
+    """Small print, centred."""
+    x = (t.w - (len(text) * 4 - 1)) // 2
+    for ch in text:
+        for gy, row in enumerate(POSTER_SMALL[ch]):
+            for gx, bit in enumerate(row):
+                if bit == '#':
+                    t.set(x + gx, y + gy, c)
+        x += 4
+
+
+def poster_paper(w, h, seed):
+    """Printed paper: warm, a little mottled, darker toward the edges, with a blue frame line and four tape corners."""
+    t = Tex(w, h, seed)
+    for y in range(h):
+        for x in range(w):
+            edge = min(x, y, w - 1 - x, h - 1 - y)
+            d = -10 if edge == 0 else (-5 if edge == 1 else 0)
+            t.set(x, y, lit(POSTER_PAPER, d + t.rng.randint(-4, 4)))
+    for x in range(2, w - 2):
+        t.set(x, 2, COMPANY_DARK)
+        t.set(x, h - 3, COMPANY_DARK)
+    for y in range(2, h - 2):
+        t.set(2, y, COMPANY_DARK)
+        t.set(w - 3, y, COMPANY_DARK)
+    return t
+
+
+def poster_tape(t):
+    for (cx, cy) in ((0, 0), (t.w - 4, 0), (0, t.h - 4), (t.w - 4, t.h - 4)):
+        for y in range(cy, cy + 4):
+            for x in range(cx, cx + 4):
+                t.blend(x, y, (250, 246, 228), 0.75)
+
+
+def poster_band(t, y0, y1, c):
+    for y in range(y0, y1 + 1):
+        for x in range(3, t.w - 3):
+            t.set(x, y, lit(c, t.rng.randint(-3, 3)))
+    for x in range(3, t.w - 3):
+        t.adjust(x, y0, 18)
+        t.adjust(x, y1, -22)
+
+
+def poster_rays(t, cx, cy, x0, y0, x1, y1, c, n=14):
+    """Sunburst wedges behind the subject, alternating paper and a soft tint."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            a = math.atan2(y - cy, x - cx)
+            if int((a + math.pi) / (2 * math.pi) * n * 2) % 2 == 0:
+                t.blend(x, y, c, 0.32)
+
+
+def poster_disc(t, cx, cy, r, c, shade=True):
+    for y in range(int(cy - r) - 1, int(cy + r) + 2):
+        for x in range(int(cx - r) - 1, int(cx + r) + 2):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            if d <= r:
+                k = 0
+                if shade:
+                    k = int(16 * (-(x - cx) - (y - cy)) / max(1, r))   # light from the top left
+                t.set(x, y, lit(c, k))
+
+
+def poster_smile_face(t, cx, cy, r, skin, eye=POSTER_INK):
+    poster_disc(t, cx, cy, r, skin)
+    ex = max(2, r // 3)
+    for sx in (-ex, ex):
+        t.rect(int(cx + sx) - 1, int(cy - r * 0.25) - 1, int(cx + sx), int(cy - r * 0.25) + 1, eye)
+    # the smile: corners one pixel up
+    half = max(2, int(r * 0.45))
+    base = int(cy + r * 0.35)
+    for i in range(-half, half + 1):
+        t.set(int(cx) + i, base + (0 if abs(i) == half else 1), eye)
+
+
+def poster_we_want_you():
+    w, h = 64, 96
+    t = poster_paper(w, h, 1901)
+    poster_band(t, 4, 30, POSTER_RED)
+    poster_centered(t, 7, "WE WANT", GOOP, 1, shadow=lit(POSTER_RED, -50))
+    poster_centered(t, 16, "YOU!", GOOP, 2, shadow=lit(POSTER_RED, -50))
+    poster_rays(t, 32, 58, 3, 31, w - 4, 78, COMPANY)
+    # an office worker, head and shoulders: white shirt, company-blue tie and lanyard, pointing right at you
+    suit = (58, 64, 78)
+    for y in range(62, 79):
+        half = 10 + (y - 62) // 2
+        for x in range(32 - half, 32 + half + 1):
+            t.set(x, y, lit(suit, -((x - 32) * 2) // 3 + t.rng.randint(-2, 2)))
+    for y in range(62, 79):
+        for x in range(28, 37):
+            if abs(x - 32) <= 2 + (y - 62) // 4:
+                t.set(x, y, lit(GOOP, -abs(x - 32) * 3))
+    for y in range(63, 78):
+        tw = 1 if y < 66 else 2
+        for x in range(32 - tw, 32 + tw + 1):
+            t.set(x, y, lit(COMPANY, -abs(x - 32) * 8))
+    t.rect(26, 64, 26, 74, COMPANY_DARK)        # lanyard
+    t.rect(25, 74, 28, 77, GOOP)                # badge
+    t.set(26, 75, COMPANY)
+    skin = (232, 190, 152)
+    poster_smile_face(t, 32, 51, 10, skin)
+    for x in range(23, 42):                       # neat side-parted hair
+        for y in range(40, 45 + (1 if x < 30 else 0)):
+            if math.hypot(x + 0.5 - 32, y + 0.5 - 51) <= 10.5:
+                t.set(x, y, lit((92, 62, 40), t.rng.randint(-6, 6)))
+    # the pointing hand, foreshortened toward the viewer
+    poster_disc(t, 46, 66, 5, skin)
+    poster_disc(t, 46, 63, 2.2, lit(skin, 14))
+    t.set(46, 63, lit(skin, -30))
+    t.rect(38, 66, 42, 70, suit)                   # cuff and sleeve
+    t.rect(41, 65, 42, 69, GOOP)
+    poster_small(t, 81, "APPLY AT ANY", POSTER_INK)
+    poster_small(t, 87, "COMPANY TOWER", COMPANY_DARK)
+    poster_tape(t)
+    t.save('painting/we_want_you.png')
+
+
+def poster_goop_is_good():
+    w, h = 64, 64
+    t = poster_paper(w, h, 1902)
+    for y in range(3, h - 3):
+        for x in range(3, w - 3):
+            t.set(x, y, lit(mix(COMPANY, (150, 210, 240), (y - 3) / (h - 6)), t.rng.randint(-3, 3)))
+    poster_rays(t, 32, 34, 3, 3, w - 4, h - 4, GOOP, 18)
+    poster_centered(t, 6, "GOOP IS", GOOP, 1, shadow=COMPANY_DARK)
+    # a bowl heaped with Company Goop
+    for y in range(40, 50):
+        half = 15 - (y - 40) * 1.1
+        for x in range(int(32 - half), int(32 + half) + 1):
+            t.set(x, y, lit(POSTER_RED, -((x - 32)) - (y - 40) * 2))
+    for x in range(16, 49):
+        t.set(x, 40, lit(POSTER_RED, 30))
+    for y in range(26, 41):
+        for x in range(17, 48):
+            dy = (y - 40) / 14.0
+            dx = (x - 32) / 15.0
+            if dx * dx + dy * dy <= 1.0:
+                t.set(x, y, lit(GOOP, int(14 - (x - 24) * 0.9 - (y - 26) * 0.8) + t.rng.randint(-2, 2)))
+    for (sx, sy) in ((12, 22), (51, 20), (47, 33), (14, 36)):
+        for d in range(-2, 3):
+            t.set(sx + d, sy, POSTER_SUN)
+            t.set(sx, sy + d, POSTER_SUN)
+    poster_centered(t, 52, "GOOD!", GOOP, 1, shadow=COMPANY_DARK)
+    poster_tape(t)
+    t.save('painting/goop_is_good.png')
+
+
+def poster_happy_village():
+    w, h = 96, 64
+    t = poster_paper(w, h, 1903)
+    sky_bottom = 30
+    for y in range(3, sky_bottom):
+        for x in range(3, w - 3):
+            t.set(x, y, lit(mix((150, 205, 236), POSTER_PAPER, (y - 3) / (sky_bottom - 3)), t.rng.randint(-2, 2)))
+    poster_rays(t, 76, 11, 50, 3, w - 4, sky_bottom - 1, POSTER_SUN, 16)
+    poster_disc(t, 76, 11, 5, POSTER_SUN, shade=False)
+    # the white tower on the hill
+    for y in range(6, sky_bottom):
+        for x in range(58, 69):
+            c = GOOP if (y - 6) % 4 else (176, 196, 210)
+            if x in (58, 68):
+                c = lit(c, -18)
+            t.set(x, y, c)
+    for y in range(8, sky_bottom - 4, 4):
+        for x in range(60, 67, 2):
+            t.set(x, y + 1, COMPANY)
+    for y in range(sky_bottom - 4, sky_bottom):
+        for x in range(3, w - 3):
+            t.set(x, y, lit((112, 168, 84), t.rng.randint(-5, 5)))
+    # a cheerful villager: long face, big nose, green robe
+    robe = (66, 120, 64)
+    for y in range(22, sky_bottom):
+        for x in range(13, 33):
+            t.set(x, y, lit(robe, -(x - 13) + t.rng.randint(-2, 2)))
+    skin = (196, 150, 118)
+    t.rect(16, 5, 29, 22, skin)
+    for y in range(5, 23):
+        t.adjust(16, y, 16)
+        t.adjust(29, y, -18)
+    t.rect(16, 5, 29, 6, (92, 70, 54))            # brow line
+    t.rect(18, 9, 20, 10, GOOP)
+    t.set(19, 9, (60, 120, 70))
+    t.rect(25, 9, 27, 10, GOOP)
+    t.set(26, 9, (60, 120, 70))
+    t.rect(21, 10, 24, 18, lit(skin, -14))        # the nose
+    t.rect(21, 10, 21, 18, lit(skin, 8))
+    for x in range(18, 28):                        # smile under the nose
+        t.set(x, 20 + (1 if 19 < x < 26 else 0), lit(skin, -60))
+    poster_band(t, sky_bottom + 1, h - 4, COMPANY_DARK)
+    poster_centered(t, sky_bottom + 3, "A HAPPY VILLAGE", GOOP)
+    poster_centered(t, sky_bottom + 12, "IS A PRODUCTIVE", GOOP)
+    poster_centered(t, sky_bottom + 21, "VILLAGE", POSTER_SUN)
+    poster_tape(t)
+    t.save('painting/happy_village.png')
+
+
+def poster_friendly_guards():
+    w, h = 64, 64
+    t = poster_paper(w, h, 1904)
+    poster_rays(t, 32, 30, 3, 3, w - 4, 46, COMPANY)
+    navy = (40, 50, 76)
+    # a guard in uniform and cap, waving
+    for y in range(32, 45):
+        half = 9 + (y - 32) // 2
+        for x in range(32 - half, 32 + half + 1):
+            t.set(x, y, lit(navy, -((x - 32)) // 2 + t.rng.randint(-2, 2)))
+    t.rect(30, 33, 34, 44, lit(navy, 18))
+    t.rect(27, 36, 29, 38, POSTER_SUN)           # badge
+    skin = (226, 184, 146)
+    poster_smile_face(t, 32, 24, 8, skin)
+    t.rect(23, 14, 41, 18, navy)                  # cap
+    t.rect(21, 18, 43, 19, lit(navy, -20))        # brim
+    t.rect(30, 15, 34, 17, POSTER_SUN)
+    t.rect(44, 22, 46, 34, navy)                  # raised arm
+    poster_disc(t, 45, 19, 3.2, skin)             # waving hand
+    for dx in (-3, 3):
+        t.set(45 + dx, 15, lit(POSTER_INK, 60))
+        t.set(45 + dx + (1 if dx > 0 else -1), 14, lit(POSTER_INK, 60))
+    poster_small(t, 47, "GUARDS ARE", POSTER_INK)
+    poster_centered(t, 53, "FRIENDS", POSTER_RED)
+    poster_tape(t)
+    t.save('painting/friendly_guards.png')
+
+
+def poster_now_hiring():
+    w, h = 64, 32
+    t = poster_paper(w, h, 1905)
+    poster_band(t, 3, h - 4, COMPANY)
+    # a keycard on its lanyard
+    t.rect(5, 10, 20, 23, GOOP)
+    for y in range(10, 24):
+        t.adjust(5, y, 14)
+        t.adjust(20, y, -20)
+    t.rect(5, 10, 20, 12, COMPANY_DARK)
+    t.rect(7, 15, 10, 21, lit(COMPANY, 10))       # photo
+    t.rect(12, 15, 18, 15, POSTER_INK)
+    t.rect(12, 17, 17, 17, POSTER_INK)
+    t.rect(12, 19, 15, 19, POSTER_INK)
+    t.rect(12, 5, 13, 10, COMPANY_DARK)
+    poster_centered(t, 7, "NOW", GOOP, 1, shadow=COMPANY_DARK, x0=22, x1=60)
+    poster_centered(t, 17, "HIRING", GOOP, 1, shadow=COMPANY_DARK, x0=22, x1=60)
+    poster_tape(t)
+    t.save('painting/now_hiring.png')
+
+
+def poster_smile():
+    w, h = 32, 64
+    t = poster_paper(w, h, 1906)
+    poster_rays(t, 16, 24, 3, 3, w - 4, 46, POSTER_SUN, 12)
+    poster_disc(t, 16, 24, 11, POSTER_SUN)
+    for y in range(13, 36):
+        for x in range(5, 28):
+            if abs(math.hypot(x + 0.5 - 16, y + 0.5 - 24) - 11) < 0.7:
+                t.set(x, y, lit(POSTER_SUN, -60))
+    t.rect(11, 19, 12, 22, POSTER_INK)
+    t.rect(20, 19, 21, 22, POSTER_INK)
+    for i in range(-5, 6):
+        t.set(16 + i, 27 + (0 if abs(i) == 5 else (1 if abs(i) == 4 else 2)), POSTER_INK)
+    poster_band(t, 44, 56, COMPANY_DARK)
+    poster_small(t, 48, "SMILE!", GOOP)
+    poster_tape(t)
+    t.save('painting/smile.png')
+
+
+def round19():
+    for f in (poster_we_want_you, poster_goop_is_good, poster_happy_village, poster_friendly_guards, poster_now_hiring,
+              poster_smile):
+        f()
+
+
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
               goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,
@@ -4793,7 +5140,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19):
         f()
     print('textures written to', os.path.normpath(ROOT))
 
