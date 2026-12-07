@@ -19,6 +19,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -353,7 +357,12 @@ public final class TakeoverService {
                                       RandomSource random, boolean sound) {
         if (!level.hasChunk(x >> 4, z >> 4) || !insideFront(x, z, front, centers)) return false;
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
-        return take(level, new BlockPos(x, y, z), random, sound);
+        BlockPos top = new BlockPos(x, y, z);
+        // Round 17: a trunk in the way. Once the goop is spreading, natural trees rot where they stand.
+        if (level.getBlockState(top).is(BlockTags.LOGS)) {
+            return OfficeConfig.treesRot() && stage(level.getServer()) >= EXPANSION && rotTree(level, top) > 0;
+        }
+        return take(level, top, random, sound);
     }
 
     public static boolean insideFront(int x, int z, double front, List<BlockPos> centers) {
@@ -436,6 +445,111 @@ public final class TakeoverService {
         return true;
     }
 
+    // ---------------------------------------------------------------- round 17: trees rot
+
+    /** The most logs one tree can have. Anything bigger is somebody's build, and left alone. */
+    public static final int TREE_MAX_LOGS = 200;
+
+    /**
+     * Rots the natural tree {@code start} belongs to: every connected log turns to Goop Husk, keeping its direction, and
+     * the leaves, no longer held by a log, fall away on their own as leaves do. A tree only counts as natural if it has
+     * at least three natural (not player-placed) leaves touching its logs, so log cabins are safe. Returns logs turned.
+     */
+    public static int rotTree(ServerLevel level, BlockPos start) {
+        if (!level.getBlockState(start).is(BlockTags.LOGS) || com.middlemanagement.union.UnionService.shielded(level, start)) return 0;
+        List<BlockPos> logs = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        queue.add(start);
+        seen.add(start);
+        while (!queue.isEmpty()) {
+            BlockPos p = queue.poll();
+            logs.add(p);
+            if (logs.size() > TREE_MAX_LOGS) return 0;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        BlockPos n = p.offset(dx, dy, dz);
+                        if (seen.add(n) && level.isLoaded(n) && level.getBlockState(n).is(BlockTags.LOGS)) queue.add(n);
+                    }
+                }
+            }
+        }
+        int leaves = 0;
+        Set<BlockPos> counted = new HashSet<>();
+        for (BlockPos log : logs) {
+            for (Direction d : Direction.values()) {
+                BlockPos n = log.relative(d);
+                if (counted.add(n) && naturalLeaves(level.getBlockState(n))) leaves++;
+            }
+        }
+        if (leaves < 3) return 0;
+        Block husk = ModBlocks.GOOP_HUSK.get();
+        for (BlockPos p : logs) {
+            BlockState was = level.getBlockState(p);
+            net.minecraft.core.Direction.Axis axis = was.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS)
+                    ? was.getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) : net.minecraft.core.Direction.Axis.Y;
+            level.setBlock(p, husk.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, axis), Block.UPDATE_ALL);
+            level.sendParticles(ParticleTypes.WHITE_ASH, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 4, 0.4, 0.4, 0.4, 0.0);
+        }
+        level.playSound(null, start, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 0.8F, 0.5F);
+        level.playSound(null, start, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.6F, 0.6F);
+        return logs.size();
+    }
+
+    private static boolean naturalLeaves(BlockState state) {
+        return state.is(BlockTags.LEAVES) && state.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+                && !state.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
+    }
+
+    // ---------------------------------------------------------------- round 17: the lawn feeds
+
+    /**
+     * Who the goop treats as food: animals and monsters, wild or farmed. Never players, company staff, villagers, golems,
+     * other goop, bosses, or anything someone has claimed (tamed, owned, named or leashed).
+     */
+    public static boolean isPrey(LivingEntity e) {
+        if (!(e instanceof Mob mob) || !e.isAlive() || e.getType().getCategory() == MobCategory.MISC) return false;
+        if (e instanceof LivingGoopEntity || e instanceof GoopThrallEntity || e instanceof BrianEntity || e instanceof FounderEntity) return false;
+        if (e instanceof com.middlemanagement.npc.GuardEntity || e instanceof com.middlemanagement.npc.EmployeeEntity
+                || e instanceof net.minecraft.world.entity.npc.AbstractVillager || e instanceof net.minecraft.world.entity.animal.AbstractGolem
+                || e instanceof net.minecraft.world.entity.animal.allay.Allay) return false;
+        if (e.hasCustomName() || mob.isLeashed() || e.isPassenger() || e.isVehicle()) return false;
+        if (e instanceof OwnableEntity owned && owned.getOwnerUUID() != null) return false;
+        if (e instanceof AbstractHorse horse && horse.isTamed()) return false;
+        return !e.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES);
+    }
+
+    /** Whether {@code e} is standing on goop grass right now. */
+    public static boolean onGoopGrass(LivingEntity e) {
+        return e.onGround() && e.level().getBlockState(e.getOnPos()).is(ModBlocks.GOOP_GRASS.get());
+    }
+
+    /** Ticks between bites, and how much each takes. */
+    public static final int HARM_TICKS = 40;
+    public static final float HARM = 1.0F;
+
+    /** Every two seconds, once the goop is spreading: prey standing on goop grass near a player loses 1 health. */
+    @SubscribeEvent
+    static void onHarmTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % HARM_TICKS != 7 || !OfficeConfig.grassHarmsMobs() || stage(server) < EXPANSION) return;
+        Set<LivingEntity> bitten = new HashSet<>();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ServerLevel level = player.serverLevel();
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(48, 24, 48),
+                    m -> isPrey(m) && onGoopGrass(m))) {
+                if (bitten.add(mob)) bite(level, mob);
+            }
+        }
+    }
+
+    public static void bite(ServerLevel level, LivingEntity prey) {
+        if (prey.hurt(com.middlemanagement.registry.ModDamageTypes.absorbed(level), HARM)) {
+            level.sendParticles(ParticleTypes.WHITE_ASH, prey.getX(), prey.getY() + 0.1, prey.getZ(), 5, 0.3, 0.05, 0.3, 0.0);
+        }
+    }
+
     // ---------------------------------------------------------------- deaths feed it
 
     /** Lowest priority, so a death that insurance or a perk cancels never feeds the grass. */
@@ -446,8 +560,10 @@ public final class TakeoverService {
         if (dead instanceof ArmorStand || dead instanceof LivingGoopEntity || !(dead.level() instanceof ServerLevel level)) return;
         TakeoverData data = TakeoverData.get(level.getServer());
         if (data.reverting || data.stalemate) return;
-        if (stage(data) == LANDSCAPING) return;   // company landscaping stays where it was put
-        grow(level, dead.blockPosition(), charge(dead), dead.getRandom());
+        int stage = stage(data);
+        if (stage == LANDSCAPING) return;   // company landscaping stays where it was put
+        // While it's only expanding, deaths feed the lawn but can't push it past the slow front.
+        grow(level, dead.blockPosition(), charge(dead), dead.getRandom(), stage == EXPANSION ? earlyLimit(level, data) : null);
     }
 
     /** How many blocks a death turns: half its health, so a chicken barely registers and a golem feeds a lawn. */
@@ -460,6 +576,24 @@ public final class TakeoverService {
      * patch, travelling through grass that's already there. Returns how many blocks turned.
      */
     public static int grow(ServerLevel level, BlockPos at, int charge, RandomSource random) {
+        return grow(level, at, charge, random, null);
+    }
+
+    /** The expansion stage's reach in {@code level}: inside a tower's or a company village's early front. */
+    static java.util.function.Predicate<BlockPos> earlyLimit(ServerLevel level, TakeoverData data) {
+        List<BlockPos> towers = new ArrayList<>();
+        for (TowerData.Tower t : TowerService.towers(level)) towers.add(t.center());
+        List<BlockPos> villages = villageSources(level);
+        double tf = earlyFront(data, START_RADIUS, EXPANSION_TOWER_MAX), vf = earlyFront(data, VILLAGE_START, EXPANSION_VILLAGE_MAX);
+        return p -> insideFront(p.getX(), p.getZ(), tf, towers) || insideFront(p.getX(), p.getZ(), vf, villages);
+    }
+
+    public static java.util.function.Predicate<BlockPos> earlyLimitForTests(ServerLevel level, TakeoverData data) {
+        return earlyLimit(level, data);
+    }
+
+    public static int grow(ServerLevel level, BlockPos at, int charge, RandomSource random,
+                           @Nullable java.util.function.Predicate<BlockPos> allowed) {
         BlockPos seed = nearestGrass(level, at);
         if (seed == null) return 0;
         List<BlockPos> frontier = new ArrayList<>();
@@ -481,7 +615,7 @@ public final class TakeoverService {
                         frontier.add(next);
                         break;
                     }
-                    if (charge > 0 && take(level, next, random, turned % 4 == 0)) {
+                    if (charge > 0 && (allowed == null || allowed.test(next)) && take(level, next, random, turned % 4 == 0)) {
                         charge--;
                         turned++;
                         frontier.add(next);

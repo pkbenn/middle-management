@@ -20,7 +20,15 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> GOOP_RUIN = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "goop_ruin"));
 
+    /** Round 17: goop grass slowly taking an animal or monster that stands on it. Ignores armor; no knockback. */
+    public static final ResourceKey<DamageType> ABSORBED = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "absorbed"));
+
     private ModDamageTypes() {}
+
+    public static DamageSource absorbed(Level level) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(ABSORBED));
+    }
 
     public static DamageSource goopRuin(Level level, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity direct,
                                         @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity causing) {

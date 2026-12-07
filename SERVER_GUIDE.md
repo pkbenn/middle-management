@@ -82,7 +82,9 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | `takeover.villageMaxRadius` | 320 | How far from a company village (charter bell or Access Terminal claim) the takeover creep can reach. Freed villages never grow it. |
 | `takeover.guardsHuntAnimals` | true | Guards shoot animals in range during the takeover. Tamed, leashed and name-tagged animals are spared. |
 | `takeover.founderSightings` | true | A figure is sometimes seen standing on goop grass at night. |
-| `takeover.livingGoop` | true | Living goop gets up out of goop grass and goes after Union members and anyone the company never hired. |
+| `takeover.livingGoop` | true | Living goop gets up out of goop grass (from `takeover.expansionLevel`). It hunts animals and monsters and leaves players alone until one hits it; then it and any living goop within 16 blocks go after that player for 30 seconds. |
+| `takeover.grassHarmsMobs` | true | Once goop grass is spreading, animals and monsters standing on it lose 1 health every 2 seconds. Players, guards, employees, villagers, golems, pets and named or leashed animals are never hurt. |
+| `takeover.treesRot` | true | Natural trees inside the spreading goop rot: logs turn to Goop Husk and the leaves fall away. Trees with only player-placed leaves, and log builds, are left alone. |
 | `takeover.livingGoopPerPlayer` | 4 | How many living goop can be around one player. 0 turns them off. |
 
 ### Fighting back (spoilers: the Union, Herobrine, the Goop Portal)
@@ -129,6 +131,7 @@ All of these need operator level 2 unless noted.
 | Never have the ending | `takeover.enabled = false` |
 | No company landscaping before Level 12 | `takeover.earlyStages = false` |
 | Keep village guards friendly | `villages.guardMoods = false` |
+| Keep animals and trees safe from goop grass | `takeover.grassHarmsMobs = false`, `takeover.treesRot = false` |
 | Clean up an ending that already ran | `/middlemanagement takeover undo`, then walk around the affected area |
 | Remove wandering employees | `employees.enabled = false` |
 | Stop ships flying between towers | `/middlemanagement transit off` |

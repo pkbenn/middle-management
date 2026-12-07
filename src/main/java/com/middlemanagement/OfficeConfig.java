@@ -163,6 +163,17 @@ public final class OfficeConfig {
             .comment("How far from a company village, in blocks, the takeover creep can reach.")
             .defineInRange("takeover.villageMaxRadius", 320, 16, 30_000);
 
+    public static final ModConfigSpec.BooleanValue TAKEOVER_HARMS_MOBS = BUILDER
+            .comment("Whether goop grass slowly hurts animals and monsters standing on it (1 damage every 2 seconds) once it is",
+                    "spreading (takeover.expansionLevel or the takeover). Players, guards, employees, villagers, golems, pets and",
+                    "named or leashed animals are never hurt.")
+            .define("takeover.grassHarmsMobs", true);
+
+    public static final ModConfigSpec.BooleanValue TAKEOVER_TREES_ROT = BUILDER
+            .comment("Whether natural trees inside the spreading goop rot: their leaves fall away and their logs turn to Goop Husk.",
+                    "Only trees with natural (not player-placed) leaves. Log builds are left alone.")
+            .define("takeover.treesRot", true);
+
     public static final ModConfigSpec.BooleanValue TAKEOVER_HUNT = BUILDER
             .comment("Whether tower guards shoot animals inside their patrol range during the takeover (tamed and name-tagged animals are spared).")
             .define("takeover.guardsHuntAnimals", true);
@@ -172,7 +183,7 @@ public final class OfficeConfig {
             .define("takeover.founderSightings", true);
 
     public static final ModConfigSpec.BooleanValue LIVING_GOOP = BUILDER
-            .comment("Whether living goop (a goop slime) gets up out of goop grass near players. It hunts Union members and anyone never hired.")
+            .comment("Whether living goop (a goop slime) gets up out of goop grass near players. It hunts animals and monsters, and only goes after a player who hits it.")
             .define("takeover.livingGoop", true);
 
     public static final ModConfigSpec.IntValue LIVING_GOOP_PER_PLAYER = BUILDER
@@ -305,6 +316,14 @@ public final class OfficeConfig {
 
     public static int goopPortalMaxFePerTick() {
         return SPEC.isLoaded() ? GOOP_PORTAL_MAX_FE_PER_TICK.get() : 8_000_000;
+    }
+
+    public static boolean grassHarmsMobs() {
+        return !SPEC.isLoaded() || TAKEOVER_HARMS_MOBS.get();
+    }
+
+    public static boolean treesRot() {
+        return !SPEC.isLoaded() || TAKEOVER_TREES_ROT.get();
     }
 
     public static boolean guardMoods() {

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "middlemanagement:digested"
+    "middlemanagement:digested",
+    "middlemanagement:absorbed"
   ]
 }

@@ -8,12 +8,18 @@ import com.middlemanagement.npc.GuardService;
 import com.middlemanagement.outreach.GuardDuty;
 import com.middlemanagement.outreach.TerritoryData;
 import com.middlemanagement.outreach.VillageService;
+import com.middlemanagement.ending.LivingGoopEntity;
+import com.middlemanagement.registry.ModBlocks;
 import com.middlemanagement.registry.ModCreativeTabs;
+import com.middlemanagement.registry.ModEntities;
 import com.middlemanagement.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.Villager;
@@ -143,6 +149,138 @@ public final class Round17GameTests {
             v.liberated = true;
             helper.assertFalse(TakeoverService.villageSources(level).contains(v.bell), "a freed one doesn't");
         } finally {
+            territory.villages.remove(v);
+        }
+        helper.succeed();
+    }
+
+    // ---- goop grass rules ------------------------------------------------------------------------------------------
+
+    @GameTest(template = "test_pad", batch = "round17")
+    public static void livingGoopIsNeutralUntilHit(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer hitter = TestPlayers.survivor(helper);
+        ServerPlayer bystander = TestPlayers.survivor(helper);
+        BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
+        List<LivingGoopEntity> goop = new ArrayList<>();
+        try {
+            for (int dx : new int[] {0, 6, 22}) {
+                LivingGoopEntity g = ModEntities.LIVING_GOOP.get().create(level);
+                g.setSize(2, true);
+                g.moveTo(base.getX() + dx + 0.5, base.getY(), base.getZ() + 0.5, 0, 0);
+                g.setNoAi(true);
+                level.addFreshEntity(g);
+                goop.add(g);
+            }
+            for (LivingGoopEntity g : goop) {
+                helper.assertFalse(g.angryAt(hitter) || g.angryAt(bystander), "nobody is a target until they hit one");
+            }
+            goop.get(0).hurt(level.damageSources().playerAttack(hitter), 1.0F);
+            helper.assertTrue(goop.get(0).angryAt(hitter) && goop.get(1).angryAt(hitter), "the one hit and its neighbours turn on the hitter");
+            helper.assertFalse(goop.get(2).angryAt(hitter), "goop farther than 16 blocks away doesn't hear about it");
+            helper.assertFalse(goop.get(0).angryAt(bystander), "and nobody else is a target");
+        } finally {
+            goop.forEach(net.minecraft.world.entity.Entity::discard);
+            level.getServer().getPlayerList().remove(hitter);
+            level.getServer().getPlayerList().remove(bystander);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round17")
+    public static void goopGrassFeedsOnAnimalsAndMonstersOnly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
+        List<net.minecraft.world.entity.Entity> made = new ArrayList<>();
+        try {
+            net.minecraft.world.entity.animal.Cow cow = spawn(helper, EntityType.COW, at, made);
+            net.minecraft.world.entity.monster.Zombie zombie = spawn(helper, EntityType.ZOMBIE, at, made);
+            net.minecraft.world.entity.animal.Cow named = spawn(helper, EntityType.COW, at, made);
+            named.setCustomName(net.minecraft.network.chat.Component.literal("Bessie"));
+            net.minecraft.world.entity.animal.Wolf pet = spawn(helper, EntityType.WOLF, at, made);
+            pet.setOwnerUUID(java.util.UUID.randomUUID());
+            pet.setTame(true, false);
+            Villager villager = spawn(helper, EntityType.VILLAGER, at, made);
+            GuardEntity guard = GuardService.spawnPostGuard(level, at, at, 8, null);
+            made.add(guard);
+            helper.assertTrue(TakeoverService.isPrey(cow) && TakeoverService.isPrey(zombie), "livestock and monsters are prey");
+            helper.assertFalse(TakeoverService.isPrey(named) || TakeoverService.isPrey(pet) || TakeoverService.isPrey(villager)
+                    || TakeoverService.isPrey(guard), "named animals, pets, villagers and guards are not");
+            float hp = cow.getHealth();
+            TakeoverService.bite(level, cow);
+            helper.assertTrue(cow.getHealth() == hp - TakeoverService.HARM, "a bite takes " + TakeoverService.HARM + ": " + cow.getHealth());
+        } finally {
+            made.forEach(net.minecraft.world.entity.Entity::discard);
+        }
+        helper.succeed();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends net.minecraft.world.entity.Mob> T spawn(GameTestHelper helper, EntityType<T> type, BlockPos at,
+                                                                      List<net.minecraft.world.entity.Entity> made) {
+        T mob = type.create(helper.getLevel());
+        mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        mob.setNoAi(true);
+        helper.getLevel().addFreshEntity(mob);
+        made.add(mob);
+        return mob;
+    }
+
+    @GameTest(template = "test_pad", batch = "round17")
+    public static void naturalTreesRotButLogCabinsStay(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos tree = helper.absolutePos(new BlockPos(1, 2, 1));
+        for (int y = 0; y < 4; y++) level.setBlock(tree.above(y), Blocks.OAK_LOG.defaultBlockState(), Block.UPDATE_ALL);
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            level.setBlock(tree.above(3).relative(d), Blocks.OAK_LEAVES.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        level.setBlock(tree.above(4), Blocks.OAK_LEAVES.defaultBlockState(), Block.UPDATE_ALL);
+        BlockPos cabin = helper.absolutePos(new BlockPos(3, 2, 3));
+        for (int y = 0; y < 3; y++) level.setBlock(cabin.above(y), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(cabin.above(3), Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true),
+                Block.UPDATE_ALL);
+
+        helper.assertTrue(TakeoverService.rotTree(level, tree.above(1)) == 4, "a natural tree rots from any log");
+        for (int y = 0; y < 4; y++) {
+            helper.assertTrue(level.getBlockState(tree.above(y)).is(ModBlocks.GOOP_HUSK.get()), "its logs are husks now");
+        }
+        helper.assertTrue(TakeoverService.rotTree(level, cabin) == 0, "logs with only placed leaves are a build");
+        helper.assertTrue(level.getBlockState(cabin).is(Blocks.SPRUCE_LOG), "and stay logs");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round17")
+    public static void goopTakesGravelClayAndSnowButNotFarmland(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Block[] takes = {Blocks.GRAVEL, Blocks.CLAY, Blocks.SNOW_BLOCK, Blocks.GRASS_BLOCK};
+        Block[] keeps = {Blocks.FARMLAND, Blocks.DIRT_PATH, Blocks.STONE, Blocks.IRON_ORE};
+        for (int i = 0; i < 4; i++) {
+            BlockPos a = helper.absolutePos(new BlockPos(i, 1, 0));
+            BlockPos b = helper.absolutePos(new BlockPos(i, 1, 2));
+            level.setBlock(a, takes[i].defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(b, keeps[i].defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(a.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(b.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            helper.assertTrue(TakeoverService.canTake(level, a), "goop takes " + takes[i]);
+            helper.assertFalse(TakeoverService.canTake(level, b), "goop leaves " + keeps[i] + " alone");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round17")
+    public static void expansionDeathsStayInsideTheSlowFront(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TakeoverData d = TakeoverData.get(level.getServer());
+        TerritoryData territory = TerritoryData.get(level.getServer());
+        TerritoryData.Village v = village(helper, territory, new BlockPos(2, 2, 2));
+        Saved saved = Saved.of(d);
+        try {
+            fresh(d, 8);
+            var limit = TakeoverService.earlyLimitForTests(level, d);
+            helper.assertTrue(limit.test(v.bell.offset(5, 0, 0)), "deaths can feed the lawn near a company village");
+            helper.assertFalse(limit.test(v.bell.offset(200, 0, 0)), "but not push it past the slow front");
+        } finally {
+            saved.restore(d);
             territory.villages.remove(v);
         }
         helper.succeed();

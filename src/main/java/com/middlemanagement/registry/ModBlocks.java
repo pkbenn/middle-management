@@ -35,6 +35,13 @@ public final class ModBlocks {
                     .mapColor(MapColor.SNOW)
                     .strength(0.6F)
                     .sound(SoundType.SLIME_BLOCK)));
+    /** Round 17: what's left of a natural tree once the goop has been through it. Decorative; burns like wood. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> GOOP_HUSK = BLOCKS.register("goop_husk",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(1.5F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava()));
 
     /** Nine Company Alloy: storage, a beacon base, and the addition in every alloy smithing upgrade. */
     public static final DeferredBlock<net.minecraft.world.level.block.Block> COMPANY_ALLOY_BLOCK = BLOCKS.register("company_alloy_block",

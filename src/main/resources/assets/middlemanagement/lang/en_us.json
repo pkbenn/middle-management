@@ -1463,5 +1463,8 @@
   "middlemanagement.takeover.stage.landscaping": "company grounds only, standing still",
   "middlemanagement.takeover.stage.expansion": "creeping slowly outward",
   "middlemanagement.takeover.stage.halted": "paused by an admin (/middlemanagement takeover resume)",
-  "middlemanagement.takeover.resumed": "Early goop grass resumed. The takeover itself still waits for Level 12."
+  "middlemanagement.takeover.resumed": "Early goop grass resumed. The takeover itself still waits for Level 12.",
+  "block.middlemanagement.goop_husk": "Goop Husk",
+  "death.attack.middlemanagement.absorbed": "%1$s was absorbed into the lawn",
+  "death.attack.middlemanagement.absorbed.player": "%1$s was absorbed into the lawn while fleeing %2$s"
 }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "middlemanagement:company_bookshelf"
+    "middlemanagement:company_bookshelf",
+    "middlemanagement:goop_husk"
   ]
 }

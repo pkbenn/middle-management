@@ -360,26 +360,6 @@ public final class UnionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "test_pad", batch = "union")
-    public static void livingGoopOnlyGoesAfterRebelsAndOutsiders(GameTestHelper helper) {
-        ServerPlayer player = employee(helper);
-        CareerData data = CareerService.get(player);
-        int was = Union.step(data);
-        try {
-            Union.setStep(data, Union.NONE);
-            helper.assertFalse(com.middlemanagement.ending.LivingGoopEntity.hostileTo(data), "an employee in good standing is left alone");
-            Union.setStep(data, Union.CAMERAS);
-            helper.assertTrue(com.middlemanagement.ending.LivingGoopEntity.hostileTo(data), "a Union member is hunted");
-            Union.setStep(data, Union.NONE);
-            data.hired = false;
-            helper.assertTrue(com.middlemanagement.ending.LivingGoopEntity.hostileTo(data), "so is anyone the company never hired");
-        } finally {
-            data.hired = true;
-            Union.setStep(data, was);
-        }
-        helper.succeed();
-    }
-
     @GameTest(template = "test_pad", batch = "union", timeoutTicks = 100)
     public static void livingGoopGetsUpOutOfGoopGrassAndSplits(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

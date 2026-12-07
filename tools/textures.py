@@ -3955,6 +3955,59 @@ def round16():
     goop_shell()
 
 
+# ------------------------------------------------------------------ round 17: what the goop leaves of a tree
+HUSK = (196, 190, 176)
+
+
+def goop_husk_side():
+    """A natural log after the goop has been through it: bark bleached to bone, split, with goop in the cracks."""
+    t = Tex(seed=1701)
+    rng = random.Random(1702)
+    for x in range(16):                                  # vertical bark plates, each column its own shade
+        shade = rng.randint(-14, 10)
+        for y in range(16):
+            t.set(x, y, lit(HUSK, shade + rng.randint(-4, 4)))
+    for x in (2, 6, 7, 11, 14):                          # deep splits between plates
+        y0 = rng.randrange(0, 6)
+        for y in range(y0, min(16, y0 + rng.randint(7, 14))):
+            t.set(x, y, lit(HUSK, -48 + rng.randint(-6, 6)))
+            t.adjust(x + 1, y, 10)                       # lit lip on the far side of each split
+    for _ in range(5):                                   # goop seeping out of the splits
+        x, y = rng.choice((2, 6, 7, 11, 14)), rng.randrange(16)
+        for dy in range(rng.randint(1, 3)):
+            t.set(x, (y + dy) % 16, lit(GOOP, 8 - 6 * dy))
+    for _ in range(3):                                   # glistening specks
+        t.set(rng.randrange(16), rng.randrange(16), (255, 255, 250))
+    t.save('block/goop_husk.png')
+
+
+def goop_husk_top():
+    """The cut end: pale growth rings gone soft, a core of goop where the heartwood was."""
+    t = Tex(seed=1703)
+    rng = random.Random(1704)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d > 7.2:
+                c = lit(HUSK, -30 + rng.randint(-5, 5))          # bark rim
+            else:
+                ring = int(d * 1.3) % 2
+                c = lit(mix(HUSK, (226, 220, 204), 0.5), (8 if ring else -6) + rng.randint(-3, 3))
+            if d < 2.6:
+                c = lit(GOOP, int(10 * (1 - d / 2.6)) + rng.randint(-3, 3))
+            t.set(x, y, c)
+    for _ in range(3):                                   # radial checks
+        a = rng.uniform(0, math.tau)
+        for r in range(3, 8):
+            t.adjust(int(7.5 + math.cos(a) * r), int(7.5 + math.sin(a) * r), -26)
+    t.save('block/goop_husk_top.png')
+
+
+def round17():
+    goop_husk_side()
+    goop_husk_top()
+
+
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
               goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,
@@ -3993,7 +4046,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17):
         f()
     print('textures written to', os.path.normpath(ROOT))
 

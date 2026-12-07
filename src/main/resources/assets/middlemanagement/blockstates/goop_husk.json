@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "middlemanagement:block/goop_husk_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "middlemanagement:block/goop_husk"
+    },
+    "axis=z": {
+      "model": "middlemanagement:block/goop_husk_horizontal",
+      "x": 90
+    }
+  }
+}

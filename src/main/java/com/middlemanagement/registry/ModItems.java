@@ -29,6 +29,7 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> GOOP_BLOCK = ITEMS.registerSimpleBlockItem("goop_block", ModBlocks.GOOP_BLOCK);
     public static final DeferredItem<BlockItem> GOOP_GRASS = ITEMS.registerSimpleBlockItem("goop_grass", ModBlocks.GOOP_GRASS);
+    public static final DeferredItem<BlockItem> GOOP_HUSK = ITEMS.registerSimpleBlockItem("goop_husk", ModBlocks.GOOP_HUSK);
     public static final DeferredItem<BlockItem> ENRICHED_GOOP_BLOCK = ITEMS.registerSimpleBlockItem("enriched_goop_block", ModBlocks.ENRICHED_GOOP_BLOCK);
     public static final DeferredItem<BlockItem> COMPANY_ALLOY_BLOCK = ITEMS.registerSimpleBlockItem("company_alloy_block", ModBlocks.COMPANY_ALLOY_BLOCK);
     public static final DeferredItem<BlockItem> UPLINK = ITEMS.registerSimpleBlockItem("uplink", ModBlocks.UPLINK);

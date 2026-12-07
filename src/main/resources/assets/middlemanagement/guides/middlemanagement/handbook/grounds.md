@@ -6,6 +6,7 @@ navigation:
   position: 3
 item_ids:
   - middlemanagement:goop_grass
+  - middlemanagement:goop_husk
 ---
 
 # Grounds Maintenance
@@ -33,7 +34,9 @@ The lawn has settled in well, so Facilities has approved a modest expansion. The
 block every ten minutes, out to a sensible distance around each branch and each company village. No action is needed
 on your part.
 
-* Small growths may appear on the turf. They're part of the lawn. Please leave them to Facilities.
+* Small growths may appear on the turf. They're part of the lawn, and they won't bother you if you don't bother them.
+* Please keep livestock off the lawn. Pets and animals with a name are exempt.
+* Old trees in the way are cleared on the spot. What's left of them (Goop Husk) is safe to keep as a feature.
 
 </Unlock>
 

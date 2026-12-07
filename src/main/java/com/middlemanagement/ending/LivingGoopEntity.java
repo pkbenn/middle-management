@@ -1,13 +1,9 @@
 package com.middlemanagement.ending;
 
-import com.middlemanagement.career.CareerData;
-import com.middlemanagement.career.CareerService;
 import com.middlemanagement.registry.ModItems;
-import com.middlemanagement.union.Union;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -20,38 +16,76 @@ import java.util.ArrayList;
 
 /**
  * Living goop (round 15): the goop on the lawn getting up and moving about. A slime in every way that matters (it hops,
- * it splits when killed, the small ones are harmless) except whom it goes after: the goop has picked a side. It ignores
- * employees in good standing and hunts Union members and anyone the company never hired, and it only hurts those people
- * by touch too. Spawned on goop grass by {@link LivingGoopSpawner}.
+ * it splits when killed, the small ones are harmless) except whom it goes after. Round 17: it wants people alive, so
+ * it leaves every player alone until one hits it; then that goop and any within 16 blocks go after that player for
+ * 30 seconds. It hunts animals and monsters (see {@link TakeoverService#isPrey}) and never touches villagers, staff
+ * or pets. Spawned on goop grass by {@link LivingGoopSpawner}.
  */
 public class LivingGoopEntity extends Slime {
+    public static final int ANGER_TICKS = 600;
+    public static final double ALERT_RADIUS = 16;
+    @org.jetbrains.annotations.Nullable
+    private java.util.UUID angryAt;
+    private long angryUntil;
+
     public LivingGoopEntity(EntityType<? extends LivingGoopEntity> type, Level level) {
         super(type, level);
     }
 
-    /** Who the goop goes after: Union members, and anyone who was never hired. */
-    public static boolean hostileTo(Player player) {
-        if (!(player instanceof ServerPlayer sp) || player.isCreative() || player.isSpectator()) return false;
-        return hostileTo(CareerService.get(sp));
+    /** Whether this goop is after {@code player}: only for a while after they (or someone they're with) hit it. */
+    public boolean angryAt(Player player) {
+        return angryAt != null && angryAt.equals(player.getUUID()) && level().getGameTime() < angryUntil
+                && !player.isCreative() && !player.isSpectator();
     }
 
-    public static boolean hostileTo(CareerData data) {
-        return !data.hired || Union.member(data);
+    public void provoke(Player player) {
+        angryAt = player.getUUID();
+        angryUntil = level().getGameTime() + ANGER_TICKS;
+        setTarget(player);
+    }
+
+    @Override
+    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        boolean hit = super.hurt(source, amount);
+        if (hit && !level().isClientSide() && source.getEntity() instanceof Player player && !player.isCreative() && !player.isSpectator()) {
+            for (LivingGoopEntity goop : level().getEntitiesOfClass(LivingGoopEntity.class, getBoundingBox().inflate(ALERT_RADIUS))) {
+                goop.provoke(player);
+            }
+        }
+        return hit;
     }
 
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        // A slime goes after every player and iron golem; living goop only after the people above.
+        // A slime goes after every player and iron golem; living goop after whoever hit it, and after prey.
         for (WrappedGoal goal : new ArrayList<>(targetSelector.getAvailableGoals())) targetSelector.removeGoal(goal.getGoal());
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                p -> p instanceof Player player && hostileTo(player) && Math.abs(p.getY() - getY()) <= 4.0));
+                p -> p instanceof Player player && angryAt(player) && Math.abs(p.getY() - getY()) <= 4.0));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.Mob.class, 10, true, false,
+                e -> TakeoverService.isPrey(e) && Math.abs(e.getY() - getY()) <= 4.0));
     }
 
-    /** A slime hurts whoever bumps into it; the goop only hurts the people it's hostile to. */
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (getTarget() instanceof Player player && !angryAt(player)) setTarget(null);   // the 30 seconds are up
+    }
+
+    /** A slime hurts whoever bumps into it; the goop only hurts a player it's angry at. */
     @Override
     public void playerTouch(Player player) {
-        if (hostileTo(player)) super.playerTouch(player);
+        if (angryAt(player)) super.playerTouch(player);
+    }
+
+    /** And it hurts the prey it's hunting when it lands on them. */
+    @Override
+    public void push(net.minecraft.world.entity.Entity entity) {
+        super.push(entity);
+        if (entity instanceof net.minecraft.world.entity.LivingEntity living && living == getTarget() && !(living instanceof Player)
+                && TakeoverService.isPrey(living) && isDealsDamage()) {
+            dealDamage(living);
+        }
     }
 
     /** Like any slime it leaves on Peaceful, unless it's a display piece: no AI and set to persist. */
