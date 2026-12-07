@@ -239,7 +239,14 @@ public final class ReviewGameTests {
             "keycard", "partnership_charter", "key_to_the_village",         // hiring, a village acquisition task, a grateful mayor
             "eotm_plaque", "tenure_goop",                                   // Employee of the Month, shares and special projects
             "guard_contract", "branch_charter", "field_drone",              // benefits bought at the terminal
-            "coffee", "decaf", "energy_bar", "goop_gummies", "mystery_meat"); // the vending machine and employee trades
+            "coffee", "decaf", "energy_bar", "goop_gummies", "mystery_meat", // the vending machine and employee trades
+            "synergy_helmet", "synergy_chestplate", "synergy_leggings", "synergy_boots", // Dr. Pike's prototype program (and reissues)
+            "hazmat_badge", "noise_cancelling_headphones", "community_liaison_pin", "frequent_flyer_card"); // special projects
+
+    /** Every suit module comes from Dr. Pike: his program's steps, special projects, or his spare-module table. */
+    private static boolean fromPike(String id) {
+        return id.startsWith("module_");
+    }
 
     /** Creative only, on purpose: projectiles, cosmetic gunk, things that would misbehave in a base, and company fixtures. */
     private static final Set<String> CREATIVE_ONLY = Set.of(
@@ -270,7 +277,7 @@ public final class ReviewGameTests {
             Item item = entry.get();
             String id = entry.getId().getPath();
             boolean store = new ItemStack(item).is(ModTags.COMPANY_STORE);
-            if (crafted.contains(item) || store || HANDED_OUT.contains(id) || CREATIVE_ONLY.contains(id) || id.endsWith("_spawn_egg")) continue;
+            if (crafted.contains(item) || store || HANDED_OUT.contains(id) || fromPike(id) || CREATIVE_ONLY.contains(id) || id.endsWith("_spawn_egg")) continue;
             missing.add(id);
         }
         helper.assertTrue(missing.isEmpty(), "no way to get these outside creative: " + missing);

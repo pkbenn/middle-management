@@ -200,7 +200,7 @@ pack under the same path; a later pack wins.
 
 Every item in the mod is in the Middle Management creative tab. In survival, each one has a recipe, is sold in the
 Company Store, or is handed out by the company or the world: hiring and promotions, benefits bought at the terminal,
-the vending machine, Dr. Pike and the Union, incidents, digested mobs, Herobrine, Silk Touch on goop grass, rotted trees
+the vending machine, Dr. Pike (the Synergy suit, its modules and special-project badges) and the Union, incidents, digested mobs, Herobrine, Silk Touch on goop grass, rotted trees
 and Goop Nests. A few are creative-only on purpose: the guard bolt (a guard's shot), Goop Residue, the Goop Nest (it
 would release drifters wherever it's placed), the Hiring Terminal, Desk Computer and Goop Dispenser (company fixtures
 the company places for you), and the spawn eggs. A game test fails the build if a new item has no source.
