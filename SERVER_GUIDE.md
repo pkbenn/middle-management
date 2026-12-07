@@ -105,7 +105,7 @@ All of these need operator level 2 unless noted.
 | `/middlemanagement career info <player>` | Shows a player's level, points, credits and tasks. |
 | `/middlemanagement career hire <player>` | Hires a player without the interview. |
 | `/middlemanagement career reset <player>` | Wipes a player's career back to unhired. Can't be undone. |
-| `/middlemanagement career setlevel <player> <level>` | Sets a level (1 to 12). Setting 12 starts the takeover if it's enabled. |
+| `/middlemanagement career setlevel <player> <level>` | Sets a level (0 to 12; 0 means unhired). Setting 12 starts the takeover if it's enabled. |
 | `/middlemanagement career addpoints <player> <points>` | Adds task points (can promote). |
 | `/middlemanagement career addcredits <player> <credits>` | Adds credits. |
 | `/middlemanagement tower place` | Builds an office tower where you stand. Use it if no tower spawned near your base. |
