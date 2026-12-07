@@ -1466,5 +1466,19 @@
   "middlemanagement.takeover.resumed": "Early goop grass resumed. The takeover itself still waits for Level 12.",
   "block.middlemanagement.goop_husk": "Goop Husk",
   "death.attack.middlemanagement.absorbed": "%1$s was absorbed into the lawn",
-  "death.attack.middlemanagement.absorbed.player": "%1$s was absorbed into the lawn while fleeing %2$s"
+  "death.attack.middlemanagement.absorbed.player": "%1$s was absorbed into the lawn while fleeing %2$s",
+  "entity.middlemanagement.goop_cow": "Goop Cow",
+  "entity.middlemanagement.goop_pig": "Goop Pig",
+  "entity.middlemanagement.goop_sheep": "Goop Sheep",
+  "entity.middlemanagement.goop_chicken": "Goop Chicken",
+  "entity.middlemanagement.goop_drifter": "Goop Drifter",
+  "item.middlemanagement.goop_cow_spawn_egg": "Goop Cow Spawn Egg",
+  "item.middlemanagement.goop_pig_spawn_egg": "Goop Pig Spawn Egg",
+  "item.middlemanagement.goop_sheep_spawn_egg": "Goop Sheep Spawn Egg",
+  "item.middlemanagement.goop_chicken_spawn_egg": "Goop Chicken Spawn Egg",
+  "item.middlemanagement.goop_drifter_spawn_egg": "Goop Drifter Spawn Egg",
+  "block.middlemanagement.goop_nest": "Goop Nest",
+  "item.middlemanagement.goop_specimen": "Goop Specimen",
+  "middlemanagement.tooltip.goop_specimen": "A sealed sample from a Goop Nest. R&D would like a look.",
+  "middlemanagement.tooltip.goop_nest": "Lets Goop Drifters out after dark."
 }

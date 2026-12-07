@@ -140,6 +140,23 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("middlemanagement:living_goop"));
 
+    // Round 18: what the goop keeps (wildlife package). Goop animals use their animal's size.
+    public static final Supplier<EntityType<com.middlemanagement.wildlife.GoopCowEntity>> GOOP_COW = ENTITIES.register("goop_cow",
+            () -> EntityType.Builder.<com.middlemanagement.wildlife.GoopCowEntity>of(com.middlemanagement.wildlife.GoopCowEntity::new, MobCategory.CREATURE)
+                    .sized(0.9F, 1.4F).eyeHeight(1.3F).clientTrackingRange(10).build("middlemanagement:goop_cow"));
+    public static final Supplier<EntityType<com.middlemanagement.wildlife.GoopPigEntity>> GOOP_PIG = ENTITIES.register("goop_pig",
+            () -> EntityType.Builder.<com.middlemanagement.wildlife.GoopPigEntity>of(com.middlemanagement.wildlife.GoopPigEntity::new, MobCategory.CREATURE)
+                    .sized(0.9F, 0.9F).clientTrackingRange(10).build("middlemanagement:goop_pig"));
+    public static final Supplier<EntityType<com.middlemanagement.wildlife.GoopSheepEntity>> GOOP_SHEEP = ENTITIES.register("goop_sheep",
+            () -> EntityType.Builder.<com.middlemanagement.wildlife.GoopSheepEntity>of(com.middlemanagement.wildlife.GoopSheepEntity::new, MobCategory.CREATURE)
+                    .sized(0.9F, 1.3F).eyeHeight(1.235F).clientTrackingRange(10).build("middlemanagement:goop_sheep"));
+    public static final Supplier<EntityType<com.middlemanagement.wildlife.GoopChickenEntity>> GOOP_CHICKEN = ENTITIES.register("goop_chicken",
+            () -> EntityType.Builder.<com.middlemanagement.wildlife.GoopChickenEntity>of(com.middlemanagement.wildlife.GoopChickenEntity::new, MobCategory.CREATURE)
+                    .sized(0.4F, 0.7F).eyeHeight(0.644F).clientTrackingRange(10).build("middlemanagement:goop_chicken"));
+    public static final Supplier<EntityType<com.middlemanagement.wildlife.GoopDrifterEntity>> GOOP_DRIFTER = ENTITIES.register("goop_drifter",
+            () -> EntityType.Builder.<com.middlemanagement.wildlife.GoopDrifterEntity>of(com.middlemanagement.wildlife.GoopDrifterEntity::new, MobCategory.AMBIENT)
+                    .sized(0.5F, 0.5F).eyeHeight(0.3F).clientTrackingRange(8).build("middlemanagement:goop_drifter"));
+
     private ModEntities() {}
 
     public static void register(IEventBus modEventBus) {
@@ -155,5 +172,10 @@ public final class ModEntities {
         event.put(BRIAN.get(), com.middlemanagement.ending.BrianEntity.createAttributes().build());
         event.put(GOOP_THRALL.get(), com.middlemanagement.ending.GoopThrallEntity.createAttributes().build());
         event.put(LIVING_GOOP.get(), net.minecraft.world.entity.monster.Monster.createMonsterAttributes().build());
+        event.put(GOOP_COW.get(), com.middlemanagement.wildlife.GoopCowEntity.createAttributes().build());
+        event.put(GOOP_PIG.get(), com.middlemanagement.wildlife.GoopPigEntity.createAttributes().build());
+        event.put(GOOP_SHEEP.get(), com.middlemanagement.wildlife.GoopSheepEntity.createAttributes().build());
+        event.put(GOOP_CHICKEN.get(), com.middlemanagement.wildlife.GoopChickenEntity.createAttributes().build());
+        event.put(GOOP_DRIFTER.get(), com.middlemanagement.wildlife.GoopDrifterEntity.createAttributes().build());
     }
 }

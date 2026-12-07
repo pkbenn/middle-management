@@ -30,6 +30,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GOOP_BLOCK = ITEMS.registerSimpleBlockItem("goop_block", ModBlocks.GOOP_BLOCK);
     public static final DeferredItem<BlockItem> GOOP_GRASS = ITEMS.registerSimpleBlockItem("goop_grass", ModBlocks.GOOP_GRASS);
     public static final DeferredItem<BlockItem> GOOP_HUSK = ITEMS.registerSimpleBlockItem("goop_husk", ModBlocks.GOOP_HUSK);
+    public static final DeferredItem<BlockItem> GOOP_NEST = ITEMS.registerSimpleBlockItem("goop_nest", ModBlocks.GOOP_NEST);
+    /** Round 18: from a Goop Nest. R&amp;D wants these. */
+    public static final DeferredItem<Item> GOOP_SPECIMEN = ITEMS.registerSimpleItem("goop_specimen", new Item.Properties());
     public static final DeferredItem<BlockItem> ENRICHED_GOOP_BLOCK = ITEMS.registerSimpleBlockItem("enriched_goop_block", ModBlocks.ENRICHED_GOOP_BLOCK);
     public static final DeferredItem<BlockItem> COMPANY_ALLOY_BLOCK = ITEMS.registerSimpleBlockItem("company_alloy_block", ModBlocks.COMPANY_ALLOY_BLOCK);
     public static final DeferredItem<BlockItem> UPLINK = ITEMS.registerSimpleBlockItem("uplink", ModBlocks.UPLINK);
@@ -177,6 +180,17 @@ public final class ModItems {
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.EMPLOYEE, 0x3B4252, 0xE8E2D4, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_THRALL_SPAWN_EGG = ITEMS.register("goop_thrall_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_THRALL, 0xE9E4D8, 0x5C6370, new Item.Properties()));
+
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_COW_SPAWN_EGG = ITEMS.register("goop_cow_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_COW, 0xEDEAE0, 0x5B4636, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_PIG_SPAWN_EGG = ITEMS.register("goop_pig_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_PIG, 0xEDEAE0, 0xE6A0A0, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_SHEEP_SPAWN_EGG = ITEMS.register("goop_sheep_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_SHEEP, 0xEDEAE0, 0xD8D2C0, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_CHICKEN_SPAWN_EGG = ITEMS.register("goop_chicken_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_CHICKEN, 0xEDEAE0, 0xD24A3A, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_DRIFTER_SPAWN_EGG = ITEMS.register("goop_drifter_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_DRIFTER, 0xF4F1EA, 0x8FB6DC, new Item.Properties()));
 
     private ModItems() {}
 

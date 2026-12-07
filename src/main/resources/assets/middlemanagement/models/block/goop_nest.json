@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "middlemanagement:block/goop_nest_top",
+    "side": "middlemanagement:block/goop_nest_side"
+  }
+}

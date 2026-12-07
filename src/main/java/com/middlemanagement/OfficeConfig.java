@@ -190,6 +190,12 @@ public final class OfficeConfig {
             .comment("How many living goop can be around one player (within 48 blocks) before no more get up. 0 turns them off.")
             .defineInRange("takeover.livingGoopPerPlayer", 4, 0, 32);
 
+    public static final ModConfigSpec.BooleanValue TAKEOVER_WILDLIFE = BUILDER
+            .comment("Whether the goop keeps some of what it eats, once it is spreading: cows, pigs, sheep and chickens that die on goop",
+                    "grass can get back up as goop animals, small herds of them turn up on goop lawns, Goop Drifters float over goop",
+                    "land at night, and rotting trees can grow Goop Nests. Pets and named or leashed animals never rise.")
+            .define("takeover.wildlife", true);
+
     public static final ModConfigSpec.BooleanValue UNION = BUILDER
             .comment("Whether the fight-back questline runs: once the takeover starts, Dr. Pike invites every employee to the Union.")
             .define("union.enabled", true);
@@ -320,6 +326,10 @@ public final class OfficeConfig {
 
     public static boolean grassHarmsMobs() {
         return !SPEC.isLoaded() || TAKEOVER_HARMS_MOBS.get();
+    }
+
+    public static boolean wildlife() {
+        return !SPEC.isLoaded() || TAKEOVER_WILDLIFE.get();
     }
 
     public static boolean treesRot() {

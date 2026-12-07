@@ -43,6 +43,14 @@ public final class ModBlocks {
                     .sound(SoundType.WOOD)
                     .ignitedByLava()));
 
+    /** Round 18: grows where a rotting tree's crown was; lets Goop Drifters out at night. */
+    public static final DeferredBlock<com.middlemanagement.wildlife.GoopNestBlock> GOOP_NEST = BLOCKS.register("goop_nest",
+            () -> new com.middlemanagement.wildlife.GoopNestBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .strength(0.8F)
+                    .sound(SoundType.SLIME_BLOCK)
+                    .randomTicks()));
+
     /** Nine Company Alloy: storage, a beacon base, and the addition in every alloy smithing upgrade. */
     public static final DeferredBlock<net.minecraft.world.level.block.Block> COMPANY_ALLOY_BLOCK = BLOCKS.register("company_alloy_block",
             () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()

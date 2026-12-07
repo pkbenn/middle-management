@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:crushing",
+  "processing_time": 150,
+  "ingredients": [
+    {
+      "item": "middlemanagement:goop_husk"
+    }
+  ],
+  "results": [
+    {
+      "count": 2,
+      "id": "minecraft:bone_meal"
+    },
+    {
+      "count": 2,
+      "id": "minecraft:stick"
+    },
+    {
+      "chance": 0.1,
+      "id": "middlemanagement:goop_blob"
+    }
+  ]
+}

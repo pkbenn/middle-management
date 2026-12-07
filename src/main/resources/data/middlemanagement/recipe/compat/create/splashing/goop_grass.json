@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "middlemanagement:goop_grass"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:dirt"
+    },
+    {
+      "chance": 0.05,
+      "id": "middlemanagement:goop_blob"
+    }
+  ]
+}

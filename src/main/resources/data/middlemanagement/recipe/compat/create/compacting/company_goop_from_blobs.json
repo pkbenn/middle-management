@@ -1,0 +1,43 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "middlemanagement:goop_blob"
+    },
+    {
+      "item": "middlemanagement:goop_blob"
+    },
+    {
+      "item": "middlemanagement:goop_blob"
+    },
+    {
+      "item": "middlemanagement:goop_blob"
+    },
+    {
+      "item": "middlemanagement:goop_blob"
+    },
+    {
+      "item": "middlemanagement:goop_blob"
+    },
+    {
+      "item": "middlemanagement:goop_blob"
+    },
+    {
+      "item": "middlemanagement:goop_blob"
+    },
+    {
+      "item": "middlemanagement:goop_blob"
+    }
+  ],
+  "results": [
+    {
+      "id": "middlemanagement:company_goop"
+    }
+  ]
+}

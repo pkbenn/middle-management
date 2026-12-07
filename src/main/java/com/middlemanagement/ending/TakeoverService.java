@@ -360,7 +360,9 @@ public final class TakeoverService {
         BlockPos top = new BlockPos(x, y, z);
         // Round 17: a trunk in the way. Once the goop is spreading, natural trees rot where they stand.
         if (level.getBlockState(top).is(BlockTags.LOGS)) {
-            return OfficeConfig.treesRot() && stage(level.getServer()) >= EXPANSION && rotTree(level, top) > 0;
+            if (!OfficeConfig.treesRot() || stage(level.getServer()) < EXPANSION || rotTree(level, top) <= 0) return false;
+            if (OfficeConfig.wildlife() && random.nextInt(NEST_ODDS) == 0) growNest(level, top);
+            return true;
         }
         return take(level, top, random, sound);
     }
@@ -497,6 +499,26 @@ public final class TakeoverService {
         return logs.size();
     }
 
+    /** Round 18: one rotted tree in this many grows a Goop Nest where its crown was. */
+    public static final int NEST_ODDS = 3;
+
+    /**
+     * Grows a Goop Nest on the rotted tree at {@code trunk}: on top of its highest husk, if that spot is air or natural
+     * leaves. Returns where it grew, or null.
+     */
+    @Nullable
+    public static BlockPos growNest(ServerLevel level, BlockPos trunk) {
+        Block husk = ModBlocks.GOOP_HUSK.get();
+        if (!level.getBlockState(trunk).is(husk)) return null;
+        BlockPos top = trunk;
+        for (int i = 0; i < 40 && level.getBlockState(top.above()).is(husk); i++) top = top.above();
+        BlockPos at = top.above();
+        BlockState there = level.getBlockState(at);
+        if (!there.isAir() && !naturalLeaves(there)) return null;
+        level.setBlock(at, ModBlocks.GOOP_NEST.get().defaultBlockState(), Block.UPDATE_ALL);
+        return at;
+    }
+
     private static boolean naturalLeaves(BlockState state) {
         return state.is(BlockTags.LEAVES) && state.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
                 && !state.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
@@ -510,7 +532,8 @@ public final class TakeoverService {
      */
     public static boolean isPrey(LivingEntity e) {
         if (!(e instanceof Mob mob) || !e.isAlive() || e.getType().getCategory() == MobCategory.MISC) return false;
-        if (e instanceof LivingGoopEntity || e instanceof GoopThrallEntity || e instanceof BrianEntity || e instanceof FounderEntity) return false;
+        if (e instanceof LivingGoopEntity || e instanceof GoopThrallEntity || e instanceof BrianEntity || e instanceof FounderEntity
+                || com.middlemanagement.wildlife.Assimilated.is(e)) return false;
         if (e instanceof com.middlemanagement.npc.GuardEntity || e instanceof com.middlemanagement.npc.EmployeeEntity
                 || e instanceof net.minecraft.world.entity.npc.AbstractVillager || e instanceof net.minecraft.world.entity.animal.AbstractGolem
                 || e instanceof net.minecraft.world.entity.animal.allay.Allay) return false;
@@ -557,7 +580,8 @@ public final class TakeoverService {
     static void onDeath(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
         // Living goop going back into the grass is no growth: otherwise every one killed (and its splits) spreads it.
-        if (dead instanceof ArmorStand || dead instanceof LivingGoopEntity || !(dead.level() instanceof ServerLevel level)) return;
+        if (dead instanceof ArmorStand || dead instanceof LivingGoopEntity || com.middlemanagement.wildlife.Assimilated.is(dead)
+                || !(dead.level() instanceof ServerLevel level)) return;
         TakeoverData data = TakeoverData.get(level.getServer());
         if (data.reverting || data.stalemate) return;
         int stage = stage(data);
@@ -627,6 +651,38 @@ public final class TakeoverService {
         return turned;
     }
 
+    // ---------------------------------------------------------------- round 18: goop animals graze
+
+    /**
+     * A goop animal standing on {@code under} grazes: one block of plain grass within two blocks that touches goop grass
+     * turns, if the goop is allowed to reach it yet (the slow front while it's expanding; anywhere during the takeover,
+     * like deaths). Returns whether a block turned.
+     */
+    public static boolean graze(ServerLevel level, BlockPos under, RandomSource random) {
+        TakeoverData data = TakeoverData.get(level.getServer());
+        int stage = stage(data);
+        if (data.reverting || data.stalemate || stage < EXPANSION) return false;
+        java.util.function.Predicate<BlockPos> allowed = stage == EXPANSION ? earlyLimit(level, data) : null;
+        for (int i = 0; i < 6; i++) {
+            BlockPos p = under.offset(random.nextInt(5) - 2, random.nextInt(3) - 1, random.nextInt(5) - 2);
+            if (!level.getBlockState(p).is(Blocks.GRASS_BLOCK) || !touchesGoop(level, p)) continue;
+            if (allowed != null && !allowed.test(p)) continue;
+            if (take(level, p, random, false)) return true;
+        }
+        return false;
+    }
+
+    /** Whether goop grass is beside {@code p} (level with it, or one up or down). */
+    public static boolean touchesGoop(Level level, BlockPos p) {
+        Block grass = ModBlocks.GOOP_GRASS.get();
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            for (int dy = -1; dy <= 1; dy++) {
+                if (level.getBlockState(p.relative(d).above(dy)).is(grass)) return true;
+            }
+        }
+        return false;
+    }
+
     @Nullable
     static BlockPos nearestGrass(ServerLevel level, BlockPos at) {
         Block grass = ModBlocks.GOOP_GRASS.get();
@@ -650,7 +706,7 @@ public final class TakeoverService {
      * tag), so nobody's dog gets shot on the way to work.
      */
     public static boolean isQuarry(LivingEntity target) {
-        if (!(target instanceof Animal animal) || !OfficeConfig.guardsHuntAnimals()) return false;
+        if (!(target instanceof Animal animal) || !OfficeConfig.guardsHuntAnimals() || com.middlemanagement.wildlife.Assimilated.is(target)) return false;
         if (animal.hasCustomName() || animal.isLeashed()) return false;
         if (animal instanceof TamableAnimal tame && tame.isTame()) return false;
         return !(animal instanceof AbstractHorse horse && horse.isTamed());

@@ -4168,6 +4168,297 @@ def round17():
     goop_husk_top()
 
 
+# ------------------------------------------------------------------ round 18: goop wildlife
+# The boxes match client/GoopWildlifeModels.java (texOffs u, v and size w, h, d). Keep them the same.
+GOOP_COW_BOXES = [('head', 0, 0, 8, 8, 6), ('horn', 22, 0, 1, 3, 1), ('body', 18, 4, 12, 18, 10),
+                  ('udder', 52, 0, 4, 6, 1), ('leg', 0, 16, 4, 12, 4)]
+GOOP_PIG_BOXES = [('head', 0, 0, 8, 8, 8), ('snout', 16, 16, 4, 3, 1), ('body', 28, 8, 10, 16, 8), ('leg', 0, 16, 4, 6, 4)]
+GOOP_SHEEP_BOXES = [('head', 0, 0, 6, 6, 8), ('body', 28, 8, 8, 16, 6), ('leg', 0, 16, 4, 12, 4)]
+GOOP_CHICKEN_BOXES = [('head', 0, 0, 4, 6, 3), ('beak', 14, 0, 4, 2, 2), ('wattle', 14, 4, 2, 2, 2),
+                      ('body', 0, 9, 6, 8, 6), ('leg', 26, 0, 3, 5, 3), ('wing', 24, 13, 1, 4, 6)]
+SOCKET = (38, 40, 50)
+SOCKET_GLOW = (150, 192, 232)
+
+
+def _sheet_cells(w, h, n, seed, min_d=4.0):
+    rng = random.Random(seed)
+    pts = []
+    tries = 0
+    while len(pts) < n and tries < 20000:
+        tries += 1
+        x, y = rng.uniform(0, w), rng.uniform(0, h)
+        if all(math.hypot(x - a, y - b) >= min_d for a, b in pts):
+            pts.append((x, y))
+    return pts
+
+
+def goop_coat(name, boxes, under, seed, patches=None, cover=0.72, extra=None):
+    """
+    A farm animal under a goop coat, on the model's own texture layout. The animal's own colour (under, or patches for
+    a cow's markings) shows through in a few torn places, with a darker wet rim where the goop's edge lifts; everywhere
+    else is white goop tissue with blue-grey veins in its creases, lighter on top faces and in shadow underneath. Eyes
+    are hollow, with a faint blue light far back in them.
+    """
+    t = Tex(64, 32, seed=seed)
+    rng = random.Random(seed + 1)
+    cells = _sheet_cells(64, 32, 34, seed + 2, min_d=5.4)
+    holes = _sheet_cells(64, 32, 16, seed + 3, min_d=7.0)
+    hole_r = {i: rng.uniform(1.2, 2.6) * (1.0 - cover) / 0.28 for i in range(len(holes))}
+
+    def field(x, y):
+        ds = sorted(math.hypot(x + 0.5 - a, y + 0.5 - b) for a, b in cells)
+        return ds[1] - ds[0], ds[0]
+
+    def hole(x, y):
+        best = 9.0
+        for i, (a, b) in enumerate(holes):
+            best = min(best, math.hypot(x + 0.5 - a, y + 0.5 - b) - hole_r[i])
+        return best
+
+    def animal_colour(x, y):
+        if patches:
+            for (a, b, r, c) in patches:
+                if math.hypot(x - a, y - b) < r:
+                    return c
+        return under
+
+    def face(part):
+        def paint(fname, x0, y0, fw, fh):
+            light = {'top': 12, 'bottom': -22, 'front': 2, 'back': -6, 'right': -2, 'left': -4}[fname]
+            for yy in range(y0, y0 + fh):
+                for xx in range(x0, x0 + fw):
+                    local = (yy - y0) / max(1, fh - 1)
+                    grad = int(6 - 12 * local) if fname not in ('top', 'bottom') else 0
+                    hl = hole(xx, yy)
+                    m, centre = field(xx, yy)
+                    width = 0.32 + 0.3 * (0.5 + 0.5 * math.sin(xx * 0.7 + yy * 1.3 + seed))   # veins thicken and thin
+                    if part == 'leg' and fname != 'top' and local > 0.78:
+                        hl = -1        # hooves and feet show under the goop
+                    if hl < 0:
+                        c = lit(animal_colour(xx, yy), light + grad + rng.choice((0, 0, -4, 3)))
+                        if part == 'leg' and local > 0.85 and fname != 'top' and name != 'goop_chicken':
+                            c = lit((58, 48, 44), light + rng.choice((0, -3, 3)))
+                    elif hl < 0.9:
+                        c = lit(mix(VEIN_CORE, (120, 120, 132), 0.3), light - 6)   # the goop's wet lifted edge
+                    else:
+                        dome = int(8 - 4 * min(1.0, centre / 3.5))          # each lobe a soft swelling
+                        surface = lit(GOOP, light + grad + dome + rng.choice((0, 0, -3, 2)))
+                        if m < width:
+                            c = lit(VEIN_CORE, light)
+                        elif m < width + 0.9:
+                            c = mix(VEIN, surface, (m - width) / 0.9)
+                        else:
+                            c = surface
+                    t.set(xx, yy, c)
+        return paint
+
+    for part, u, v, w, h, d in boxes:
+        box(t, u, v, w, h, d, face(part))
+    if extra:
+        extra(t, rng)
+    t.save('entity/%s.png' % name)
+
+
+def _eyes(t, pts):
+    for (x, y) in pts:
+        t.set(x, y, SOCKET)
+    x, y = pts[-1]
+    t.set(x, y, mix(SOCKET, SOCKET_GLOW, 0.55))
+
+
+def goop_cow():
+    def face(t, rng):
+        # head front is at (6, 6), 8 x 8: hollow eyes, a goop-smoothed muzzle with two dark nostrils.
+        _eyes(t, [(7, 9), (8, 9), (8, 10)])
+        _eyes(t, [(12, 9), (11, 9), (11, 10)])
+        for x in range(8, 12):
+            for y in range(12, 14):
+                t.set(x, y, lit(GOOP, -8 + rng.choice((0, -3))))
+        t.set(9, 12, SOCKET); t.set(10, 12, SOCKET)
+        for (x, y) in ((22, 1), (22, 2), (23, 1), (24, 1), (25, 1)):
+            t.set(x, y, lit((196, 190, 170), -6))                      # horns, goop-crusted bone
+    goop_coat('goop_cow', GOOP_COW_BOXES, (238, 232, 222), 1801,
+              patches=[(30, 20, 5, (74, 52, 38)), (44, 26, 4, (74, 52, 38)), (55, 18, 5, (74, 52, 38)),
+                       (3, 10, 3, (74, 52, 38)), (20, 26, 4, (74, 52, 38))], cover=0.70, extra=face)
+
+
+def goop_pig():
+    def face(t, rng):
+        _eyes(t, [(9, 11), (10, 11)])           # head front is at (8, 8), 8 x 8
+        _eyes(t, [(14, 11), (13, 11)])
+        for x in range(17, 21):                 # snout front (17, 17), 4 x 3
+            for y in range(17, 20):
+                t.set(x, y, lit(mix((228, 150, 146), GOOP, 0.45), rng.choice((0, -4))))
+        t.set(18, 18, SOCKET); t.set(19, 18, SOCKET)
+    goop_coat('goop_pig', GOOP_PIG_BOXES, (226, 150, 146), 1811, cover=0.68, extra=face)
+
+
+def goop_sheep():
+    def face(t, rng):
+        _eyes(t, [(8, 10), (9, 10)])            # head front is at (8, 8), 6 x 6
+        _eyes(t, [(13, 10), (12, 10)])
+        t.set(10, 13, SOCKET); t.set(11, 13, SOCKET)
+    goop_coat('goop_sheep', GOOP_SHEEP_BOXES, (214, 196, 170), 1821, cover=0.74, extra=face)
+
+
+def goop_chicken():
+    def face(t, rng):
+        _eyes(t, [(3, 5)])                      # head front is at (3, 3), 4 x 6
+        _eyes(t, [(6, 5)])
+        for (x, y) in [(xx, yy) for xx in range(14, 26) for yy in range(0, 4)]:
+            if t.get(x, y)[3]:
+                t.set(x, y, lit(mix((214, 160, 72), GOOP, 0.5), rng.choice((0, -5, 3))))     # goop-dulled beak
+        for (x, y) in [(xx, yy) for xx in range(14, 22) for yy in range(4, 8)]:
+            if t.get(x, y)[3]:
+                t.set(x, y, lit(mix((180, 70, 70), GOOP, 0.4), rng.choice((0, -5))))         # wattle, faded
+        for (x, y) in [(xx, yy) for xx in range(26, 38) for yy in range(0, 8)]:
+            if t.get(x, y)[3] and y >= 4:
+                t.set(x, y, lit(mix((214, 160, 72), GOOP, 0.35), rng.choice((0, -6))))        # feet
+    goop_coat('goop_chicken', GOOP_CHICKEN_BOXES, (236, 234, 228), 1831, cover=0.80, extra=face)
+
+
+def goop_drifter():
+    """The slime layout (64 x 32) as a small jelly: a clear, faintly blue shell with a bright rim, a glowing pale-blue
+    core with veins, two dim eyes and no mouth."""
+    t = Tex(64, 32, seed=1840)
+    rng = random.Random(1841)
+    for yy in range(32):
+        for xx in range(64):
+            t.set(xx, yy, (0, 0, 0), 0)
+    shell_c = mix(GOOP, (200, 224, 246), 0.35)
+
+    def shell(name, x, y, w, h):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                edge = xx in (x, x + w - 1) or yy in (y, y + h - 1)
+                c = lit(shell_c, (12 if edge else -4) + rng.choice((0, 0, -4, 4)))
+                t.set(xx, yy, c, 190 if edge else 110)
+        if name != 'bottom':
+            t.set(x + 1, y + 1, (255, 255, 255), 230); t.set(x + 2, y + 1, (255, 255, 255), 190)
+    box(t, 0, 0, 8, 8, 8, shell)
+
+    def core(name, x, y, w, h):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                r = math.hypot(xx - (x + w / 2 - 0.5), yy - (y + h / 2 - 0.5)) / (w / 2)
+                c = mix((236, 246, 255), (170, 204, 236), min(1.0, r))
+                if (xx + yy) % 5 == 0 and r > 0.4:
+                    c = mix(c, VEIN_CORE, 0.5)
+                t.set(xx, yy, c)
+    box(t, 0, 16, 6, 6, 6, core)
+
+    def eye(name, x, y, w, h):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                t.set(xx, yy, (84, 104, 140))
+    box(t, 32, 0, 2, 2, 2, eye)
+    box(t, 32, 4, 2, 2, 2, eye)
+    box(t, 32, 8, 1, 1, 1, core)      # no mouth: the mouth cube wears the core colour
+    t.save('entity/goop_drifter.png')
+
+
+def goop_nest_side():
+    """A swollen sac of goop: big glossy lobes bulging out between thick veins, darker toward the bottom, with two dark
+    pores the drifters squeeze out of."""
+    t = Tex(seed=1850)
+    rng = random.Random(1851)
+    seeds = _torus_seeds(4, 1852, min_d=6.0)
+    for y in range(16):
+        for x in range(16):
+            d1, d2, _ = _cells(x, y, seeds)
+            m = d2 - d1
+            dome = min(1.0, d1 / 5.0)
+            base = lit(GOOP, int(14 - 26 * dome - y * 1.1) + rng.choice((0, 0, -3, 2)))
+            if m < 0.9:
+                c = lit(VEIN_CORE, -6 - y)
+            elif m < 1.9:
+                c = mix(VEIN, base, (m - 0.9))
+            else:
+                c = base
+            t.set(x, y, c)
+    for (px, py) in ((4, 9), (11, 5)):
+        for (dx, dy) in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            t.set(px + dx, py + dy, SOCKET)
+        t.set(px - 1, py, lit(VEIN_CORE, -10)); t.set(px + 2, py + 1, lit(GOOP, 18))
+    for _ in range(4):
+        x, y = rng.randrange(1, 15), rng.randrange(1, 10)
+        if t.get(x, y)[0] > 200:
+            t.set(x, y, (255, 255, 252))
+    t.save('block/goop_nest_side.png')
+
+
+def goop_nest_top():
+    """The top of the sac: veins running in from the edge to a puckered pore in the middle."""
+    t = Tex(seed=1860)
+    rng = random.Random(1861)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            vein = abs(math.sin(a * 3.5 + r * 0.25)) < 0.18 and r > 2.2
+            c = lit(GOOP, int(10 - r * 1.6) + rng.choice((0, 0, -3, 2)))
+            if vein:
+                c = mix(c, VEIN_CORE, 0.75)
+            if r < 1.6:
+                c = SOCKET
+            elif r < 2.6:
+                c = lit(VEIN_CORE, -8)
+            t.set(x, y, c)
+    t.save('block/goop_nest_top.png')
+
+
+def goop_specimen():
+    """A small sealed specimen jar: thick glass with a highlight, a lump of goop with a vein suspended inside, a company
+    blue lid and a white label."""
+    t = Tex(seed=1870)
+    glass = (196, 222, 236)
+    m = char_map(t, [
+        '....LLLLLLL.....',
+        '...LLLLLLLLL....',
+        '....NNNNNNN.....',
+        '...GGGGGGGGG....',
+        '..GGGGGGGGGGG...',
+        '..GGGGGGGGGGG...',
+        '..GGGGGGGGGGG...',
+        '..GGGGGGGGGGG...',
+        '..GGGGGGGGGGG...',
+        '..GGGGGGGGGGG...',
+        '..GGGGGGGGGGG...',
+        '..GGGGGGGGGGG...',
+        '...GGGGGGGGG....',
+    ], 1, 2)
+    for (x, y), ch in m.items():
+        if ch == 'L':
+            t.set(x, y, lit(COMPANY, 10 - (y - 2) * 14))
+        elif ch == 'N':
+            t.set(x, y, lit(STEEL, -10))
+        else:
+            t.set(x, y, lit(glass, -6 - (y - 5)), 150)
+    blob = char_map(t, [
+        '...gggg..',
+        '.ggggggg.',
+        'gggvgggg.',
+        'ggggvggggg',
+        '.gggggvgg',
+        '..ggggg..',
+    ], 4, 7)
+    for (x, y), ch in blob.items():
+        t.set(x, y, lit(VEIN_CORE, -6) if ch == 'v' else lit(GOOP, 8 - (y - 7) * 4))
+    for x in range(4, 12):                                    # label
+        t.set(x, 13, (246, 244, 236)); t.set(x, 14, (232, 230, 220))
+    t.set(5, 13, COMPANY_DARK); t.set(6, 13, COMPANY_DARK)
+    for y in range(6, 13):
+        t.set(4, y, (250, 252, 255), 210)                     # glass highlight
+    t.outline()
+    t.save('item/goop_specimen.png')
+
+
+def round18():
+    for f in (goop_cow, goop_pig, goop_sheep, goop_chicken, goop_drifter, goop_nest_side, goop_nest_top, goop_specimen):
+        f()
+
+
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
               goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,
@@ -4206,7 +4497,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18):
         f()
     print('textures written to', os.path.normpath(ROOT))
 

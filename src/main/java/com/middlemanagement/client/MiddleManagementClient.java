@@ -75,6 +75,11 @@ public final class MiddleManagementClient {
         event.registerEntityRenderer(ModEntities.BRIAN.get(), BrianRenderer::new);
         event.registerEntityRenderer(ModEntities.GOOP_THRALL.get(), GoopThrallRenderer::new);
         event.registerEntityRenderer(ModEntities.LIVING_GOOP.get(), LivingGoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.GOOP_COW.get(), GoopWildlifeRenderers.Cow::new);
+        event.registerEntityRenderer(ModEntities.GOOP_PIG.get(), GoopWildlifeRenderers.Pig::new);
+        event.registerEntityRenderer(ModEntities.GOOP_SHEEP.get(), GoopWildlifeRenderers.Sheep::new);
+        event.registerEntityRenderer(ModEntities.GOOP_CHICKEN.get(), GoopWildlifeRenderers.Chicken::new);
+        event.registerEntityRenderer(ModEntities.GOOP_DRIFTER.get(), GoopWildlifeRenderers.Drifter::new);
         event.registerEntityRenderer(ModEntities.GOOP_BOLT.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.GOOP_CORE.get(), GoopCoreRenderer::new);
         event.registerEntityRenderer(ModEntities.SPEEDER.get(), SpeederRenderer::new);
@@ -94,6 +99,10 @@ public final class MiddleManagementClient {
         event.registerLayerDefinition(VehicleModels.CARRIER, VehicleModels::carrier);
         event.registerLayerDefinition(VehicleModels.FREIGHTER, VehicleModels::freighter);
         event.registerLayerDefinition(CargoShipModel.LAYER, CargoShipModel::createLayer);
+        event.registerLayerDefinition(GoopWildlifeModels.COW, GoopWildlifeModels::cow);
+        event.registerLayerDefinition(GoopWildlifeModels.PIG, GoopWildlifeModels::pig);
+        event.registerLayerDefinition(GoopWildlifeModels.SHEEP, GoopWildlifeModels::sheep);
+        event.registerLayerDefinition(GoopWildlifeModels.CHICKEN, GoopWildlifeModels::chicken);
     }
 
     @SubscribeEvent
