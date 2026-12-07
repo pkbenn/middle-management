@@ -93,6 +93,15 @@ public final class OfficeCommands {
                             c.getSource().sendSuccess(() -> Component.translatable("middlemanagement.takeover.undone"), true);
                             return 1;
                         }))
+                        .then(Commands.literal("resume").executes(c -> {
+                            // Round 17: lets the early goop grass carry on after a stop or undo, without starting the takeover.
+                            var data = com.middlemanagement.ending.TakeoverData.get(c.getSource().getServer());
+                            data.halted = false;
+                            data.reverting = false;
+                            data.setDirty();
+                            c.getSource().sendSuccess(() -> Component.translatable("middlemanagement.takeover.resumed"), true);
+                            return 1;
+                        }))
                         .then(Commands.literal("status").executes(c -> takeoverStatus(c.getSource())))
                         .then(Commands.literal("founder").executes(c -> {
                             ServerPlayer player = c.getSource().getPlayerOrException();
@@ -125,7 +134,11 @@ public final class OfficeCommands {
             return 0;
         }
         if (!data.begun) {
-            source.sendSuccess(() -> Component.translatable("middlemanagement.takeover.status.never"), false);
+            int stage = com.middlemanagement.ending.TakeoverService.stage(data);
+            String key = data.halted ? "halted" : stage == com.middlemanagement.ending.TakeoverService.EXPANSION ? "expansion"
+                    : stage == com.middlemanagement.ending.TakeoverService.LANDSCAPING ? "landscaping" : "none";
+            source.sendSuccess(() -> Component.translatable("middlemanagement.takeover.status.early",
+                    Component.translatable("middlemanagement.takeover.stage." + key), data.peakLevel), false);
             return 0;
         }
         int front = (int) com.middlemanagement.ending.TakeoverService.frontRadius(data);

@@ -10,20 +10,43 @@ item_ids:
 
 # Grounds Maintenance
 
-<Unlock when="level:12">
+<Unlock when="level:4">
 
-*Clearance: Level 12*
+*Clearance: Level 4*
 
 <ItemImage id="middlemanagement:goop_grass" scale="2" />
 
-Once a branch has a Regional Executive, Facilities takes over grounds maintenance for the surrounding region. You may
-notice some changes to the lawn. The new turf is low-maintenance and self-repairing, and it keeps the place tidy:
-nothing grows on it that we didn't plan.
+Company grounds are kept to one standard, everywhere. Once anyone at a branch reaches Level 4, Facilities re-turfs
+the tower grounds, and the commons of every village the company works with, in our own low-maintenance lawn. It's
+white. That's normal.
 
 * Please don't pick it. If you must, it only comes up whole with Silk Touch. Otherwise you get dirt.
+* Farmland, paths and anything you've built are left exactly as they are.
+
+</Unlock>
+
+<Unlock when="level:8" quiet="true">
+
+*Clearance: Level 8*
+
+The lawn has settled in well, so Facilities has approved a modest expansion. The turf now spreads by itself, about a
+block every ten minutes, out to a sensible distance around each branch and each company village. No action is needed
+on your part.
+
+* Small growths may appear on the turf. They're part of the lawn. Please leave them to Facilities.
+
+</Unlock>
+
+<Unlock when="level:12" quiet="true">
+
+*Clearance: Level 12*
+
+Once a branch has a Regional Executive, Facilities takes over grounds maintenance for the whole surrounding region.
+The sensible distance no longer applies. The new turf is self-repairing, and it keeps the place tidy: nothing grows
+on it that we didn't plan.
+
 * It's hardy. It thrives wherever something has recently stopped moving.
 * Security will relocate wildlife from company grounds. Animals with a name or an owner are exempt.
-* Farmland, paths and anything you've built are left exactly as they are.
 
 If you see someone standing out on the lawn after dark, there's no need to approach them.
 

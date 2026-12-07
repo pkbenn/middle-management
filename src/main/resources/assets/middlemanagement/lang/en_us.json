@@ -1457,5 +1457,11 @@
   "middlemanagement.takeover.landscaping": "Facilities has started low-maintenance landscaping on company grounds and in partner communities. Please keep off the new lawn while it settles.",
   "middlemanagement.takeover.expansion": "Facilities reports the new company turf is thriving and may spread a little past company grounds. This is normal and requires no action.",
   "middlemanagement.village.assembly": "[%s] Community assembly at the bell. Attendance is appreciated.",
-  "middlemanagement.village.volunteer": "[%s] Today's community volunteer: the %s. The company thanks them for their service."
+  "middlemanagement.village.volunteer": "[%s] Today's community volunteer: the %s. The company thanks them for their service.",
+  "middlemanagement.takeover.status.early": "The takeover hasn't started (it starts when someone reaches Level 12). Early goop grass: %1$s. Highest level reached: %2$s.",
+  "middlemanagement.takeover.stage.none": "none yet",
+  "middlemanagement.takeover.stage.landscaping": "company grounds only, standing still",
+  "middlemanagement.takeover.stage.expansion": "creeping slowly outward",
+  "middlemanagement.takeover.stage.halted": "paused by an admin (/middlemanagement takeover resume)",
+  "middlemanagement.takeover.resumed": "Early goop grass resumed. The takeover itself still waits for Level 12."
 }

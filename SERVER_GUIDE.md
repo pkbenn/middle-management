@@ -11,6 +11,8 @@ NeoForge, as shipped alongside All the Mods 10.
   your edited file into the server's `defaultconfigs` folder.
 - **Commands:** everything under `/middlemanagement` needs operator level 2. `/company waypoints` works for everyone.
 - **Turning off the ending:** set `takeover.enabled = false`. Already started? Run `/middlemanagement takeover undo`.
+- **Goop grass before the ending:** from 0.5.0 it shows up around towers and company villages once anyone reaches
+  Level 4, and creeps slowly from Level 8. `takeover.earlyStages = false` keeps it to Level 12 as before.
 
 ## Settings (middlemanagement-server.toml)
 
@@ -63,18 +65,23 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | Setting | Default | What it does |
 |---|---|---|
 | `villages.goopPerEmerald` | 8 | In company villages, goop charged per emerald a trade used to cost. |
+| `villages.guardMoods` | true | Village guards grow stricter as the company grows (watchful from `takeover.expansionLevel`, a daily assembly once the takeover starts) and relax after Herobrine. They never harm villagers. False keeps them friendly. |
 | `employees.enabled` | true | Company employees wander the world near towers. Turn off to remove them entirely. |
 | `employees.radius` | 1000 | How far from a tower employees can turn up. |
 | `employees.spawnChance` | 0.2 | Chance per minute an employee turns up near a player (at most 2 near anyone). Lower it if they feel crowded. |
 | `map.waypoints` | true | Players get map waypoints for towers, transit pads and company villages. |
 
-### The Level 12 ending (the takeover)
+### Goop grass and the Level 12 ending (the takeover)
 
 | Setting | Default | What it does |
 |---|---|---|
 | `takeover.enabled` | true | Once anyone reaches Level 12, goop grass creeps out from every tower, server-wide. Set false to never run it. |
+| `takeover.earlyStages` | true | Goop grass before Level 12: tower grounds and company villages turn white at `takeover.landscapingLevel`, then creep a block every 10 minutes from `takeover.expansionLevel` (up to 96 blocks from towers, 48 from villages). |
+| `takeover.landscapingLevel` | 4 | The level anyone on the server must reach for the first goop grass. It stays put at this stage. |
+| `takeover.expansionLevel` | 8 | The level at which the early goop grass starts creeping and living goop starts to appear. |
 | `takeover.blocksPerMinute` | 1.0 | How fast the front moves outward. |
 | `takeover.maxRadius` | 640 | How far from a tower the creep can reach. Deaths near goop grass still grow it anywhere. |
+| `takeover.villageMaxRadius` | 320 | How far from a company village (charter bell or Access Terminal claim) the takeover creep can reach. Freed villages never grow it. |
 | `takeover.guardsHuntAnimals` | true | Guards shoot animals in range during the takeover. Tamed, leashed and name-tagged animals are spared. |
 | `takeover.founderSightings` | true | A figure is sometimes seen standing on goop grass at night. |
 | `takeover.livingGoop` | true | Living goop gets up out of goop grass and goes after Union members and anyone the company never hired. |
@@ -110,7 +117,8 @@ All of these need operator level 2 unless noted.
 | `/middlemanagement career addcredits <player> <credits>` | Adds credits. |
 | `/middlemanagement tower place` | Builds an office tower where you stand. Use it if no tower spawned near your base. |
 | `/middlemanagement transit on` / `off` / `status` | Cargo ships flying between towers. Off sends ships in the air home and stops new ones. |
-| `/middlemanagement takeover start` / `stop` / `status` | Starts, pauses or checks the Level 12 ending. Stop freezes the goop grass where it is. |
+| `/middlemanagement takeover start` / `stop` / `status` | Starts, pauses or checks the Level 12 ending. Stop freezes all goop grass where it is, early stages included. Status shows the early stage and the highest level reached. |
+| `/middlemanagement takeover resume` | Lets the early goop grass (Level 4 and 8 stages) carry on after a stop or undo, without starting the takeover. |
 | `/middlemanagement takeover undo` | Stops the ending and turns goop grass back into grass, a few chunks at a time around online players. Walk around the affected area to clean it. Start it again with `takeover start`. |
 | `/middlemanagement takeover founder` | Spawns a Founder sighting in front of you (for testing). |
 | `/middlemanagement values unpriced` | Writes a report of modded items with no company value, so you can price them (see below). |
@@ -121,6 +129,8 @@ All of these need operator level 2 unless noted.
 | You want to... | Do this |
 |---|---|
 | Never have the ending | `takeover.enabled = false` |
+| No goop grass until Level 12 | `takeover.earlyStages = false` |
+| Keep village guards friendly | `villages.guardMoods = false` |
 | Clean up an ending that already ran | `/middlemanagement takeover undo`, then walk around the affected area |
 | Remove wandering employees | `employees.enabled = false` |
 | Stop ships flying between towers | `/middlemanagement transit off` |
