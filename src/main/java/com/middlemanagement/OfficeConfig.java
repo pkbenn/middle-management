@@ -209,6 +209,16 @@ public final class OfficeConfig {
             .comment("Most Minecraft days between incidents at one tower.")
             .defineInRange("incidents.maxDays", 2.0, 0.05, 30.0);
 
+    public static final ModConfigSpec.BooleanValue COWORKERS = BUILDER
+            .comment("Whether each tower has a staff roster: named coworkers who keep office hours at spare floor 1 desks, eat lunch in",
+                    "the cafeteria and remember the players they've met. As the goop spreads they stop coming in (none of this happens",
+                    "with takeover.enabled off), and about half come back after the stalemate. They can't be hurt.")
+            .define("coworkers.enabled", true);
+
+    public static final ModConfigSpec.IntValue COWORKERS_PER_TOWER = BUILDER
+            .comment("How many coworkers are on a tower's roster when it's first staffed (later changes only affect new towers).")
+            .defineInRange("coworkers.perTower", 8, 2, 16);
+
     public static final ModConfigSpec.BooleanValue UNION = BUILDER
             .comment("Whether the fight-back questline runs: once the takeover starts, Dr. Pike invites every employee to the Union.")
             .define("union.enabled", true);
@@ -351,6 +361,14 @@ public final class OfficeConfig {
 
     public static double incidentMaxDays() {
         return SPEC.isLoaded() ? INCIDENT_MAX_DAYS.get() : 2.0;
+    }
+
+    public static boolean coworkers() {
+        return !SPEC.isLoaded() || COWORKERS.get();
+    }
+
+    public static int coworkersPerTower() {
+        return SPEC.isLoaded() ? COWORKERS_PER_TOWER.get() : 8;
     }
 
     public static boolean wildlife() {

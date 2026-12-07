@@ -136,7 +136,43 @@ public final class OfficeCommands {
                                         java.util.Arrays.stream(com.middlemanagement.office.IncidentService.Kind.values())
                                                 .map(com.middlemanagement.office.IncidentService.Kind::id), b))
                                 .executes(c -> incident(c.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind")))))
-                        .then(Commands.literal("stop").executes(c -> incident(c.getSource(), null)))));
+                        .then(Commands.literal("stop").executes(c -> incident(c.getSource(), null))))
+                // Round 18: the nearest tower's staff roster.
+                .then(Commands.literal("coworkers")
+                        .then(Commands.literal("list").executes(c -> coworkers(c.getSource(), "list")))
+                        .then(Commands.literal("vanish").executes(c -> coworkers(c.getSource(), "vanish")))
+                        .then(Commands.literal("restore").executes(c -> coworkers(c.getSource(), "restore")))));
+    }
+
+    /** Lists the nearest tower's roster, makes the next coworker stop coming in, or brings everyone back. */
+    private static int coworkers(CommandSourceStack source, String what) {
+        var level = source.getLevel();
+        var tower = com.middlemanagement.worldgen.TowerService.nearestTower(level, net.minecraft.core.BlockPos.containing(source.getPosition()), 160);
+        if (tower.isEmpty()) {
+            source.sendFailure(Component.translatable("middlemanagement.incident.cmd.no_tower"));
+            return 0;
+        }
+        switch (what) {
+            case "vanish" -> {
+                String who = com.middlemanagement.office.CoworkerService.forceVanish(level, tower.get());
+                if (who == null) {
+                    source.sendFailure(Component.translatable("middlemanagement.coworker.cmd.nobody"));
+                    return 0;
+                }
+                source.sendSuccess(() -> Component.translatable("middlemanagement.coworker.cmd.vanished", who), true);
+                return 1;
+            }
+            case "restore" -> {
+                int n = com.middlemanagement.office.CoworkerService.restore(level, tower.get());
+                source.sendSuccess(() -> Component.translatable("middlemanagement.coworker.cmd.restored", n), true);
+                return n;
+            }
+            default -> {
+                var roster = com.middlemanagement.office.CoworkerService.rosterFor(level, tower.get());
+                for (Component line : com.middlemanagement.office.CoworkerService.directory(roster)) source.sendSuccess(() -> line, false);
+                return roster.staff.size();
+            }
+        }
     }
 
     /** Starts an incident of {@code kind} at the nearest tower (within 160 blocks), or stops the one there if kind is null. */

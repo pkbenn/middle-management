@@ -1,0 +1,109 @@
+{
+  "variants": {
+    "facing=north,struck=0": {
+      "model": "middlemanagement:block/staff_directory_0"
+    },
+    "facing=north,struck=1": {
+      "model": "middlemanagement:block/staff_directory_1"
+    },
+    "facing=north,struck=2": {
+      "model": "middlemanagement:block/staff_directory_2"
+    },
+    "facing=north,struck=3": {
+      "model": "middlemanagement:block/staff_directory_3"
+    },
+    "facing=north,struck=4": {
+      "model": "middlemanagement:block/staff_directory_4"
+    },
+    "facing=north,struck=5": {
+      "model": "middlemanagement:block/staff_directory_5"
+    },
+    "facing=north,struck=6": {
+      "model": "middlemanagement:block/staff_directory_6"
+    },
+    "facing=east,struck=0": {
+      "model": "middlemanagement:block/staff_directory_0",
+      "y": 90
+    },
+    "facing=east,struck=1": {
+      "model": "middlemanagement:block/staff_directory_1",
+      "y": 90
+    },
+    "facing=east,struck=2": {
+      "model": "middlemanagement:block/staff_directory_2",
+      "y": 90
+    },
+    "facing=east,struck=3": {
+      "model": "middlemanagement:block/staff_directory_3",
+      "y": 90
+    },
+    "facing=east,struck=4": {
+      "model": "middlemanagement:block/staff_directory_4",
+      "y": 90
+    },
+    "facing=east,struck=5": {
+      "model": "middlemanagement:block/staff_directory_5",
+      "y": 90
+    },
+    "facing=east,struck=6": {
+      "model": "middlemanagement:block/staff_directory_6",
+      "y": 90
+    },
+    "facing=south,struck=0": {
+      "model": "middlemanagement:block/staff_directory_0",
+      "y": 180
+    },
+    "facing=south,struck=1": {
+      "model": "middlemanagement:block/staff_directory_1",
+      "y": 180
+    },
+    "facing=south,struck=2": {
+      "model": "middlemanagement:block/staff_directory_2",
+      "y": 180
+    },
+    "facing=south,struck=3": {
+      "model": "middlemanagement:block/staff_directory_3",
+      "y": 180
+    },
+    "facing=south,struck=4": {
+      "model": "middlemanagement:block/staff_directory_4",
+      "y": 180
+    },
+    "facing=south,struck=5": {
+      "model": "middlemanagement:block/staff_directory_5",
+      "y": 180
+    },
+    "facing=south,struck=6": {
+      "model": "middlemanagement:block/staff_directory_6",
+      "y": 180
+    },
+    "facing=west,struck=0": {
+      "model": "middlemanagement:block/staff_directory_0",
+      "y": 270
+    },
+    "facing=west,struck=1": {
+      "model": "middlemanagement:block/staff_directory_1",
+      "y": 270
+    },
+    "facing=west,struck=2": {
+      "model": "middlemanagement:block/staff_directory_2",
+      "y": 270
+    },
+    "facing=west,struck=3": {
+      "model": "middlemanagement:block/staff_directory_3",
+      "y": 270
+    },
+    "facing=west,struck=4": {
+      "model": "middlemanagement:block/staff_directory_4",
+      "y": 270
+    },
+    "facing=west,struck=5": {
+      "model": "middlemanagement:block/staff_directory_5",
+      "y": 270
+    },
+    "facing=west,struck=6": {
+      "model": "middlemanagement:block/staff_directory_6",
+      "y": 270
+    }
+  }
+}

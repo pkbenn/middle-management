@@ -1,0 +1,138 @@
+{
+  "parent": "block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "middlemanagement:block/company_mug",
+    "mug": "middlemanagement:block/company_mug"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            5,
+            7,
+            11
+          ],
+          "texture": "#mug"
+        },
+        "south": {
+          "uv": [
+            1,
+            5,
+            7,
+            11
+          ],
+          "texture": "#mug"
+        },
+        "east": {
+          "uv": [
+            1,
+            5,
+            7,
+            11
+          ],
+          "texture": "#mug"
+        },
+        "west": {
+          "uv": [
+            1,
+            5,
+            7,
+            11
+          ],
+          "texture": "#mug"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            4.5,
+            14.5,
+            10.5
+          ],
+          "texture": "#mug"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            6,
+            16
+          ],
+          "texture": "#mug",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        1.5,
+        7.5
+      ],
+      "to": [
+        12.5,
+        4.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            1.5,
+            5
+          ],
+          "texture": "#mug"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            1.5,
+            5
+          ],
+          "texture": "#mug"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            1,
+            5
+          ],
+          "texture": "#mug"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            1.5,
+            3
+          ],
+          "texture": "#mug"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            1.5,
+            3
+          ],
+          "texture": "#mug"
+        }
+      }
+    }
+  ]
+}

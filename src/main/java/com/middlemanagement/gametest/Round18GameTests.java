@@ -5,6 +5,9 @@ import com.middlemanagement.career.CareerData;
 import com.middlemanagement.career.CareerLevels;
 import com.middlemanagement.career.CareerService;
 import com.middlemanagement.ending.LivingGoopEntity;
+import com.middlemanagement.office.CoworkerData;
+import com.middlemanagement.office.CoworkerEntity;
+import com.middlemanagement.office.CoworkerService;
 import com.middlemanagement.office.IncidentService;
 import com.middlemanagement.office.InterofficePackageItem;
 import com.middlemanagement.registry.ModItems;
@@ -300,6 +303,138 @@ public final class Round18GameTests {
             helper.assertTrue(InterofficePackageItem.expire(late, level, courier) && late.isEmpty(), "overdue packages go back");
         } finally {
             cow.discard();
+        }
+        helper.succeed();
+    }
+
+    // ---- coworkers -------------------------------------------------------------------------------------------------
+
+    private static void dropRoster(GameTestHelper helper, BlockPos origin) {
+        TowerData.Tower tower = TowerData.get(helper.getLevel()).towers().get(origin);
+        if (tower != null) tower.deskOwners.clear();
+        CoworkerData.get(helper.getLevel()).remove(origin);
+        dropTower(helper, origin);
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void rosterSitsAtSpareFloorOneDesks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = fakeTower(helper);
+        try {
+            TowerData.Tower tower = TowerData.get(level).towers().get(origin);
+            List<BlockPos> floor1 = TowerLayout.desks(1);
+            BlockPos claimed = origin.offset(floor1.get(floor1.size() - 1));
+            tower.deskOwners.put(claimed, UUID.randomUUID());
+            CoworkerData.Roster r = CoworkerService.rosterFor(level, tower);
+            helper.assertTrue(r.staff.size() == 8, "eight on the roster: " + r.staff.size());
+            java.util.Set<String> firsts = new java.util.HashSet<>();
+            java.util.Set<BlockPos> desks = new java.util.HashSet<>();
+            for (CoworkerData.Coworker c : r.staff) {
+                firsts.add(c.first);
+                helper.assertTrue(c.desk != null && desks.add(c.desk), "a desk each: " + c.fullName());
+                helper.assertFalse(c.desk.equals(claimed), "not a desk a player has");
+                helper.assertTrue(c.desk.getY() == origin.getY() + TowerLayout.floorBaseY(1) + 2, "on floor 1");
+                helper.assertTrue(CoworkerService.deskSpot(c.desk).chair().equals(TowerLayout.chairFor(c.desk)), "sits in the desk's chair");
+            }
+            helper.assertTrue(firsts.size() == 8, "nobody shares a first name");
+            CoworkerData.Coworker first = r.staff.get(0);
+            BlockPos taken = first.desk;
+            tower.deskOwners.put(taken, UUID.randomUUID());
+            CoworkerService.rosterFor(level, tower);
+            helper.assertFalse(taken.equals(first.desk), "a player took their desk, so they moved");
+            java.util.Set<BlockPos> seats = new java.util.HashSet<>();
+            for (int i = 0; i < 8; i++) seats.add(CoworkerService.lunchSpot(origin, i).chair());
+            helper.assertTrue(seats.size() == 8, "a cafeteria seat each");
+        } finally {
+            dropRoster(helper, origin);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void coworkersStopComingInAsTheGoopSpreads(GameTestHelper helper) {
+        helper.assertTrue(CoworkerService.wantedGone(TakeoverService.NONE, 8, 0) == 0, "nobody before it starts");
+        helper.assertTrue(CoworkerService.wantedGone(TakeoverService.LANDSCAPING, 8, 0) == 1, "one once it's landscaping");
+        helper.assertTrue(CoworkerService.wantedGone(TakeoverService.EXPANSION, 8, 0) == 3
+                && CoworkerService.wantedGone(TakeoverService.EXPANSION, 8, 1) == 4, "three or four once it's spreading");
+        helper.assertTrue(CoworkerService.wantedGone(TakeoverService.TAKEOVER, 8, 0) == 6, "all but two at the takeover");
+        helper.assertTrue(CoworkerService.wantedGone(TakeoverService.TAKEOVER, 2, 0) == 0, "never the last two");
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = fakeTower(helper);
+        try {
+            TowerData.Tower tower = TowerData.get(level).towers().get(origin);
+            CoworkerData.Roster r = CoworkerService.rosterFor(level, tower);
+            for (CoworkerData.Coworker c : r.staff) c.desk = null;          // keep the others' residue out of the world
+            CoworkerData.Coworker gone = r.staff.get(0);
+            gone.desk = helper.absolutePos(new BlockPos(2, 3, 2));
+            helper.setBlock(new BlockPos(1, 3, 2), Blocks.STONE);
+            CoworkerService.vanish(level, tower, r, gone, 5);
+            helper.assertTrue(gone.status == CoworkerData.GONE, "gone");
+            helper.assertBlockPresent(ModBlocks.GOOP_RESIDUE.get(), new BlockPos(1, 2, 3));
+            helper.assertBlockPresent(ModBlocks.COMPANY_MUG.get(), new BlockPos(1, 4, 2));
+            List<net.minecraft.network.chat.Component> board = CoworkerService.directory(r);
+            helper.assertTrue(board.get(1).getStyle().isStrikethrough(), "crossed off the directory");
+            helper.assertFalse(board.get(2).getStyle().isStrikethrough(), "the others aren't");
+            for (int i = 1; i < 6; i++) CoworkerService.vanish(level, tower, r, r.staff.get(i), 6);
+            helper.assertTrue(r.count(CoworkerData.GONE) == 6 && r.vanishedThatDay == 5, "six gone, five of them today");
+            int back = CoworkerService.homecoming(level, r);
+            helper.assertTrue(back == 3 && r.count(CoworkerData.RETURNED) == 3 && r.count(CoworkerData.GONE) == 3, "half come back: " + back);
+            helper.assertTrue(r.returnsDone && r.everGone() == 6, "and nobody goes twice");
+        } finally {
+            dropRoster(helper, origin);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void coworkersRememberWhoTheyveMet(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = fakeTower(helper);
+        CoworkerEntity e = null;
+        try {
+            TowerData.Tower tower = TowerData.get(level).towers().get(origin);
+            CoworkerData.Roster r = CoworkerService.rosterFor(level, tower);
+            CoworkerData.Coworker c = r.staff.get(0);
+            e = CoworkerService.spawn(level, r, c, helper.absolutePos(new BlockPos(2, 2, 2)));
+            helper.assertTrue(e != null && e.getUUID().equals(c.id), "in to work, as themselves");
+            helper.assertTrue(CoworkerService.spawn(level, r, c, helper.absolutePos(new BlockPos(2, 2, 2))) == null, "only one of them");
+            ServerPlayer p = employee(helper, 3);
+            String hello = CoworkerService.talk(p, e);
+            helper.assertTrue(hello.startsWith("middlemanagement.coworker.intro."), "introduces themselves: " + hello);
+            CareerService.get(p).level = 4;
+            String again = CoworkerService.talk(p, e);
+            helper.assertTrue(again.equals("middlemanagement.coworker.promoted"), "notices the promotion: " + again);
+            CoworkerData.Memory m = c.memory.get(p.getUUID());
+            helper.assertTrue(m != null && m.met == 2 && m.lastLevel == 4, "remembers");
+            helper.assertFalse(e.hurt(level.damageSources().playerAttack(p), 5.0F), "can't be hurt");
+            helper.assertTrue(e.getHealth() == e.getMaxHealth() && m.hits == 1, "but remembers being hit");
+        } finally {
+            if (e != null) e.discard();
+            dropRoster(helper, origin);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", batch = "round18")
+    public static void packagesCanBeForACoworker(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = fakeTower(helper);
+        CoworkerEntity e = null;
+        try {
+            TowerData.Tower tower = TowerData.get(level).towers().get(origin);
+            CoworkerData.Roster r = CoworkerService.rosterFor(level, tower);
+            helper.assertTrue(IncidentService.packageRecipient(level, tower, null, level.random) == null, "nobody in yet");
+            CoworkerData.Coworker c = r.staff.get(1);
+            e = CoworkerService.spawn(level, r, c, helper.absolutePos(new BlockPos(2, 2, 2)));
+            IncidentService.Recipient to = IncidentService.packageRecipient(level, tower, null, level.random);
+            helper.assertTrue(to != null && to.id().equals(c.id) && to.name().equals(c.fullName()), "for whoever's in");
+            ServerPlayer courier = employee(helper, 5);
+            ItemStack pkg = InterofficePackageItem.addressed(to.id(), to.name(), level.getGameTime() + 1000);
+            helper.assertTrue(IncidentService.deliver(courier, pkg, e), "handed over");
+            helper.assertTrue(c.memory.get(courier.getUUID()).packages == 1, "and they remember who brought it");
+        } finally {
+            if (e != null) e.discard();
+            dropRoster(helper, origin);
         }
         helper.succeed();
     }

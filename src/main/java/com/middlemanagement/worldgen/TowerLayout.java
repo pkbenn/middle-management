@@ -366,6 +366,11 @@ public final class TowerLayout {
             if (dy == 2 && (x == 17 || x == 23)) return Blocks.POTTED_AZALEA.defaultBlockState();
             return null;
         }
+        // The Staff Directory, on the security glass beside reception.
+        if (dy == com.middlemanagement.office.CoworkerService.BOARD.getY() && x == com.middlemanagement.office.CoworkerService.BOARD.getX()
+                && z == com.middlemanagement.office.CoworkerService.BOARD.getZ()) {
+            return ModBlocks.STAFF_DIRECTORY.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH);
+        }
         if (dy == 1) {
             if (x == com.middlemanagement.machine.TransitPadBlock.LOBBY_PAD.getX()
                     && z == com.middlemanagement.machine.TransitPadBlock.LOBBY_PAD.getZ()) {

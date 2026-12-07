@@ -4535,9 +4535,223 @@ def interoffice_package():
     t.save('item/interoffice_package.png')
 
 
+# -- round 18: coworkers, the Staff Directory, the company mug
+COWORKER_LOOKS = [
+    # skin, hair, hair style, iris, eyes, mouth, outfit, main colour, second colour, trousers, extra
+    ((222, 178, 142), (150, 146, 140), 'receding', (90, 110, 130), 'glasses', 'neutral', 'shortsleeve', (240, 240, 236), (120, 76, 40), (176, 156, 116), None),
+    ((236, 198, 170), (120, 70, 40), 'long', (70, 110, 80), 'normal', 'smile', 'cardigan', (150, 104, 140), (238, 228, 206), (70, 70, 80), None),
+    ((176, 126, 92), (40, 30, 26), 'curly', (60, 44, 30), 'normal', 'neutral', 'vest', (86, 120, 84), (180, 204, 226), (84, 76, 66), (110, 40, 36)),
+    ((240, 204, 178), (210, 176, 110), 'short', (80, 120, 160), 'normal', 'smile', 'blazer', (40, 52, 86), (244, 244, 240), (64, 66, 72), None),
+    ((120, 82, 58), (28, 24, 22), 'long', (50, 36, 28), 'normal', 'smile', 'sweater', (206, 160, 60), None, (48, 46, 54), None),
+    ((214, 168, 130), (66, 46, 34), 'slick', (70, 90, 120), 'normal', 'thin', 'polo', (128, 36, 48), None, (170, 150, 112), None),
+    ((198, 150, 116), (96, 70, 52), 'short', (80, 70, 50), 'normal', 'neutral', 'suspenders', (232, 230, 220), (40, 40, 44), (92, 82, 70), (120, 24, 30)),
+    ((150, 104, 76), (22, 18, 18), 'curly', (46, 34, 26), 'glasses', 'smile', 'blouse', (60, 150, 150), (230, 230, 226), (54, 56, 64), None),
+]
+
+
+def _returned_eyes(p, skin):
+    """Back after the stalemate: the same face, but the eyes have gone pale, as if goop had settled in them."""
+    F = 'front'
+    for i in (1, 2, 5, 6):
+        p.px('head', F, i, 4, (250, 250, 244) if i in (1, 6) else mix(GOOP, VEIN, 0.25))
+    p.px('head', F, 2, 5, mix(lit(skin, -8), VEIN, 0.3)); p.px('head', F, 5, 5, mix(lit(skin, -8), VEIN, 0.3))
+    p.px('head', F, 1, 6, mix(lit(skin, 4), GOOP, 0.6))                      # one pale tear track
+
+
+def coworker_entity(n, returned=False):
+    """The named staff who keep office hours at a tower: eight distinct office outfits, each with a returned version."""
+    skin, hair, style, iris, eyes, mouth, outfit, main, second, trousers, extra = COWORKER_LOOKS[n]
+    if returned:
+        skin = mix(skin, GOOP, 0.14)
+    p = Person(1960 + n)
+    draw_head(p, skin, hair, style, eyes=eyes, iris=iris, mouth='thin' if returned else mouth,
+              mustache=(lit(hair, -10) if outfit == 'suspenders' else None))
+    if returned:
+        _returned_eyes(p, skin)
+    F = 'front'
+    if outfit == 'blazer':
+        draw_suit_body(p, main, second, tie=None, badge=(226, 190, 80))
+        for part in ('rarm', 'larm'):
+            draw_suit_arm(p, part, main, skin, second)
+    else:
+        base = second if outfit in ('vest', 'cardigan') else main
+        mat = 'wool' if outfit in ('sweater', 'cardigan', 'vest') else 'cotton'
+        p.fill('body', base, 'cotton')
+        if outfit == 'shortsleeve':
+            p.px('body', F, 2, 0, lit(main, 14)); p.px('body', F, 5, 0, lit(main, 14))
+            for j in range(1, 8):
+                p.px('body', F, 3, j, lit(second, 4 - j)); p.px('body', F, 4, j, lit(second, -8 - j))
+            p.px('body', F, 6, 2, (40, 60, 150)); p.px('body', F, 6, 3, lit(main, -14))   # pocket protector, pen
+            p.px('body', F, 1, 2, (200, 40, 40))
+        elif outfit == 'cardigan':
+            for j in range(12):
+                for i in (0, 1, 2, 5, 6, 7):
+                    p.px('body', F, i, j, lit(main, (6 if i in (2, 5) else 0) - j + grain('wool', i, j, p.rng)))
+            for j in (3, 6, 9):
+                p.px('body', F, 2, j, lit(main, 30))                                         # buttons
+            p.px('body', F, 3, 0, lit(second, -6)); p.px('body', F, 4, 0, lit(second, -6))
+            for f in ('back', 'left', 'right'):
+                p.vol('body', f, main, 'wool')
+        elif outfit == 'vest':
+            for j in range(1, 9):
+                for i in range(8):
+                    if (i <= 2 or i >= 5) or j >= 4:
+                        argyle = 10 if (i + j) % 4 == 0 or (i - j) % 4 == 0 else 0
+                        p.px('body', F, i, j, lit(main, argyle - j + grain('wool', i, j, p.rng)))
+            for j in range(1, 8):
+                p.px('body', F, 3, j, lit(extra, 4 - j)); p.px('body', F, 4, j, lit(extra, -6 - j))
+            for f in ('back', 'left', 'right'):
+                p.vol('body', f, main, 'wool', rows=(1, 8))
+        elif outfit == 'sweater':
+            for f in SIDES:
+                p.vol('body', f, main, 'wool')
+            for i in range(8):
+                p.px('body', F, i, 0, lit(main, 10)); p.px('body', 'back', i, 0, lit(main, 10))      # roll neck
+            for j in range(2, 12, 2):
+                for i in range(8):
+                    p.adj('body', F, i, j, -4)                                                        # ribbing
+        elif outfit == 'polo':
+            p.px('body', F, 2, 0, lit(main, 18)); p.px('body', F, 5, 0, lit(main, 18))
+            p.px('body', F, 3, 0, skin); p.px('body', F, 4, 0, lit(skin, -10))
+            p.px('body', F, 3, 1, lit(main, -20)); p.px('body', F, 3, 2, lit(main, -20))
+            p.px('body', F, 5, 2, COMPANY); p.px('body', F, 6, 2, lit(COMPANY, -20))             # company logo
+        elif outfit == 'suspenders':
+            for j in range(12):
+                p.px('body', F, 1, j, lit(second, 6 - j)); p.px('body', F, 6, j, lit(second, -j))
+                p.px('body', 'back', 3, j, lit(second, -j)); p.px('body', 'back', 4, j, lit(second, -j))
+            p.px('body', F, 3, 0, extra); p.px('body', F, 4, 0, lit(extra, -14))               # bow tie
+            p.px('body', F, 2, 0, lit(extra, 8)); p.px('body', F, 5, 0, lit(extra, -6))
+        elif outfit == 'blouse':
+            for j in range(0, 3):
+                p.px('body', F, 3, j, lit(skin, -6 - 4 * j)); p.px('body', F, 4, j, lit(skin, -12 - 4 * j))
+            p.px('body', F, 2, 0, lit(main, 20)); p.px('body', F, 5, 0, lit(main, 20))
+            strap = (200, 60, 60)
+            for i, j in ((1, 0), (1, 1), (2, 2), (6, 0), (6, 1), (5, 2)):
+                p.px('body', F, i, j, lit(strap, -2 * j))
+            p.px('body', F, 4, 4, (246, 246, 242)); p.px('body', F, 5, 4, (150, 120, 100)); p.px('body', F, 4, 3, (226, 190, 80))
+        for i, j in ((2, 8), (5, 8), (6, 7), (1, 5)):
+            p.adj('body', F, i, j, -8)
+        p.row('body', 9, c=(44, 32, 26))
+        p.fill('body', trousers, 'wool', rows=(10, 11), ends=False)
+        sleeve = main if outfit in ('sweater', 'cardigan', 'polo', 'blouse', 'shortsleeve', 'suspenders') else second
+        for part in ('rarm', 'larm'):
+            if outfit in ('shortsleeve', 'polo'):
+                p.fill(part, sleeve, 'cotton', rows=(0, 3))
+                p.row(part, 3, d=-14)
+                p.fill(part, skin, 'skin', rows=(4, 11), ends=False)
+                draw_hands(p, part, skin, cuff_row=9, watch=(196, 196, 204) if part == 'larm' else None)
+                p.fill(part, skin, 'skin', rows=(4, 8), ends=False)
+            else:
+                p.fill(part, sleeve, 'wool' if outfit in ('sweater', 'cardigan') else 'cotton')
+                p.adj(part, 'front', 1, 6, -8); p.adj(part, 'front', 2, 5, -6)
+                draw_hands(p, part, skin, cuff=lit(sleeve, -8), cuff_row=9)
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, trousers)
+        draw_shoes(p, part, (52, 38, 30) if n % 2 else (30, 28, 30))
+    p.save('entity/coworker_%d%s.png' % (n, '_returned' if returned else ''))
+
+
+DIRECTORY_FELT = (34, 34, 38)
+
+
+def staff_directory(struck):
+    """The lobby letter board: black felt in an oak frame, a header strip, eight lines of little white letters, and a red
+    marker line through whoever has stopped coming in (the first {@code struck} of them, in a jumbled order)."""
+    t = Tex(seed=1970)
+    oak = (150, 108, 64)
+    for y in range(1, 15):
+        for x in range(1, 15):
+            edge = x in (1, 14) or y in (1, 14)
+            if edge:
+                t.set(x, y, lit(oak, (10 if (x == 1 or y == 1) else -16) + t.rng.choice((0, 0, -4, 3))))
+            else:
+                t.set(x, y, lit(DIRECTORY_FELT, t.rng.choice((0, 0, -3, 2, 4))))
+    for x in range(3, 13):
+        t.set(x, 2, lit(COMPANY, 4 if x % 3 else -10))                       # header strip
+    order = [3, 0, 6, 1, 5, 2, 7, 4]
+    gone = set(order[:struck])
+    lrng = random.Random(1971)
+    for line in range(8):
+        col, row = line % 2, line // 2
+        x0, yy = (3 if col == 0 else 9), 5 + row * 2
+        length = lrng.randint(3, 4)
+        for x in range(x0, x0 + length):
+            if lrng.random() < 0.85 or x == x0:
+                t.set(x, yy, (226, 226, 220) if line not in gone else (130, 130, 126))
+        if line in gone:
+            for x in range(x0 - 1, x0 + length + 1):
+                t.set(x, yy, (206, 44, 44) if x % 3 else (172, 28, 32))
+    for x in range(3, 13):
+        if x % 2:
+            t.set(x, 12, (90, 90, 96))                                         # the small print
+    t.save('block/staff_directory_%d.png' % struck)
+
+
+def staff_directory_frame():
+    t = Tex(seed=1972)
+    oak = (150, 108, 64)
+    for y in range(16):
+        for x in range(16):
+            t.set(x, y, lit(oak, (4 if (y % 4) else -8) + t.rng.choice((0, -3, 3, 0))))
+    t.save('block/staff_directory_frame.png')
+
+
+def company_mug():
+    """A company mug, block texture: blue glaze with a white band and the logo on the sides (u 0-7), and the rim with
+    cold coffee in it on top (u 8-15)."""
+    t = Tex(seed=1975)
+    for y in range(16):
+        for x in range(8):
+            v = 10 - abs(x - 3) * 4 - y // 3
+            c = COMPANY if not (6 <= y <= 8) else (240, 240, 236)
+            t.set(x, y, lit(c, v + t.rng.choice((0, 0, -3, 3))))
+    t.set(3, 7, COMPANY_DARK); t.set(4, 7, COMPANY_DARK)
+    for y in range(16):
+        for x in range(8, 16):
+            r = max(abs(x - 11.5), abs(y - 7.5))
+            if r > 3.5:
+                t.set(x, y, lit(COMPANY, 8))
+            elif r > 2.5:
+                t.set(x, y, lit(COMPANY, 26))
+            else:
+                t.set(x, y, lit((70, 44, 28), t.rng.choice((0, -4, 4))))
+    t.set(10, 6, (120, 90, 66))
+    t.save('block/company_mug.png')
+
+
+def company_mug_item():
+    """A company mug, as an item: blue mug with a white band, a handle on the right, a wisp of steam long gone."""
+    t = Tex(seed=1976)
+    for y in range(4, 15):
+        for x in range(3, 11):
+            v = 16 - abs(x - 5) * 5 - (y - 4) * 2
+            c = (240, 240, 236) if 8 <= y <= 9 else COMPANY
+            t.set(x, y, lit(c, v))
+    for x in range(3, 11):
+        t.set(x, 4, lit(COMPANY, 30)); t.set(x, 14, lit(COMPANY, -40))
+    for x in range(4, 10):
+        t.set(x, 5, (70, 44, 28))
+    for y in range(6, 12):
+        t.set(12, y, lit(COMPANY, -10))
+    t.set(11, 6, lit(COMPANY, -4)); t.set(11, 11, lit(COMPANY, -20))
+    t.set(6, 8, COMPANY_DARK); t.set(7, 8, COMPANY_DARK)
+    t.save('item/company_mug.png')
+
+
+def coworkers_all():
+    for n in range(len(COWORKER_LOOKS)):
+        coworker_entity(n)
+        coworker_entity(n, returned=True)
+    for k in range(7):
+        staff_directory(k)
+    staff_directory_frame()
+    company_mug()
+    company_mug_item()
+
+
 def round18():
     for f in (goop_cow, goop_pig, goop_sheep, goop_chicken, goop_drifter, goop_nest_side, goop_nest_top, goop_specimen,
-              auditor_entity, goop_residue, interoffice_package):
+              auditor_entity, goop_residue, interoffice_package, coworkers_all):
         f()
 
 

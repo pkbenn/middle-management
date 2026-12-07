@@ -162,6 +162,11 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.middlemanagement.office.AuditorEntity>of(com.middlemanagement.office.AuditorEntity::new, MobCategory.MISC)
                     .sized(0.6F, 1.95F).clientTrackingRange(10).build("middlemanagement:auditor"));
 
+    /** Round 18: the named staff on a tower's roster. */
+    public static final Supplier<EntityType<com.middlemanagement.office.CoworkerEntity>> COWORKER = ENTITIES.register("coworker",
+            () -> EntityType.Builder.<com.middlemanagement.office.CoworkerEntity>of(com.middlemanagement.office.CoworkerEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F).clientTrackingRange(10).build("middlemanagement:coworker"));
+
     private ModEntities() {}
 
     public static void register(IEventBus modEventBus) {
@@ -183,5 +188,6 @@ public final class ModEntities {
         event.put(GOOP_CHICKEN.get(), com.middlemanagement.wildlife.GoopChickenEntity.createAttributes().build());
         event.put(GOOP_DRIFTER.get(), com.middlemanagement.wildlife.GoopDrifterEntity.createAttributes().build());
         event.put(AUDITOR.get(), com.middlemanagement.office.AuditorEntity.createAttributes().build());
+        event.put(COWORKER.get(), com.middlemanagement.office.CoworkerEntity.createAttributes().build());
     }
 }

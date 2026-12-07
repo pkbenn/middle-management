@@ -61,6 +61,25 @@ public final class ModBlocks {
                     .replaceable()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
 
+    /** Round 18: the letter board by reception that lists a tower's staff (and crosses out who's gone). */
+    public static final DeferredBlock<com.middlemanagement.office.StaffDirectoryBlock> STAFF_DIRECTORY = BLOCKS.register("staff_directory",
+            () -> new com.middlemanagement.office.StaffDirectoryBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.0F)
+                    .sound(SoundType.WOOD)
+                    .noCollission()
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
+    /** Round 18: the mug a coworker leaves behind. */
+    public static final DeferredBlock<com.middlemanagement.office.CompanyMugBlock> COMPANY_MUG = BLOCKS.register("company_mug",
+            () -> new com.middlemanagement.office.CompanyMugBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .strength(0.2F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
     /** Nine Company Alloy: storage, a beacon base, and the addition in every alloy smithing upgrade. */
     public static final DeferredBlock<net.minecraft.world.level.block.Block> COMPANY_ALLOY_BLOCK = BLOCKS.register("company_alloy_block",
             () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()

@@ -81,6 +81,7 @@ public final class MiddleManagementClient {
         event.registerEntityRenderer(ModEntities.GOOP_CHICKEN.get(), GoopWildlifeRenderers.Chicken::new);
         event.registerEntityRenderer(ModEntities.GOOP_DRIFTER.get(), GoopWildlifeRenderers.Drifter::new);
         event.registerEntityRenderer(ModEntities.AUDITOR.get(), AuditorRenderer::new);
+        event.registerEntityRenderer(ModEntities.COWORKER.get(), CoworkerRenderer::new);
         event.registerEntityRenderer(ModEntities.GOOP_BOLT.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.GOOP_CORE.get(), GoopCoreRenderer::new);
         event.registerEntityRenderer(ModEntities.SPEEDER.get(), SpeederRenderer::new);

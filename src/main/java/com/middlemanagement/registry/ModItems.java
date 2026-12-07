@@ -34,6 +34,8 @@ public final class ModItems {
     /** Round 18: from a Goop Nest. R&amp;D wants these. */
     public static final DeferredItem<Item> GOOP_SPECIMEN = ITEMS.registerSimpleItem("goop_specimen", new Item.Properties());
     public static final DeferredItem<BlockItem> GOOP_RESIDUE = ITEMS.registerSimpleBlockItem("goop_residue", ModBlocks.GOOP_RESIDUE);
+    public static final DeferredItem<BlockItem> STAFF_DIRECTORY = ITEMS.registerSimpleBlockItem("staff_directory", ModBlocks.STAFF_DIRECTORY);
+    public static final DeferredItem<BlockItem> COMPANY_MUG = ITEMS.registerSimpleBlockItem("company_mug", ModBlocks.COMPANY_MUG);
     /** Round 18: an incident's package, addressed to someone at the tower. */
     public static final DeferredItem<com.middlemanagement.office.InterofficePackageItem> INTEROFFICE_PACKAGE = ITEMS.registerItem("interoffice_package",
             com.middlemanagement.office.InterofficePackageItem::new, new Item.Properties().stacksTo(1));
