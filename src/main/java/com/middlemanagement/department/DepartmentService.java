@@ -43,7 +43,8 @@ import java.util.Map;
 public final class DepartmentService {
     public static final int PICK_LEVEL = CareerLevels.CREDITS_LEVEL;
     public static final int SWITCH_DAYS = 7;
-    static final String KEY = "department", DAY_KEY = "departmentDay", BOUNTY_DAY = "securityBountyDay", BOUNTIES = "securityBounties";
+    static final String KEY = "department", DAY_KEY = "departmentDay", BOUNTY_DAY = "securityBountyDay", BOUNTIES = "securityBounties",
+            ASKED = "departmentAsked";
 
     /** R&amp;D: a new scan pays this share of a task (percent); spare modules cost this share of the usual price. */
     public static final int RD_SCAN_BOUNTY_PERCENT = 5;
@@ -159,8 +160,25 @@ public final class DepartmentService {
         return line;
     }
 
+    /** Every promotion from Level 4 up asks again until they've picked. */
     public static void onPromoted(ServerPlayer player, CareerData d) {
-        if (d.level == PICK_LEVEL && of(d) == null) prompt(player);
+        if (d.level >= PICK_LEVEL && of(d) == null) {
+            d.extras.putBoolean(ASKED, true);
+            prompt(player);
+        }
+    }
+
+    /**
+     * Players who were already Level 4 or higher before departments existed never get the promotion prompt, so they're asked
+     * once when they next log in.
+     */
+    @SubscribeEvent
+    static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        CareerData d = CareerService.get(player);
+        if (!d.hired || d.level < PICK_LEVEL || of(d) != null || d.extras.getBoolean(ASKED)) return;
+        d.extras.putBoolean(ASKED, true);
+        prompt(player);
     }
 
     // ---------------------------------------------------------------- the daily department task
