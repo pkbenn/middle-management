@@ -17,7 +17,7 @@ Yes. Back up first, as always. Players, towers, villages, items and saved progre
 - Once it is spreading, goop grass slowly hurts animals and monsters standing on it, and natural trees inside it rot into Goop Husk. Players, guards, employees, villagers, golems, pets and named or leashed animals are never hurt, and log builds and farmland are left alone. Gravel, clay and snow blocks can now turn too.
 - Living goop no longer hunts Union members or unhired players. It leaves every player alone until one hits it, then that group goes after them for 30 seconds. It hunts animals and monsters instead.
 - A takeover you paused with `/middlemanagement takeover stop` stays paused, and so do the new early stages. A takeover that is running carries on and now spreads from company villages too. Worlds where Herobrine was already beaten get none of this.
-- To turn the early stages off, set `takeover.earlyStages = false`. To keep village guards friendly, set `villages.guardMoods = false`. To spare animals and trees, set `takeover.grassHarmsMobs = false` and `takeover.treesRot = false`. Both live in `serverconfig/middlemanagement-server.toml`.
+- To turn the early stages off, set `takeover.earlyStages = false`. To keep village guards friendly, set `villages.guardMoods = false`. To spare animals and trees, set `takeover.grassHarmsMobs = false` and `takeover.treesRot = false`. All of these live in `serverconfig/middlemanagement-server.toml`.
 
 </details>
 
