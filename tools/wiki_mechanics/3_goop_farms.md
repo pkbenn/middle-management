@@ -11,6 +11,8 @@ A Goop Block is sticky like honey, and it eats. Mob farms that drop mobs onto go
 - A mob touching a goop block takes 10 damage every tick, and the half-second of protection after a hit is skipped, so a
   zombie dies on the second tick. A mob touching several goop blocks is only hit once a tick.
 - Never digested: players, armor stands, guards, living goop and bosses.
+- Mobs can't spawn on goop blocks, so a dark goop floor isn't a free farm. Torches, lanterns, redstone, rails and signs
+  attach to goop blocks like any solid block.
 - A mob that dies this way drops goop blobs instead of its normal loot and experience (`goop.digestion` turns it off).
 
 ## How much it pays

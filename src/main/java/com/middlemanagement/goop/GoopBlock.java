@@ -8,10 +8,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HoneyBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Behaves like a honey block (we inherit the sliding, the slow walking and the soft landing),
@@ -20,6 +23,9 @@ import net.minecraft.world.level.block.state.BlockState;
  *   <li>Mobs standing in it take 5 hearts every tick ("digestion"), so a zombie dissolves in 2 ticks and a farm
  *   never builds up enough mobs to cram. Players never do.</li>
  *   <li>It sticks to blocks moved by pistons, but not to slime or honey (same rule vanilla uses).</li>
+ *   <li>Torches, lanterns, redstone, rails, signs, buttons and the like attach to it like any solid block (person's
+ *   ask, 0.6.0). Honey's own shape doesn't allow that, which also stopped the boss pyramid's redstone torches from
+ *   being placed in survival. Mobs still can't spawn on it.</li>
  * </ul>
  * What a digested mob drops is handled in {@link GoopEvents}.
  */
@@ -71,6 +77,17 @@ public class GoopBlock extends HoneyBlock {
                 && !(living instanceof GuardEntity)
                 && !(living instanceof com.middlemanagement.ending.LivingGoopEntity)   // goop doesn't digest goop
                 && !living.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES);
+    }
+
+    /**
+     * What things attach to: a full block. Honey's inset collision box (the one you sink into, and the reason mobs
+     * standing on it get digested) is untouched; only which faces count as solid for torches and the like changes.
+     * Spawning stays off through the block properties (see ModBlocks), since a full top face would otherwise let mobs
+     * spawn on it.
+     */
+    @Override
+    public VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.block();
     }
 
     @Override

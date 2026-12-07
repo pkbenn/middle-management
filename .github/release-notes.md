@@ -11,6 +11,10 @@
 - **Admin tools:** `/middlemanagement incident`, `/middlemanagement coworkers`, `/middlemanagement annex` and `/middlemanagement barracks`. Players get `/company lot`. The server guide lists them all.
 - The handbook, wiki and server guide are updated. The wiki has a new credits page saying where ideas came from, and a new "How it works" section with the real numbers behind creatures, goop grass, goop farms, guards and office life, all behind spoiler buttons.
 
+## Fixes
+
+- Torches, lanterns, redstone, rails, signs, buttons and other attachable blocks can now be placed on Goop Blocks and Enriched Goop Blocks. You still sink into goop, and mobs still can't spawn on it.
+
 ## Is it safe on an existing world?
 
 Yes. Back up first, as always. Players, towers, villages, items and saved progress all carry over.
@@ -25,6 +29,7 @@ Yes. Back up first, as always. Players, towers, villages, items and saved progre
 - **Goop wildlife:** once goop grass is spreading (Level 8), cows, pigs, sheep and chickens that die on it can get back up as goop animals, small herds turn up on goop lawns, Goop Drifters float over goop land at night, and rotting trees can grow Goop Nests. Pets and named or leashed animals never rise. Turn it off with `takeover.wildlife = false`.
 - **Departments:** players who are already Level 4 or higher are asked to pick one the next time they log in.
 - **Office incidents** start at every tower. Turn them off with `incidents.enabled = false`.
+- **Two endgame fixes:** the pyramid that calls Herobrine can now be built in survival (its redstone torches stand on goop now), and the Goop Portal is crafted from three Goop Shards in any arrangement, as the handbook says. It used to need four Enriched Goop Blocks and two Company Alloy Blocks in a fixed pattern as well.
 - All the new settings live in `serverconfig/middlemanagement-server.toml` and are added with their defaults the first time the server starts.
 
 </details>

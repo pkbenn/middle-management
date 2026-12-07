@@ -24,6 +24,7 @@ public final class ModBlocks {
                     .speedFactor(0.4F)
                     .jumpFactor(0.5F)
                     .noOcclusion()      // see-through gel (round 15): blocks behind it must still draw
+                    .isValidSpawn((state, level, pos, type) -> false)   // torches attach now (GoopBlock), mobs still don't spawn
                     .sound(SoundType.HONEY_BLOCK)));
 
     /**
@@ -102,6 +103,7 @@ public final class ModBlocks {
                     .speedFactor(0.4F)
                     .jumpFactor(0.5F)
                     .noOcclusion()
+                    .isValidSpawn((state, level, pos, type) -> false)
                     .sound(SoundType.HONEY_BLOCK)));
 
     /** Goop and Enriched Goop poured out of a bucket. See {@link com.middlemanagement.goop.GoopFluids}. */

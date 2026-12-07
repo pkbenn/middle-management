@@ -10,7 +10,9 @@ import com.middlemanagement.department.BarracksService;
 import com.middlemanagement.department.Outbuildings;
 import com.middlemanagement.npc.EmployeeEntity;
 import com.middlemanagement.npc.EmployeeNights;
+import com.middlemanagement.registry.ModBlocks;
 import com.middlemanagement.registry.ModEntities;
+import com.middlemanagement.registry.ModItems;
 import com.middlemanagement.worldgen.TowerData;
 import com.middlemanagement.worldgen.TowerLayout;
 import net.minecraft.core.BlockPos;
@@ -19,9 +21,15 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -33,7 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 0.6.0 review changes: the Company Barracks, where employees go after dark, and the crew's building lots. */
+/** 0.6.0 review changes: the Company Barracks, where employees go after dark, the crew's building lots, torches on goop and the Goop Portal recipe. */
 @GameTestHolder(MiddleManagement.MODID)
 @PrefixGameTestTemplate(false)
 public final class ReviewGameTests {
@@ -166,6 +174,54 @@ public final class ReviewGameTests {
             TowerData.get(level).towers().remove(origin);
             p.discard();
         }
+        helper.succeed();
+    }
+
+    /** Torches, lanterns, redstone and rails attach to both goop blocks (so the boss pyramid can be built), but you still sink in and nothing spawns. */
+    @GameTest(template = "test_pad")
+    public static void torchesAndRedstoneStandOnGoop(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Block> goops = List.of(ModBlocks.GOOP_BLOCK.get(), ModBlocks.ENRICHED_GOOP_BLOCK.get());
+        for (int i = 0; i < goops.size(); i++) {
+            Block goop = goops.get(i);
+            String name = goop.getDescriptionId();
+            BlockPos g = helper.absolutePos(new BlockPos(1 + i * 3, 2, 1));
+            level.setBlock(g, goop.defaultBlockState(), 3);
+            BlockPos up = g.above();
+            helper.assertTrue(Blocks.TORCH.defaultBlockState().canSurvive(level, up), "a torch stands on " + name);
+            helper.assertTrue(Blocks.REDSTONE_TORCH.defaultBlockState().canSurvive(level, up), "a redstone torch stands on " + name + " (the pyramid)");
+            helper.assertTrue(Blocks.LANTERN.defaultBlockState().canSurvive(level, up), "a lantern stands on " + name);
+            helper.assertTrue(Blocks.REDSTONE_WIRE.defaultBlockState().canSurvive(level, up), "redstone dust lies on " + name);
+            helper.assertTrue(Blocks.RAIL.defaultBlockState().canSurvive(level, up), "a rail lies on " + name);
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                helper.assertTrue(Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, d).canSurvive(level, g.relative(d)),
+                        "a wall torch hangs on the " + d + " side of " + name);
+            }
+            BlockState state = level.getBlockState(g);
+            helper.assertTrue(state.getCollisionShape(level, g).max(Direction.Axis.Y) < 1.0, "you still sink into " + name);
+            helper.assertFalse(state.isValidSpawn(level, g, EntityType.ZOMBIE), "nothing spawns on " + name);
+        }
+        helper.succeed();
+    }
+
+    /** "Three shards make a Goop Portal", as the handbook says: any three, anywhere in the grid (even the 2 by 2 one), and nothing else. */
+    @GameTest(template = "test_pad")
+    public static void threeShardsMakeAGoopPortal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ItemStack shard = new ItemStack(ModItems.GOOP_SHARD.get());
+        int[][] layouts = {{3, 4, 5}, {0, 4, 8}, {1, 2, 6}};
+        for (int[] at : layouts) {
+            List<ItemStack> grid = new java.util.ArrayList<>(java.util.Collections.nCopies(9, ItemStack.EMPTY));
+            for (int slot : at) grid.set(slot, shard.copy());
+            CraftingInput input = CraftingInput.of(3, 3, grid);
+            var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+            helper.assertTrue(recipe.isPresent(), "three shards in slots " + java.util.Arrays.toString(at) + " make a portal");
+            helper.assertTrue(recipe.get().value().assemble(input, level.registryAccess()).is(ModItems.GOOP_PORTAL.get()), "and it's a Goop Portal");
+        }
+        CraftingInput small = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), shard.copy(), ItemStack.EMPTY));
+        helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, small, level).isPresent(), "the inventory grid works too");
+        CraftingInput two = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), ItemStack.EMPTY, ItemStack.EMPTY));
+        helper.assertFalse(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, two, level).isPresent(), "two shards aren't enough");
         helper.succeed();
     }
 }
