@@ -1138,9 +1138,9 @@ public final class ScreenshotDirector {
                 new Shot("r18j_barracks_bunks", at(-9.5, 2.7, 3.5), at(-19, 1.0, 3.5), null, 2,
                         server -> barracksScene(server.overworld(), true), false, SETTLE_TICKS),
                 // Round 19: goopified monsters on the goop lawn by day and by night (eyes lit), and company posters.
-                new Shot("r19a_goopified_day", Vec3.atLowerCornerOf(wildSite()).add(1.0, 2.0, 12.5), Vec3.atLowerCornerOf(wildSite()).add(1.0, 1.4, 6.5), null, 2,
+                new Shot("r19a_goopified_day", Vec3.atLowerCornerOf(wildSite()).add(1.0, 2.0, 11.5), Vec3.atLowerCornerOf(wildSite()).add(1.0, 1.5, 6.5), null, 2,
                         server -> goopifiedScene(server.overworld(), 6000), false, SETTLE_TICKS),
-                new Shot("r19b_goopified_night", Vec3.atLowerCornerOf(wildSite()).add(1.0, 2.0, 12.5), Vec3.atLowerCornerOf(wildSite()).add(1.0, 1.4, 6.5), null, 2,
+                new Shot("r19b_goopified_night", Vec3.atLowerCornerOf(wildSite()).add(1.0, 2.0, 11.5), Vec3.atLowerCornerOf(wildSite()).add(1.0, 1.5, 6.5), null, 2,
                         server -> server.overworld().setDayTime(18000), false, SETTLE_TICKS),
                 new Shot("r19c_company_posters", Vec3.atLowerCornerOf(posterSite()).add(0.5, 2.4, 9.5), Vec3.atLowerCornerOf(posterSite()).add(0.5, 2.0, 0.5), null, 2,
                         server -> posterScene(server.overworld()), false, SETTLE_TICKS));
@@ -1156,9 +1156,9 @@ public final class ScreenshotDirector {
         for (int i = 0; i < kinds.size(); i++) {
             var e = kinds.get(i).create(level);
             if (e == null) continue;
-            e.moveTo(w.getX() - 4.0 + i * 2.5, w.getY(), w.getZ() + 6.5, 180, 0);
-            e.setYHeadRot(180);
-            e.setYBodyRot(180);
+            e.moveTo(w.getX() - 4.0 + i * 2.5, w.getY(), w.getZ() + 6.5, 0, 0);   // yaw 0 faces south, toward the camera
+            e.setYHeadRot(0);
+            e.setYBodyRot(0);
             if (e instanceof com.middlemanagement.goopified.GoopifiedMob g) g.goopEquip();
             e.setNoAi(true);
             e.setPersistenceRequired();
