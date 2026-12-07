@@ -559,12 +559,132 @@ def server_html():
     return "".join(out)
 
 
+# ------------------------------------------------------------------------------------------------ credits
+
+# Where ideas came from. The person's rule: if an idea is borrowed from another mod, modpack or game, the wiki says so.
+# (The in-game handbook and memos never name other mods; this page is the one place that does.)
+# (name, what it is, what we took, spoiler)
+INSPIRATIONS = [
+    ("The Backrooms", "internet folklore", "The endless, humming, too-quiet office look of the tower's upper floors.", False),
+    ("The TVA, from Marvel's Loki", "TV series", "A cheerful bureaucracy with forms for everything that answers to someone you never meet. The company's whole tone.", False),
+    ("Fallout", "game series", "The green-on-black terminals: the hiring interview and the desk computer.", False),
+    ("ProjectE (Equivalent Exchange)", "mod", "Every item has a value, anchored on a few base items (cobblestone 1, iron 256, gold 2,048, diamond 8,192), and goop can be turned into items in the Synthesizer. Ours differs: the shop only sells modded items after you scan one, and goop has no cheap recipe.", False),
+    ("Botania", "mod", "Handbook entries that unlock as you progress, the way the Lexica Botania does.", False),
+    ("Mekanism", "mod", "Company armor aims at MekaSuit level with modules, and the Goop Enricher is our take on the Enrichment Chamber. Mekanism also works with the mod directly (see below).", False),
+    ("Minecraft's sculk", "vanilla", "Goop grass spreading where something has died.", False),
+    ("Create Aeronautics", "mod", "A friend's favourite and the reference point for the company's vehicles and cargo ships.", False),
+    ("Herobrine", "Minecraft community legend", "The one behind the company. Our version has his own story; the handbook and the Story files tell it.", True),
+    ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land. Ours wants people alive and working, so it leaves players, staff, villagers and pets alone.", True),
+    ("The Hunger Games", "books and films", "The Peacekeepers and the reaping: the village guards' noon assembly once the takeover starts.", True),
+    ("Draconic Evolution", "mod", "The Chaos Guardian is the bar the final fight's difficulty was set against.", True),
+    ("Mekanism's creative energy cube", "mod", "The Goop Portal as an endgame power source, but with a daily limit.", True),
+]
+
+# Mods the company works with when they're installed. None is required.
+INTEGRATIONS = [
+    ("GuideME", "Runs the in-game Employee Handbook."),
+    ("JEI", "Recipes and uses for company items."),
+    ("Jade", "Shows company block details when you look at them."),
+    ("JourneyMap and FTB Chunks", "Company places show on your map, and the Signal Jammer hides you from their player tracking."),
+    ("Curios", "Company accessories go in accessory slots."),
+    ("Mekanism", "Goop is a Mekanism chemical and infusion type; goop machines and tanks connect to Mekanism pipes."),
+    ("Advanced Peripherals", "The Signal Jammer also blocks its player detector."),
+]
+
+
+def credits_html():
+    def rows(items):
+        return "".join(f'<li><b>{html.escape(n)}</b> <span class="muted">({html.escape(k)})</span><br>{html.escape(w)}</li>'
+                       for n, k, w, _ in items)
+    open_ = [i for i in INSPIRATIONS if not i[3]]
+    spoil = [i for i in INSPIRATIONS if i[3]]
+    integ = "".join(f'<li><b>{html.escape(n)}</b>: {html.escape(w)}</li>' for n, w in INTEGRATIONS)
+    return (f'<p>Middle Management borrows from a lot of places. When an idea came from another mod, modpack or game, it is '
+            f'listed here with what we took and what we changed.</p><h2>Inspirations</h2><ul class="credits">{rows(open_)}</ul>'
+            f'<section class="gate spoil"><h3>Inspirations for the late game</h3><button class="reveal" type="button" '
+            f'aria-expanded="false">Show these (story spoilers)</button><div class="hide" aria-hidden="true">'
+            f'<ul class="credits">{rows(spoil)}</ul></div></section>'
+            f'<h2>Works with</h2><p>Optional: the mod runs without any of these.</p><ul class="credits">{integ}</ul>'
+            f'<p class="muted">The mod was vibe coded with Claude. All textures are drawn from code for this mod; none are '
+            f'copied from Minecraft or any other mod.</p>')
+
+
+# ------------------------------------------------------------------------------------------------ pictures
+
+WIKI_IMAGES = ROOT / "tools/wiki_images"
+
+
+def lawn_picture(out):
+    """
+    A patch of goop grass drawn from the current textures (so the wiki always shows the lawn as it looks now): the
+    three tissue variants picked at random per block, and the frayed edge overlay on every side that meets plain ground.
+    """
+    import random
+    tex_dir = ASSETS / "textures/block"
+    def frame0(name):
+        im = Image.open(tex_dir / f"{name}.png").convert("RGBA")
+        return im.crop((0, 0, 16, 16))
+    tops = [frame0(n) for n in ("goop_grass_top", "goop_grass_top_b", "goop_grass_top_c")]
+    edge = Image.open(tex_dir / "goop_grass_edge.png").convert("RGBA").crop((0, 0, 16, 16))
+    rng = random.Random(18)
+    w, h = 12, 7
+    shape = set()
+    for y in range(h):
+        for x in range(w):
+            dx, dy = (x - 6.5) / 5.2, (y - 3.2) / 3.0
+            if dx * dx + dy * dy + rng.uniform(-0.25, 0.25) < 1.0:
+                shape.add((x, y))
+    img = Image.new("RGBA", (w * 16, h * 16))
+    for y in range(h):
+        for x in range(w):
+            if (x, y) in shape:
+                tile = tops[rng.randrange(3)].copy()
+                for (nx, ny, rot) in ((0, -1, 0), (1, 0, -90), (0, 1, 180), (-1, 0, 90)):
+                    if (x + nx, y + ny) not in shape:
+                        tile.alpha_composite(edge.rotate(rot))
+            else:
+                tile = Image.new("RGBA", (16, 16))
+                px = tile.load()
+                for j in range(16):
+                    for i in range(16):
+                        g = rng.randint(-14, 14)
+                        px[i, j] = (88 + g // 2, 128 + g, 58 + g // 3, 255)   # plain ground: an original green, not a game texture
+            img.alpha_composite(tile, (x * 16, y * 16))
+    img = img.resize((w * 16 * 4, h * 16 * 4), Image.NEAREST)
+    img.save(out / "goop-grass-lawn.png", optimize=True)
+
+
+# Pictures for a page, by handbook page name: (file in the wiki folder, caption). Files are made by lawn_picture or
+# copied from tools/wiki_images.
+GALLERY = {
+    "grounds": [
+        ("goop-grass-lawn.png", "Goop grass, drawn from the mod's current textures: one living tissue with veins that run on "
+                                "from block to block, three variants so a lawn never repeats, and a frayed edge where it meets plain ground."),
+        ("goop-grass-ingame.jpg", "In game: the edge of a company lawn. In motion, a slow pulse rolls through the veins."),
+    ],
+}
+
+
+def gallery_html(stem, out):
+    pics = GALLERY.get(stem, [])
+    figs = []
+    for name, caption in pics:
+        src = WIKI_IMAGES / name
+        if src.exists():
+            (out / name).write_bytes(src.read_bytes())
+        if not (out / name).exists():
+            continue
+        figs.append(f'<figure><img src="{name}" alt="{html.escape(caption)}" loading="lazy"><figcaption>{html.escape(caption)}</figcaption></figure>')
+    return f'<div class="gallery">{"".join(figs)}</div>' if figs else ""
+
+
 # ------------------------------------------------------------------------------------------------ page assembly
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/wiki"
     out.mkdir(parents=True, exist_ok=True)
     where, cols = build_atlas(out)
+    lawn_picture(out)
     recipes = load_recipes()
     pages = read_pages()
     chapters = sorted([p for p in pages.values() if not p["parent"] and not p["classified"] and p["stem"] != "index"],
@@ -598,9 +718,9 @@ def main():
 
     for ch in chapters:
         kids = sorted([c for c in pages.values() if c["parent"] == ch["stem"]], key=lambda c: c["pos"])
-        add(ch, ch["title"], ch["id"])
+        add(ch, ch["title"], ch["id"], extra_html=gallery_html(ch["stem"], out))
         for k in kids:
-            add(k, ch["title"], ch["id"])
+            add(k, ch["title"], ch["id"], extra_html=gallery_html(k["stem"], out))
         toc.append((ch, kids))
     for p in endgame:
         add(p, "Endgame (spoilers)", "endgame", spoil=True)
@@ -620,6 +740,7 @@ def main():
                     + "".join(f'<li><a href="#{p["id"]}">{html.escape(p["title"])}</a></li>' for p in endgame) + "</ul></li>")
     toc_html.append('<li class="cat"><a class="ch" href="#story"><i class="ic glyph" aria-hidden="true">&#167;</i><span>Story (spoilers)</span></a></li>')
     toc_html.append('<li class="cat"><a class="ch" href="#server-owners"><i class="ic glyph" aria-hidden="true">#</i><span>Server owners</span></a></li>')
+    toc_html.append('<li class="cat"><a class="ch" href="#inspirations"><i class="ic glyph" aria-hidden="true">&#9733;</i><span>Credits and inspirations</span></a></li>')
 
     cards = []
     for ch, kids in toc:
@@ -643,6 +764,13 @@ def main():
         '<article id="server-owners" data-cat="server-owners" hidden><header class="ph"><div><h1>Server owners</h1>'
         '<p class="stamp">Settings, commands, data packs and performance</p></div></header>'
         f'<div class="prose">{server_html()}</div></article>')
+    articles.append(
+        '<article id="inspirations" data-cat="inspirations" hidden><header class="ph"><div><h1>Credits and inspirations</h1>'
+        '<p class="stamp">Where the ideas came from, and the mods it works with</p></div></header>'
+        f'<div class="prose">{credits_html()}</div></article>')
+    search.append({"id": "inspirations", "t": "Credits and inspirations", "c": "Credits",
+                   "x": " ".join(f"{n} {w}" for n, _, w, sp in INSPIRATIONS if not sp) + " " + " ".join(f"{n} {w}" for n, w in INTEGRATIONS),
+                   "s": 0})
     search.append({"id": "story", "t": "The story so far", "c": "Story", "x": "story lore chapters spoilers", "s": 1})
     search.append({"id": "server-owners", "t": "Server owners", "c": "Server owners",
                    "x": re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", server_html()))).strip()[:8000], "s": 0})
