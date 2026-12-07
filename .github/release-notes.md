@@ -4,6 +4,7 @@
 - **Partner villages feel lived in:** the company guards stationed there now deal with the villagers every day. Their manner may change as your company grows.
 - **Company landscaping:** Facilities now looks after company grounds and company villages long before Level 12.
 - **New block:** Goop Husk.
+- **Goop grass redrawn:** it now looks like one living tissue, with veins that run from block to block, a slow pulse, and frayed edges where it meets normal ground.
 - **Admin tools:** `/middlemanagement takeover status` shows the new early stages, and `/middlemanagement takeover resume` restarts them after a stop.
 - The handbook, wiki and server guide are updated.
 
