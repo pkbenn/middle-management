@@ -50,7 +50,7 @@
       "target": "minecraft:zombie",
       "count": 12,
       "deliver": "minecraft:rotten_flesh",
-      "deliver_count": 12
+      "deliver_count": 6
     },
     {
       "type": "specimen",
@@ -62,7 +62,7 @@
       "target": "minecraft:skeleton",
       "count": 10,
       "deliver": "minecraft:bone",
-      "deliver_count": 10
+      "deliver_count": 5
     },
     {
       "type": "specimen",
@@ -74,7 +74,7 @@
       "target": "minecraft:spider",
       "count": 8,
       "deliver": "minecraft:string",
-      "deliver_count": 8
+      "deliver_count": 4
     },
     {
       "type": "specimen",
@@ -86,7 +86,7 @@
       "target": "minecraft:creeper",
       "count": 5,
       "deliver": "minecraft:gunpowder",
-      "deliver_count": 5
+      "deliver_count": 2
     },
     {
       "type": "production",

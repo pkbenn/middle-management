@@ -37,6 +37,9 @@ on your part.
 * Small growths may appear on the turf. They're part of the lawn, and they won't bother you if you don't bother them.
 * Please keep livestock off the lawn. Pets and animals with a name are exempt.
 * Old trees in the way are cleared on the spot. What's left of them (Goop Husk) is safe to keep as a feature.
+* The lawn supports its own wildlife now. Some animals that rest on it get back up a little changed; they graze, and
+  they don't breed. Small drifting things roost in the old husk trees at night, in nests. Please leave the nests alone.
+  If one comes down anyway, R&D would very much like what's inside.
 
 </Unlock>
 

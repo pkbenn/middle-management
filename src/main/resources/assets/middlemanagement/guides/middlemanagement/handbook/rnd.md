@@ -18,7 +18,7 @@ navigation:
   <ItemImage id="middlemanagement:synergy_boots" scale="2" />
 </Row>
 
-Dr. Pike in the cafeteria turns everything the company learns into equipment, and needs volunteers to field-test it.
+Dr. Pike (in the cafeteria, or in his lab in the R&D Annex once your branch has one) turns everything the company learns into equipment, and needs volunteers to field-test it.
 The program is optional, and well worth your time: it ends with a suit that flies.
 
 <SubPages />
