@@ -34,6 +34,7 @@ public final class CoworkerData extends SavedData {
         public int lastLevel;
         public int hits;
         public int packages;
+        public int gifts;
         public long greetedDay = -1;
 
         CompoundTag save() {
@@ -43,6 +44,7 @@ public final class CoworkerData extends SavedData {
             t.putInt("lastLevel", lastLevel);
             t.putInt("hits", hits);
             t.putInt("packages", packages);
+            t.putInt("gifts", gifts);
             t.putLong("greeted", greetedDay);
             return t;
         }
@@ -54,6 +56,7 @@ public final class CoworkerData extends SavedData {
             m.lastLevel = t.getInt("lastLevel");
             m.hits = t.getInt("hits");
             m.packages = t.getInt("packages");
+            m.gifts = t.getInt("gifts");
             m.greetedDay = t.getLong("greeted");
             return m;
         }

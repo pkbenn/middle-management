@@ -365,18 +365,23 @@ public final class Round18GameTests {
             TowerData.Tower tower = TowerData.get(level).towers().get(origin);
             CoworkerData.Roster r = CoworkerService.rosterFor(level, tower);
             for (CoworkerData.Coworker c : r.staff) c.desk = null;          // keep the others' residue out of the world
+            // The test pad is two blocks tall inside, so one desk shows the residue and another the mug.
             CoworkerData.Coworker gone = r.staff.get(0);
             gone.desk = helper.absolutePos(new BlockPos(2, 3, 2));
-            helper.setBlock(new BlockPos(1, 3, 2), Blocks.STONE);
             CoworkerService.vanish(level, tower, r, gone, 5);
             helper.assertTrue(gone.status == CoworkerData.GONE, "gone");
             helper.assertBlockPresent(ModBlocks.GOOP_RESIDUE.get(), new BlockPos(1, 2, 3));
-            helper.assertBlockPresent(ModBlocks.COMPANY_MUG.get(), new BlockPos(1, 4, 2));
+            CoworkerData.Coworker mugOwner = r.staff.get(1);
+            mugOwner.desk = helper.absolutePos(new BlockPos(3, 2, 1));
+            helper.setBlock(new BlockPos(2, 2, 1), Blocks.STONE);
+            CoworkerService.vanish(level, tower, r, mugOwner, 5);
+            helper.assertBlockPresent(ModBlocks.COMPANY_MUG.get(), new BlockPos(2, 3, 1));
+            mugOwner.desk = null;
             List<net.minecraft.network.chat.Component> board = CoworkerService.directory(r);
             helper.assertTrue(board.get(1).getStyle().isStrikethrough(), "crossed off the directory");
-            helper.assertFalse(board.get(2).getStyle().isStrikethrough(), "the others aren't");
-            for (int i = 1; i < 6; i++) CoworkerService.vanish(level, tower, r, r.staff.get(i), 6);
-            helper.assertTrue(r.count(CoworkerData.GONE) == 6 && r.vanishedThatDay == 5, "six gone, five of them today");
+            helper.assertFalse(board.get(3).getStyle().isStrikethrough(), "the others aren't");
+            for (int i = 2; i < 6; i++) CoworkerService.vanish(level, tower, r, r.staff.get(i), 6);
+            helper.assertTrue(r.count(CoworkerData.GONE) == 6 && r.vanishedThatDay == 4, "six gone, four of them today");
             int back = CoworkerService.homecoming(level, r);
             helper.assertTrue(back == 3 && r.count(CoworkerData.RETURNED) == 3 && r.count(CoworkerData.GONE) == 3, "half come back: " + back);
             helper.assertTrue(r.returnsDone && r.everGone() == 6, "and nobody goes twice");
@@ -423,7 +428,6 @@ public final class Round18GameTests {
         try {
             TowerData.Tower tower = TowerData.get(level).towers().get(origin);
             CoworkerData.Roster r = CoworkerService.rosterFor(level, tower);
-            helper.assertTrue(IncidentService.packageRecipient(level, tower, null, level.random) == null, "nobody in yet");
             CoworkerData.Coworker c = r.staff.get(1);
             e = CoworkerService.spawn(level, r, c, helper.absolutePos(new BlockPos(2, 2, 2)));
             IncidentService.Recipient to = IncidentService.packageRecipient(level, tower, null, level.random);

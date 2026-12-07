@@ -1633,5 +1633,9 @@
   "middlemanagement.directory.none": "The board is blank. This building has no staff on file.",
   "middlemanagement.coworker.cmd.nobody": "Everyone on this tower's roster is already gone.",
   "middlemanagement.coworker.cmd.vanished": "%s has stopped coming in.",
-  "middlemanagement.coworker.cmd.restored": "Brought %s coworkers back. Residue and mugs were left where they are."
+  "middlemanagement.coworker.cmd.restored": "Brought %s coworkers back. Residue and mugs were left where they are.",
+  "middlemanagement.coworker.gift.0": "Goop! For me? %s, that's the nicest thing anyone's done for me this quarter.",
+  "middlemanagement.coworker.gift.1": "Oh, you didn't have to, %s. I'll save it for after lunch. Or before lunch. Both, probably.",
+  "middlemanagement.coworker.gift.2": "Thank you, %s. I'll put a note on it so nobody takes it from the fridge.",
+  "middlemanagement.directory.gone_since": "(since day %s)"
 }

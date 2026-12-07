@@ -63,7 +63,9 @@ public final class CoworkerService {
 
     // How many lines of each kind the lang file has (middlemanagement.coworker.KIND.N).
     static final int INTRO = 6, AGAIN = 10, MISSING = 6, RETURNED_TALK = 6, HIT = 4, GRUDGE = 3, GREET = 6,
-            RETURNED_GREET = 4, LUNCH = 4, PACKAGE = 3;
+            RETURNED_GREET = 4, LUNCH = 4, PACKAGE = 3, GIFT = 3;
+    /** For how many days after someone stops coming in the others still bring it up. Then they stop mentioning it. */
+    static final int MENTION_DAYS = 5;
 
     static final String[] FIRSTS = {
             "Gerald", "Patricia", "Howard", "Maureen", "Dennis", "Carol", "Leonard", "Judith", "Walter", "Nancy",
@@ -369,6 +371,11 @@ public final class CoworkerService {
             MutableComponent line = Component.translatable("middlemanagement.directory.entry", name, title);
             if (c.status == CoworkerData.GONE) {
                 line.withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.STRIKETHROUGH);
+                if (c.goneDay >= 0) {
+                    line = Component.empty().append(line).append(Component.literal(" ")).append(Component.translatable(
+                            "middlemanagement.directory.gone_since", c.goneDay + 1).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+                    line.setStyle(line.getStyle().withStrikethrough(true));
+                }
             } else if (c.status == CoworkerData.RETURNED) {
                 line.withStyle(ChatFormatting.WHITE).append(Component.literal(" "))
                         .append(Component.translatable("middlemanagement.directory.returned").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
@@ -435,9 +442,8 @@ public final class CoworkerService {
         } else if (m.lastLevel > 0 && career.level > m.lastLevel) {
             key = "promoted";
             args = new Object[] {name, career.level};
-        } else if (r.count(CoworkerData.GONE) > 0 && random.nextInt(5) < 2) {
-            List<CoworkerData.Coworker> gone = new ArrayList<>();
-            for (CoworkerData.Coworker o : r.staff) if (o.status == CoworkerData.GONE) gone.add(o);
+        } else if (!recentlyGone(r, today).isEmpty() && random.nextInt(5) < 2) {
+            List<CoworkerData.Coworker> gone = recentlyGone(r, today);
             key = "missing." + random.nextInt(MISSING);
             args = new Object[] {gone.get(random.nextInt(gone.size())).first};
         } else if (m.lastDay >= 0 && today - m.lastDay >= 3) {
@@ -457,6 +463,31 @@ public final class CoworkerService {
         data.setDirty();
         say(player, e, Component.translatable("middlemanagement.coworker." + key, args));
         return "middlemanagement.coworker." + key;
+    }
+
+    /** Who stopped coming in recently enough that people still bring it up (never once the takeover has begun). */
+    static List<CoworkerData.Coworker> recentlyGone(CoworkerData.Roster r, long today) {
+        List<CoworkerData.Coworker> out = new ArrayList<>();
+        for (CoworkerData.Coworker o : r.staff) {
+            if (o.status == CoworkerData.GONE && today - o.goneDay <= MENTION_DAYS) out.add(o);
+        }
+        if (out.size() > 2) out.clear();          // by the takeover they've learned not to
+        return out;
+    }
+
+    /** Someone brings a coworker some goop. They're touched, and they remember. */
+    static void gift(ServerPlayer player, CoworkerEntity e, net.minecraft.world.item.ItemStack stack) {
+        ServerLevel level = player.serverLevel();
+        CoworkerData data = CoworkerData.get(level);
+        CoworkerData.Roster r = data.at(e.tower());
+        CoworkerData.Coworker c = r == null ? null : r.byId(e.getUUID());
+        if (c == null) return;
+        if (!player.getAbilities().instabuild) stack.shrink(1);
+        CoworkerData.Memory m = memory(c, player);
+        m.gifts++;
+        m.met = Math.max(1, m.met);
+        data.setDirty();
+        say(player, e, Component.translatable("middlemanagement.coworker.gift." + level.random.nextInt(GIFT), player.getGameProfile().getName()));
     }
 
     /** Someone hit a coworker. It doesn't hurt them, but they remember it. */

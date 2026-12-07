@@ -230,6 +230,10 @@ public class CoworkerEntity extends PathfinderMob {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         // An interoffice package goes to the package's own handler, which checks who it's for.
         if (player.getItemInHand(hand).getItem() instanceof InterofficePackageItem) return InteractionResult.PASS;
+        if (player.getItemInHand(hand).is(com.middlemanagement.registry.ModItems.COMPANY_GOOP.get())) {
+            if (player instanceof ServerPlayer sp && chatReady()) CoworkerService.gift(sp, this, player.getItemInHand(hand));
+            return InteractionResult.sidedSuccess(level().isClientSide());
+        }
         if (player instanceof ServerPlayer sp && chatReady()) CoworkerService.talk(sp, this);
         return InteractionResult.sidedSuccess(level().isClientSide());
     }
