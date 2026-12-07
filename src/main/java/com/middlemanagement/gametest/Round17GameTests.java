@@ -55,7 +55,7 @@ public final class Round17GameTests {
             helper.assertTrue(items.contains(entry.get()), "the tab shows " + entry.getId());
         }
         helper.assertTrue(items.contains(ModItems.LIVING_GOOP_SPAWN_EGG.get()) && items.contains(ModItems.GUARD_SPAWN_EGG.get())
-                && items.contains(ModItems.EMPLOYEE_SPAWN_EGG.get()) && items.contains(ModItems.GOOP_THRALL_SPAWN_EGG.get()), "spawn eggs");
+                && items.contains(ModItems.EMPLOYEE_SPAWN_EGG.get()) && items.contains(ModItems.GOOPIFIED_ZOMBIE_SPAWN_EGG.get()), "spawn eggs");
         helper.succeed();
     }
 

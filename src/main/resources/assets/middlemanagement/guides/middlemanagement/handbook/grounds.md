@@ -40,6 +40,8 @@ on your part.
 * The lawn supports its own wildlife now. Some animals that rest on it get back up a little changed; they graze, and
   they don't breed. Small drifting things roost in the old husk trees at night, in nests. Please leave the nests alone.
   If one comes down anyway, R&D would very much like what's inside.
+* Pests that wander onto the lawn after dark are dealt with by the lawn. Now and then one gets back up again, a little
+  changed. They are calm and will not trouble you unless you trouble them, and they leave the buildings alone.
 
 </Unlock>
 

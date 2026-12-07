@@ -104,7 +104,8 @@ public final class TeamGoals {
         TeamGoalData.Goal goal = goalFor(killer);
         if (goal == null || goal.done) return;
         // Living goop is company goop: knocking it about isn't the kind of hostile the directive means.
-        if ((goal.kind.equals(HOSTILES) && dead instanceof Enemy && !(dead instanceof com.middlemanagement.ending.LivingGoopEntity))
+        if ((goal.kind.equals(HOSTILES) && dead instanceof Enemy && !(dead instanceof com.middlemanagement.ending.LivingGoopEntity)
+                && !com.middlemanagement.goopified.Goopified.is(dead))
                 || (goal.kind.equals(BOSSES) && dead.getType().is(Tags.EntityTypes.BOSSES))) {
             add(killer, goal, 1);
         }

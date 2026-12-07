@@ -2296,7 +2296,7 @@ def round15_boss():
 
 
 def round15_union():
-    for f in (union_card, pink_slip, uplink_front, uplink_side, uplink_top, world_seed, goop_thrall, round15_boss):
+    for f in (union_card, pink_slip, uplink_front, uplink_side, uplink_top, world_seed, round15_boss):
         f()
 
 
@@ -2903,44 +2903,6 @@ def researcher_entity():
         p.row(part, 3, d=-14)
         draw_shoes(p, part, (70, 46, 32))
     p.save('entity/researcher.png')
-
-
-def goop_thrall():
-    """A 64 x 64 zombie-layout skin: an employee the goop got to. Lumpy white goop over the remains of a shirt and
-    tie, a lanyard still round the neck, hollow eyes with goop running out of them."""
-    p = Person(1507)
-    rng = p.rng
-    for part in ('head', 'body', 'rarm', 'larm', 'rleg', 'lleg'):
-        p.fill(part, GOOP, 'goop', cyl=True)
-    # Lumps: a highlight with a shadow under it.
-    for part in ('head', 'body', 'rarm', 'larm', 'rleg', 'lleg'):
-        for f in SIDES + ('top',):
-            x0, y0, w, h = p.rect(part, f)
-            for _ in range(max(1, w * h // 10)):
-                i, j = rng.randrange(w), rng.randrange(max(1, h - 1))
-                p.adj(part, f, i, j, 10); p.adj(part, f, i, j + 1, -14)
-    # What's left of the shirt, tie and lanyard showing through.
-    F = 'front'
-    for i, j in ((3, 1), (4, 1), (3, 2), (4, 3), (3, 4)):
-        p.px('body', F, i, j, lit((130, 30, 40), -j * 3))
-    for i, j in ((1, 6), (2, 7), (6, 5), (5, 8), (1, 9), (6, 10)):
-        p.px('body', F, i, j, lit((200, 204, 214), -10))
-    for i, j in ((1, 0), (2, 1), (6, 0), (5, 1)):
-        p.px('body', F, i, j, (40, 90, 150))
-    p.px('body', F, 5, 3, (226, 190, 80)); p.px('body', F, 5, 4, (232, 232, 226))
-    for part in ('rleg', 'lleg'):
-        for i, j in ((1, 3), (2, 3), (1, 4), (2, 5), (1, 9)):
-            p.px(part, 'front', i, j, lit((54, 58, 70), -j))                  # torn slacks under the goop
-    # Face: hollow eyes, goop running out, a sagging mouth.
-    for i, j in ((1, 3), (2, 3), (1, 4), (2, 4), (5, 3), (6, 3), (5, 4), (6, 4)):
-        p.px('head', F, i, j, (36, 36, 44) if j == 4 else (52, 52, 60))
-    for i in (1, 6):
-        p.px('head', F, i, 5, lit(GOOP, -40)); p.px('head', F, i, 6, lit(GOOP, -20))
-    for i in range(2, 6):
-        p.px('head', F, i, 6, (110, 108, 104) if i in (3, 4) else (150, 148, 140))
-    p.px('head', F, 3, 7, (130, 126, 120))
-    p.save('entity/goop_thrall.png')
-
 
 
 # ================================================================== texture overhaul (round 15b): gear
@@ -4192,17 +4154,18 @@ def _sheet_cells(w, h, n, seed, min_d=4.0):
     return pts
 
 
-def goop_coat(name, boxes, under, seed, patches=None, cover=0.72, extra=None):
+def goop_coat(name, boxes, under, seed, patches=None, cover=0.72, extra=None, size=(64, 32), parts_under=None, holes_n=None):
     """
     A farm animal under a goop coat, on the model's own texture layout. The animal's own colour (under, or patches for
     a cow's markings) shows through in a few torn places, with a darker wet rim where the goop's edge lifts; everywhere
     else is white goop tissue with blue-grey veins in its creases, lighter on top faces and in shadow underneath. Eyes
     are hollow, with a faint blue light far back in them.
     """
-    t = Tex(64, 32, seed=seed)
+    W, H = size
+    t = Tex(W, H, seed=seed)
     rng = random.Random(seed + 1)
-    cells = _sheet_cells(64, 32, 34, seed + 2, min_d=5.4)
-    holes = _sheet_cells(64, 32, 16, seed + 3, min_d=7.0)
+    cells = _sheet_cells(W, H, 34 * (W * H) // 2048, seed + 2, min_d=5.4)
+    holes = _sheet_cells(W, H, holes_n or 16 * (W * H) // 2048, seed + 3, min_d=7.0 if not holes_n else 4.2)
     hole_r = {i: rng.uniform(1.2, 2.6) * (1.0 - cover) / 0.28 for i in range(len(holes))}
 
     def field(x, y):
@@ -4215,7 +4178,11 @@ def goop_coat(name, boxes, under, seed, patches=None, cover=0.72, extra=None):
             best = min(best, math.hypot(x + 0.5 - a, y + 0.5 - b) - hole_r[i])
         return best
 
-    def animal_colour(x, y):
+    def animal_colour(x, y, part=None):
+        # Round 19: a colour (or a function of x, y) per model part, for monsters with clothes or bones under the goop.
+        if parts_under and part in parts_under:
+            c = parts_under[part]
+            return c(x, y) if callable(c) else c
         if patches:
             for (a, b, r, c) in patches:
                 if math.hypot(x - a, y - b) < r:
@@ -4235,7 +4202,7 @@ def goop_coat(name, boxes, under, seed, patches=None, cover=0.72, extra=None):
                     if part == 'leg' and fname != 'top' and local > 0.78:
                         hl = -1        # hooves and feet show under the goop
                     if hl < 0:
-                        c = lit(animal_colour(xx, yy), light + grad + rng.choice((0, 0, -4, 3)))
+                        c = lit(animal_colour(xx, yy, part), light + grad + rng.choice((0, 0, -4, 3)))
                         if part == 'leg' and local > 0.85 and fname != 'top' and name != 'goop_chicken':
                             c = lit((58, 48, 44), light + rng.choice((0, -3, 3)))
                     elif hl < 0.9:
@@ -5096,9 +5063,117 @@ def poster_smile():
     t.save('painting/smile.png')
 
 
+# ------------------------------------------------------------------ round 19: goopified monsters
+# Vanilla model layouts (texOffs u, v and box w, h, d) for the monsters the goop gets back up. The renderers use the
+# vanilla models, so these must match them exactly. Part names avoid 'leg', which goop_coat treats as an animal's hoof.
+GOOPIFIED_ZOMBIE_BOXES = [('head', 0, 0, 8, 8, 8), ('body', 16, 16, 8, 12, 4), ('rarm', 40, 16, 4, 12, 4),
+                          ('larm', 32, 48, 4, 12, 4), ('rshin', 0, 16, 4, 12, 4), ('lshin', 16, 48, 4, 12, 4)]
+GOOPIFIED_SKELETON_BOXES = [('head', 0, 0, 8, 8, 8), ('body', 16, 16, 8, 12, 4), ('arm', 40, 16, 2, 12, 2),
+                            ('shin', 0, 16, 2, 12, 2)]
+GOOPIFIED_SPIDER_BOXES = [('head', 32, 4, 8, 8, 8), ('neck', 0, 0, 6, 6, 6), ('abdomen', 0, 12, 10, 8, 12),
+                          ('limb', 18, 0, 16, 2, 2)]
+GOOPIFIED_CREEPER_BOXES = [('head', 0, 0, 8, 8, 8), ('body', 16, 16, 8, 12, 4), ('foot', 0, 16, 4, 6, 4)]
+GOOPIFIED_ENDERMAN_BOXES = [('head', 0, 0, 8, 8, 8), ('jaw', 0, 16, 8, 8, 8), ('body', 32, 16, 8, 12, 4),
+                            ('limb', 56, 0, 2, 30, 2)]
+EYE_GLOW = (130, 178, 236)
+EYE_DIM = (44, 70, 108)
+
+
+def _face(t, u, v, d, pts, colour):
+    """Sets pixels on a box's front face: (u + d, v + d) is its top-left corner."""
+    for (i, j) in pts:
+        t.set(u + d + i, v + d + j, colour)
+
+
+def _goopified_eyes(name, size, u, v, d, bright, dim=()):
+    """The eyes layer: black (invisible) everywhere except a faint blue light far back in the sockets."""
+    t = Tex(*size)
+    _face(t, u, v, d, bright, EYE_GLOW)
+    _face(t, u, v, d, dim, EYE_DIM)
+    t.save('entity/%s.png' % name)
+
+
+def goopified_zombie():
+    skin, shirt, trousers = (86, 128, 72), (48, 140, 142), (60, 56, 132)
+
+    def extra(t, rng):
+        _face(t, 0, 0, 8, [(1, 3), (2, 3), (5, 3), (6, 3)], (52, 52, 60))
+        _face(t, 0, 0, 8, [(1, 4), (2, 4), (5, 4), (6, 4)], SOCKET)
+        _face(t, 0, 0, 8, [(1, 5), (6, 5)], lit(GOOP, -40))                    # goop running out of the eyes
+        _face(t, 0, 0, 8, [(1, 6), (6, 6)], lit(GOOP, -20))
+        _face(t, 0, 0, 8, [(2, 6), (5, 6)], lit(skin, -30))
+        _face(t, 0, 0, 8, [(3, 6), (4, 6)], (44, 50, 40))                      # a slack mouth
+        for (u, v) in ((0, 16), (16, 48)):                                    # shoes under the goop
+            for x in range(u, u + 16):
+                for y in (v + 14, v + 15):
+                    if t.opaque(x, y) and rng.random() < 0.7:
+                        t.set(x, y, lit((70, 68, 72), rng.choice((0, -4, 3))))
+    goop_coat('goopified_zombie', GOOPIFIED_ZOMBIE_BOXES, skin, 1901, cover=0.62, holes_n=110, extra=extra, size=(64, 64),
+              parts_under={'body': shirt, 'rshin': trousers, 'lshin': trousers})
+    _goopified_eyes('goopified_zombie_eyes', (64, 64), 0, 0, 8, [(2, 4), (5, 4)], [(1, 4), (6, 4)])
+
+
+def goopified_skeleton():
+    bone, gap = (178, 172, 152), (52, 50, 48)
+
+    def ribs(x, y):
+        return bone if y % 2 == 0 or x in (19, 23, 24) else gap              # ribs either side of the spine
+
+    def extra(t, rng):
+        _face(t, 0, 0, 8, [(1, 3), (2, 3), (5, 3), (6, 3), (1, 4), (2, 4), (5, 4), (6, 4)], SOCKET)
+        _face(t, 0, 0, 8, [(3, 5), (4, 5)], (60, 58, 56))                      # the nose
+        _face(t, 0, 0, 8, [(2, 6), (4, 6)], lit(bone, 6))                      # teeth
+        _face(t, 0, 0, 8, [(3, 6), (5, 6)], (70, 66, 60))
+    goop_coat('goopified_skeleton', GOOPIFIED_SKELETON_BOXES, bone, 1911, cover=0.6, holes_n=60, extra=extra,
+              parts_under={'body': ribs, 'head': lit(bone, 8)})
+    _goopified_eyes('goopified_skeleton_eyes', (64, 32), 0, 0, 8, [(2, 4), (5, 4)], [(1, 3), (6, 3)])
+
+
+def goopified_spider():
+    shell, mark = (58, 48, 44), (96, 40, 36)
+
+    def body(x, y):
+        return mark if (x + y) % 7 == 0 else shell
+
+    eyes_big = [(2, 3), (5, 3)]
+    eyes_small = [(1, 4), (3, 4), (4, 4), (6, 4), (2, 5), (5, 5)]
+
+    def extra(t, rng):
+        _face(t, 32, 4, 8, eyes_big + eyes_small, SOCKET)
+        _face(t, 32, 4, 8, [(3, 6), (4, 6)], (40, 34, 32))                     # fangs, gummed up
+    goop_coat('goopified_spider', GOOPIFIED_SPIDER_BOXES, shell, 1921, cover=0.6, holes_n=60, extra=extra,
+              parts_under={'abdomen': body})
+    _goopified_eyes('goopified_spider_eyes', (64, 32), 32, 4, 8, eyes_big, eyes_small)
+
+
+def goopified_creeper():
+    greens = [(78, 156, 62), (96, 176, 76), (58, 128, 50), (110, 190, 92), (70, 142, 58)]
+
+    def mottle(x, y):
+        return greens[(x * 7 + y * 13 + (x * y) % 5) % len(greens)]
+
+    def extra(t, rng):
+        face = [(1, 2), (2, 2), (5, 2), (6, 2), (1, 3), (2, 3), (5, 3), (6, 3),
+                (3, 4), (4, 4), (2, 5), (3, 5), (4, 5), (5, 5), (2, 6), (5, 6), (2, 7), (5, 7)]
+        _face(t, 0, 0, 8, face, SOCKET)
+        _face(t, 0, 0, 8, [(3, 6), (4, 6)], lit(GOOP, -24))                    # goop filling the mouth
+    goop_coat('goopified_creeper', GOOPIFIED_CREEPER_BOXES, greens[0], 1931, cover=0.6, holes_n=60, extra=extra,
+              parts_under={'head': mottle, 'body': mottle, 'foot': mottle})
+    _goopified_eyes('goopified_creeper_eyes', (64, 32), 0, 0, 8, [(2, 3), (5, 3)], [(1, 3), (6, 3)])
+
+
+def goopified_enderman():
+    black = (24, 20, 30)
+
+    def extra(t, rng):
+        _face(t, 0, 0, 8, [(0, 4), (1, 4), (2, 4), (5, 4), (6, 4), (7, 4)], SOCKET)
+    goop_coat('goopified_enderman', GOOPIFIED_ENDERMAN_BOXES, black, 1941, cover=0.6, holes_n=60, extra=extra)
+    _goopified_eyes('goopified_enderman_eyes', (64, 32), 0, 0, 8, [(1, 4), (6, 4)], [(0, 4), (2, 4), (5, 4), (7, 4)])
+
+
 def round19():
     for f in (poster_we_want_you, poster_goop_is_good, poster_happy_village, poster_friendly_guards, poster_now_hiring,
-              poster_smile):
+              poster_smile, goopified_zombie, goopified_skeleton, goopified_spider, goopified_creeper, goopified_enderman):
         f()
 
 

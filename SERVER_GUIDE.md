@@ -110,6 +110,7 @@ over whatever is there) or skip it for that tower. Departments, which players pi
 | `takeover.treesRot` | true | Natural trees inside the spreading goop rot: logs turn to Goop Husk and the leaves fall away. Trees with only player-placed leaves, and log builds, are left alone. |
 | `takeover.livingGoopPerPlayer` | 4 | How many living goop can be around one player. 0 turns them off. |
 | `takeover.wildlife` | true | Once goop grass is spreading (Level 8), cows, pigs, sheep and chickens that die on it can get back up as goop animals, small herds turn up on goop lawns, Goop Drifters float over goop land at night, and rotting trees can grow Goop Nests. Pets and named or leashed animals never rise. |
+| `takeover.goopifiedMobs` | true | Once the goop is spreading, zombies, husks, skeletons, strays, spiders, creepers and endermen that die on goop grass can get back up goopified (2 in 5). They leave players alone until hit and never break, take or blow up blocks. Deaths on goop *blocks* never count, so goop block mob farms are unaffected. Herobrine's own goopified in the final fight are not affected by this setting. |
 
 ### Fighting back (spoilers: the Union, Herobrine, the Goop Portal)
 
@@ -170,6 +171,7 @@ All of these need operator level 2 unless noted.
 | Keep village guards friendly | `villages.guardMoods = false` |
 | No company posters in villages | `villages.posters = false` |
 | Keep animals and trees safe from goop grass | `takeover.grassHarmsMobs = false`, `takeover.treesRot = false` |
+| No goopified monsters rising on goop grass | `takeover.goopifiedMobs = false` |
 | Clean up an ending that already ran | `/middlemanagement takeover undo`, then walk around the affected area |
 | Remove wandering employees | `employees.enabled = false` |
 | No office incidents | `incidents.enabled = false` |

@@ -1136,7 +1136,61 @@ public final class ScreenshotDirector {
                 new Shot("r18i_barracks_outside", at(-31, 9, -15), at(-14, 2, 3), null, 2,
                         server -> barracksScene(server.overworld(), false), false, SETTLE_TICKS),
                 new Shot("r18j_barracks_bunks", at(-9.5, 2.7, 3.5), at(-19, 1.0, 3.5), null, 2,
-                        server -> barracksScene(server.overworld(), true), false, SETTLE_TICKS));
+                        server -> barracksScene(server.overworld(), true), false, SETTLE_TICKS),
+                // Round 19: goopified monsters on the goop lawn by day and by night (eyes lit), and company posters.
+                new Shot("r19a_goopified_day", Vec3.atLowerCornerOf(wildSite()).add(1.0, 2.0, 12.5), Vec3.atLowerCornerOf(wildSite()).add(1.0, 1.4, 6.5), null, 2,
+                        server -> goopifiedScene(server.overworld(), 6000), false, SETTLE_TICKS),
+                new Shot("r19b_goopified_night", Vec3.atLowerCornerOf(wildSite()).add(1.0, 2.0, 12.5), Vec3.atLowerCornerOf(wildSite()).add(1.0, 1.4, 6.5), null, 2,
+                        server -> server.overworld().setDayTime(18000), false, SETTLE_TICKS),
+                new Shot("r19c_company_posters", Vec3.atLowerCornerOf(posterSite()).add(0.5, 2.4, 9.5), Vec3.atLowerCornerOf(posterSite()).add(0.5, 2.0, 0.5), null, 2,
+                        server -> posterScene(server.overworld()), false, SETTLE_TICKS));
+    }
+
+    // ---------------------------------------------------------------- round 19 scenes
+
+    /** The five goopified monsters in a row on the wild site's goop lawn, facing the camera. */
+    private static void goopifiedScene(ServerLevel level, long time) {
+        level.setDayTime(time);
+        BlockPos w = wildSite();
+        List<EntityType<? extends net.minecraft.world.entity.Mob>> kinds = com.middlemanagement.goopified.Goopified.kinds();
+        for (int i = 0; i < kinds.size(); i++) {
+            var e = kinds.get(i).create(level);
+            if (e == null) continue;
+            e.moveTo(w.getX() - 4.0 + i * 2.5, w.getY(), w.getZ() + 6.5, 180, 0);
+            e.setYHeadRot(180);
+            e.setYBodyRot(180);
+            if (e instanceof com.middlemanagement.goopified.GoopifiedMob g) g.goopEquip();
+            e.setNoAi(true);
+            e.setPersistenceRequired();
+            level.addFreshEntity(e);
+        }
+    }
+
+    private static BlockPos posterSite() {
+        BlockPos base = origin.offset(150, 0, 170);
+        return new BlockPos(base.getX(), origin.getY(), base.getZ());
+    }
+
+    /** A plank house front in a partner village, with company posters hung the way the company hangs them. */
+    private static void posterScene(ServerLevel level) {
+        level.setDayTime(6000);
+        BlockPos p = posterSite();
+        for (int x = -6; x <= 6; x++) {
+            for (int z = -2; z <= 10; z++) {
+                level.setBlock(p.offset(x, -1, z), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+                for (int y = 0; y <= 8; y++) level.setBlock(p.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        for (int x = -6; x <= 6; x++) {
+            for (int y = 0; y <= 4; y++) {
+                boolean post = x == -6 || x == 6 || x == 0;
+                level.setBlock(p.offset(x, y, -1), (post ? Blocks.OAK_LOG : Blocks.OAK_PLANKS).defaultBlockState(), Block.UPDATE_ALL);
+            }
+            level.setBlock(p.offset(x, 5, -1), Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        com.middlemanagement.outreach.PosterService.tryHang(level, p.offset(-3, 2, 0), Direction.SOUTH, List.of("we_want_you"));
+        com.middlemanagement.outreach.PosterService.tryHang(level, p.offset(3, 2, 0), Direction.SOUTH, List.of("goop_is_good"));
+        com.middlemanagement.outreach.PosterService.tryHang(level, p.offset(0, 2, 0), Direction.SOUTH, List.of("smile"));
     }
 
     // ---------------------------------------------------------------- round 18 scenes

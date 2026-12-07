@@ -73,7 +73,11 @@ public final class MiddleManagementClient {
         event.registerEntityRenderer(ModEntities.EMPLOYEE.get(), EmployeeRenderer::new);
         event.registerEntityRenderer(ModEntities.FOUNDER.get(), FounderRenderer::new);
         event.registerEntityRenderer(ModEntities.BRIAN.get(), BrianRenderer::new);
-        event.registerEntityRenderer(ModEntities.GOOP_THRALL.get(), GoopThrallRenderer::new);
+        event.registerEntityRenderer(ModEntities.GOOPIFIED_ZOMBIE.get(), GoopifiedRenderers.Zombie::new);
+        event.registerEntityRenderer(ModEntities.GOOPIFIED_SKELETON.get(), GoopifiedRenderers.Skeleton::new);
+        event.registerEntityRenderer(ModEntities.GOOPIFIED_SPIDER.get(), GoopifiedRenderers.Spider::new);
+        event.registerEntityRenderer(ModEntities.GOOPIFIED_CREEPER.get(), GoopifiedRenderers.Creeper::new);
+        event.registerEntityRenderer(ModEntities.GOOPIFIED_ENDERMAN.get(), GoopifiedRenderers.Enderman::new);
         event.registerEntityRenderer(ModEntities.LIVING_GOOP.get(), LivingGoopRenderer::new);
         event.registerEntityRenderer(ModEntities.GOOP_COW.get(), GoopWildlifeRenderers.Cow::new);
         event.registerEntityRenderer(ModEntities.GOOP_PIG.get(), GoopWildlifeRenderers.Pig::new);

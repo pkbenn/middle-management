@@ -122,7 +122,8 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
         targetSelector.addGoal(1, new HurtByTargetGoal(this, GuardEntity.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 5, true, false,
                 target -> target instanceof Enemy && !(target instanceof GuardEntity)
-                        && !(target instanceof com.middlemanagement.ending.LivingGoopEntity) && isNearTower(target.blockPosition())));
+                        && !(target instanceof com.middlemanagement.ending.LivingGoopEntity)
+                        && !com.middlemanagement.goopified.Goopified.is(target) && isNearTower(target.blockPosition())));
         // The Union: rebels caught here (or who freed this guard's village) get shot on sight.
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 target -> target instanceof Player p && !p.isCreative() && !p.isSpectator()

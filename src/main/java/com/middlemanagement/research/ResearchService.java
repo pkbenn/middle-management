@@ -228,7 +228,7 @@ public final class ResearchService {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level)) return;
         if (event.getSource().getEntity() instanceof ServerPlayer killer && victim instanceof Enemy
-                && !(victim instanceof com.middlemanagement.ending.LivingGoopEntity)) {
+                && !(victim instanceof com.middlemanagement.ending.LivingGoopEntity) && !com.middlemanagement.goopified.Goopified.is(victim)) {
             CareerData d = CareerService.get(killer);
             if (unlocked(d) && done(d) == 1 && killer.getItemBySlot(EquipmentSlot.FEET).is(GearItems.SYNERGY_BOOTS.get())) {
                 int kills = Math.min(KILLS, d.extras.getInt(KILLS_KEY) + 1);

@@ -3,6 +3,7 @@ package com.middlemanagement.registry;
 import com.middlemanagement.MiddleManagement;
 import com.middlemanagement.npc.GuardEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
@@ -102,7 +103,7 @@ public final class ModEntities {
                     .clientTrackingRange(12)
                     .build("middlemanagement:the_founder"));
 
-    /** Round 15: Brian in person, his goop bolts, and his thralls. */
+    /** Round 15: Brian in person and his goop bolts. */
     public static final Supplier<EntityType<com.middlemanagement.ending.BrianEntity>> BRIAN = ENTITIES.register("brian",
             () -> EntityType.Builder.<com.middlemanagement.ending.BrianEntity>of(com.middlemanagement.ending.BrianEntity::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F)
@@ -125,11 +126,40 @@ public final class ModEntities {
                     .updateInterval(1)
                     .build("middlemanagement:goop_bolt"));
 
-    public static final Supplier<EntityType<com.middlemanagement.ending.GoopThrallEntity>> GOOP_THRALL = ENTITIES.register("goop_thrall",
-            () -> EntityType.Builder.<com.middlemanagement.ending.GoopThrallEntity>of(com.middlemanagement.ending.GoopThrallEntity::new, MobCategory.MONSTER)
+    /**
+     * Round 19: goopified monsters, risen on goop grass or raised by Herobrine in the final fight. The zombie was the
+     * round 15 "goop_thrall"; the alias keeps any already in a world (and their spawn eggs).
+     */
+    public static final Supplier<EntityType<com.middlemanagement.goopified.GoopifiedZombieEntity>> GOOPIFIED_ZOMBIE = ENTITIES.register("goopified_zombie",
+            () -> EntityType.Builder.<com.middlemanagement.goopified.GoopifiedZombieEntity>of(com.middlemanagement.goopified.GoopifiedZombieEntity::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F)
                     .clientTrackingRange(8)
-                    .build("middlemanagement:goop_thrall"));
+                    .build("middlemanagement:goopified_zombie"));
+    public static final Supplier<EntityType<com.middlemanagement.goopified.GoopifiedSkeletonEntity>> GOOPIFIED_SKELETON = ENTITIES.register("goopified_skeleton",
+            () -> EntityType.Builder.<com.middlemanagement.goopified.GoopifiedSkeletonEntity>of(com.middlemanagement.goopified.GoopifiedSkeletonEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.99F)
+                    .clientTrackingRange(8)
+                    .build("middlemanagement:goopified_skeleton"));
+    public static final Supplier<EntityType<com.middlemanagement.goopified.GoopifiedSpiderEntity>> GOOPIFIED_SPIDER = ENTITIES.register("goopified_spider",
+            () -> EntityType.Builder.<com.middlemanagement.goopified.GoopifiedSpiderEntity>of(com.middlemanagement.goopified.GoopifiedSpiderEntity::new, MobCategory.MONSTER)
+                    .sized(1.4F, 0.9F)
+                    .clientTrackingRange(8)
+                    .build("middlemanagement:goopified_spider"));
+    public static final Supplier<EntityType<com.middlemanagement.goopified.GoopifiedCreeperEntity>> GOOPIFIED_CREEPER = ENTITIES.register("goopified_creeper",
+            () -> EntityType.Builder.<com.middlemanagement.goopified.GoopifiedCreeperEntity>of(com.middlemanagement.goopified.GoopifiedCreeperEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.7F)
+                    .clientTrackingRange(8)
+                    .build("middlemanagement:goopified_creeper"));
+    public static final Supplier<EntityType<com.middlemanagement.goopified.GoopifiedEndermanEntity>> GOOPIFIED_ENDERMAN = ENTITIES.register("goopified_enderman",
+            () -> EntityType.Builder.<com.middlemanagement.goopified.GoopifiedEndermanEntity>of(com.middlemanagement.goopified.GoopifiedEndermanEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 2.9F)
+                    .clientTrackingRange(8)
+                    .build("middlemanagement:goopified_enderman"));
+
+    static {
+        ENTITIES.addAlias(ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "goop_thrall"),
+                ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "goopified_zombie"));
+    }
 
     /** Round 15: goop grass getting up and moving about. A slime underneath: it sizes itself from these 0.52 blocks. */
     public static final Supplier<EntityType<com.middlemanagement.ending.LivingGoopEntity>> LIVING_GOOP = ENTITIES.register("living_goop",
@@ -180,7 +210,11 @@ public final class ModEntities {
         event.put(EMPLOYEE.get(), com.middlemanagement.npc.EmployeeEntity.createAttributes().build());
         event.put(FOUNDER.get(), com.middlemanagement.ending.FounderEntity.createAttributes().build());
         event.put(BRIAN.get(), com.middlemanagement.ending.BrianEntity.createAttributes().build());
-        event.put(GOOP_THRALL.get(), com.middlemanagement.ending.GoopThrallEntity.createAttributes().build());
+        event.put(GOOPIFIED_ZOMBIE.get(), com.middlemanagement.goopified.GoopifiedZombieEntity.createAttributes().build());
+        event.put(GOOPIFIED_SKELETON.get(), com.middlemanagement.goopified.GoopifiedSkeletonEntity.createAttributes().build());
+        event.put(GOOPIFIED_SPIDER.get(), com.middlemanagement.goopified.GoopifiedSpiderEntity.createAttributes().build());
+        event.put(GOOPIFIED_CREEPER.get(), com.middlemanagement.goopified.GoopifiedCreeperEntity.createAttributes().build());
+        event.put(GOOPIFIED_ENDERMAN.get(), com.middlemanagement.goopified.GoopifiedEndermanEntity.createAttributes().build());
         event.put(LIVING_GOOP.get(), net.minecraft.world.entity.monster.Monster.createMonsterAttributes().build());
         event.put(GOOP_COW.get(), com.middlemanagement.wildlife.GoopCowEntity.createAttributes().build());
         event.put(GOOP_PIG.get(), com.middlemanagement.wildlife.GoopPigEntity.createAttributes().build());

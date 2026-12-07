@@ -532,7 +532,7 @@ public final class TakeoverService {
      */
     public static boolean isPrey(LivingEntity e) {
         if (!(e instanceof Mob mob) || !e.isAlive() || e.getType().getCategory() == MobCategory.MISC) return false;
-        if (e instanceof LivingGoopEntity || e instanceof GoopThrallEntity || e instanceof BrianEntity || e instanceof FounderEntity
+        if (e instanceof LivingGoopEntity || com.middlemanagement.goopified.Goopified.is(e) || e instanceof BrianEntity || e instanceof FounderEntity
                 || com.middlemanagement.wildlife.Assimilated.is(e)) return false;
         if (e instanceof com.middlemanagement.npc.GuardEntity || e instanceof com.middlemanagement.npc.EmployeeEntity
                 || e instanceof net.minecraft.world.entity.npc.AbstractVillager || e instanceof net.minecraft.world.entity.animal.AbstractGolem
@@ -581,6 +581,7 @@ public final class TakeoverService {
         LivingEntity dead = event.getEntity();
         // Living goop going back into the grass is no growth: otherwise every one killed (and its splits) spreads it.
         if (dead instanceof ArmorStand || dead instanceof LivingGoopEntity || com.middlemanagement.wildlife.Assimilated.is(dead)
+                || com.middlemanagement.goopified.Goopified.is(dead)
                 || !(dead.level() instanceof ServerLevel level)) return;
         TakeoverData data = TakeoverData.get(level.getServer());
         if (data.reverting || data.stalemate) return;

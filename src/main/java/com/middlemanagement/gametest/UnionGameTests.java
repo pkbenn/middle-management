@@ -308,12 +308,14 @@ public final class UnionGameTests {
                 brian.setHealth(brian.getMaxHealth() / 2 - 1);
                 brian.tick();
                 helper.assertTrue(brian.phaseTwo(), "at half health the goop in him shows");
-                var thrall = ModEntities.GOOP_THRALL.get().create(level);
-                thrall.moveTo(brian.getX() + 1.5, brian.getY(), brian.getZ(), 0, 0);
-                thrall.addTag(com.middlemanagement.ending.BrianEntity.THRALL_TAG);
-                level.addFreshEntity(thrall);
+                var goopified = com.middlemanagement.goopified.Goopified.summon(level, ModEntities.GOOPIFIED_SKELETON.get(),
+                        brian.getX() + 1.5, brian.getY(), brian.getZ(), null);
+                var stray = com.middlemanagement.goopified.Goopified.rise(level, ModEntities.GOOPIFIED_ZOMBIE.get(),
+                        new net.minecraft.world.phys.Vec3(brian.getX() - 1.5, brian.getY(), brian.getZ()), 0);
                 float hurtHp = brian.getHealth();
-                helper.assertTrue(brian.absorbThralls(level) == 1 && thrall.isRemoved(), "his thralls near him go back into him");
+                helper.assertTrue(brian.absorbGoopified(level) == 1 && goopified.isRemoved(), "his goopified near him go back into him");
+                helper.assertTrue(!stray.isRemoved(), "but not one that rose on its own");
+                stray.discard();
                 helper.assertTrue(brian.getHealth() > hurtHp, "and heal him");
 
                 brian.fighters().add(player.getUUID());

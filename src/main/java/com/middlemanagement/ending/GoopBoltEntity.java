@@ -85,7 +85,7 @@ public class GoopBoltEntity extends ThrowableItemProjectile {
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        return !(target instanceof GoopThrallEntity) && !(target instanceof BrianEntity) && !(target instanceof GoopCoreEntity)
+        return !com.middlemanagement.goopified.Goopified.is(target) && !(target instanceof BrianEntity) && !(target instanceof GoopCoreEntity)
                 && !(target instanceof GoopBoltEntity) && super.canHitEntity(target);
     }
 

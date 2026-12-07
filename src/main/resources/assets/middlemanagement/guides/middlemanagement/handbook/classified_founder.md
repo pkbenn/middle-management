@@ -43,13 +43,14 @@ strong the weapon. Bring friends: each extra fighter makes him a little tougher,
 * **Undertow**: for eight seconds nobody in the arena can fly, and anyone high up drifts down. Don't count on staying
   airborne.
 * If he can't see you for five seconds, he comes to you.
-* Goop thralls every thirty seconds.
+* Every thirty seconds he raises two goopified monsters at his feet: zombies, skeletons and spiders.
 
 ## At half health
 
 He raises four new cores and a full shell. From then on **his goop ignores armor and protection**, but no hit of his
-does more than three hearts, and shields and blocks still stop it. He absorbs any thrall near him to heal, so kill
-them quickly, and lightning finds anyone standing under open sky.
+does more than three hearts, and shields and blocks still stop it. Goopified creepers and endermen join his
+raisings (their bursts break no blocks). He absorbs any of his goopified near him to heal, so kill them quickly, and
+lightning finds anyone standing under open sky.
 
 ## Bring
 

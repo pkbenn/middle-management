@@ -577,9 +577,10 @@ INSPIRATIONS = [
     ("Severance", "TV series", "Departments with their own wings, their own perks and a strange pride in each other. Ours are R&D, Security, Logistics and Facilities, you can switch once a week, and R&D gets a lab joined to the tower by a glass sky bridge.", False),
     ("Wartime recruiting posters", "history", "The company posters in partner villages, after the 1917 \"I Want You\" army poster and the cheerful home-front posters of the 1940s.", False),
     ("Herobrine", "Minecraft community legend", "The one behind the company. Our version has his own story; the handbook and the Story files tell it.", True),
-    ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land, and the animals that get back up after dying on it. Ours wants people alive and working, so it leaves players, staff, villagers and pets alone, and never takes a pet or a named animal.", True),
+    ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land, and the animals and monsters that get back up after dying on it. Ours wants people alive and working, so it leaves players, staff, villagers and pets alone, and never takes a pet or a named animal.", True),
     ("The Stanley Parable", "game", "An office where your coworkers are simply not at their desks one day. Ours go one at a time as the goop spreads, leave a mug behind, and get crossed off the Staff Directory. About half come back, not quite the same.", True),
     ("The Hunger Games", "books and films", "The Peacekeepers and the reaping: the village guards' noon assembly once the takeover starts.", True),
+    ("Botania", "mod", "The Gaia Guardian calling in reinforcements: Herobrine raises goopified monsters during the final fight.", True),
     ("Draconic Evolution", "mod", "The Chaos Guardian is the bar the final fight's difficulty was set against.", True),
     ("Mekanism's creative energy cube", "mod", "The Goop Portal as an endgame power source, but with a daily limit.", True),
 ]
@@ -693,6 +694,8 @@ GALLERY = {
                                 "from block to block, three variants so a lawn never repeats, and a frayed edge where it meets plain ground."),
         ("goop-grass-ingame.jpg", "In game: the edge of a company lawn. In motion, a slow pulse rolls through the veins."),
         ("wildlife-ingame.jpg", "In game: goop animals on a goop lawn, with Goop Drifters circling a nest on a rotted tree."),
+        ("goopified-lineup.png", "Goopified monsters, drawn from the mod's current textures: a zombie, skeleton, spider, creeper "
+                                 "and enderman that died on goop grass and got back up. They leave you alone until you hit one."),
     ],
     "incidents": [
         ("auditor.png", "The Auditor, drawn from the mod's current texture. The Auditor turns up for surprise audits with three questions from this handbook."),
@@ -754,6 +757,51 @@ def people_pictures(out):
         sheet.save(out / "staff-directory.png", optimize=True)
 
 
+def goopified_pictures(out):
+    """Round 19: the five goopified monsters from the front, built from their current textures (eyes lit)."""
+    ent = ASSETS / "textures/entity"
+    names = ["goopified_zombie", "goopified_skeleton", "goopified_spider", "goopified_creeper", "goopified_enderman"]
+    if not all((ent / f"{n}.png").exists() for n in names):
+        return
+
+    def front(im, u, v, w, h, d):
+        return im.crop((u + d, v + d, u + d + w, v + d + h))
+
+    # Each figure: (texture box (u, v, w, h, d), where its front face goes) on a 40 x 52 canvas, feet on the bottom.
+    layouts = {
+        "goopified_zombie": [((0, 0, 8, 8, 8), (16, 20)), ((16, 16, 8, 12, 4), (16, 28)), ((40, 16, 4, 12, 4), (12, 28)),
+                             ((32, 48, 4, 12, 4), (24, 28)), ((0, 16, 4, 12, 4), (16, 40)), ((16, 48, 4, 12, 4), (20, 40))],
+        "goopified_skeleton": [((0, 0, 8, 8, 8), (16, 20)), ((16, 16, 8, 12, 4), (16, 28)), ((40, 16, 2, 12, 2), (14, 28)),
+                               ((40, 16, 2, 12, 2), (24, 28)), ((0, 16, 2, 12, 2), (17, 40)), ((0, 16, 2, 12, 2), (21, 40))],
+        "goopified_spider": [((0, 12, 10, 8, 12), (15, 40)), ((32, 4, 8, 8, 8), (16, 38))],
+        "goopified_creeper": [((0, 0, 8, 8, 8), (16, 22)), ((16, 16, 8, 12, 4), (16, 30)), ((0, 16, 4, 6, 4), (16, 42)),
+                              ((0, 16, 4, 6, 4), (20, 42))],
+        "goopified_enderman": [((0, 0, 8, 8, 8), (16, 0)), ((32, 16, 8, 12, 4), (16, 8)), ((56, 0, 2, 30, 2), (14, 8)),
+                               ((56, 0, 2, 30, 2), (24, 8)), ((56, 0, 2, 30, 2), (17, 20)), ((56, 0, 2, 30, 2), (21, 20))],
+    }
+    scale, bg = 5, (34, 36, 40, 255)
+    sheet = Image.new("RGBA", (len(names) * 44 * scale + 16, 54 * scale + 16), bg)
+    for i, n in enumerate(names):
+        fig = Image.new("RGBA", (44, 54), (0, 0, 0, 0))
+        im = Image.open(ent / f"{n}.png").convert("RGBA")
+        eyes = Image.open(ent / f"{n}_eyes.png").convert("RGBA") if (ent / f"{n}_eyes.png").exists() else None
+        if n == "goopified_spider":
+            leg = im.crop((20, 2, 36, 4))
+            for k in range(4):
+                fig.alpha_composite(leg, (2, 40 + k * 3))
+                fig.alpha_composite(leg.transpose(Image.FLIP_LEFT_RIGHT), (26, 40 + k * 3))
+        for (u, v, w, h, d), at in layouts[n]:
+            part = front(im, u, v, w, h, d)
+            if eyes is not None:
+                glow = front(eyes, u, v, w, h, d)
+                part = Image.composite(glow, part, glow.split()[3])
+            if fig.height < at[1] + part.height:
+                part = part.crop((0, 0, part.width, fig.height - at[1]))
+            fig.alpha_composite(part, at)
+        sheet.alpha_composite(fig.resize((44 * scale, 54 * scale), Image.NEAREST), (8 + i * 44 * scale, 8))
+    sheet.save(out / "goopified-lineup.png", optimize=True)
+
+
 def poster_pictures(out):
     """Round 19: the six company posters side by side at their real proportions, drawn from the current textures."""
     pdir = ASSETS / "textures/painting"
@@ -795,6 +843,7 @@ def main():
     lawn_picture(out)
     people_pictures(out)
     poster_pictures(out)
+    goopified_pictures(out)
     recipes = load_recipes()
     pages = read_pages()
     chapters = sorted([p for p in pages.values() if not p["parent"] and not p["classified"] and p["stem"] != "index"],

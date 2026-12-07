@@ -11,7 +11,7 @@ NAMES = [
     "Enriched Goop", "Company Goop", "Liquid Goop", "Bucket of Goop", "Tenure Goop",
     "Goop Blobs", "Goop Blob", "Goop Blocks", "Goop Block", "Goop Dispensers", "Goop Dispenser",
     "Goop Enrichers", "Goop Enricher", "Goop Canisters", "Goop Canister", "Goop Gummies", "Goop Sushi",
-    "Goop Smoothies", "Goop Smoothie", "Goop Pies", "Goop Pie", "Goop Thralls", "Goop Thrall",
+    "Goop Smoothies", "Goop Smoothie", "Goop Pies", "Goop Pie",
     "Goop Portals", "Goop Portal", "Goop Shards", "Goop Shard", "Goop Cores", "Goop Core", "Goop Shell"]
 NAME_RE = re.compile("|".join(re.escape(n).replace(r"\ ", r"\s+") for n in NAMES))
 # A word "Goop" (also "Goop's", "Goop Grass") that isn't part of a name.

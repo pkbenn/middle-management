@@ -184,8 +184,21 @@ public final class ModItems {
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GUARD, 0x23272F, 0x2350C6, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> EMPLOYEE_SPAWN_EGG = ITEMS.register("company_employee_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.EMPLOYEE, 0x3B4252, 0xE8E2D4, new Item.Properties()));
-    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_THRALL_SPAWN_EGG = ITEMS.register("goop_thrall_spawn_egg",
-            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_THRALL, 0xE9E4D8, 0x5C6370, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOPIFIED_ZOMBIE_SPAWN_EGG = ITEMS.register("goopified_zombie_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOPIFIED_ZOMBIE, 0xE9E4D8, 0x4E7A46, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOPIFIED_SKELETON_SPAWN_EGG = ITEMS.register("goopified_skeleton_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOPIFIED_SKELETON, 0xE9E4D8, 0x8E8C84, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOPIFIED_SPIDER_SPAWN_EGG = ITEMS.register("goopified_spider_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOPIFIED_SPIDER, 0xE9E4D8, 0x3A302C, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOPIFIED_CREEPER_SPAWN_EGG = ITEMS.register("goopified_creeper_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOPIFIED_CREEPER, 0xE9E4D8, 0x4F8A3C, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOPIFIED_ENDERMAN_SPAWN_EGG = ITEMS.register("goopified_enderman_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOPIFIED_ENDERMAN, 0xE9E4D8, 0x161219, new Item.Properties()));
+
+    static {
+        ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "goop_thrall_spawn_egg"),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "goopified_zombie_spawn_egg"));
+    }
 
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_COW_SPAWN_EGG = ITEMS.register("goop_cow_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_COW, 0xEDEAE0, 0x5B4636, new Item.Properties()));

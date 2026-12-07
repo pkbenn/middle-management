@@ -76,6 +76,7 @@ public class GoopBlock extends HoneyBlock {
                 && !(living instanceof ArmorStand)
                 && !(living instanceof GuardEntity)
                 && !(living instanceof com.middlemanagement.ending.LivingGoopEntity)   // goop doesn't digest goop
+                && !com.middlemanagement.goopified.Goopified.is(living)
                 && !living.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES);
     }
 

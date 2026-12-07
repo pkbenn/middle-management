@@ -1,5 +1,8 @@
 package com.middlemanagement.ending;
 
+import com.middlemanagement.goopified.Goopified;
+import net.minecraft.world.entity.Mob;
+
 import com.middlemanagement.registry.ModDamageTypes;
 import com.middlemanagement.registry.ModEntities;
 import net.minecraft.ChatFormatting;
@@ -87,8 +90,8 @@ import java.util.UUID;
  *   <li>Barrage: globs rain on everyone for three seconds.</li>
  *   <li>Undertow: for eight seconds nobody in the arena can fly, and anyone high up drifts down (slow falling).</li>
  *   <li>Anyone he can't see for five seconds finds him standing next to them.</li>
- *   <li>Thralls every 30 seconds; in the second phase he absorbs nearby thralls to heal, and lightning finds anyone
- *       under open sky.</li>
+ *   <li>Goopified monsters every 30 seconds (zombies, skeletons and spiders; creepers and endermen join in the second
+ *       phase); in the second phase he absorbs nearby ones to heal, and lightning finds anyone under open sky.</li>
  * </ul>
  * Second phase (half health): every hit of his ignores armor and protection enchantments (see ModDamageTypes.GOOP_RUIN)
  * but is capped at {@link #RUIN_CAP} damage, so nothing he does is a one-hit kill. Shields and blocks still stop it.
@@ -120,11 +123,10 @@ public class BrianEntity extends Monster implements PowerableMob {
     static final int BARRAGE_TICKS = 60, UNDERTOW_TICKS = 160, UNSEEN_TICKS = 100;
     /** Seconds with nobody to fight before he leaves. */
     static final int LEAVE_TICKS = 100;
-    static final int THRALL_TICKS = 600, MAX_THRALLS = 6;
-    public static final String THRALL_TAG = "middlemanagement_brians_thrall";
+    static final int SUMMON_TICKS = 600, MAX_SUMMONED = 6;
     /** How long the arrival lasts: five seconds of Brian before Herobrine. */
     public static final int ARRIVAL_TICKS = 100;
-    /** Second phase: he absorbs thralls within this many blocks every {@link #ABSORB_TICKS}, healing for each. */
+    /** Second phase: he absorbs his goopified within this many blocks every {@link #ABSORB_TICKS}, healing for each. */
     static final int ABSORB_TICKS = 300, ABSORB_RANGE = 12;
     static final float ABSORB_HEAL = 40.0F;
     /** The undertow's hold on flight: a temporary modifier that zeroes the creative-flight attribute. */
@@ -153,7 +155,7 @@ public class BrianEntity extends Monster implements PowerableMob {
     private Vec3 beamAim = Vec3.ZERO;
     private int barrageLeft, barrageCooldown = 400, undertowLeft, undertowCooldown = 500;
     private final Set<UUID> grounded = new HashSet<>();
-    private int thrallCooldown = THRALL_TICKS, teleportCooldown, lightningCooldown = 200, absorbCooldown = ABSORB_TICKS;
+    private int summonCooldown = SUMMON_TICKS, teleportCooldown, lightningCooldown = 200, absorbCooldown = ABSORB_TICKS;
     private final Set<UUID> fighters = new HashSet<>();
 
     public BrianEntity(EntityType<? extends BrianEntity> type, Level level) {
@@ -385,7 +387,7 @@ public class BrianEntity extends Monster implements PowerableMob {
         if (!phaseTwo() && getHealth() <= getMaxHealth() / 2) enterPhaseTwo(level, true);
         if (phaseTwo() && --absorbCooldown <= 0) {
             absorbCooldown = ABSORB_TICKS;
-            absorbThralls(level);
+            absorbGoopified(level);
         }
         if (tickCount % 10 == 0) tendShell(level);
         if (undertowLeft > 0) tickUndertow(level);
@@ -435,9 +437,9 @@ public class BrianEntity extends Monster implements PowerableMob {
                 lightningCooldown = 40;
             }
         }
-        if (--thrallCooldown <= 0) {
-            thrallCooldown = THRALL_TICKS;
-            summonThralls(level, target);
+        if (--summonCooldown <= 0) {
+            summonCooldown = SUMMON_TICKS;
+            summonGoopified(level, target);
         }
     }
 
@@ -874,12 +876,12 @@ public class BrianEntity extends Monster implements PowerableMob {
         for (int i = 0; i < 3; i++) strike(level, position().add(random.nextGaussian() * 3, 0, random.nextGaussian() * 3));
     }
 
-    /** Second phase: any of his thralls close by goes back into him, and he heals for each. */
-    public int absorbThralls(ServerLevel level) {
-        List<GoopThrallEntity> near = level.getEntitiesOfClass(GoopThrallEntity.class, getBoundingBox().inflate(ABSORB_RANGE),
-                t -> t.isAlive() && t.getTags().contains(THRALL_TAG));
+    /** Second phase: any of his goopified close by goes back into him, and he heals for each. */
+    public int absorbGoopified(ServerLevel level) {
+        List<Mob> near = level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(ABSORB_RANGE),
+                t -> t.isAlive() && Goopified.is(t) && Goopified.summoned(t));
         if (near.isEmpty()) return 0;
-        for (GoopThrallEntity t : near) {
+        for (Mob t : near) {
             level.sendParticles(ParticleTypes.WHITE_ASH, t.getX(), t.getY(1.0), t.getZ(), 30, 0.3, 0.6, 0.3, 0.02);
             t.discard();
             heal(ABSORB_HEAL);
@@ -906,18 +908,14 @@ public class BrianEntity extends Monster implements PowerableMob {
         level.addFreshEntity(bolt);
     }
 
-    private void summonThralls(ServerLevel level, Player target) {
-        int alive = level.getEntitiesOfClass(GoopThrallEntity.class, getBoundingBox().inflate(ARENA * 2)).size();
-        for (int i = 0; i < 2 && alive < MAX_THRALLS; i++, alive++) {
-            GoopThrallEntity thrall = ModEntities.GOOP_THRALL.get().create(level);
-            if (thrall == null) return;
+    /** Two goopified monsters at his feet (see {@link Goopified#pickForFight}), up to six of his at once. Public for the game tests. */
+    public void summonGoopified(ServerLevel level, Player target) {
+        int alive = level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(ARENA * 2), t -> Goopified.is(t) && Goopified.summoned(t)).size();
+        for (int i = 0; i < 2 && alive < MAX_SUMMONED; i++, alive++) {
             double x = getX() + random.nextGaussian() * 2.5, z = getZ() + random.nextGaussian() * 2.5;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
-            thrall.moveTo(x, y, z, random.nextFloat() * 360F, 0);
-            thrall.addTag(THRALL_TAG);
-            thrall.setTarget(target);
-            thrall.setPersistenceRequired();
-            level.addFreshEntity(thrall);
+            Mob m = Goopified.summon(level, Goopified.pickForFight(random, phaseTwo()), x, y, z, target);
+            if (m == null) return;
             level.sendParticles(ParticleTypes.WHITE_ASH, x, y + 1, z, 30, 0.4, 0.8, 0.4, 0.02);
         }
         level.playSound(null, blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.HOSTILE, 1.0F, 0.5F);
@@ -934,6 +932,8 @@ public class BrianEntity extends Monster implements PowerableMob {
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide() || isInvulnerableTo(source) || isDeadOrDying()) return false;
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        // His own goopified can't hurt him (a stray arrow, a creeper's burst).
+        if (Goopified.is(source.getEntity()) || Goopified.is(source.getDirectEntity())) return false;
         ServerLevel server = (ServerLevel) level();
         Entity by = source.getEntity();
         UUID key = by != null ? by.getUUID() : NOBODY;
@@ -981,7 +981,7 @@ public class BrianEntity extends Monster implements PowerableMob {
 
     // ---------------------------------------------------------------- leaving
 
-    /** Nobody left to fight: he goes, and so do his thralls and cores. */
+    /** Nobody left to fight: he goes, and so do his goopified and cores. */
     private void leave(ServerLevel level) {
         Component msg = Component.translatable(herobrine() ? "middlemanagement.brian.left_hero" : "middlemanagement.brian.left")
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
@@ -991,18 +991,18 @@ public class BrianEntity extends Monster implements PowerableMob {
         discard();
     }
 
-    /** Takes back everything the fight put in the world: thralls, cores, the undertow, the bars. No blocks to undo. */
+    /** Takes back everything the fight put in the world: his goopified, cores, the undertow, the bars. No blocks to undo. */
     private void cleanUp(ServerLevel level) {
-        clearThralls(level);
+        clearGoopified(level);
         dropCores(level);
         endUndertow(level.getServer());
         boss.removeAllPlayers();
         shellBar.removeAllPlayers();
     }
 
-    void clearThralls(ServerLevel level) {
-        for (GoopThrallEntity t : level.getEntitiesOfClass(GoopThrallEntity.class, new AABB(center()).inflate(ARENA * 2, 64, ARENA * 2),
-                t -> t.getTags().contains(THRALL_TAG))) {
+    void clearGoopified(ServerLevel level) {
+        for (Mob t : level.getEntitiesOfClass(Mob.class, new AABB(center()).inflate(ARENA * 2, 64, ARENA * 2),
+                t -> Goopified.is(t) && Goopified.summoned(t))) {
             level.sendParticles(ParticleTypes.WHITE_ASH, t.getX(), t.getY(1.0), t.getZ(), 20, 0.3, 0.6, 0.3, 0.02);
             t.discard();
         }

@@ -18,7 +18,7 @@ numbers.
 | Living Goop | Goop grass, from Level 8 | Only if hit | Like a slime | 0 to 1 goop blob (small ones) |
 | Goop Cow, Pig, Sheep, Chicken | Goop lawns, from Level 8 | Never | As the animal | 1 to 3 goop blobs |
 | Goop Drifter | Over goop land at night | Never | 4 | 0 to 1 goop blob |
-| Goop Thrall | The final fight | Yes | 24 | Nothing |
+| Goopified Zombie, Skeleton, Spider, Creeper, Enderman | Goop grass, from Level 8; the final fight | Only if hit (Herobrine's: yes) | 20 to 40 | 0 to 2 goop blobs (Herobrine's: nothing) |
 | The Founder | Goop grass at night, during the takeover | Never, and can't be hurt | 20 | Nothing |
 | Brian (Herobrine) | The goop pyramid | Yes | 1,000 | See below |
 
@@ -68,6 +68,21 @@ getting back up as a goop version. Small herds also turn up on goop lawns: every
 30 seconds a grazing one turns a patch of plain grass next to goop grass into goop grass, but never past where the goop
 is allowed to reach yet. Their deaths don't feed the lawn, and the lawn doesn't bite them.
 
+**Goopified monsters.** Once goop grass is spreading, a zombie, husk, skeleton, stray, spider, creeper or enderman that
+dies on goop grass has a 2 in 5 chance of getting back up two seconds later, goopified: the same monster under a coat of
+white goop with a faint blue light in its eyes. Deaths on goop *blocks* never count, so goop block mob farms work exactly
+as before. Babies and name-tagged mobs never rise, and no more get up where 8 are already within 32 blocks.
+
+- They leave you alone until you hit one. Then it and every goopified mob within 16 blocks go after you for 30 seconds.
+- They never touch a block: zombies don't break doors, endermen don't pick anything up, and a goopified creeper's burst
+  hurts whoever it was after but breaks nothing (and spares villagers, staff and pets). It seeds a little goop grass instead.
+- No daylight burning. Skeletons keep their bow, spiders don't give up a fight in daylight, and staring at a goopified
+  enderman is fine.
+- Like goop animals, they graze goop grass onto plain grass beside it, never past where the goop may reach yet. Their
+  deaths don't feed the lawn, guards ignore them, goop grass doesn't bite them and goop blocks don't digest them.
+- Health: zombie and skeleton 24, spider and creeper 20, enderman 40. They drop 0 to 2 goop blobs when a player kills
+  them, plus a little XP. `takeover.goopifiedMobs = false` turns rising off.
+
 **Goop Drifter.** Small floating jellies, 4 health, harmless. At night each player has a 1 in 4 chance every 10 seconds
 of a flock of 3 to 5 rising out of the goop nearby, up to 8 around. They drift together, roost in Goop Husk trees and
 sink back into the goop at sunrise. Nothing hunts them.
@@ -84,8 +99,10 @@ night for someone who stays out in it, never more than once every 10 minutes for
 or take damage, and it's gone the moment you look straight at it for a second, walk toward it, or swing at it.
 `takeover.founderSightings` turns it off.
 
-**Goop Thrall.** Shambling white figures Brian makes from the goop during the fight: 24 health, 4 damage, like a zombie
-that doesn't burn in daylight. A new one every 30 seconds, up to 6. No drops, no XP.
+**Herobrine's goopified.** Every 30 seconds Brian raises two goopified monsters at his feet, up to 6 of his at once:
+zombies, skeletons and spiders, with creepers and endermen joining in the second phase. Unlike the ones on the lawns,
+his go straight for the fighters. Their arrows and bursts can't hurt him, a creeper's burst still breaks no blocks, and
+they drop nothing. When he leaves or dies, they go with him.
 
 **Brian, who is Herobrine.** Called up with a Pink Slip on the goop pyramid's crown. He fights everyone in a 64 by 64
 arena around the pyramid until he dies or nobody's left standing in it, and goop grass spreads where he walks.
@@ -103,7 +120,7 @@ arena around the pyramid until he dies or nobody's left standing in it, and goop
   high up drifts down slowly. Hide from him for 5 seconds and he appears next to you.
 - **Second phase** (half health): four new cores and a full shell. Every hit ignores armor and protection enchantments
   but is capped at 6, so nothing is a one-hit kill. Shields and blocks still stop it. Bolts come in threes, he absorbs
-  thralls within 12 blocks every 15 seconds (healing 40 each), and lightning finds anyone under open sky.
+  his goopified within 12 blocks every 15 seconds (healing 40 each), and lightning finds anyone under open sky.
 - **Winning.** Every fighter gets a Goop Shard and 5 Level 12 assignments' pay, every time. A fighter's first win adds a
   World Seed and 16 Enriched Goop Blocks. The first win on the server ends the takeover for good. Three shards build a
   Goop Portal.

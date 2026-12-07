@@ -209,6 +209,13 @@ public final class OfficeConfig {
                     "land at night, and rotting trees can grow Goop Nests. Pets and named or leashed animals never rise.")
             .define("takeover.wildlife", true);
 
+    public static final ModConfigSpec.BooleanValue TAKEOVER_GOOPIFIED = BUILDER
+            .comment("Whether monsters that die on goop grass can get back up goopified, once the goop is spreading: zombies, husks,",
+                    "skeletons, strays, spiders, creepers and endermen. Goopified mobs leave everyone alone until hit, never break or",
+                    "move blocks (a goopified creeper's blast spares every block), and drop a little goop. Deaths on goop BLOCKS never",
+                    "count, so goop block mob farms work as before. Herobrine's own goopified in the final fight are not affected.")
+            .define("takeover.goopifiedMobs", true);
+
     public static final ModConfigSpec.BooleanValue INCIDENTS = BUILDER
             .comment("Whether office incidents happen at towers during office hours: containment breaches, fire drills, surprise",
                     "audits and interoffice packages. Only when an employee is in or near the tower; never during the final fight.")
@@ -408,6 +415,10 @@ public final class OfficeConfig {
 
     public static boolean wildlife() {
         return !SPEC.isLoaded() || TAKEOVER_WILDLIFE.get();
+    }
+
+    public static boolean goopifiedMobs() {
+        return !SPEC.isLoaded() || TAKEOVER_GOOPIFIED.get();
     }
 
     public static boolean treesRot() {

@@ -247,7 +247,7 @@ public final class Round15GameTests {
             "Enriched Goop", "Company Goop", "Liquid Goop", "Bucket of Goop", "Tenure Goop",
             "Goop Blobs", "Goop Blob", "Goop Blocks", "Goop Block", "Goop Dispensers", "Goop Dispenser",
             "Goop Enrichers", "Goop Enricher", "Goop Canisters", "Goop Canister", "Goop Gummies", "Goop Sushi",
-            "Goop Smoothies", "Goop Smoothie", "Goop Pies", "Goop Pie", "Goop Thralls", "Goop Thrall",
+            "Goop Smoothies", "Goop Smoothie", "Goop Pies", "Goop Pie",
             "Goop Portals", "Goop Portal", "Goop Shards", "Goop Shard", "Goop Cores", "Goop Core", "Goop Shell",
             "Goop Nests", "Goop Nest", "Goop Drifters", "Goop Drifter", "Goop Specimens", "Goop Specimen", "Goop Cows", "Goop Cow",
             "Goop Pigs", "Goop Pig", "Goop Sheep", "Goop Chickens", "Goop Chicken", "Goop Husks", "Goop Husk", "Goop Residue"};
