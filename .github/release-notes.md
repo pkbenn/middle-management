@@ -9,7 +9,7 @@
 - **New blocks and items:** Staff Directory, Company Mug, Goop Residue, Goop Nest, Goop Specimen and Interoffice Package.
 - **Create support:** if Create is installed, goop works in its mixers, presses, fans, millstones and crushing wheels.
 - **Admin tools:** `/middlemanagement incident`, `/middlemanagement coworkers`, `/middlemanagement annex` and `/middlemanagement barracks`. Players get `/company lot`. The server guide lists them all.
-- The handbook, wiki and server guide are updated. The wiki has a new credits page saying where ideas came from.
+- The handbook, wiki and server guide are updated. The wiki has a new credits page saying where ideas came from, and a new "How it works" section with the real numbers behind creatures, goop grass, goop farms, guards and office life, all behind spoiler buttons.
 
 ## Is it safe on an existing world?
 
