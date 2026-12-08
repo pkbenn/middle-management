@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/produce_stand"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/produce_stand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/produce_stand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/produce_stand",
+      "y": 270
+    }
+  }
+}

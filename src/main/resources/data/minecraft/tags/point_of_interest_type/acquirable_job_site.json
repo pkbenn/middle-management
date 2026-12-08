@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "middlemanagement:market_counter",
+    "middlemanagement:produce_stand",
+    "middlemanagement:ledger_desk"
+  ]
+}

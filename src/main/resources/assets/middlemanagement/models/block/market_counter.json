@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "middlemanagement:block/market_counter_top",
+    "front": "middlemanagement:block/market_counter_front",
+    "side": "middlemanagement:block/market_counter_side"
+  }
+}

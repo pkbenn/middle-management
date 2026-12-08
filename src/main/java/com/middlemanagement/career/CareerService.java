@@ -343,6 +343,7 @@ public final class CareerService {
         data.level = CareerLevels.clamp(data.level + 1);
         int level = data.level;
         PromotionPerks.announce(player, level);
+        com.middlemanagement.town.NewsService.promoted(player, level);
         if (level == PromotionPerks.BIG_BOARD) {
             // The bigger board starts today, not at tomorrow's refresh: one extra task the others don't duplicate.
             for (ActiveTask t : roll(player, data, false, PromotionPerks.boardSize(level))) {

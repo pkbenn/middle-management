@@ -5177,6 +5177,167 @@ def round19():
         f()
 
 
+# ------------------------------------------------------------------ round 20: market job sites and jobs
+WOOD = (166, 124, 78)
+WOOD_DARK = (110, 78, 46)
+
+
+def plank_panel(t, x0, y0, x1, y1, base=WOOD, rows=4):
+    """Horizontal boards with a dark seam between each, lit from the top left."""
+    shaded_panel(t, x0, y0, x1, y1, base, noise=4, grad=6, bevel=False)
+    h = max(1, (y1 - y0 + 1) // rows)
+    for y in range(y0 + h - 1, y1, h):
+        t.rect(x0, y, x1, y, lit(base, -40))
+        t.rect(x0, y + 1 if y + 1 <= y1 else y, x1, y + 1 if y + 1 <= y1 else y, lit(base, 12))
+    for i, y in enumerate(range(y0, y1 + 1, h)):
+        x = x0 + ((i * 5 + 3) % max(1, (x1 - x0)))
+        t.set(x, y + h // 2 if y + h // 2 <= y1 else y, lit(base, -26))     # knots
+
+
+def stripes(t, x0, y0, x1, y1, a, b, w=2):
+    for x in range(x0, x1 + 1):
+        c = a if ((x - x0) // w) % 2 == 0 else b
+        for y in range(y0, y1 + 1):
+            t.set(x, y, lit(c, -6 * (y - y0)))
+
+
+def market_counter_front():
+    t = Tex(seed=2001)
+    plank_panel(t, 0, 4, 15, 15)
+    stripes(t, 0, 0, 15, 3, (200, 50, 50), (240, 236, 226))        # awning edge
+    t.rect(0, 3, 15, 3, lit((200, 50, 50), -50))
+    shaded_panel(t, 3, 7, 12, 12, (60, 50, 40), noise=2, grad=4)    # the till window
+    for x, c in ((4, (236, 214, 120)), (6, (120, 200, 90)), (8, (240, 240, 236)), (10, (210, 90, 60))):
+        t.rect(x, 9, x + 1, 11, c)                                    # goods on show
+        t.adjust(x, 9, 30)
+    t.save('block/market_counter_front.png')
+
+
+def market_counter_side():
+    t = Tex(seed=2002)
+    plank_panel(t, 0, 4, 15, 15)
+    stripes(t, 0, 0, 15, 3, (200, 50, 50), (240, 236, 226))
+    t.rect(0, 3, 15, 3, lit((200, 50, 50), -50))
+    t.rect(0, 4, 0, 15, WOOD_DARK)
+    t.rect(15, 4, 15, 15, WOOD_DARK)
+    t.save('block/market_counter_side.png')
+
+
+def market_counter_top():
+    t = Tex(seed=2003)
+    shaded_panel(t, 0, 0, 15, 15, (186, 146, 98), noise=3, grad=4)
+    for y in (5, 10):
+        t.rect(0, y, 15, y, lit((186, 146, 98), -30))
+    t.rect(2, 2, 5, 3, (236, 214, 120))                               # a coin purse and a scale pan
+    t.adjust(2, 2, 30)
+    shaded_panel(t, 9, 11, 13, 14, (180, 180, 186), noise=2, grad=3)
+    t.save('block/market_counter_top.png')
+
+
+def produce_stand_front():
+    t = Tex(seed=2004)
+    plank_panel(t, 0, 0, 15, 15, base=(150, 112, 70))
+    produce = [(210, 50, 40), (240, 150, 40), (120, 190, 70), (230, 210, 80)]
+    for i, (x0, y0) in enumerate(((1, 1), (8, 1), (1, 8), (8, 8))):
+        t.rect(x0, y0, x0 + 6, y0 + 6, (90, 64, 40))                  # crate
+        t.rect(x0 + 1, y0 + 1, x0 + 5, y0 + 4, lit(produce[i], -20))
+        for dx in range(0, 5, 2):
+            t.set(x0 + 1 + dx, y0 + 1, lit(produce[i], 30))           # shiny tops of the fruit
+        t.rect(x0, y0 + 5, x0 + 6, y0 + 6, lit((150, 112, 70), -20))  # crate slat
+    t.save('block/produce_stand_front.png')
+
+
+def produce_stand_side():
+    t = Tex(seed=2005)
+    plank_panel(t, 0, 0, 15, 15, base=(150, 112, 70))
+    t.rect(0, 0, 0, 15, lit((150, 112, 70), -40))
+    t.rect(15, 0, 15, 15, lit((150, 112, 70), -40))
+    t.save('block/produce_stand_side.png')
+
+
+def produce_stand_top():
+    t = Tex(seed=2006)
+    shaded_panel(t, 0, 0, 15, 15, (90, 64, 40), noise=3, grad=3)
+    rng = t.rng
+    colors = [(210, 50, 40), (240, 150, 40), (120, 190, 70), (230, 210, 80), (150, 60, 140)]
+    for y in range(1, 15, 2):
+        for x in range(1, 15, 2):
+            c = colors[rng.randrange(len(colors))]
+            t.set(x, y, c)
+            t.set(x + 1, y, lit(c, -30))
+            t.set(x, y + 1, lit(c, -40))
+            t.set(x, y, lit(c, 24))
+    t.save('block/produce_stand_top.png')
+
+
+def ledger_desk_front():
+    t = Tex(seed=2007)
+    plank_panel(t, 0, 0, 15, 15, base=(120, 84, 56))
+    shaded_panel(t, 2, 3, 13, 7, (96, 66, 44), noise=2, grad=3)       # drawers
+    shaded_panel(t, 2, 9, 13, 13, (96, 66, 44), noise=2, grad=3)
+    for y in (5, 11):
+        t.rect(7, y, 8, y, (220, 190, 110))                           # brass pulls
+    t.save('block/ledger_desk_front.png')
+
+
+def ledger_desk_side():
+    t = Tex(seed=2008)
+    plank_panel(t, 0, 0, 15, 15, base=(120, 84, 56))
+    t.rect(0, 0, 15, 1, lit((120, 84, 56), 20))
+    t.save('block/ledger_desk_side.png')
+
+
+def ledger_desk_top():
+    t = Tex(seed=2009)
+    shaded_panel(t, 0, 0, 15, 15, (60, 90, 70), noise=2, grad=3)      # green leather top
+    t.rect(0, 0, 15, 0, (120, 84, 56))
+    t.rect(0, 15, 15, 15, (120, 84, 56))
+    shaded_panel(t, 2, 3, 9, 12, (236, 230, 210), noise=2, grad=2, bevel=False)   # open ledger
+    t.rect(5, 3, 6, 12, lit((236, 230, 210), -40))
+    for y in range(5, 12, 2):
+        t.rect(3, y, 4, y, (90, 90, 100))
+        t.rect(7, y, 8, y, (90, 90, 100))
+    t.rect(11, 4, 11, 10, (40, 40, 44))                               # quill
+    t.rect(12, 3, 13, 5, (240, 240, 236))
+    t.save('block/ledger_desk_top.png')
+
+
+def villager_overlay(name, apron, accent, hat, hat_band=None, brim=True):
+    """A job overlay for villagers and zombie villagers (64x64, the vanilla model layout): an apron on the robe front and
+    a hat on the head layer. Everything else stays see-through so the villager's own clothes show."""
+    t = Tex(64, 64, seed=sum(map(ord, name)))
+    # Robe front (box at 0,38, 8x20x6): front face u 6..13, v 44..63. Apron from the waist down.
+    t.rect(7, 47, 12, 62, apron)
+    t.rect(7, 47, 12, 47, lit(apron, 26))
+    t.rect(12, 48, 12, 62, lit(apron, -24))
+    t.rect(9, 52, 10, 54, accent)                                     # pocket
+    t.rect(6, 46, 13, 46, accent)                                     # apron strings at the waist
+    # Body front (box at 16,20, 8x12x6): front face u 22..29, v 26..37. Apron bib.
+    t.rect(24, 29, 27, 37, apron)
+    t.rect(24, 29, 27, 29, lit(apron, 26))
+    t.rect(23, 26, 23, 29, accent)
+    t.rect(28, 26, 28, 29, accent)
+    # Hat (head layer box at 32,0, 8x10x8): top u 40..47 v 0..7; sides v 8..17 (u 32..39 right, 40..47 front, 48..55 left, 56..63 back).
+    t.rect(40, 0, 47, 7, hat)
+    for u0 in (32, 40, 48, 56):
+        t.rect(u0, 8, u0 + 7, 9, hat)
+        t.rect(u0, 9, u0 + 7, 9, lit(hat, -30))
+        if hat_band:
+            t.rect(u0, 10, u0 + 7, 10, hat_band)
+    t.noise(40, 0, 47, 7, 4)
+    t.save('entity/villager/profession/' + name + '.png')
+    t.save('entity/zombie_villager/profession/' + name + '.png')
+
+
+def round20():
+    for f in (market_counter_front, market_counter_side, market_counter_top, produce_stand_front, produce_stand_side,
+              produce_stand_top, ledger_desk_front, ledger_desk_side, ledger_desk_top):
+        f()
+    villager_overlay('stallkeeper', (200, 60, 56), (240, 236, 226), (200, 60, 56), (240, 236, 226))
+    villager_overlay('grocer', (90, 150, 70), (236, 214, 120), (214, 190, 120), (90, 150, 70))
+    villager_overlay('broker', (52, 56, 70), (220, 190, 110), (40, 42, 50), (220, 190, 110))
+
+
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
               goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,
@@ -5215,7 +5376,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20):
         f()
     print('textures written to', os.path.normpath(ROOT))
 

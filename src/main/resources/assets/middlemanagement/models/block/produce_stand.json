@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "middlemanagement:block/produce_stand_top",
+    "front": "middlemanagement:block/produce_stand_front",
+    "side": "middlemanagement:block/produce_stand_side"
+  }
+}
