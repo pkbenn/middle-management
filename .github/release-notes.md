@@ -6,7 +6,7 @@
 - **Partner villages grow.** Signing a village gets it a full market hall with all three jobs and three new villagers. After that a company contractor turns up every few days and puts up a house, garden, well or lamp post while the village is doing well.
 - **Prosperity.** Every village is Struggling, Steady, Thriving or Grand, depending on its people, your trade there, its defenders, its market, and any goop at the fence. Partner villages pay the player who signed them a daily dividend that grows with it.
 - **News travels.** Kill the dragon and the nearest villages hear about it first, the rest over the next few days. Villagers will tell your friends about it, by name.
-- **Caravans.** Thriving villages send traders, with pack llamas and two company guards, to other villages you've found. They trade on the road, carry the news, and the guards defend them.
+- **Caravans.** Villages doing well send traders, with pack llamas and two company guards, to other villages you've found. They trade on the road, carry the news, and the guards defend them.
 - The wiki (new page: Villages, markets and caravans), handbook (new page: Village Markets), credits and server guide are updated.
 
 ## Is it safe on an existing world?
