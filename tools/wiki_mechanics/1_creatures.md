@@ -107,20 +107,24 @@ they drop nothing. When he leaves or dies, they go with him.
 **Brian, who is Herobrine.** Called up with a Pink Slip on the goop pyramid's crown. He fights everyone in a 64 by 64
 arena around the pyramid until he dies or nobody's left standing in it, and goop grass spreads where he walks.
 
-- **Health and toughness.** 1,000 health and 10 armor. Each extra player at the start (up to 8) makes every hit count
-  25% less, and makes his shell and cores bigger.
+- **Health and toughness.** 1,000 health and 10 armor, and he regrows 3 health a second. Each extra player at the
+  start (up to 8) makes every hit count 25% less, and makes his shell and cores bigger.
 - **Hit cap.** No single hit does more than 40, and each attacker lands at most one hit every half second, so one-shot
   weapons don't end the fight.
-- **Goop Shell.** A second bar, hit first: 800, plus 300 per extra player. Four Goop Cores float over the arena (150
-  health, plus 50 per extra player), and each one standing regrows the shell 25 a second. Only players can hurt a core,
+- **Goop Shell.** A second bar, hit first: 1,400, plus 450 per extra player. Four Goop Cores float over the arena (250
+  health, plus 75 per extra player), and each one standing regrows the shell 35 a second. Only players can hurt a core,
   30 at most per hit. A broken shell stays down for 15 seconds. Break the cores first.
-- **First phase attacks** (armor applies): goop bolt 7 (slows), a cone of goop pellets 5 each up close, a lobbed glob 9
-  that clears walls, a beam 14 (he roots himself for 2 seconds, the aim locks half a second before it fires, and it stops
-  at the first block), a 3-second barrage of falling globs 7, and an 8-second undertow when nobody can fly and anyone
+- **First phase attacks** (armor applies): goop bolt 3.5 (slows), a cone of goop pellets 2.5 each up close, a lobbed
+  glob 4.5 that clears walls, a punch 5, a beam 7 (he roots himself for 2 seconds, the aim locks half a second before it fires, and it stops
+  at the first block), a 3-second barrage of falling globs 3.5, and an 8-second undertow when nobody can fly and anyone
   high up drifts down slowly. Hide from him for 5 seconds and he appears next to you.
 - **Second phase** (half health): four new cores and a full shell. Every hit ignores armor and protection enchantments
-  but is capped at 6, so nothing is a one-hit kill. Shields and blocks still stop it. Bolts come in threes, he absorbs
+  but is small: bolts 2.5 (in threes), pellets 2, falling globs 2.5, and nothing more than 3 (a heart and a half), so
+  nothing is a one-hit kill. Shields and blocks still stop it. He absorbs
   his goopified within 12 blocks every 15 seconds (healing 40 each), and lightning finds anyone under open sky.
+- **Tuning (0.7.1).** After a playtest in top-tier armor, every attack does half what it did in 0.6 and 0.7, and the
+  bigger shell, tougher cores and his regeneration make up for it. The aim is a fight well beyond Botania's Gaia Guardian
+  and short of Draconic Evolution's Chaos Guardian.
 - **Winning.** Every fighter gets a Goop Shard and 5 Level 12 assignments' pay, every time. A fighter's first win adds a
   World Seed and 16 Enriched Goop Blocks. The first win on the server ends the takeover for good. Three shards build a
   Goop Portal.

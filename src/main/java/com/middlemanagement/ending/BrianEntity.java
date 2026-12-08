@@ -77,7 +77,7 @@ import java.util.UUID;
  *       down for {@link #SHELL_DOWN_TICKS}. At half health he raises four new cores and a full shell.</li>
  *   <li><b>Hit cap</b>: no single hit takes more than {@link #HIT_CAP}, and each attacker lands at most one hit every
  *       {@link #HIT_GATE} ticks, so one-shot weapons and invulnerability-skipping weapons don't end the fight.</li>
- *   <li>1000 health (the game won't go higher), and each extra player at the start makes every hit count for a bit less
+ *   <li>1000 health (the game won't go higher), regrowing {@link #REGEN} a second, and each extra player at the start makes every hit count for a bit less
  *       ({@link #toughness()}) and the shell and cores bigger.</li>
  * </ul>
  * What he throws (every attack is goop, and none goes through blocks):
@@ -108,17 +108,25 @@ public class BrianEntity extends Monster implements PowerableMob {
     public static final float HIT_CAP = 40.0F;
     public static final int HIT_GATE = 10;
     /** The goop shell: its size, and how long it stays down once broken. */
-    public static final float SHELL_BASE = 800.0F, SHELL_PER_PLAYER = 300.0F;
+    public static final float SHELL_BASE = 1400.0F, SHELL_PER_PLAYER = 450.0F;
     public static final int SHELL_DOWN_TICKS = 300;
     /** Goop cores: how many, their health, how far out and how high they float, and how much shell each regrows a second. */
     public static final int CORES = 4;
-    public static final float CORE_HEALTH = 150.0F, CORE_PER_PLAYER = 50.0F, CORE_REGEN = 25.0F;
+    public static final float CORE_HEALTH = 250.0F, CORE_PER_PLAYER = 75.0F, CORE_REGEN = 35.0F;
     static final int CORE_OFFSET = 12, CORE_HEIGHT = 5;
     /** Second phase: no hit of his does more than this, since it ignores armor. */
-    public static final float RUIN_CAP = 6.0F;
-    /** First-phase damage (armor applies). */
-    static final float BOLT_DAMAGE = 7.0F, PELLET_DAMAGE = 5.0F, GLOB_DAMAGE = 9.0F, BEAM_DAMAGE = 14.0F, RAIN_DAMAGE = 7.0F;
-    static final float BOLT_RUIN = 5.0F, PELLET_RUIN = 4.0F;
+    public static final float RUIN_CAP = 3.0F;
+    /**
+     * First-phase damage (armor applies). 0.7.1 (the person, after a playtest in full top-tier armor): every number
+     * halved, with a bigger shell, tougher cores and his own regeneration making up the difference. The target is a fight
+     * well beyond Botania's Gaia Guardian and short of Draconic Evolution's Chaos Guardian.
+     */
+    static final float BOLT_DAMAGE = 3.5F, PELLET_DAMAGE = 2.5F, GLOB_DAMAGE = 4.5F, BEAM_DAMAGE = 7.0F, RAIN_DAMAGE = 3.5F;
+    static final float BOLT_RUIN = 2.5F, PELLET_RUIN = 2.0F, RAIN_RUIN = 2.5F;
+    /** His fists, first phase (armor applies). Second phase they hit for {@link #RUIN_CAP}. */
+    static final double PUNCH = 5.0;
+    /** He regrows this much health every second, in both phases. */
+    public static final float REGEN = 3.0F;
     static final int BEAM_CHARGE = 40, BEAM_LOCK = 10, BEAM_RANGE = 48, BEAM_COOLDOWN = 140;
     static final int BARRAGE_TICKS = 60, UNDERTOW_TICKS = 160, UNSEEN_TICKS = 100;
     /** Seconds with nobody to fight before he leaves. */
@@ -169,7 +177,7 @@ public class BrianEntity extends Monster implements PowerableMob {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, BASE_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.ATTACK_DAMAGE, 10.0)
+                .add(Attributes.ATTACK_DAMAGE, PUNCH)
                 .add(Attributes.ARMOR, 10.0)
                 .add(Attributes.FOLLOW_RANGE, 64.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
@@ -390,6 +398,7 @@ public class BrianEntity extends Monster implements PowerableMob {
             absorbGoopified(level);
         }
         if (tickCount % 10 == 0) tendShell(level);
+        if (tickCount % 20 == 0 && getHealth() < getMaxHealth()) heal(REGEN);
         if (undertowLeft > 0) tickUndertow(level);
 
         // Goop grass where he walks.
@@ -609,7 +618,7 @@ public class BrianEntity extends Monster implements PowerableMob {
         // Dropped from under a roof, never inside one: the glob starts at the last open block above the spot.
         HitResult roof = level.clip(new ClipContext(spot.add(0, 1, 0), drop, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (roof.getType() == HitResult.Type.BLOCK) drop = roof.getLocation().subtract(0, 0.6, 0);
-        GoopBoltEntity glob = new GoopBoltEntity(level, this, phaseTwo() ? 5.0F : RAIN_DAMAGE, GoopBoltEntity.GLOB, phaseTwo());
+        GoopBoltEntity glob = new GoopBoltEntity(level, this, phaseTwo() ? RAIN_RUIN : RAIN_DAMAGE, GoopBoltEntity.GLOB, phaseTwo());
         glob.setPos(drop);
         glob.setDeltaMovement(0, -0.4, 0);
         level.addFreshEntity(glob);

@@ -186,9 +186,9 @@ public final class Round16GameTests {
             suitUp(helper, p);
             float armored = take(p, level.damageSources().mobAttack(b), BrianEntity.RUIN_CAP);
             float ruined = take(p, ModDamageTypes.goopRuin(level, b, b), BrianEntity.RUIN_CAP);
-            helper.assertTrue(armored < 2.0F, "full netherite with Protection IV shrugs off a normal 6: " + armored + " (armor " + p.getArmorValue() + ")");
+            helper.assertTrue(armored < 1.0F, "full netherite with Protection IV shrugs off a normal hit that size: " + armored + " (armor " + p.getArmorValue() + ")");
             helper.assertTrue(Math.abs(ruined - BrianEntity.RUIN_CAP) < 0.01F, "phase two goop goes straight through it: " + ruined);
-            helper.assertTrue(BrianEntity.RUIN_CAP <= 6.0F, "and is never more than three hearts a hit");
+            helper.assertTrue(BrianEntity.RUIN_CAP <= 3.0F, "and is never more than a heart and a half a hit (0.7.1: halved after a playtest)");
 
             // Phase one: his hardest hit (the beam) leaves an unarmored player standing.
             ServerPlayer bare = survivor(helper, made, new BlockPos(2, 1, 4));

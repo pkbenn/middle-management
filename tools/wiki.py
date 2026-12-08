@@ -580,8 +580,8 @@ INSPIRATIONS = [
     ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land, and the animals and monsters that get back up after dying on it. Ours wants people alive and working, so it leaves players, staff, villagers and pets alone, and never takes a pet or a named animal.", True),
     ("The Stanley Parable", "game", "An office where your coworkers are simply not at their desks one day. Ours go one at a time as the goop spreads, leave a mug behind, and get crossed off the Staff Directory. About half come back, not quite the same.", True),
     ("The Hunger Games", "books and films", "The Peacekeepers and the reaping: the village guards' noon assembly once the takeover starts.", True),
-    ("Botania", "mod", "The Gaia Guardian calling in reinforcements: Herobrine raises goopified monsters during the final fight.", True),
-    ("Draconic Evolution", "mod", "The Chaos Guardian is the bar the final fight's difficulty was set against.", True),
+    ("Botania", "mod", "The Gaia Guardian calling in reinforcements: Herobrine raises goopified monsters during the final fight. The Gaia Guardian is also the floor for its difficulty: Herobrine should be clearly harder.", True),
+    ("Draconic Evolution", "mod", "The Chaos Guardian is the ceiling for the final fight's difficulty: Herobrine should be a step short of it.", True),
     ("Mekanism's creative energy cube", "mod", "The Goop Portal as an endgame power source, but with a daily limit.", True),
 ]
 
