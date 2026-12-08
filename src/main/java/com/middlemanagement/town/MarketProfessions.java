@@ -196,6 +196,15 @@ public final class MarketProfessions {
         };
     }
 
+    /** The experimental tables' own master rows, as the game shipped them (so a reload never stacks changes). */
+    static final java.util.Map<VillagerProfession, VillagerTrades.ItemListing[]> EXPERIMENTAL_MASTER = new java.util.HashMap<>();
+    static {
+        for (VillagerProfession p : List.of(VillagerProfession.ARMORER, VillagerProfession.WEAPONSMITH, VillagerProfession.TOOLSMITH)) {
+            var t = VillagerTrades.EXPERIMENTAL_TRADES.get(p);
+            if (t != null && t.get(5) != null) EXPERIMENTAL_MASTER.put(p, t.get(5).clone());
+        }
+    }
+
     /** The smith's high-tier template, or null for jobs that aren't smiths. */
     @Nullable
     public static VillagerTrades.ItemListing smithTemplate(VillagerProfession p) {
@@ -220,6 +229,15 @@ public final class MarketProfessions {
                 master.add(NETHERITE_TEMPLATE);
                 if (highTierMetals()) master.add(smith);
                 else if (keep != null) master.add(keep);
+            }
+            // Worlds with the experimental "trade rebalance" switched on read the armorer's trades from a second table
+            // the loader's event doesn't cover, so the master row there gets the same treatment.
+            var experimental = VillagerTrades.EXPERIMENTAL_TRADES.get(event.getType());
+            if (experimental != null && EXPERIMENTAL_MASTER.containsKey(event.getType())) {
+                VillagerTrades.ItemListing[] original = EXPERIMENTAL_MASTER.get(event.getType());
+                VillagerTrades.ItemListing second = highTierMetals() ? smith : original.length > 0 ? original[0] : null;
+                experimental.put(5, second == null ? new VillagerTrades.ItemListing[]{NETHERITE_TEMPLATE}
+                        : new VillagerTrades.ItemListing[]{NETHERITE_TEMPLATE, second});
             }
             return;
         }
