@@ -7,12 +7,18 @@
 - **Partner villages grow.** Signing a village gets it a full market hall with all three jobs and three new villagers. After that a company contractor turns up every few days and puts up a house, garden, well or lamp post while the village is doing well.
 - **Prosperity.** Every village is Struggling, Steady, Thriving or Grand, depending on its people, your trade there, its defenders, its market, and any goop at the fence. Partner villages pay the player who signed them a daily dividend that grows with it.
 - **News travels.** Kill the dragon and the nearest villages hear about it first, the rest over the next few days. Villagers will tell your friends about it, by name.
-- **Caravans.** Villages doing well send traders, with pack llamas and two company guards, to other villages you've found. They trade on the road, carry the news, and the guards defend them.
+- **Caravans.** Villages doing well send traders, with pack llamas and four guards, to other villages you've found. They trade on the road, carry the news, and the guards defend them.
+- **Market squares.** Partner villages now get a real market square instead of a hall: three covered stalls in their own colours with traders behind the counters, a side stall, a fountain, benches and lamp posts.
+- **The notice board.** Villagers pin requests on the board in their market: deliveries, monster hunts, lighting the place up, walking with a caravan. Everyone who helps gets paid in emeralds, and the village does better for it. The board can be crafted for any village.
+- **Titles.** Help a village enough and it gives you a title: Friend, Trusted, Hero and finally **Thane**, with discounts, a gift and a festival in your honour. Titles have nothing to do with the company.
+- **Market day and festivals.** Every seventh day is market day, with decorations, a visiting merchant and lower prices. Villages throw a festival with fireworks when big news reaches them.
+- **The village watch.** Every village keeps its own guards, as strong as the company's, and two of them go along with every caravan. When the company signs a village, its watch become company guards.
+- **Names.** Every villager and guard has a name.
 - The wiki (a new Villages section, written without trade spoilers; the full trade lists are on the spoiler page "Villages, markets and caravans"), handbook (new page: Village Markets), credits and server guide are updated.
 
 ## Is it safe on an existing world?
 
-Yes. Back up first, as always. Nothing is removed or renamed, and new settings fill in with their defaults. One thing to know: **villages you already have will change.** The first time someone visits each one after the update, it gets a market stall (on open ground, never over paths or buildings), and your existing partner villages start building their market halls. Turn off `villages.markets` and `villages.growth` before you update if you don't want that.
+Yes. Back up first, as always. Nothing is removed or renamed, and new settings fill in with their defaults. One thing to know: **villages you already have will change.** The first time someone visits each one after the update, it gets a market stall (on open ground, never over paths or buildings), and your existing partner villages start building their market halls. Villagers also get names, every village you've found raises its watch (two to four guards by the bell), and every seventh day is market day. Turn off `villages.markets`, `villages.growth`, `villages.watch`, `villages.names` or `villages.marketDays` before you update if you don't want those. Decorations for market days and festivals only go on empty spots and are removed afterwards.
 
 <details><summary>Server owners: the new settings</summary>
 
@@ -21,6 +27,10 @@ Yes. Back up first, as always. Nothing is removed or renamed, and new settings f
 - `villages.dividends` (on): the daily partner dividend (5%, 10% or 20% of one task's pay).
 - `villages.news` (on), `villages.newsBlocksPerDay` (800), `villages.newsDays` (30): travelling news.
 - `villages.caravans` (on), `villages.caravanMax` (6), `villages.caravanRange` (1500), `villages.caravanSpeed` (0.8): caravans.
+- `villages.requests` (on): notice board requests and village titles.
+- `villages.marketDays` (on): market day every seventh day and festivals.
+- `villages.watch` (on): village guards, and two of them on every caravan.
+- `villages.names` (on): names for every villager and guard.
 - `villages.smithTemplates` (on): master smiths sell upgrade smithing templates. Smiths already at master keep their old trades.
 - `villages.masterTradeItem` (`mekanism:pellet_plutonium`): what master Mekanism Traders sell. Empty turns it off; an id that doesn't exist means nobody sells anything.
 

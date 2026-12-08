@@ -17,10 +17,16 @@ two ordinary villagers live near its bell, so colonies whose people aren't villa
   new jobs*.
 - **Prosperity.** Every village is Struggling, Steady, Thriving or Grand, and it changes as you trade, defend and
   build there. See *Prosperity*.
-- **Partner villages grow.** Sign one up with the company and crews build it a market hall, then houses, gardens,
+- **Partner villages grow.** Sign one up with the company and crews build it a market square, then houses, gardens,
   wells and lamp posts. See *Partner villages*.
 - **Gossip.** Villagers comment on what's going on around them, and big news spreads from village to village with
   the player's name on it. See *News and gossip*.
 - **Caravans.** Villages that are doing well send guarded traders to their neighbours. See *Caravans*.
+- **The notice board.** Villagers pin up requests. Help out and you earn a standing in the village, all the way up to
+  Thane. See *Requests and titles*.
+- **Market day and festivals.** Every seventh day is market day, and big news sets off a festival. See *Market day
+  and festivals*.
+- **The watch.** Every village keeps guards of its own. See *The village watch*.
+- **Names.** Every villager and guard has a name. Some of them will tell you.
 
 Server owners can switch each part off on its own; see the Server owners page.

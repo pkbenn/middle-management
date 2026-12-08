@@ -1,6 +1,6 @@
 ---
 title: Villages, markets and caravans
-summary: Market stalls in every village, the three market jobs, partner markets and growing villages, prosperity, news that travels, and guarded caravans.
+summary: Market stalls in every village, the three market jobs, partner market squares and growing villages, prosperity, news that travels, guarded caravans, notice board requests and titles, market day and festivals, the village watch, and names.
 spoilers: true
 ---
 
@@ -47,8 +47,12 @@ Smiths who were already masters keep their old trades. Turn it off with `village
 ## Partner villages grow
 
 When a village signs with the company (a Partnership Charter at the bell), company crews build it a full market hall:
-a 9 by 7 open hall with a striped company roof, all three job sites (four with Mekanism's Enrichment Chamber), and a
-new villager for each. After that,
+a 13 by 11 cobbled **market square** 6 to 26 blocks from the bell: three covered stalls along the back (red, yellow and
+blue awnings, each with a counter, goods on display and a job site behind it, so the trader works from behind the
+counter), a fourth side stall for the Enrichment Chamber (a hay bale without Mekanism), a notice board, a fountain
+with flowers and benches in the middle, and lamp posts at the entrance. Each job gets a new villager, who arrives at
+the entrance. If no flat site that big turns up after 30 tries, the crews put up the old 9 by 7 open market hall
+instead. After that,
 while the village's prosperity is Steady or better, a Company Contractor turns up every 3 Minecraft days
 (`villages.growthDays`) and puts up the next building, a few blocks a second, while a player is within 96 blocks:
 
@@ -89,10 +93,63 @@ after 30 days (`villages.newsDays`).
 About once a Minecraft day, a village that's Steady or better may send a caravan to one of the three nearest villages
 players have found, 120 to 1,500 blocks away (`villages.caravanRange`), up to 6 on the road at once
 (`villages.caravanMax`). A caravan is a wandering trader with a new stock (building goods, food, books, iron), two pack
-llamas and two company guards.
+llamas and four guards: two company guards and two of the home village's watch (four company guards if the home
+village is a partner).
 
 While nobody is near, a caravan is only a position moving along the straight road at 0.8 blocks a second
 (`villages.caravanSpeed`). When a player comes within 80 blocks, the trader, llamas and guards appear and walk the rest
 of the way; past 112 blocks they pack up again. A caravan stuck behind water or a cliff for 30 seconds with nobody
 close hops ahead. Hurting the trader or a llama sets the guards on you (if guards fight players on your server). If
 the trader dies, the caravan is lost, its home village loses some trade, and that's news.
+
+## Notice board requests
+
+Every market stall and market square has a Notice Board (crafted: planks round a paper on two sticks). A board shows
+the requests of the village it stands in (within 48 blocks of the bell). Each village keeps up to 3 requests and posts
+a new one each Minecraft day while it has room (`villages.requests`); a request nobody touched goes after 3 days.
+
+| Kind | Chance | Asks for | Pays |
+|---|---|---|---|
+| Delivery | 55% | 2 to 64 of something ordinary: wheat, bread, carrots, potatoes, logs, torches, wool, coal, iron, glass, books, pumpkins, leather, cobblestone, sugar cane, string, cooked cod, flint. Hand in at the board, in parts if you like. | 2 to 7 emeralds |
+| Hunt | 23% | 6 to 12 monsters killed within 48 blocks of the bell | 5 to 8 emeralds |
+| Lights | 14% | 8 to 12 lights (light level 10 or more) placed within 48 blocks of the bell | 3 emeralds |
+| Escort | 8% | Be within 48 blocks of the bell the village's next caravan arrives at. Only in villages Steady or better. | 10 emeralds |
+
+Only one hunt, lights and escort note at a time. When a request is finished, each helper gets a share of the pay by
+how much they did (at least 1 emerald each), handed over at once if they're online and kept at the board if not
+(collected next time they use any board in that village). Every finished request counts as 10 trades toward the
+village's prosperity, and every villager there gains a little good gossip about each helper (like curing a zombie
+villager, but smaller).
+
+## Titles
+
+Each finished request a player helped with counts as one deed in that village. Titles: Friend at 1, Trusted at 3
+(5% off), Hero at 6 (10% off) and **Thane** at 10 (15% off, a gift of 32 emeralds and a festival). Discounts apply to
+every villager in that village and add to market day and festival discounts. Titles are kept per village, with or
+without a company job, and villagers and the watch greet a titled player by title.
+
+## Market day and festivals
+
+Market day is every Minecraft day divisible by 7, while the day's clock is under 12000 (morning to dusk), in every
+village players have found (`villages.marketDays`). Rugs go down in front of the stalls, crates and banners at the
+entrance, a wandering merchant sets up in the square for the day, and every trade in the village is 10% cheaper.
+
+A **festival** starts when news less than 3 days old about a big deed (Ender Dragon, Wither, Warden, Elder Guardian,
+Level 12, Herobrine) reaches a village, when the village first reaches Grand, and when a player becomes its Thane. It
+lasts a Minecraft day: feast tables with cakes and candles, banners and jack o'lanterns, happy villagers, fireworks
+over the square at night and 10% off. Decorations are only put on empty spots with solid ground under them, and are
+taken down afterwards (only the blocks that were put there).
+
+## The village watch
+
+Every village players have found keeps guards of its own (`villages.watch`): 2, 3 at Thriving and 4 at Grand, posted
+round the bell. They're company guards in a villager's kit (iron helmet, chainmail, a bell tabard), with the same
+health, bolts and damage, equipped like a company guard of level 3, 5 or 8 by the village's prosperity. They fight
+monsters, and they leave players alone unless the player hits them or something they guard. When the company signs a
+village, its watch is enlisted: every guard there turns into a company guard on the spot.
+
+## Names
+
+Every villager gets a name when it first appears (`villages.names`); the watch are "Sentry" and company guards
+"Officer", followed by a name. Villagers that already have a name tag, and company contractors, are left alone.
+Some villagers introduce themselves now and then as part of their remarks.
