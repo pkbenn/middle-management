@@ -129,7 +129,11 @@ public final class MarketGameTests {
             v.setVillagerData(v.getVillagerData().setProfession(job).setLevel(5));
             var offers = v.getOffers();
             helper.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(net.minecraft.world.item.Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)),
-                    "a master " + job + " always sells the netherite template");
+                    "a master " + job + " always sells the netherite template; got " + offers.stream()
+                            .map(o -> BuiltInRegistries.ITEM.getKey(o.getResult().getItem()).toString()).toList()
+                            + " from " + java.util.Arrays.stream(net.minecraft.world.entity.npc.VillagerTrades.TRADES.getOrDefault(job,
+                            new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>()).getOrDefault(5, new net.minecraft.world.entity.npc.VillagerTrades.ItemListing[0]))
+                            .map(l -> l.getClass().getName()).toList() + " config " + com.middlemanagement.OfficeConfig.smithTemplates());
             helper.assertValueEqual(offers.size(), 2, "a master " + job + " has two trades");
             if (MarketProfessions.highTierMetals()) {
                 helper.assertTrue(offers.stream().anyMatch(o -> BuiltInRegistries.ITEM.getKey(o.getResult().getItem()).getNamespace().equals("allthemodium")),
