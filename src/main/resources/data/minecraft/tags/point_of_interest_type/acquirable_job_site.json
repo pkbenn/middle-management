@@ -3,6 +3,10 @@
   "values": [
     "middlemanagement:market_counter",
     "middlemanagement:produce_stand",
-    "middlemanagement:ledger_desk"
+    "middlemanagement:ledger_desk",
+    {
+      "id": "middlemanagement:mechanism_trader",
+      "required": false
+    }
   ]
 }

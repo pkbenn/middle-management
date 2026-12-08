@@ -595,7 +595,7 @@ INTEGRATIONS = [
     ("Jade", "Shows company block details when you look at them."),
     ("JourneyMap and FTB Chunks", "Company places show on your map, and the Signal Jammer hides you from their player tracking."),
     ("Curios", "Company accessories go in accessory slots."),
-    ("Mekanism", "Goop is a Mekanism chemical and infusion type; goop machines and tanks connect to Mekanism pipes. Master Stallkeepers and Brokers sell its plutonium pellets."),
+    ("Mekanism", "Goop is a Mekanism chemical and infusion type; goop machines and tanks connect to Mekanism pipes. Villagers take the Mechanism Trader job from its Enrichment Chamber (one comes with every village market stall), and every master Mechanism Trader sells plutonium pellets."),
     ("Just Enough Professions", "Shows the Stallkeeper, Grocer and Broker job sites in JEI."),
     ("Advanced Peripherals", "The Signal Jammer also blocks its player detector."),
     ("Create", "Goop goes through Create's machines: a heated mixer enriches it, a press compacts blobs and Liquid Goop into Company Goop, fans wash goop grass and husk back to dirt and logs, and millstones and crushing wheels break them down. None of it makes goop from nothing."),

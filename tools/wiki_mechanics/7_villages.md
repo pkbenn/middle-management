@@ -11,8 +11,9 @@ once at least two ordinary villagers live near its bell, so colonies whose peopl
 ## Market stalls, everywhere
 
 The first time a player comes within 48 blocks of a village bell (with at least two villagers around), a small striped
-market stall goes up on clear ground 5 to 18 blocks from the bell. Its Market Counter is a job site. If the village has
-no unemployed villager, a new one moves in to run it (`villages.markets`).
+market stall goes up on clear ground 5 to 18 blocks from the bell. Its Market Counter is a job site. With Mekanism
+installed the stall also has an Enrichment Chamber in one corner, the Mechanism Trader's job site. If the village doesn't
+have enough unemployed villagers, new ones move in to take the jobs (`villages.markets`).
 
 ## The three market jobs
 
@@ -20,20 +21,25 @@ no unemployed villager, a new one moves in to run it (`villages.markets`).
 |---|---|---|
 | Market Counter | Stallkeeper | Goods from elsewhere: sand, red sand, clay, ice, mud, cocoa, cactus, cherry saplings, mangrove propagules, nautilus shells; name tags and saddles at master. |
 | Produce Stand | Grocer | Cooked food in bulk, cake, pies, honey, golden carrots; golden apples at master. Buys bread, sugar cane, beetroot, berries. |
-| Ledger Desk | Broker | Buys iron, copper, gold, lapis and diamonds; sells coal, iron, redstone, quartz, amethyst, diamonds; netherite scrap at master. |
+| Ledger Desk | Broker | Buys iron, copper, gold, lapis and diamonds; sells coal, iron, redstone, quartz, amethyst, diamonds; netherite scrap and ancient debris at master. |
+| Enrichment Chamber (Mekanism) | Mechanism Trader | Buys osmium and tin; sells bio fuel, enriched carbon, infused, reinforced and atomic alloys, substrate, HDPE sheets; **plutonium pellets at master, always**. Only exists with Mekanism installed. |
 
 All three blocks can be crafted, so you can give your own villagers these jobs. They show in JEI with Just Enough
 Professions installed.
 
-**The master trade.** A master Stallkeeper and a master Broker each sell one rare item, 3 per restock, for 6 emerald
-blocks and 16 emeralds (about half a nether star on the company's value table, roughly what building the reactor chain
-costs). By default that's Mekanism's plutonium pellet (`villages.masterTradeItem`, default `mekanism:pellet_plutonium`).
-If the item doesn't exist in the pack, nobody offers anything. In-game text never names it.
+**The Mechanism Trader and plutonium.** With Mekanism installed, an unemployed villager next to an Enrichment Chamber
+takes the Mechanism Trader job, the way villagers take a lectern or a composter. Its master level has a single trade, so
+every master Mechanism Trader sells it: Mekanism's plutonium pellet, 3 per restock, for 6 emerald blocks and 16 emeralds
+(about half a nether star on the company's value table, roughly what building the reactor chain costs). The item is set
+by `villages.masterTradeItem` (default `mekanism:pellet_plutonium`). Every village's market stall and every partner
+market hall gets an Enrichment Chamber, so there's one in every village players visit. Without Mekanism the job doesn't
+exist and nothing is placed. (Breaking a village's chamber gives you the machine, like any block.)
 
 ## Partner villages grow
 
 When a village signs with the company (a Partnership Charter at the bell), company crews build it a full market hall:
-a 9 by 7 open hall with a striped company roof, all three job sites, and three new villagers to take them. After that,
+a 9 by 7 open hall with a striped company roof, all three job sites (four with Mekanism's Enrichment Chamber), and a
+new villager for each. After that,
 while the village's prosperity is Steady or better, a Company Contractor turns up every 3 Minecraft days
 (`villages.growthDays`) and puts up the next building, a few blocks a second, while a player is within 96 blocks:
 

@@ -187,7 +187,7 @@ public final class OfficeConfig {
             .defineInRange("villages.caravanSpeed", 0.8, 0.05, 20.0);
 
     public static final ModConfigSpec.ConfigValue<String> MASTER_TRADE_ITEM = BUILDER
-            .comment("The rare item master Stallkeepers and master Brokers sell (one at a time, for 6 emerald blocks and 16 emeralds).",
+            .comment("The rare item every master Mechanism Trader sells (one at a time, for 6 emerald blocks and 16 emeralds).",
                     "If no item has this id, nobody sells it. Empty turns the trade off. Changes apply to villagers who reach master after the change.")
             .define("villages.masterTradeItem", "mekanism:pellet_plutonium");
 

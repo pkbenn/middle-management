@@ -153,7 +153,8 @@ public final class TownService {
         town.stall = site.origin().immutable();
         data.setDirty();
         BlockPos stand = site.origin().relative(site.facing().getClockWise()).relative(site.facing().getOpposite());
-        if (unemployed(level, town.bell) == 0) spawnVillager(level, stand);
+        int wanted = MarketProfessions.chamber() != null ? 2 : 1;   // a Stallkeeper, and a Mechanism Trader when there's a chamber
+        for (int i = unemployed(level, town.bell); i < wanted; i++) spawnVillager(level, stand);
         return true;
     }
 
@@ -242,7 +243,8 @@ public final class TownService {
         if (b.kind.equals(Builds.MARKET)) {
             town.market = true;
             BlockPos front = b.origin.relative(b.facing.getClockWise(), 4).relative(b.facing.getOpposite(), 3);
-            for (int i = 0; i < 3; i++) spawnVillager(level, front);
+            int jobs = MarketProfessions.chamber() != null ? 4 : 3;
+            for (int i = 0; i < jobs; i++) spawnVillager(level, front);
         } else {
             town.grown++;
         }

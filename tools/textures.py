@@ -5336,6 +5336,7 @@ def round20():
     villager_overlay('stallkeeper', (200, 60, 56), (240, 236, 226), (200, 60, 56), (240, 236, 226))
     villager_overlay('grocer', (90, 150, 70), (236, 214, 120), (214, 190, 120), (90, 150, 70))
     villager_overlay('broker', (52, 56, 70), (220, 190, 110), (40, 42, 50), (220, 190, 110))
+    villager_overlay('mechanism_trader', (120, 126, 136), (90, 220, 120), (74, 78, 88), (90, 220, 120))
 
 
 def main():

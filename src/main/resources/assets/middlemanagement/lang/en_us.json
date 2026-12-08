@@ -2035,5 +2035,10 @@
   "middlemanagement.remark.guard.news_management.0": "Congratulations are in order for %s. New executive.",
   "middlemanagement.remark.guard.news_management.1": "%s made management. Remember to salute. Or nod. A nod is fine.",
   "middlemanagement.remark.guard.news_caravan_lost.0": "The %s caravan was lost. Security is reviewing the route.",
-  "middlemanagement.remark.guard.news_caravan_lost.1": "We lost the caravan from %s. It won't happen again."
+  "middlemanagement.remark.guard.news_caravan_lost.1": "We lost the caravan from %s. It won't happen again.",
+  "entity.minecraft.villager.mechanism_trader": "Mechanism Trader",
+  "entity.minecraft.villager.middlemanagement.mechanism_trader": "Mechanism Trader",
+  "middlemanagement.remark.villager.job_mechanism_trader.0": "Alloys, carbon, a little fuel. Everything a machine could want.",
+  "middlemanagement.remark.villager.job_mechanism_trader.1": "Mind the chamber, it hums when it's thinking.",
+  "middlemanagement.remark.villager.job_mechanism_trader.2": "Save up. What I keep for my best customers glows in the dark."
 }

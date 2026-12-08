@@ -53,12 +53,32 @@ public final class MarketProfessions {
     public static final DeferredHolder<VillagerProfession, VillagerProfession> BROKER = PROFESSIONS.register("broker",
             () -> profession("broker", LEDGER_POI));
 
+    /** Round 20b: the pack's ore-processing mod, whose Enrichment Chamber is the Mechanism Trader's job site. */
+    public static final boolean MEK = net.neoforged.fml.ModList.get().isLoaded("mekanism");
+    public static final ResourceLocation CHAMBER = ResourceLocation.fromNamespaceAndPath("mekanism", "enrichment_chamber");
+    /** Only registered when that mod is installed; null otherwise. */
+    @Nullable
+    public static final DeferredHolder<PoiType, PoiType> CHAMBER_POI = MEK ? POI.register("mechanism_trader",
+            () -> poi(BuiltInRegistries.BLOCK.get(CHAMBER))) : null;
+    @Nullable
+    public static final DeferredHolder<VillagerProfession, VillagerProfession> MECHANISM_TRADER = MEK ? PROFESSIONS.register("mechanism_trader",
+            () -> profession("mechanism_trader", CHAMBER_POI)) : null;
+
+    /** The Enrichment Chamber block, when the pack has it. */
+    @Nullable
+    public static Block chamber() {
+        if (MECHANISM_TRADER == null) return null;
+        Block b = BuiltInRegistries.BLOCK.get(CHAMBER);
+        return b == net.minecraft.world.level.block.Blocks.AIR ? null : b;
+    }
+
     public static void register(IEventBus bus) {
         POI.register(bus);
         PROFESSIONS.register(bus);
     }
 
     private static PoiType poi(Block block) {
+        if (block == net.minecraft.world.level.block.Blocks.AIR) return new PoiType(ImmutableSet.of(), 1, 1);
         return new PoiType(ImmutableSet.copyOf(block.getStateDefinition().getPossibleStates()), 1, 1);
     }
 
@@ -68,7 +88,7 @@ public final class MarketProfessions {
     }
 
     public static boolean isMarketJob(VillagerProfession p) {
-        return p == STALLKEEPER.get() || p == GROCER.get() || p == BROKER.get();
+        return p == STALLKEEPER.get() || p == GROCER.get() || p == BROKER.get() || (MECHANISM_TRADER != null && p == MECHANISM_TRADER.get());
     }
 
     // ------------------------------------------------------------------ trades
@@ -94,6 +114,21 @@ public final class MarketProfessions {
         return item.filter(i -> i != Items.AIR).orElse(null);
     }
 
+    /** Goods from the ore-processing mod, by id; offered only if the item exists. */
+    static VillagerTrades.ItemListing sellModded(int emeralds, String id, int count, int uses, int xp) {
+        return (trader, random) -> {
+            Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElse(Items.AIR);
+            return item == Items.AIR ? null : new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), new ItemStack(item, count), uses, xp, 0.05F);
+        };
+    }
+
+    static VillagerTrades.ItemListing buyModded(String id, int count, int emeralds, int uses, int xp) {
+        return (trader, random) -> {
+            Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElse(Items.AIR);
+            return item == Items.AIR ? null : new MerchantOffer(new ItemCost(item, count), new ItemStack(Items.EMERALD, emeralds), uses, xp, 0.05F);
+        };
+    }
+
     /**
      * The master-level fuel pellet: 6 emerald blocks and 16 emeralds (about half a nether star on the company's value
      * table, so it costs about what building the reactor chain does, not less). 3 a restock, like any rare trade.
@@ -115,7 +150,7 @@ public final class MarketProfessions {
                             sell(1, Items.CACTUS, 6, 12, 10)),
                     List.of(sell(3, Items.CHERRY_SAPLING, 2, 12, 15), sell(2, Items.MANGROVE_PROPAGULE, 4, 12, 15),
                             sell(6, Items.NAUTILUS_SHELL, 1, 6, 15)),
-                    List.of(MASTER_PELLET, sell(10, Items.NAME_TAG, 1, 6, 30), sell(8, Items.SADDLE, 1, 6, 30)));
+                    List.of(sell(10, Items.NAME_TAG, 1, 6, 30), sell(8, Items.SADDLE, 1, 6, 30)));
             case "grocer" -> List.of(
                     List.of(buy(Items.BREAD, 6, 1, 16, 2), sell(1, Items.BAKED_POTATO, 6, 16, 1), sell(1, Items.COOKED_COD, 4, 16, 1)),
                     List.of(sell(1, Items.CAKE, 1, 12, 5), sell(2, Items.HONEY_BOTTLE, 3, 12, 5), buy(Items.SUGAR_CANE, 12, 1, 16, 10)),
@@ -127,7 +162,17 @@ public final class MarketProfessions {
                     List.of(buy(Items.GOLD_INGOT, 3, 1, 12, 10), sell(2, Items.IRON_INGOT, 4, 12, 5), sell(3, Items.REDSTONE, 8, 12, 5)),
                     List.of(buy(Items.LAPIS_LAZULI, 8, 1, 12, 20), sell(5, Items.IRON_BLOCK, 1, 12, 10), sell(2, Items.QUARTZ, 4, 12, 10)),
                     List.of(buy(Items.DIAMOND, 1, 6, 12, 30), sell(10, Items.DIAMOND, 1, 6, 15), sell(4, Items.AMETHYST_SHARD, 8, 12, 15)),
-                    List.of(MASTER_PELLET, sell(18, Items.NETHERITE_SCRAP, 1, 3, 30)));
+                    List.of(sell(18, Items.NETHERITE_SCRAP, 1, 3, 30), sell(14, Items.ANCIENT_DEBRIS, 1, 3, 30)));
+            // Round 20b (the person's ask): the Mechanism Trader. Its master level has the fuel pellet and nothing else,
+            // so every master Mechanism Trader sells it (a level offers up to two of its trades, picked at random).
+            case "mechanism_trader" -> List.of(
+                    List.of(buyModded("mekanism:ingot_osmium", 6, 1, 16, 2), buyModded("mekanism:ingot_tin", 8, 1, 16, 2),
+                            sellModded(1, "mekanism:bio_fuel", 8, 16, 1)),
+                    List.of(sellModded(2, "mekanism:alloy_infused", 2, 12, 5), sellModded(2, "mekanism:enriched_carbon", 6, 12, 5),
+                            buyModded("mekanism:dust_osmium", 8, 1, 16, 10)),
+                    List.of(sellModded(4, "mekanism:alloy_reinforced", 2, 12, 10), sellModded(3, "mekanism:substrate", 8, 12, 10)),
+                    List.of(sellModded(8, "mekanism:alloy_atomic", 1, 12, 15), sellModded(4, "mekanism:hdpe_sheet", 4, 12, 15)),
+                    List.of(MASTER_PELLET));
             default -> List.of();
         };
     }
@@ -136,7 +181,8 @@ public final class MarketProfessions {
     static void onTrades(VillagerTradesEvent event) {
         String job = event.getType() == STALLKEEPER.get() ? "stallkeeper"
                 : event.getType() == GROCER.get() ? "grocer"
-                : event.getType() == BROKER.get() ? "broker" : null;
+                : event.getType() == BROKER.get() ? "broker"
+                : MECHANISM_TRADER != null && event.getType() == MECHANISM_TRADER.get() ? "mechanism_trader" : null;
         if (job == null) return;
         List<List<VillagerTrades.ItemListing>> table = table(job);
         for (int i = 0; i < table.size(); i++) {
@@ -151,5 +197,5 @@ public final class MarketProfessions {
         return level >= 1 && level <= t.size() ? t.get(level - 1) : List.of();
     }
 
-    public static final List<String> JOBS = List.of("stallkeeper", "grocer", "broker");
+    public static final List<String> JOBS = List.of("stallkeeper", "grocer", "broker", "mechanism_trader");
 }

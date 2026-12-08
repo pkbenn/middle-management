@@ -76,31 +76,44 @@ public final class MarketGameTests {
             v.discard();
         }
         for (String job : MarketProfessions.JOBS) {
+            if (job.equals("mechanism_trader") && MarketProfessions.MECHANISM_TRADER == null) continue;
             for (int lvl = 1; lvl <= 5; lvl++) {
                 helper.assertTrue(!MarketProfessions.listings(job, lvl).isEmpty(), job + " has level " + lvl + " trades");
             }
         }
-        // The master trade: the pack's reactor fuel pellet, when the pack has one (the test run includes it).
+        // Round 20b: the Mechanism Trader takes an Enrichment Chamber, and every master one sells the fuel pellet.
         Villager v = helper.spawn(EntityType.VILLAGER, new BlockPos(2, 2, 2));
         v.setNoAi(true);
-        MerchantOffer pellet = null;
-        for (var listing : MarketProfessions.listings("broker", 5)) {
-            MerchantOffer o = listing.getOffer(v, level.getRandom());
-            if (o != null && o.getResult().getItem() == MarketProfessions.masterItem()) pellet = o;
-        }
         if (net.neoforged.fml.ModList.get().isLoaded("mekanism")) {
-            helper.assertTrue(MarketProfessions.masterItem() != null, "the master trade item exists in this pack");
-            helper.assertTrue(pellet != null, "the master broker sells it");
+            Block chamber = MarketProfessions.chamber();
+            helper.assertTrue(chamber != null && MarketProfessions.MECHANISM_TRADER != null, "with the mod installed the job exists");
+            var held = PoiTypes.forState(chamber.defaultBlockState());
+            helper.assertTrue(held.isPresent() && held.get().is(PoiTypeTags.ACQUIRABLE_JOB_SITE)
+                    && MarketProfessions.MECHANISM_TRADER.get().acquirableJobSite().test(held.get()), "the Enrichment Chamber is its job site");
+            for (int lvl = 1; lvl <= 4; lvl++) {
+                for (var listing : MarketProfessions.listings("mechanism_trader", lvl)) {
+                    helper.assertTrue(listing.getOffer(v, level.getRandom()) != null, "every level " + lvl + " trade names a real item");
+                }
+            }
+            helper.assertValueEqual(MarketProfessions.listings("mechanism_trader", 5).size(), 1, "the master level has one trade, so it's always offered");
+            v.setVillagerData(v.getVillagerData().setProfession(MarketProfessions.MECHANISM_TRADER.get()).setLevel(5));
+            MerchantOffer pellet = null;
+            for (MerchantOffer o : v.getOffers()) if (o.getResult().getItem() == MarketProfessions.masterItem()) pellet = o;
+            helper.assertTrue(pellet != null, "a master Mechanism Trader sells the pellet");
             helper.assertValueEqual(BuiltInRegistries.ITEM.getKey(pellet.getResult().getItem()).toString(), "mekanism:pellet_plutonium", "the pellet");
             helper.assertTrue(pellet.getItemCostA().item().value() == net.minecraft.world.item.Items.EMERALD_BLOCK, "priced in emerald blocks");
-            boolean stall = false;
-            for (var listing : MarketProfessions.listings("stallkeeper", 5)) {
-                MerchantOffer o = listing.getOffer(v, level.getRandom());
-                if (o != null && o.getResult().getItem() == MarketProfessions.masterItem()) stall = true;
-            }
-            helper.assertTrue(stall, "and so does the master stallkeeper");
+            helper.assertTrue(Builds.plan(Builds.STALL, new BlockPos(0, 70, 0), Direction.NORTH, "oak", 1L).stream()
+                    .anyMatch(p -> p.state().is(chamber)), "every village's stall has a chamber for one");
+            helper.assertTrue(Builds.plan(Builds.MARKET, new BlockPos(0, 70, 0), Direction.NORTH, "oak", 1L).stream()
+                    .anyMatch(p -> p.state().is(chamber)), "and so does the partner market");
         } else {
-            helper.assertTrue(pellet == null, "without it, nobody offers anything");
+            helper.assertTrue(MarketProfessions.chamber() == null, "without the mod there's no Mechanism Trader");
+        }
+        for (String job : List.of("stallkeeper", "broker")) {
+            for (var listing : MarketProfessions.listings(job, 5)) {
+                MerchantOffer o = listing.getOffer(v, level.getRandom());
+                helper.assertTrue(o == null || o.getResult().getItem() != MarketProfessions.masterItem(), job + "s no longer sell it");
+            }
         }
         v.discard();
         helper.succeed();

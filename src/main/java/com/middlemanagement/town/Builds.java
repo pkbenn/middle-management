@@ -240,7 +240,14 @@ public final class Builds {
 
         BlockState facingState(Block b, Direction d) {
             BlockState s = b.defaultBlockState();
-            if (s.hasProperty(HorizontalDirectionalBlock.FACING)) s = s.setValue(HorizontalDirectionalBlock.FACING, d);
+            if (s.hasProperty(HorizontalDirectionalBlock.FACING)) return s.setValue(HorizontalDirectionalBlock.FACING, d);
+            // Other mods' machines often have their own "facing" property.
+            for (var prop : s.getProperties()) {
+                if (prop.getName().equals("facing") && prop instanceof net.minecraft.world.level.block.state.properties.DirectionProperty dp
+                        && dp.getPossibleValues().contains(d)) {
+                    return s.setValue(dp, d);
+                }
+            }
             return s;
         }
     }
@@ -262,6 +269,8 @@ public final class Builds {
         }
         p.set(1, 0, 0, p.facingState(ModBlocks.MARKET_COUNTER.get(), p.front));
         p.set(0, 0, 1, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
+        Block chamber = MarketProfessions.chamber();
+        if (chamber != null) p.set(2, 0, 1, p.facingState(chamber, p.front));   // the Mechanism Trader's corner
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) p.set(x, 2, z, (x + z) % 2 == 0 ? stripe : Blocks.WHITE_WOOL);
         }
@@ -288,7 +297,8 @@ public final class Builds {
         p.set(1, 0, 5, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
         p.set(7, 0, 5, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
         p.set(3, 0, 5, Blocks.COMPOSTER);
-        p.set(5, 0, 5, Blocks.CRAFTING_TABLE);
+        Block chamber = MarketProfessions.chamber();
+        p.set(5, 0, 5, chamber != null ? p.facingState(chamber, p.front) : Blocks.CRAFTING_TABLE.defaultBlockState());
         for (int x : new int[]{2, 6}) p.set(x, 2, 3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
 
