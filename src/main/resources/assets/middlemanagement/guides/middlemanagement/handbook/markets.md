@@ -29,9 +29,9 @@ lectern or a composter:
 * **Market Counter: Stallkeeper.** Goods from far-off places: sand, ice, mud, saplings that don't grow here.
 * **Produce Stand: Grocer.** Cooked food by the stack, pies, golden carrots, and golden apples for the well-paid.
 * **Ledger Desk: Broker.** Buys and sells metals and gems.
-* **Enrichment Chamber: Mechanism Trader.** Where this world has enrichment chambers, a resident who finds one deals in
-  alloys and machine parts. Every master Mechanism Trader sells a rare reactor fuel pellet. Market stalls keep a chamber
-  in the corner for them.
+* **Mechanism Trader.** Where this world has a certain ore-processing machine, a resident who finds one deals in
+  alloys and machine parts. Every master Mechanism Trader sells a rare reactor fuel pellet. Market stalls keep one of
+  those machines in the corner for them.
 
 **How a village is doing.** Every village has a prosperity rating: Struggling, Steady, Thriving or Grand. It goes up
 with its residents, the trading you do there, the golems and guards keeping it safe, and its market and buildings.
