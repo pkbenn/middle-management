@@ -578,7 +578,9 @@ INSPIRATIONS = [
     ("Wartime recruiting posters", "history", "The company posters in partner villages, after the 1917 \"I Want You\" army poster and the cheerful home-front posters of the 1940s.", False),
     ("Herobrine", "Minecraft community legend", "The one behind the company. Our version has his own story; the handbook and the Story files tell it.", True),
     ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land; the animals and monsters that linger on it and come away changed; and the drifting infection forms that carry it to new ground. Ours wants people alive and working, so it leaves players, staff, villagers, pets and harmless animals alone, and never takes a pet or a named animal.", True),
-    ("The Elder Scrolls V: Skyrim", "game", "Townsfolk who remark on the world as you walk past: what's happening around them, the news from other places, and what you've done. Villagers, mayors and guards do the same here.", False),
+    ("The Elder Scrolls V: Skyrim", "game", "Townsfolk who remark on the world as you walk past: what's happening around them, the news from other places, and what you've done. Villagers, mayors and guards do the same here, and pass on other players' deeds by name once the news reaches them. Becoming a village's Thane by helping its people is borrowed from Skyrim's holds too.", False),
+    ("Millénaire", "mod", "Villages that grow over time, with new buildings going up one block at a time. Ours are put up by a company contractor in partner villages, every few days while the village is doing well.", False),
+    ("Mount & Blade", "game series", "Village prosperity that rises with trade and falls with trouble, and caravans travelling between towns with an escort. Ours are a wandering trader, two llamas and two company guards, and they carry the news.", False),
     ("The Stanley Parable", "game", "An office where your coworkers are simply not at their desks one day. Ours go one at a time as the goop spreads, leave a mug behind, and get crossed off the Staff Directory. About half come back, not quite the same.", True),
     ("The Hunger Games", "books and films", "The Peacekeepers and the reaping: the village guards' noon assembly once the takeover starts.", True),
     ("Botania", "mod", "The Gaia Guardian calling in reinforcements: Herobrine raises goopified monsters during the final fight. The Gaia Guardian is also the floor for its difficulty: Herobrine should be clearly harder.", True),
@@ -593,7 +595,8 @@ INTEGRATIONS = [
     ("Jade", "Shows company block details when you look at them."),
     ("JourneyMap and FTB Chunks", "Company places show on your map, and the Signal Jammer hides you from their player tracking."),
     ("Curios", "Company accessories go in accessory slots."),
-    ("Mekanism", "Goop is a Mekanism chemical and infusion type; goop machines and tanks connect to Mekanism pipes."),
+    ("Mekanism", "Goop is a Mekanism chemical and infusion type; goop machines and tanks connect to Mekanism pipes. Villagers take the Mekanism Trader job from its Enrichment Chamber (one comes with every village market stall)."),
+    ("Just Enough Professions", "Shows the Stallkeeper, Grocer and Broker job sites in JEI."),
     ("Advanced Peripherals", "The Signal Jammer also blocks its player detector."),
     ("Create", "Goop goes through Create's machines: a heated mixer enriches it, a press compacts blobs and Liquid Goop into Company Goop, fans wash goop grass and husk back to dirt and logs, and millstones and crushing wheels break them down. None of it makes goop from nothing."),
 ]
@@ -639,6 +642,26 @@ def mechanics_pages():
         stem = re.sub(r"^\d+_", "", f.stem)
         spoil = meta.get("spoilers", "true").lower() != "false"
         out.append(("how-" + stem.replace("_", "-"), meta.get("title", nice(stem)), meta.get("summary", ""), h, spoil))
+    return out
+
+
+VILLAGES = ROOT / "tools/wiki_villages"
+
+
+def village_pages():
+    """
+    The Villages section (the person's ask, 0.8.0): plain, spoiler-free pages about what changes in villages. Trade
+    lists stay out on purpose (the person: "do not spoil the new trades"); the numbers live on the spoiler-gated
+    How it works page. Returns [(id, title, summary, html, gallery)], the first being the section's landing page.
+    """
+    out = []
+    for f in sorted(VILLAGES.glob("*.md")):
+        meta, body = frontmatter(f.read_text())
+        h = markdown.markdown(body, extensions=["tables", "sane_lists"])
+        h = h.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+        stem = re.sub(r"^\d+_", "", f.stem)
+        pid = "villages" if not out else "villages-" + stem.replace("_", "-")
+        out.append((pid, meta.get("title", nice(stem)), meta.get("summary", ""), h, meta.get("gallery", "")))
     return out
 
 
@@ -690,6 +713,20 @@ def lawn_picture(out):
 # Pictures for a page, by handbook page name: (file in the wiki folder, caption). Files are made by lawn_picture or
 # copied from tools/wiki_images.
 GALLERY = {
+    "market_square": [
+        ("market-square-ingame.jpg", "In game: a partner village's market square, with two of the village watch at the entrance and the bell in front."),
+        ("market-stalls-ingame.jpg", "Inside the square: the covered stalls, each trader working from behind the counter."),
+    ],
+    "requests": [
+        ("notice-board-ingame.jpg", "In game: the notice board, with three requests (one finished) and your standing in the village."),
+    ],
+    "market_day": [
+        ("market-day-ingame.jpg", "Market day: rugs in front of the stalls, crates and banners at the entrance."),
+        ("festival-ingame.jpg", "A festival at dusk: feast tables, banners and fireworks over the square."),
+    ],
+    "watch": [
+        ("village-watch-ingame.jpg", "In game: two of the village watch, Sentry Norah and Sentry Cedric. Every villager has a name too."),
+    ],
     "grounds": [
         ("goop-grass-lawn.png", "Goop grass, drawn from the mod's current textures: one living tissue with veins that run on "
                                 "from block to block, three variants so a lawn never repeats, and a frayed edge where it meets plain ground."),
@@ -717,6 +754,10 @@ GALLERY = {
         ("company-posters.png", "The company posters, drawn from the mod's current textures. Partner villages get a few on their "
                                 "outside walls, more as the company grows, and lose them all when liberated."),
         ("posters-ingame.jpg", "In game: company posters on a village house."),
+    ],
+    "markets": [
+        ("market-job-sites.png", "The market job sites, drawn from the mod's current textures: the Market Counter (Stallkeeper), "
+                                 "the Produce Stand (Grocer) and the Ledger Desk (Broker)."),
     ],
     "rnd_annex": [
         ("annex-ingame.jpg", "In game: the R&D Annex west of the tower, joined to floor 3 by the glass sky bridge."),
@@ -825,6 +866,24 @@ def poster_pictures(out):
     sheet.save(out / "company-posters.png", optimize=True)
 
 
+def market_pictures(out):
+    """Round 20: the three market job sites (front with the top above it), drawn from the current textures."""
+    blk = ASSETS / "textures/block"
+    names = ["market_counter", "produce_stand", "ledger_desk"]
+    if not all((blk / f"{n}_front.png").exists() and (blk / f"{n}_top.png").exists() for n in names):
+        return
+    scale, pad, bg = 6, 16, (34, 36, 40, 255)
+    w = 16 * scale
+    sheet = Image.new("RGBA", (len(names) * (w + pad) + pad, w + w // 2 + pad * 2), bg)
+    for i, n in enumerate(names):
+        top = Image.open(blk / f"{n}_top.png").convert("RGBA").resize((w, w // 2), Image.NEAREST)
+        front = Image.open(blk / f"{n}_front.png").convert("RGBA").resize((w, w), Image.NEAREST)
+        x = pad + i * (w + pad)
+        sheet.alpha_composite(top, (x, pad))
+        sheet.alpha_composite(front, (x, pad + w // 2))
+    sheet.save(out / "market-job-sites.png", optimize=True)
+
+
 def gallery_html(stem, out):
     pics = GALLERY.get(stem, [])
     figs = []
@@ -848,6 +907,7 @@ def main():
     people_pictures(out)
     poster_pictures(out)
     goopified_pictures(out)
+    market_pictures(out)
     recipes = load_recipes()
     pages = read_pages()
     chapters = sorted([p for p in pages.values() if not p["parent"] and not p["classified"] and p["stem"] != "index"],
@@ -887,6 +947,18 @@ def main():
         toc.append((ch, kids))
     for p in endgame:
         add(p, "Endgame (spoilers)", "endgame", spoil=True)
+    villages = village_pages()
+    for vid, title, summary, body, gal in villages:
+        sub = ""
+        if vid == "villages":
+            sub = "<nav class=\"subs\">" + "".join(f'<a class="sub" href="#{v[0]}"><span>{html.escape(v[1])}</span></a>'
+                                                for v in villages[1:]) + "</nav>"
+        crumb = "" if vid == "villages" else '<p class="crumb"><a href="#villages">Villages</a></p>'
+        articles.append(f'<article id="{vid}" data-cat="villages" hidden>{crumb}'
+                        f'<header class="ph"><div><h1>{html.escape(title)}</h1><p class="stamp">{html.escape(summary)}</p></div></header>'
+                        f'<div class="prose">{body}{gallery_html(gal, out) if gal else ""}{sub}</div></article>')
+        plain = re.sub(r"<[^>]+>", " ", body)
+        search.append({"id": vid, "t": title, "c": "Villages", "x": html.unescape(re.sub(r"\s+", " ", plain))[:4000], "s": 0})
     mechanics = mechanics_pages()
     for mid, title, summary, body, spoil in mechanics:
         head = (f'<article id="{mid}" data-cat="mechanics" hidden><p class="crumb"><a href="#mechanics">How it works</a></p>'
@@ -913,6 +985,9 @@ def main():
         items = "".join(f'<li><a href="#{k["id"]}">{html.escape(k["title"])}</a></li>' for k in kids)
         toc_html.append(f'<li class="cat"><a class="ch" href="#{ch["id"]}">{icon(ch["icon"], where, 24, False) if ch["icon"] else ""}'
                         f'<span>{html.escape(ch["title"])}</span></a><ul>{items}</ul></li>')
+    if villages:
+        toc_html.append('<li class="cat"><a class="ch" href="#villages"><i class="ic glyph" aria-hidden="true">&#8962;</i><span>Villages</span></a><ul>'
+                        + "".join(f'<li><a href="#{v[0]}">{html.escape(v[1])}</a></li>' for v in villages[1:]) + "</ul></li>")
     toc_html.append('<li class="cat"><a class="ch" href="#endgame"><i class="ic glyph" aria-hidden="true">!</i><span>Endgame (spoilers)</span></a><ul>'
                     + "".join(f'<li><a href="#{p["id"]}">{html.escape(p["title"])}</a></li>' for p in endgame) + "</ul></li>")
     toc_html.append('<li class="cat"><a class="ch" href="#mechanics"><i class="ic glyph" aria-hidden="true">?</i><span>How it works</span></a><ul>'
@@ -925,6 +1000,9 @@ def main():
     for ch, kids in toc:
         cards.append(f'<a class="card" href="#{ch["id"]}">{icon(ch["icon"], where, 48, False) if ch["icon"] else ""}'
                      f'<span><b>{html.escape(ch["title"])}</b><small>{len(kids) + 1} pages</small></span></a>')
+    if villages:
+        cards.append('<a class="card" href="#villages"><i class="ic glyph big" aria-hidden="true">&#8962;</i>'
+                     f'<span><b>Villages</b><small>{len(villages)} pages</small></span></a>')
     cards.append('<a class="card hazard" href="#endgame"><i class="ic glyph big" aria-hidden="true">!</i>'
                  f'<span><b>Endgame</b><small>{len(endgame)} pages, spoilers</small></span></a>')
 

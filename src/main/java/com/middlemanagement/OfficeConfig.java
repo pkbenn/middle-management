@@ -132,6 +132,88 @@ public final class OfficeConfig {
                     "near. Liberated villages take theirs down. They're plain paintings and never touch a block. False stops it.")
             .define("villages.posters", true);
 
+    // Round 20: markets, growing villages, prosperity, news and caravans.
+    public static final ModConfigSpec.BooleanValue VILLAGE_MARKETS = BUILDER
+            .comment("Every village a player walks into (from any mod, found by its bell) gets a small market stall by the bell, with a",
+                    "villager to run it. Placed once, on clear ground, and never over a path or a building. False stops new stalls.")
+            .define("villages.markets", true);
+
+    public static final ModConfigSpec.BooleanValue VILLAGE_GROWTH = BUILDER
+            .comment("Partner villages get a full market with three new jobs, then company crews put up a new building every few days",
+                    "(houses with beds and job sites, gardens, a well, lamp posts) while the village's prosperity is steady or better.")
+            .define("villages.growth", true);
+
+    public static final ModConfigSpec.IntValue GROWTH_DAYS = BUILDER
+            .comment("Minecraft days between new buildings in a partner village (villages.growth).")
+            .defineInRange("villages.growthDays", 3, 1, 365);
+
+    public static final ModConfigSpec.IntValue GROWTH_MAX = BUILDER
+            .comment("How many buildings the crews add to one partner village, not counting the market.")
+            .defineInRange("villages.growthMax", 10, 0, 40);
+
+    public static final ModConfigSpec.BooleanValue VILLAGE_DIVIDENDS = BUILDER
+            .comment("Each Minecraft day a partner village pays the player who signed it a share of one task's pay by its prosperity:",
+                    "5% when steady, 10% thriving, 20% grand. Paid when they're online; up to a week of it waits for them.")
+            .define("villages.dividends", true);
+
+    public static final ModConfigSpec.BooleanValue VILLAGE_NEWS = BUILDER
+            .comment("Big deeds become news that villagers pass on, by name: dragon, wither, warden and elder guardian kills, reaching",
+                    "the top level, the final boss, and caravans lost on the road. News spreads from where it happened, nearest villages first.")
+            .define("villages.news", true);
+
+    public static final ModConfigSpec.IntValue NEWS_BLOCKS_PER_DAY = BUILDER
+            .comment("How far news travels in one Minecraft day, in blocks (villages.news). Caravans carry it faster.")
+            .defineInRange("villages.newsBlocksPerDay", 800, 50, 1_000_000);
+
+    public static final ModConfigSpec.IntValue NEWS_DAYS = BUILDER
+            .comment("Minecraft days before villagers stop talking about a piece of news.")
+            .defineInRange("villages.newsDays", 30, 1, 3650);
+
+    public static final ModConfigSpec.BooleanValue VILLAGE_CARAVANS = BUILDER
+            .comment("Villages doing steadily well send caravans (a trader, two pack llamas and two company guards) to other villages",
+                    "players have found. They trade with anyone they meet, count as trade for both villages and carry the news.")
+            .define("villages.caravans", true);
+
+    public static final ModConfigSpec.IntValue CARAVAN_MAX = BUILDER
+            .comment("Most caravans on the road at once, server-wide.")
+            .defineInRange("villages.caravanMax", 6, 0, 64);
+
+    public static final ModConfigSpec.IntValue CARAVAN_RANGE = BUILDER
+            .comment("Farthest a caravan goes, in blocks. Villages closer than 120 blocks don't send caravans to each other.")
+            .defineInRange("villages.caravanRange", 1500, 200, 100_000);
+
+    public static final ModConfigSpec.DoubleValue CARAVAN_SPEED = BUILDER
+            .comment("How fast caravans travel while no player is near them, in blocks a second.")
+            .defineInRange("villages.caravanSpeed", 0.8, 0.05, 20.0);
+
+    public static final ModConfigSpec.ConfigValue<String> MASTER_TRADE_ITEM = BUILDER
+            .comment("The rare item every master Mekanism Trader sells (one at a time, for 6 emerald blocks and 16 emeralds).",
+                    "If no item has this id, nobody sells it. Empty turns the trade off. Changes apply to villagers who reach master after the change.")
+            .define("villages.masterTradeItem", "mekanism:pellet_plutonium");
+
+    public static final ModConfigSpec.BooleanValue VILLAGE_REQUESTS = BUILDER
+            .comment("Villagers pin requests on village notice boards (deliveries, hunts, lighting, walking a caravan) that pay emeralds.")
+            .define("villages.requests", true);
+
+    public static final ModConfigSpec.BooleanValue MARKET_DAYS = BUILDER
+            .comment("Every seventh Minecraft day is market day in every village players have found: visiting merchants, rugs and",
+                    "crates out, and 10% off. Villages throw a festival when big news reaches them (fireworks at night, 10% off).")
+            .define("villages.marketDays", true);
+
+    public static final ModConfigSpec.BooleanValue VILLAGE_WATCH = BUILDER
+            .comment("Villages players have found keep a watch of their own: guards as strong as the company's (2, 3 when Thriving,",
+                    "4 when Grand). They become company guards when the company takes the village over.")
+            .define("villages.watch", true);
+
+    public static final ModConfigSpec.BooleanValue VILLAGER_NAMES = BUILDER
+            .comment("Every villager and guard gets a name (shown when you look at them).")
+            .define("villages.names", true);
+
+    public static final ModConfigSpec.BooleanValue SMITH_TEMPLATES = BUILDER
+            .comment("Master armorers, weaponsmiths and toolsmiths sell upgrade smithing templates (netherite, plus one high-tier",
+                    "metal template each when that mod is installed) in place of their usual master trades.")
+            .define("villages.smithTemplates", true);
+
     public static final ModConfigSpec.DoubleValue PREMIUM = BUILDER
             .comment("Extra price on endgame items (tag middlemanagement:premium: elytra, nether star, netherite, totems...).",
                     "Price x (1 + this x (12 - level) / 8): 3 means 4x at Level 4, 2.5x at Level 8, normal price at Level 12.",
@@ -463,6 +545,78 @@ public final class OfficeConfig {
 
     public static boolean villagePosters() {
         return !SPEC.isLoaded() || VILLAGE_POSTERS.get();
+    }
+
+    public static boolean villageMarkets() {
+        return !SPEC.isLoaded() || VILLAGE_MARKETS.get();
+    }
+
+    public static boolean villageGrowth() {
+        return !SPEC.isLoaded() || VILLAGE_GROWTH.get();
+    }
+
+    public static int growthDays() {
+        return SPEC.isLoaded() ? GROWTH_DAYS.get() : 3;
+    }
+
+    public static int growthMax() {
+        return SPEC.isLoaded() ? GROWTH_MAX.get() : 10;
+    }
+
+    public static boolean villageDividends() {
+        return !SPEC.isLoaded() || VILLAGE_DIVIDENDS.get();
+    }
+
+    public static boolean villageNews() {
+        return !SPEC.isLoaded() || VILLAGE_NEWS.get();
+    }
+
+    public static int newsBlocksPerDay() {
+        return SPEC.isLoaded() ? NEWS_BLOCKS_PER_DAY.get() : 800;
+    }
+
+    public static int newsDays() {
+        return SPEC.isLoaded() ? NEWS_DAYS.get() : 30;
+    }
+
+    public static boolean villageCaravans() {
+        return !SPEC.isLoaded() || VILLAGE_CARAVANS.get();
+    }
+
+    public static int caravanMax() {
+        return SPEC.isLoaded() ? CARAVAN_MAX.get() : 6;
+    }
+
+    public static int caravanRange() {
+        return SPEC.isLoaded() ? CARAVAN_RANGE.get() : 1500;
+    }
+
+    public static double caravanSpeed() {
+        return SPEC.isLoaded() ? CARAVAN_SPEED.get() : 0.8;
+    }
+
+    public static String masterTradeItem() {
+        return SPEC.isLoaded() ? MASTER_TRADE_ITEM.get() : "mekanism:pellet_plutonium";
+    }
+
+    public static boolean villageRequests() {
+        return !SPEC.isLoaded() || VILLAGE_REQUESTS.get();
+    }
+
+    public static boolean marketDays() {
+        return !SPEC.isLoaded() || MARKET_DAYS.get();
+    }
+
+    public static boolean villageWatch() {
+        return !SPEC.isLoaded() || VILLAGE_WATCH.get();
+    }
+
+    public static boolean villagerNames() {
+        return !SPEC.isLoaded() || VILLAGER_NAMES.get();
+    }
+
+    public static boolean smithTemplates() {
+        return !SPEC.isLoaded() || SMITH_TEMPLATES.get();
     }
 
     public static int goopPerEmerald() {

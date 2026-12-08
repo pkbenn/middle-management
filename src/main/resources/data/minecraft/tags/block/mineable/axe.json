@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "middlemanagement:company_bookshelf",
-    "middlemanagement:goop_husk"
+    "middlemanagement:goop_husk",
+    "middlemanagement:market_counter",
+    "middlemanagement:produce_stand",
+    "middlemanagement:ledger_desk",
+    "middlemanagement:notice_board"
   ]
 }

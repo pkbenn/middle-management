@@ -258,6 +258,22 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(3.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .lightLevel(state -> 10)));
 
+    /** Round 20: market job sites. Villagers take the Stallkeeper, Grocer and Broker jobs from them. */
+    public static final DeferredBlock<com.middlemanagement.town.WorkstationBlock> MARKET_COUNTER = BLOCKS.register("market_counter",
+            () -> new com.middlemanagement.town.WorkstationBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava()));
+    public static final DeferredBlock<com.middlemanagement.town.WorkstationBlock> PRODUCE_STAND = BLOCKS.register("produce_stand",
+            () -> new com.middlemanagement.town.WorkstationBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava()));
+    public static final DeferredBlock<com.middlemanagement.town.WorkstationBlock> LEDGER_DESK = BLOCKS.register("ledger_desk",
+            () -> new com.middlemanagement.town.WorkstationBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    /** Round 21: a village notice board, where villagers pin their requests. */
+    public static final DeferredBlock<com.middlemanagement.town.NoticeBoardBlock> NOTICE_BOARD = BLOCKS.register("notice_board",
+            () -> new com.middlemanagement.town.NoticeBoardBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava().noOcclusion()));
+
     private ModBlocks() {}
 
     public static void register(IEventBus modEventBus) {

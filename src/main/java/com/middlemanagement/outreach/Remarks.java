@@ -79,7 +79,47 @@ public final class Remarks {
             Map.entry("guard.goopified", 3),
             Map.entry("guard.deed_dragon", 2),
             Map.entry("guard.deed_wither", 1),
-            Map.entry("guard.deed_warden", 1));
+            Map.entry("guard.deed_warden", 1),
+            // Round 20: markets, prosperity, the crews, caravans, and news that travels.
+            Map.entry("villager.prosperity_struggling", 4),
+            Map.entry("villager.prosperity_steady", 3),
+            Map.entry("villager.prosperity_thriving", 4),
+            Map.entry("villager.prosperity_grand", 4),
+            Map.entry("villager.stall", 3),
+            Map.entry("villager.market", 4),
+            Map.entry("villager.building", 4),
+            Map.entry("villager.caravan_arrived", 3),
+            Map.entry("villager.caravan_departed", 3),
+            Map.entry("villager.job_stallkeeper", 3),
+            Map.entry("villager.job_grocer", 3),
+            Map.entry("villager.job_broker", 3),
+            Map.entry("villager.job_mekanism_trader", 3),
+            Map.entry("villager.news_dragon", 4),
+            Map.entry("villager.news_wither", 3),
+            Map.entry("villager.news_warden", 3),
+            Map.entry("villager.news_elder_guardian", 3),
+            Map.entry("villager.news_herobrine", 3),
+            Map.entry("villager.news_management", 3),
+            Map.entry("villager.news_caravan_lost", 3),
+            Map.entry("guard.news_dragon", 2),
+            Map.entry("guard.news_wither", 1),
+            Map.entry("guard.news_warden", 1),
+            Map.entry("guard.news_elder_guardian", 1),
+            Map.entry("guard.news_herobrine", 2),
+            Map.entry("guard.news_management", 2),
+            Map.entry("guard.news_caravan_lost", 2),
+            Map.entry("villager.market_day", 4),
+            Map.entry("villager.festival_hero", 4),
+            Map.entry("villager.festival_grand", 3),
+            Map.entry("villager.requests", 3),
+            Map.entry("guard.festival_hero", 2),
+            Map.entry("villager.title_friend", 3),
+            Map.entry("villager.title_trusted", 3),
+            Map.entry("villager.title_hero", 3),
+            Map.entry("villager.title_thane", 4),
+            Map.entry("guard.title_thane", 3),
+            Map.entry("villager.introduce", 4));
+    private static final String[] TIERS = {"struggling", "steady", "thriving", "grand"};
     /** How close a speaker must be to start talking, and how far a remark carries. */
     public static final double REACH = 8, CARRY = 12;
     private static final Map<UUID, Long> NEXT = new HashMap<>();
@@ -199,10 +239,67 @@ public final class Remarks {
             if (!joined.isEmpty() && !data.stalemate) add(out, "villager.rumor_joined", 1, joined.get(level.getRandom().nextInt(joined.size())));
             if (!freed.isEmpty()) add(out, "villager.rumor_liberated", 2, freed.get(level.getRandom().nextInt(freed.size())));
         }
+        town(level, server, speaker, player, guard, place, out);
         if (killed(player, EntityType.ENDER_DRAGON)) add(out, place + "deed_dragon", 1, null);
         if (killed(player, EntityType.WITHER)) add(out, place + "deed_wither", 1, null);
         if (killed(player, EntityType.WARDEN)) add(out, place + "deed_warden", 1, null);
         return out;
+    }
+
+    /** Round 20: how the village is doing, its market and crews, caravans, the speaker's market job, and the news. */
+    private static void town(ServerLevel level, MinecraftServer server, LivingEntity speaker, ServerPlayer player, boolean guard,
+                             String place, List<Topic> out) {
+        com.middlemanagement.town.TownData.Town town = com.middlemanagement.town.TownService.townAt(level, speaker.blockPosition());
+        if (!guard && town != null) {
+            add(out, "villager.prosperity_" + TIERS[com.middlemanagement.town.TownService.tier(town.prosperity)], 2, null);
+            if (town.market) add(out, "villager.market", 1, null);
+            else if (town.stall != null) add(out, "villager.stall", 1, null);
+            if (town.build != null) add(out, "villager.building", 3, null);
+            var arrived = com.middlemanagement.town.CaravanService.recentArrival(server, town);
+            if (arrived != null) add(out, "villager.caravan_arrived", 2, arrived.name(server));
+            var departed = com.middlemanagement.town.CaravanService.recentDeparture(server, town);
+            if (departed != null) add(out, "villager.caravan_departed", 1, departed.name(server));
+            // Round 21: market day, festivals and the notice board.
+            if (com.middlemanagement.town.MarketDayService.marketOpen(server) && (town.stall != null || town.market)) {
+                add(out, "villager.market_day", 4, null);
+            }
+            boolean asks = false;
+            for (net.minecraft.nbt.Tag t : com.middlemanagement.town.RequestService.notes(town)) {
+                asks |= t instanceof net.minecraft.nbt.CompoundTag c && !c.getBoolean("done");
+            }
+            if (asks) add(out, "villager.requests", 1, null);
+        }
+        if (town != null) {
+            // Round 21: your standing in this village, and villagers saying who they are.
+            int title = com.middlemanagement.town.RequestService.title(town, player.getUUID());
+            boolean thane = title == com.middlemanagement.town.RequestService.TITLES.length - 1;
+            if (title > 0 && (!guard || thane)) {
+                add(out, (guard ? "guard." : "villager.") + "title_" + com.middlemanagement.town.RequestService.TITLES[title],
+                        title + 1, player.getGameProfile().getName());
+            }
+            if (!guard && speaker.hasCustomName() && speaker.getCustomName() != null) {
+                add(out, "villager.introduce", 1, speaker.getCustomName().getString());
+            }
+            net.minecraft.nbt.CompoundTag fest = com.middlemanagement.town.MarketDayService.festival(town);
+            if (fest != null) {
+                boolean grand = fest.getString("kind").equals(com.middlemanagement.town.MarketDayService.GRAND);
+                add(out, (guard ? "guard." : "villager.") + (grand ? "festival_grand" : "festival_hero"), 5, fest.getString("subject"));
+            }
+        }
+        if (speaker instanceof Villager v) {
+            var job = v.getVillagerData().getProfession();
+            if (com.middlemanagement.town.MarketProfessions.isMarketJob(job)) {
+                add(out, "villager.job_" + net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(job).getPath(), 2, null);
+            }
+        }
+        int told = 0;
+        long now = com.middlemanagement.town.NewsService.now(server);
+        for (com.middlemanagement.town.TownData.News n : com.middlemanagement.town.NewsService.known(server, level.dimension(),
+                speaker.blockPosition(), player.getUUID())) {
+            if (told >= 2) break;
+            add(out, place + "news_" + n.kind, now - n.time < 5 * 24000L ? 3 : 1, n.subject);
+            told++;
+        }
     }
 
     private static void add(List<Topic> out, String key, int weight, @Nullable String arg) {

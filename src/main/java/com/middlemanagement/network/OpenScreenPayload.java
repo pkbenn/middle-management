@@ -42,6 +42,8 @@ public record OpenScreenPayload(int screen, BlockPos pos) implements CustomPacke
     public static final int RESEARCH = 15;
     /** The Hiring Terminal's requisition window (the shop, requisitions only). */
     public static final int REQUISITION = 16;
+    /** Round 21: a village notice board; pos is the board. */
+    public static final int NOTICE_BOARD = 17;
 
     public static final Type<OpenScreenPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "open_screen"));

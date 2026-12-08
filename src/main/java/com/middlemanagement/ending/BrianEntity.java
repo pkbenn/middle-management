@@ -749,16 +749,26 @@ public class BrianEntity extends Monster implements PowerableMob {
         BlockPos c = center();
         int[][] corners = {{1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
         for (int i = 0; i < CORES; i++) {
-            int x = c.getX() + corners[i][0] * CORE_OFFSET, z = c.getZ() + corners[i][1] * CORE_OFFSET;
-            int y = level.hasChunk(x >> 4, z >> 4) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : c.getY();
-            if (Math.abs(y - c.getY()) > 16) y = c.getY();
-            GoopCoreEntity core = ModEntities.GOOP_CORE.get().create(level);
-            if (core == null) continue;
-            core.setup(getUUID(), coreHealth());
-            core.moveTo(x + 0.5, y + CORE_HEIGHT, z + 0.5, 0, 0);
-            level.addFreshEntity(core);
-            cores.add(core.getUUID());
-            level.sendParticles(ParticleTypes.WHITE_ASH, x + 0.5, y + CORE_HEIGHT, z + 0.5, 40, 0.4, 0.4, 0.4, 0.05);
+            // A core 12 blocks off can land in a chunk whose entities aren't loaded (the edge of a game test, or a
+            // player's view distance), and then the level never sees it. Load the chunk, and if the core still isn't
+            // there, bring it in closer: halfway, then right beside him.
+            for (int reach : new int[]{CORE_OFFSET, CORE_OFFSET / 2, 2}) {
+                int x = c.getX() + corners[i][0] * reach, z = c.getZ() + corners[i][1] * reach;
+                level.getChunk(x >> 4, z >> 4);
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                if (Math.abs(y - c.getY()) > 16) y = c.getY();
+                GoopCoreEntity core = ModEntities.GOOP_CORE.get().create(level);
+                if (core == null) break;
+                core.setup(getUUID(), coreHealth());
+                core.moveTo(x + 0.5, y + CORE_HEIGHT, z + 0.5, 0, 0);
+                if (!level.addFreshEntity(core) || level.getEntity(core.getUUID()) != core) {
+                    core.discard();
+                    continue;
+                }
+                cores.add(core.getUUID());
+                level.sendParticles(ParticleTypes.WHITE_ASH, x + 0.5, y + CORE_HEIGHT, z + 0.5, 40, 0.4, 0.4, 0.4, 0.05);
+                break;
+            }
         }
         shell = shellMax;
         shellDown = 0;

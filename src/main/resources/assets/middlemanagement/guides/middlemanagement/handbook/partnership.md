@@ -34,6 +34,15 @@ grows. If one falls down, it will be replaced.
 The two guards stationed in each partner village look after the residents personally. Expect a friendly hello and a
 little goop at lunchtime. As your branch grows, the guards' community programme grows with it.
 
+**Investing in the community.** Once a village signs, company crews build it a full market hall with a Stallkeeper, a
+Grocer and a Broker, and three new residents to staff it. After that a contractor arrives every few days, while the
+village is Steady or better, and puts up something new: a house with a bed and a job, a garden, a well, lamp posts.
+The contractor prefers not to be disturbed.
+
+**Community dividend.** Each day a partner village pays the employee who signed it a share of one assignment's pay:
+5% when Steady, 10% when Thriving, 20% when Grand. If you're away, it waits for you, up to a week. Look after your
+villages and they look after you.
+
 </Unlock>
 
 <Unlock when="level:8" quiet="true">

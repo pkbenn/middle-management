@@ -134,6 +134,12 @@ public final class ScreenshotDirector {
             case 2 -> {
                 if (READY.get()) {
                     shots = shotList();
+                    // SHOTS_ONLY=r21,r19 takes only the shots whose names start with one of those (the workflow's "only" input).
+                    String only = System.getenv("SHOTS_ONLY");
+                    if (only != null && !only.isBlank()) {
+                        List<String> prefixes = java.util.Arrays.stream(only.split(",")).map(String::trim).filter(x -> !x.isEmpty()).toList();
+                        shots = shots.stream().filter(sh -> prefixes.stream().anyMatch(sh.name()::startsWith)).toList();
+                    }
                     stage = 3;
                     wait = 60;
                 }
@@ -1143,7 +1149,172 @@ public final class ScreenshotDirector {
                 new Shot("r19b_goopified_night", Vec3.atLowerCornerOf(wildSite()).add(1.0, 2.0, 11.5), Vec3.atLowerCornerOf(wildSite()).add(1.0, 1.5, 6.5), null, 2,
                         server -> server.overworld().setDayTime(18000), false, SETTLE_TICKS),
                 new Shot("r19c_company_posters", Vec3.atLowerCornerOf(posterSite()).add(0.5, 2.4, 9.5), Vec3.atLowerCornerOf(posterSite()).add(0.5, 2.0, 0.5), null, 2,
-                        server -> posterScene(server.overworld()), false, SETTLE_TICKS));
+                        server -> posterScene(server.overworld()), false, SETTLE_TICKS),
+                // Round 21: the market square, the notice board, market day and a festival at night.
+                new Shot("r21a_market_square", sq(6.5, 7.5, -10.5), sq(6.5, 0.5, 5.5), null, 2,
+                        server -> marketScene(server.overworld()), false, SETTLE_TICKS + 20),
+                new Shot("r21b_market_stalls", sq(3.8, 2.1, 7.4), sq(7.0, 1.3, 9.6), null),
+                new Shot("r21c_notice_board", sq(10.5, 1.6, 4.5), sq(12.5, 1.2, 4.5), null, 2,
+                        server -> boardScene(server), true, SETTLE_TICKS),
+                new Shot("r21d_market_day", sq(6.5, 6.5, -9.5), sq(6.5, 0.5, 4.5), null, 2,
+                        server -> {
+                            viewer(server).closeContainer();
+                            com.middlemanagement.town.TownData data = com.middlemanagement.town.TownData.get(server);
+                            com.middlemanagement.town.MarketDayService.openMarket(server.overworld(), data, squareTown(server));
+                        }, false, SETTLE_TICKS),
+                new Shot("r21e_market_day_close", sq(9.5, 2.0, 0.6), sq(5.0, 1.0, 7.5), null),
+                new Shot("r21g_names", sq(6.5, 1.9, -4.5), sq(6.5, 1.2, 2.0), null, 2,
+                        server -> {
+                            for (var e : server.overworld().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                                    new net.minecraft.world.phys.AABB(squareSite()).inflate(20), e -> e.hasCustomName())) {
+                                e.setCustomNameVisible(true);
+                            }
+                        }, true, SETTLE_TICKS),
+                new Shot("r21f_festival_night", sq(6.5, 3.2, -6.5), sq(6.5, 6.5, 5.5), null, 2,
+                        server -> festivalScene(server), false, 30));   // short: catch the rockets as they burst
+    }
+
+    // ---------------------------------------------------------------- round 21 scenes
+
+    private static BlockPos squareSite() {
+        BlockPos base = origin.offset(190, 0, 170);
+        return new BlockPos(base.getX(), origin.getY(), base.getZ());
+    }
+
+    private static Vec3 sq(double x, double y, double z) {
+        return Vec3.atLowerCornerOf(squareSite()).add(x, y, z);
+    }
+
+    private static com.middlemanagement.town.TownData.Town squareTown(MinecraftServer server) {
+        com.middlemanagement.town.TownData data = com.middlemanagement.town.TownData.get(server);
+        BlockPos bell = squareSite().offset(6, 0, -5);
+        var town = data.townAt(server.overworld().dimension(), bell);
+        return town != null ? town : data.addTown(server.overworld().dimension(), bell, 0);
+    }
+
+    /** A market square built from the crews' own plan in front of a bell, with its traders at their stalls and a few shoppers. */
+    private static void marketScene(ServerLevel level) {
+        level.setDayTime(6000);
+        BlockPos o = squareSite();
+        for (int x = -12; x <= 26; x++) {
+            for (int z = -14; z <= 22; z++) {
+                level.setBlock(o.offset(x, -2, z), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                level.setBlock(o.offset(x, -1, z), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                for (int y = 0; y <= 10; y++) level.setBlock(o.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        for (int z = -12; z <= 0; z++) for (int x = 5; x <= 7; x++) level.setBlock(o.offset(x, -1, z), Blocks.DIRT_PATH.defaultBlockState(), Block.UPDATE_CLIENTS);
+        BlockPos bell = o.offset(6, 0, -5);
+        level.setBlock(bell.below(), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(bell, Blocks.BELL.defaultBlockState(), Block.UPDATE_ALL);
+        for (com.middlemanagement.town.Builds.Place p : com.middlemanagement.town.Builds.plan(com.middlemanagement.town.Builds.MARKET, o, Direction.NORTH, "oak", 21L)) {
+            level.setBlock(p.pos(), p.state(), Block.UPDATE_ALL);
+        }
+        var town = squareTown(level.getServer());
+        town.market = true;
+        town.marketAt = o;
+        town.marketFacing = Direction.NORTH;
+        town.prosperity = 62;
+        com.middlemanagement.town.TownData.get(level.getServer()).setDirty();
+        // Traders behind their counters, facing the square.
+        Object[][] keepers = {{com.middlemanagement.town.MarketProfessions.STALLKEEPER.get(), 2.5, 9.5},
+                {com.middlemanagement.town.MarketProfessions.GROCER.get(), 6.5, 9.5},
+                {com.middlemanagement.town.MarketProfessions.BROKER.get(), 10.5, 9.5}};
+        for (Object[] k : keepers) villagerAt(level, (net.minecraft.world.entity.npc.VillagerProfession) k[0], (double) k[1], (double) k[2], 180F);
+        if (com.middlemanagement.town.MarketProfessions.MEKANISM_TRADER != null) {
+            villagerAt(level, com.middlemanagement.town.MarketProfessions.MEKANISM_TRADER.get(), 1.5, 4.5, 90F);
+        }
+        villagerAt(level, net.minecraft.world.entity.npc.VillagerProfession.FARMER, 5.5, 7.2, 0F);
+        villagerAt(level, net.minecraft.world.entity.npc.VillagerProfession.NONE, 9.6, 6.9, 20F);
+        villagerAt(level, net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN, 3.3, 1.5, 230F);
+        // Two of the village's own watch at the entrance.
+        for (double x : new double[]{4.5, 8.5}) {
+            var guard = ModEntities.GUARD.get().create(level);
+            if (guard == null) continue;
+            Vec3 at = sq(x, 0, -1.5);
+            guard.moveTo(at.x, at.y, at.z, 180F, 0);
+            guard.setYHeadRot(180F);
+            guard.setYBodyRot(180F);
+            guard.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), net.minecraft.world.entity.MobSpawnType.EVENT, null);
+            guard.setWatch(true);
+            guard.setTier(2);
+            com.middlemanagement.town.TownWatch.label(guard);
+            guard.setNoAi(true);
+            level.addFreshEntity(guard);
+        }
+    }
+
+    private static void villagerAt(ServerLevel level, net.minecraft.world.entity.npc.VillagerProfession job, double x, double z, float yaw) {
+        net.minecraft.world.entity.npc.Villager v = EntityType.VILLAGER.create(level);
+        if (v == null) return;
+        Vec3 at = sq(x, 0, z);
+        v.moveTo(at.x, at.y, at.z, yaw, 0);
+        v.setYHeadRot(yaw);
+        v.setYBodyRot(yaw);
+        v.setVillagerData(v.getVillagerData().setProfession(job).setLevel(3));
+        v.setNoAi(true);
+        v.setPersistenceRequired();
+        level.addFreshEntity(v);
+    }
+
+    /** The board with three notes: a delivery half done, a hunt under way, and lights already put up. */
+    private static void boardScene(MinecraftServer server) {
+        var town = squareTown(server);
+        var notes = com.middlemanagement.town.RequestService.notes(town);
+        notes.clear();
+        net.minecraft.nbt.CompoundTag bread = new net.minecraft.nbt.CompoundTag();
+        bread.putInt("id", 1);
+        bread.putString("kind", "deliver");
+        bread.putString("item", "minecraft:bread");
+        bread.putInt("need", 12);
+        bread.putInt("progress", 5);
+        bread.putInt("emeralds", 4);
+        bread.putInt("variant", 0);
+        bread.putString("from", "baker");
+        bread.putLong("posted", com.middlemanagement.util.Days.gameDay(server));
+        net.minecraft.nbt.CompoundTag hunt = new net.minecraft.nbt.CompoundTag();
+        hunt.putInt("id", 2);
+        hunt.putString("kind", "hunt");
+        hunt.putInt("need", 10);
+        hunt.putInt("progress", 3);
+        hunt.putInt("emeralds", 7);
+        hunt.putInt("variant", 1);
+        hunt.putString("from", "shepherd");
+        hunt.putLong("posted", com.middlemanagement.util.Days.gameDay(server));
+        net.minecraft.nbt.CompoundTag light = new net.minecraft.nbt.CompoundTag();
+        light.putInt("id", 3);
+        light.putString("kind", "light");
+        light.putInt("need", 10);
+        light.putInt("progress", 10);
+        light.putInt("emeralds", 3);
+        light.putInt("variant", 2);
+        light.putString("from", "elder");
+        light.putBoolean("done", true);
+        net.minecraft.nbt.CompoundTag names = new net.minecraft.nbt.CompoundTag();
+        names.putString("00000000-0000-0000-0000-000000000001", GARY);
+        light.put("names", names);
+        light.putLong("posted", com.middlemanagement.util.Days.gameDay(server));
+        notes.add(bread);
+        notes.add(hunt);
+        notes.add(light);
+        town.extra.putLong("reqDay", com.middlemanagement.util.Days.gameDay(server));
+        ServerPlayer p = viewer(server);
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 4));
+        com.middlemanagement.town.RequestService.open(p, squareSite().offset(12, 0, 4));
+    }
+
+    /** Big news reached the village: feast tables, banners, and fireworks over the square after dark. */
+    private static void festivalScene(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        viewer(server).closeContainer();
+        level.setDayTime(13800);   // just after sunset: dark enough for fireworks, light enough to see the feast
+        var data = com.middlemanagement.town.TownData.get(server);
+        var town = squareTown(server);
+        com.middlemanagement.town.MarketDayService.startFestival(level, data, town, "dragon", GARY, com.middlemanagement.town.NewsService.now(server));
+        net.minecraft.util.RandomSource r = level.getRandom();
+        for (int i = 0; i < 8; i++) {   // flight 1 bursts about 20 to 30 ticks up, about 12 blocks over the square
+            com.middlemanagement.town.MarketDayService.firework(level, squareSite().offset(1 + r.nextInt(11), 1, 3 + r.nextInt(8)), r, 1);
+        }
     }
 
     // ---------------------------------------------------------------- round 19 scenes
