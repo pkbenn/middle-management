@@ -28,6 +28,8 @@ public final class CompanyInfo {
         }
         CompoundTag mayor = MayorService.view(player);
         if (mayor != null) tag.put("mayor", mayor);
+        CompoundTag board = com.middlemanagement.town.RequestService.view(player);
+        if (board != null) tag.put("board", board);
         return tag;
     }
 }

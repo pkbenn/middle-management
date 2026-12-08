@@ -191,6 +191,24 @@ public final class OfficeConfig {
                     "If no item has this id, nobody sells it. Empty turns the trade off. Changes apply to villagers who reach master after the change.")
             .define("villages.masterTradeItem", "mekanism:pellet_plutonium");
 
+    public static final ModConfigSpec.BooleanValue VILLAGE_REQUESTS = BUILDER
+            .comment("Villagers pin requests on village notice boards (deliveries, hunts, lighting, walking a caravan) that pay emeralds.")
+            .define("villages.requests", true);
+
+    public static final ModConfigSpec.BooleanValue MARKET_DAYS = BUILDER
+            .comment("Every seventh Minecraft day is market day in every village players have found: visiting merchants, rugs and",
+                    "crates out, and 10% off. Villages throw a festival when big news reaches them (fireworks at night, 10% off).")
+            .define("villages.marketDays", true);
+
+    public static final ModConfigSpec.BooleanValue VILLAGE_WATCH = BUILDER
+            .comment("Villages players have found keep a watch of their own: guards as strong as the company's (2, 3 when Thriving,",
+                    "4 when Grand). They become company guards when the company takes the village over.")
+            .define("villages.watch", true);
+
+    public static final ModConfigSpec.BooleanValue VILLAGER_NAMES = BUILDER
+            .comment("Every villager and guard gets a name (shown when you look at them).")
+            .define("villages.names", true);
+
     public static final ModConfigSpec.BooleanValue SMITH_TEMPLATES = BUILDER
             .comment("Master armorers, weaponsmiths and toolsmiths sell upgrade smithing templates (netherite, plus one high-tier",
                     "metal template each when that mod is installed) in place of their usual master trades.")
@@ -579,6 +597,22 @@ public final class OfficeConfig {
 
     public static String masterTradeItem() {
         return SPEC.isLoaded() ? MASTER_TRADE_ITEM.get() : "mekanism:pellet_plutonium";
+    }
+
+    public static boolean villageRequests() {
+        return !SPEC.isLoaded() || VILLAGE_REQUESTS.get();
+    }
+
+    public static boolean marketDays() {
+        return !SPEC.isLoaded() || MARKET_DAYS.get();
+    }
+
+    public static boolean villageWatch() {
+        return !SPEC.isLoaded() || VILLAGE_WATCH.get();
+    }
+
+    public static boolean villagerNames() {
+        return !SPEC.isLoaded() || VILLAGER_NAMES.get();
     }
 
     public static boolean smithTemplates() {

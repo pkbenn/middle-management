@@ -52,7 +52,7 @@ public final class CaravanService {
 
     public static final String TAG = "middlemanagement_caravan";
     public static final String TAG_ID = "middlemanagement_caravan_";
-    public static final int SEEN = 80, GONE = 112, ESCORTS = 2, LLAMAS = 2, ARRIVE = 16;
+    public static final int SEEN = 80, GONE = 112, ESCORTS = 4, COMPANY_ESCORTS = 2, LLAMAS = 2, ARRIVE = 16;
     /** Who arrived where lately, for the villagers to mention: town id -> (from town id, game time). */
     static final Map<Integer, long[]> ARRIVED = new HashMap<>();
     static final Map<Integer, long[]> DEPARTED = new HashMap<>();
@@ -245,10 +245,15 @@ public final class CaravanService {
             level.addFreshEntity(llama);
             llama.setLeashedTo(trader, true);
         }
+        // Round 21: two company guards, and two of the village's own watch (company guards too, from a partner village).
+        boolean partner = from.isPartner(level.getServer());
         for (int i = 0; i < ESCORTS; i++) {
-            BlockPos g = near(level, ground, i == 0 ? 2 : -2, 2);
+            BlockPos g = near(level, ground, i % 2 == 0 ? 2 : -2, i < 2 ? 2 : -2);
             GuardEntity guard = GuardService.spawnPostGuard(level, g, ground, 8, null);
-            if (guard != null) tag(guard, c);
+            if (guard == null) continue;
+            if (i >= COMPANY_ESCORTS && !partner) guard.setWatch(true);
+            TownWatch.name(guard);
+            tag(guard, c);
         }
         c.progressAt = level.getServer().overworld().getGameTime();
         TownData.get(level.getServer()).setDirty();
@@ -292,6 +297,7 @@ public final class CaravanService {
         data.caravans.remove(c);
         data.setDirty();
         ARRIVED.put(to.id, new long[]{from.id, server.overworld().getGameTime()});
+        RequestService.caravanArrived(server, data, from, to);
         if (level != null) {
             Component msg = Component.translatable("middlemanagement.caravan.arrives", from.name(server), to.name(server)).withStyle(ChatFormatting.GOLD);
             for (ServerPlayer p : level.players()) {

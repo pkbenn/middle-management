@@ -144,7 +144,7 @@ public final class MarketGameTests {
     @GameTest(template = "test_pad", batch = "round20")
     public static void buildingPlansAreComplete(GameTestHelper helper) {
         BlockPos o = new BlockPos(1000, 70, 1000);
-        for (String kind : List.of(Builds.STALL, Builds.MARKET, Builds.HOUSE, Builds.LAMP, Builds.GARDEN, Builds.WELL)) {
+        for (String kind : List.of(Builds.STALL, Builds.MARKET, Builds.HALL, Builds.HOUSE, Builds.LAMP, Builds.GARDEN, Builds.WELL)) {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 List<Builds.Place> plan = Builds.plan(kind, o, facing, "oak", 12345L);
                 helper.assertTrue(!plan.isEmpty(), kind + " has blocks");
@@ -280,7 +280,7 @@ public final class MarketGameTests {
             helper.assertTrue(trader != null && trader.getUUID().equals(c.trader), "near a player it's out for real");
             AABB box = trader.getBoundingBox().inflate(16);
             helper.assertValueEqual(level.getEntitiesOfClass(com.middlemanagement.npc.GuardEntity.class, box,
-                    g -> g.getTags().contains(CaravanService.TAG)).size(), CaravanService.ESCORTS, "two company guards walk with it");
+                    g -> g.getTags().contains(CaravanService.TAG)).size(), CaravanService.ESCORTS, "four guards walk with it");
             helper.assertValueEqual(level.getEntitiesOfClass(TraderLlama.class, box,
                     l -> l.getTags().contains(CaravanService.TAG) && l.isLeashed()).size(), CaravanService.LLAMAS, "two llamas on leads");
             helper.assertTrue(!trader.getOffers().isEmpty(), "and it trades");

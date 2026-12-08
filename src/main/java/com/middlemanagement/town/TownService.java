@@ -134,6 +134,8 @@ public final class TownService {
                 LAST_SCORED.put(town.id, (long) server.getTickCount());
             }
             if (town.build == null && OfficeConfig.villageGrowth()) startNext(level, data, town, day);
+            RequestService.refresh(server, data, town, level.getRandom());
+            TownWatch.upkeep(level, town);
             if (town.build == null) dismissContractors(level, town);
         }
     }
@@ -165,20 +167,25 @@ public final class TownService {
         if (!town.isPartner(level.getServer())) return;
         String kind;
         if (!town.market) {
-            kind = Builds.MARKET;
+            // Round 21: the market square needs flat ground 13 by 11; after 30 tries with nothing that big, the old hall.
+            kind = town.extra.getInt("marketTries") >= 30 ? Builds.HALL : Builds.MARKET;
         } else {
             if (town.grown >= OfficeConfig.growthMax() || town.prosperity < STEADY) return;
             if (town.lastBuilt >= 0 && day - town.lastBuilt < OfficeConfig.growthDays()) return;
             kind = Builds.GROWTH.get(town.grown % Builds.GROWTH.size());
         }
-        start(level, data, town, kind, level.getRandom());
+        if (start(level, data, town, kind, level.getRandom()) == null && kind.equals(Builds.MARKET)) {
+            town.extra.putInt("marketTries", town.extra.getInt("marketTries") + 1);
+            data.setDirty();
+        }
     }
 
     /** Picks a site and starts building {@code kind}. Returns the build, or null if nothing fit. */
     @Nullable
     public static TownData.Build start(ServerLevel level, TownData data, TownData.Town town, String kind, RandomSource random) {
-        int min = kind.equals(Builds.MARKET) ? 6 : GROW_MIN;
-        int max = kind.equals(Builds.MARKET) ? 24 : GROW_MAX;
+        boolean market = kind.equals(Builds.MARKET) || kind.equals(Builds.HALL);
+        int min = market ? 6 : GROW_MIN;
+        int max = market ? 26 : GROW_MAX;
         Builds.Site site = Builds.findSite(level, town.bell, kind, min, max, random, 60);
         if (site == null) return null;
         TownData.Build b = new TownData.Build();
@@ -240,9 +247,12 @@ public final class TownService {
         long day = Days.gameDay(server);
         town.build = null;
         town.lastBuilt = day;
-        if (b.kind.equals(Builds.MARKET)) {
+        if (b.kind.equals(Builds.MARKET) || b.kind.equals(Builds.HALL)) {
             town.market = true;
-            BlockPos front = b.origin.relative(b.facing.getClockWise(), 4).relative(b.facing.getOpposite(), 3);
+            town.marketAt = b.origin.immutable();
+            town.marketFacing = b.facing;
+            BlockPos front = b.kind.equals(Builds.MARKET) ? Builds.squareEntrance(b.origin, b.facing)
+                    : b.origin.relative(b.facing.getClockWise(), 4).relative(b.facing.getOpposite(), 3);
             int jobs = MarketProfessions.chamber() != null ? 4 : 3;
             for (int i = 0; i < jobs; i++) spawnVillager(level, front);
         } else {

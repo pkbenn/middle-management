@@ -37,6 +37,8 @@ public final class TerminalActions {
     public static final String VEHICLE_FUEL = "vehicle_fuel";
     /** Mayor screen button: number = mayor entity id. */
     public static final String MAYOR = "mayor";
+    /** Round 21: a notice board's HAND IN button; number = the note's id, source = the board. */
+    public static final String BOARD = "board";
     /** Territory Terminal GO: arg = destination id from the list the terminal showed. */
     public static final String TERRITORY_GO = "territory_go";
     /** Transit Pad screen: GO (arg = destination id), code entry, owner's code and name. Source = the pad. */
@@ -66,6 +68,10 @@ public final class TerminalActions {
         BlockPos src = p.source();
         if (VEHICLE_FUEL.equals(p.action())) {
             vehicleFuel(player, p);
+            return;
+        }
+        if (BOARD.equals(p.action())) {
+            com.middlemanagement.town.RequestService.handIn(player, src, p.number());
             return;
         }
         if (MAYOR.equals(p.action())) {

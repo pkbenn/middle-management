@@ -74,6 +74,12 @@ public final class TownData extends SavedData {
         public long dividendDay = -1;
         /** Credits owed to the partner who signed it, waiting for them to come online. */
         public long owed;
+        /** Round 21: where the market square stands and which way it faces, once built. */
+        @Nullable
+        public BlockPos marketAt;
+        public Direction marketFacing = Direction.NORTH;
+        /** Round 21: requests on the notice board, festival and market-day state ({@link RequestService}, {@link MarketDayService}). */
+        public CompoundTag extra = new CompoundTag();
 
         /** The name villagers use: the partner village's name, or the homely name its bell always gets. */
         public String name(MinecraftServer server) {
@@ -127,6 +133,9 @@ public final class TownData extends SavedData {
             t.put("heard", new IntArrayTag(new ArrayList<>(heard)));
             t.putLong("dividendDay", dividendDay);
             t.putLong("owed", owed);
+            if (marketAt != null) t.putLong("marketAt", marketAt.asLong());
+            t.putString("marketFacing", marketFacing.getName());
+            t.put("extra", extra);
             return t;
         }
 
@@ -154,6 +163,10 @@ public final class TownData extends SavedData {
             for (int i : t.getIntArray("heard")) town.heard.add(i);
             town.dividendDay = t.contains("dividendDay") ? t.getLong("dividendDay") : -1;
             town.owed = t.getLong("owed");
+            if (t.contains("marketAt")) town.marketAt = BlockPos.of(t.getLong("marketAt"));
+            Direction mf = Direction.byName(t.getString("marketFacing"));
+            town.marketFacing = mf != null && mf.getAxis().isHorizontal() ? mf : Direction.NORTH;
+            town.extra = t.getCompound("extra");
             return town;
         }
     }

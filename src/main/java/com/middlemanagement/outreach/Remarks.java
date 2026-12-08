@@ -107,7 +107,18 @@ public final class Remarks {
             Map.entry("guard.news_elder_guardian", 1),
             Map.entry("guard.news_herobrine", 2),
             Map.entry("guard.news_management", 2),
-            Map.entry("guard.news_caravan_lost", 2));
+            Map.entry("guard.news_caravan_lost", 2),
+            Map.entry("villager.market_day", 4),
+            Map.entry("villager.festival_hero", 4),
+            Map.entry("villager.festival_grand", 3),
+            Map.entry("villager.requests", 3),
+            Map.entry("guard.festival_hero", 2),
+            Map.entry("villager.title_friend", 3),
+            Map.entry("villager.title_trusted", 3),
+            Map.entry("villager.title_hero", 3),
+            Map.entry("villager.title_thane", 4),
+            Map.entry("guard.title_thane", 3),
+            Map.entry("villager.introduce", 4));
     private static final String[] TIERS = {"struggling", "steady", "thriving", "grand"};
     /** How close a speaker must be to start talking, and how far a remark carries. */
     public static final double REACH = 8, CARRY = 12;
@@ -248,6 +259,32 @@ public final class Remarks {
             if (arrived != null) add(out, "villager.caravan_arrived", 2, arrived.name(server));
             var departed = com.middlemanagement.town.CaravanService.recentDeparture(server, town);
             if (departed != null) add(out, "villager.caravan_departed", 1, departed.name(server));
+            // Round 21: market day, festivals and the notice board.
+            if (com.middlemanagement.town.MarketDayService.marketOpen(server) && (town.stall != null || town.market)) {
+                add(out, "villager.market_day", 4, null);
+            }
+            boolean asks = false;
+            for (net.minecraft.nbt.Tag t : com.middlemanagement.town.RequestService.notes(town)) {
+                asks |= t instanceof net.minecraft.nbt.CompoundTag c && !c.getBoolean("done");
+            }
+            if (asks) add(out, "villager.requests", 1, null);
+        }
+        if (town != null) {
+            // Round 21: your standing in this village, and villagers saying who they are.
+            int title = com.middlemanagement.town.RequestService.title(town, player.getUUID());
+            boolean thane = title == com.middlemanagement.town.RequestService.TITLES.length - 1;
+            if (title > 0 && (!guard || thane)) {
+                add(out, (guard ? "guard." : "villager.") + "title_" + com.middlemanagement.town.RequestService.TITLES[title],
+                        title + 1, player.getGameProfile().getName());
+            }
+            if (!guard && speaker.hasCustomName() && speaker.getCustomName() != null) {
+                add(out, "villager.introduce", 1, speaker.getCustomName().getString());
+            }
+            net.minecraft.nbt.CompoundTag fest = com.middlemanagement.town.MarketDayService.festival(town);
+            if (fest != null) {
+                boolean grand = fest.getString("kind").equals(com.middlemanagement.town.MarketDayService.GRAND);
+                add(out, (guard ? "guard." : "villager.") + (grand ? "festival_grand" : "festival_hero"), 5, fest.getString("subject"));
+            }
         }
         if (speaker instanceof Villager v) {
             var job = v.getVillagerData().getProfession();

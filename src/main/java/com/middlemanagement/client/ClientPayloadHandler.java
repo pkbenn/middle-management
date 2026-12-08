@@ -40,6 +40,7 @@ public final class ClientPayloadHandler {
             case OpenScreenPayload.HANDBOOK -> mc.setScreen(com.middlemanagement.client.screen.HandbookBook.screen());
             case OpenScreenPayload.RESEARCH -> mc.setScreen(new com.middlemanagement.client.screen.ResearchScreen(payload.pos().getX()));
             case OpenScreenPayload.REQUISITION -> mc.setScreen(new DeskScreen(payload.pos(), false).requisitions());
+            case OpenScreenPayload.NOTICE_BOARD -> mc.setScreen(new com.middlemanagement.client.screen.NoticeBoardScreen(payload.pos()));
             default -> { }
         }
     }

@@ -269,6 +269,11 @@ public final class ModBlocks {
             () -> new com.middlemanagement.town.WorkstationBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava()));
 
+    /** Round 21: a village notice board, where villagers pin their requests. */
+    public static final DeferredBlock<com.middlemanagement.town.NoticeBoardBlock> NOTICE_BOARD = BLOCKS.register("notice_board",
+            () -> new com.middlemanagement.town.NoticeBoardBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava().noOcclusion()));
+
     private ModBlocks() {}
 
     public static void register(IEventBus modEventBus) {

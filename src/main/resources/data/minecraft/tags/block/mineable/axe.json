@@ -5,6 +5,7 @@
     "middlemanagement:goop_husk",
     "middlemanagement:market_counter",
     "middlemanagement:produce_stand",
-    "middlemanagement:ledger_desk"
+    "middlemanagement:ledger_desk",
+    "middlemanagement:notice_board"
   ]
 }

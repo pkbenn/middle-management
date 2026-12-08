@@ -134,6 +134,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> MARKET_COUNTER = ITEMS.registerSimpleBlockItem("market_counter", ModBlocks.MARKET_COUNTER);
     public static final DeferredItem<BlockItem> PRODUCE_STAND = ITEMS.registerSimpleBlockItem("produce_stand", ModBlocks.PRODUCE_STAND);
     public static final DeferredItem<BlockItem> LEDGER_DESK = ITEMS.registerSimpleBlockItem("ledger_desk", ModBlocks.LEDGER_DESK);
+    public static final DeferredItem<BlockItem> NOTICE_BOARD = ITEMS.registerSimpleBlockItem("notice_board", ModBlocks.NOTICE_BOARD);
     public static final DeferredItem<BlockItem> VENDING_MACHINE = ITEMS.registerSimpleBlockItem("vending_machine", ModBlocks.VENDING_MACHINE);
     public static final DeferredItem<BlockItem> MAINTENANCE_DESK = ITEMS.registerSimpleBlockItem("maintenance_desk", ModBlocks.MAINTENANCE_DESK);
     public static final DeferredItem<BlockItem> DROP_BOX = ITEMS.registerSimpleBlockItem("drop_box", ModBlocks.DROP_BOX);

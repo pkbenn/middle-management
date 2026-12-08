@@ -58,11 +58,32 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
      */
     private int tier = -1;
     public static final double[] TIER_HEALTH = {30, 40, 50, 60};
+    /**
+     * Round 21 (the person): the village watch. The same guard as the company's, just as strong, in a villager's
+     * kit: it guards a village that hasn't signed with the company. When the company takes the village over, it puts
+     * on the company's suit (the flag goes off) and becomes a company guard.
+     */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> WATCH =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(GuardEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
     public static final double[] TIER_BOLT = {0.3, 0.5, 0.75, 1.0};
 
     public GuardEntity(EntityType<? extends GuardEntity> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+    }
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(WATCH, false);
+    }
+
+    public boolean isWatch() {
+        return entityData.get(WATCH);
+    }
+
+    public void setWatch(boolean watch) {
+        entityData.set(WATCH, watch);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -151,6 +172,8 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
      * where this guard works, or one whose village this guard guards and who freed it (see UnionService.huntedBy).
      */
     public boolean protects(Player player) {
+        // The village watch shoots nobody who leaves the village alone.
+        if (isWatch()) return getLastHurtByMob() != player && getTarget() != player;
         return TowerService.isEmployee(player) && !com.middlemanagement.union.UnionService.huntedBy(this, player);
     }
 
@@ -513,6 +536,12 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
             }
             return -1;
         }
+        if (isWatch() && post != null) {
+            // The watch is as well kitted out as its village can afford: the uniform, riot gear from Thriving, the best at Grand.
+            var town = com.middlemanagement.town.TownData.get(server.getServer()).townAt(server.dimension(), post);
+            int t = town == null ? 1 : Math.max(1, com.middlemanagement.town.TownService.tier(town.prosperity));
+            return t == 1 ? 3 : t == 2 ? 5 : 8;
+        }
         java.util.UUID who = client;
         if (who == null && post != null) {
             var village = com.middlemanagement.outreach.TerritoryData.get(server.getServer()).villageAt(server.dimension(), post);
@@ -606,6 +635,7 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
         }
         if (client != null) tag.putUUID("client", client);
         tag.putInt("tier", tier);
+        tag.putBoolean("watch", isWatch());
         if (station != null) {
             tag.put("station", NbtUtils.writeBlockPos(station));
             tag.putFloat("stationYaw", stationYaw);
@@ -628,5 +658,6 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
         stationYaw = tag.getFloat("stationYaw");
         stationIndex = station == null ? -1 : tag.getInt("stationIndex");
         tier = tag.contains("tier") ? tag.getInt("tier") : -1;
+        setWatch(tag.getBoolean("watch"));
     }
 }

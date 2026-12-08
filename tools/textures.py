@@ -5339,6 +5339,101 @@ def round20():
     villager_overlay('mekanism_trader', (120, 126, 136), (90, 220, 120), (74, 78, 88), (90, 220, 120))
 
 
+def notice_board_front():
+    """Round 21: a cork board in a wooden frame with notes pinned to it (paper, a red pin each, scribbled lines)."""
+    t = Tex(seed=2101)
+    frame = (110, 76, 48)
+    t.rect(0, 0, 15, 15, frame)
+    t.noise(0, 0, 15, 15, 6)
+    t.rect(0, 0, 15, 0, lit(frame, 18))
+    t.rect(0, 15, 15, 15, lit(frame, -22))
+    cork = (176, 128, 82)
+    t.rect(1, 2, 14, 12, cork)
+    for _ in range(40):                                               # cork speckle
+        x, y = t.rng.randint(1, 14), t.rng.randint(2, 12)
+        t.set(x, y, lit(cork, t.rng.choice((-26, -14, 16))))
+    notes = [(2, 3, 6, 8, (240, 234, 214), (200, 50, 46)), (8, 2, 13, 6, (236, 226, 170), (60, 110, 200)),
+             (7, 8, 12, 12, (236, 236, 228), (200, 50, 46)), (2, 9, 5, 12, (214, 232, 214), (230, 180, 40))]
+    for x0, y0, x1, y1, paper, pin in notes:
+        t.rect(x0 + 1, y0 + 1, x1 + 1, y1 + 1, lit(cork, -34))           # shadow
+        t.rect(x0, y0, x1, y1, paper)
+        t.rect(x0, y1, x1, y1, lit(paper, -18))
+        for y in range(y0 + 2, y1, 2):                                # writing
+            t.rect(x0 + 1, y, x1 - 1 - (y % 3 == 0), y, (90, 84, 96))
+        t.set((x0 + x1) // 2, y0, pin)
+        t.set((x0 + x1) // 2 + 1, y0, lit(pin, -40))
+    t.save('block/notice_board_front.png')
+
+
+def notice_board_side():
+    t = Tex(seed=2102)
+    plank_panel(t, 0, 0, 15, 15, base=(124, 88, 56))
+    t.save('block/notice_board_side.png')
+
+
+def notice_board_post():
+    t = Tex(seed=2103)
+    shaded_panel(t, 0, 0, 15, 15, (92, 62, 40), noise=4, grad=6, bevel=False)
+    for x in range(0, 16, 2):
+        t.rect(x, 0, x, 15, lit((92, 62, 40), -14))
+    t.rect(0, 8, 15, 12, (104, 72, 46))                               # the little roof's planks
+    t.rect(0, 8, 15, 8, lit((104, 72, 46), 20))
+    t.save('block/notice_board_post.png')
+
+
+def village_guard_entity():
+    """Round 21: the village watch. Same build as company security, but a villager's guard: an iron kettle helmet,
+    chainmail, a red-and-gold tabard with the bell on it, leather gloves, belt and boots."""
+    p = Person(2104)
+    skin, hair = (186, 134, 100), (90, 60, 36)
+    iron, mail, tabard, trim, leather = (186, 190, 196), (132, 136, 142), (160, 40, 36), (214, 176, 64), (104, 70, 44)
+    draw_head(p, skin, hair, 'short', eyes='normal', mouth='neutral', stubble=(80, 56, 36))
+    # The helmet on the hat layer: a crown and a brim all round.
+    p.vol('hat', 'top', iron, 'metal')
+    for f in SIDES:
+        p.vol('hat', f, iron, 'metal', rows=(0, 2))
+        p.row('hat', 2, c=lit(iron, -26), faces=(f,))
+    p.px('hat', 'front', 3, 0, lit(iron, 30)); p.px('hat', 'front', 4, 0, lit(iron, 30))
+    # Chainmail under the tabard, tabard on top with the bell.
+    p.fill('body', mail, 'metal')
+    for j in range(12):
+        for i in range(8):
+            if (i + j) % 2 == 0:
+                p.adj('body', 'front', i, j, -14)
+                p.adj('body', 'back', i, j, -14)
+    for f in ('front', 'back'):
+        p.vol('body', f, tabard, 'wool', cols=(1, 6), rows=(1, 11))
+        for j in range(1, 12):
+            p.px('body', f, 1, j, trim)
+            p.px('body', f, 6, j, trim)
+    for i, j in ((3, 4), (4, 4), (2, 5), (3, 5), (4, 5), (5, 5), (2, 6), (5, 6), (2, 7), (3, 7), (4, 7), (5, 7)):
+        p.px('body', 'front', i, j, trim)                                  # the bell
+    p.px('body', 'front', 3, 8, lit(trim, -30)); p.px('body', 'front', 4, 8, lit(trim, -30))
+    p.row('body', 9, c=leather)                                           # belt
+    p.px('body', 'front', 3, 9, (200, 200, 206)); p.px('body', 'front', 4, 9, (200, 200, 206))
+    for part in ('rarm', 'larm'):
+        p.fill(part, mail, 'metal')
+        for j in range(12):
+            for f in SIDES:
+                for i in range(4):
+                    if (i + j) % 2 == 0:
+                        p.adj(part, f, i, j, -14)
+        p.row(part, 0, c=lit(tabard, -10))
+        p.row(part, 1, c=lit(tabard, -18))
+        draw_hands(p, part, skin, glove=leather)
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, (78, 62, 46))
+        draw_shoes(p, part, leather, shine=False)
+        p.row(part, 8, c=lit(leather, 8))
+        p.row(part, 9, c=leather)
+    p.save('entity/village_guard.png')
+
+
+def round21():
+    for f in (notice_board_front, notice_board_side, notice_board_post, village_guard_entity):
+        f()
+
+
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
               goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,
@@ -5377,7 +5472,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21):
         f()
     print('textures written to', os.path.normpath(ROOT))
 

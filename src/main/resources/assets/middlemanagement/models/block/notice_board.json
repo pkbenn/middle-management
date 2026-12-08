@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "middlemanagement:block/notice_board_side",
+    "front": "middlemanagement:block/notice_board_front",
+    "side": "middlemanagement:block/notice_board_side",
+    "post": "middlemanagement:block/notice_board_post"
+  },
+  "elements": [
+    {"from": [1, 0, 7], "to": [3, 15, 9],
+     "faces": {"north": {"uv": [0, 1, 2, 16], "texture": "#post"}, "south": {"uv": [2, 1, 4, 16], "texture": "#post"},
+               "east": {"uv": [4, 1, 6, 16], "texture": "#post"}, "west": {"uv": [6, 1, 8, 16], "texture": "#post"},
+               "down": {"uv": [0, 0, 2, 2], "texture": "#post", "cullface": "down"}}},
+    {"from": [13, 0, 7], "to": [15, 15, 9],
+     "faces": {"north": {"uv": [0, 1, 2, 16], "texture": "#post"}, "south": {"uv": [2, 1, 4, 16], "texture": "#post"},
+               "east": {"uv": [4, 1, 6, 16], "texture": "#post"}, "west": {"uv": [6, 1, 8, 16], "texture": "#post"},
+               "down": {"uv": [0, 0, 2, 2], "texture": "#post", "cullface": "down"}}},
+    {"from": [0, 4, 6], "to": [16, 15, 7],
+     "faces": {"north": {"uv": [0, 1, 16, 12], "texture": "#front"}, "south": {"uv": [0, 1, 16, 12], "texture": "#side"},
+               "east": {"uv": [0, 1, 1, 12], "texture": "#side"}, "west": {"uv": [15, 1, 16, 12], "texture": "#side"},
+               "up": {"uv": [0, 0, 16, 1], "texture": "#side"}, "down": {"uv": [0, 0, 16, 1], "texture": "#side"}}},
+    {"from": [-1, 15, 5], "to": [17, 16, 10],
+     "faces": {"north": {"uv": [0, 0, 16, 1], "texture": "#post"}, "south": {"uv": [0, 0, 16, 1], "texture": "#post"},
+               "east": {"uv": [0, 0, 5, 1], "texture": "#post"}, "west": {"uv": [0, 0, 5, 1], "texture": "#post"},
+               "up": {"uv": [0, 8, 16, 13], "texture": "#post"}, "down": {"uv": [0, 8, 16, 13], "texture": "#post"}}}
+  ]
+}

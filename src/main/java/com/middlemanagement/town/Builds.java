@@ -47,7 +47,7 @@ public final class Builds {
     /** A building kind's footprint (width along the front, depth) and how much room it needs above the floor. */
     public record Size(int w, int d, int h) {}
 
-    public static final String STALL = "stall", MARKET = "market", HOUSE = "house", LAMP = "lamp", GARDEN = "garden", WELL = "well";
+    public static final String STALL = "stall", MARKET = "market", HALL = "hall", HOUSE = "house", LAMP = "lamp", GARDEN = "garden", WELL = "well";
 
     /** What the crews build after the market, in order, round and round. Houses bring beds (so more villagers) and jobs. */
     public static final List<String> GROWTH = List.of(HOUSE, LAMP, HOUSE, GARDEN, HOUSE, WELL, HOUSE, LAMP, HOUSE, GARDEN);
@@ -55,7 +55,8 @@ public final class Builds {
     public static Size size(String kind) {
         return switch (kind) {
             case STALL -> new Size(3, 3, 3);
-            case MARKET -> new Size(9, 7, 4);
+            case MARKET -> new Size(13, 11, 4);
+            case HALL -> new Size(9, 7, 4);
             case HOUSE -> new Size(7, 7, 7);
             case GARDEN -> new Size(7, 7, 2);
             case WELL -> new Size(5, 5, 4);
@@ -186,7 +187,8 @@ public final class Builds {
         Plan p = new Plan(origin, facing, palette);
         switch (kind) {
             case STALL -> stall(p, seed);
-            case MARKET -> market(p);
+            case MARKET -> square(p, seed);
+            case HALL -> market(p);
             case HOUSE -> house(p, seed);
             case GARDEN -> garden(p, seed);
             case WELL -> well(p);
@@ -268,11 +270,162 @@ public final class Builds {
             }
         }
         p.set(1, 0, 0, p.facingState(ModBlocks.MARKET_COUNTER.get(), p.front));
-        p.set(0, 0, 1, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
+        p.set(0, 0, 1, p.facingState(ModBlocks.NOTICE_BOARD.get(), p.left));    // round 21: the village's requests
         Block chamber = MarketProfessions.chamber();
         if (chamber != null) p.set(2, 0, 1, p.facingState(chamber, p.front));   // the Mekanism Trader's corner
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) p.set(x, 2, z, (x + z) % 2 == 0 ? stripe : Blocks.WHITE_WOOL);
+        }
+    }
+
+    /** Where villagers for the market square appear: just inside its entrance. */
+    public static BlockPos squareEntrance(BlockPos origin, Direction facing) {
+        return origin.relative(facing.getClockWise(), 6).relative(facing.getOpposite(), 1);
+    }
+
+    private static BlockState barrelUp() {
+        return Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP);
+    }
+
+    private static BlockState topSlab(Block slab) {
+        BlockState s = slab.defaultBlockState();
+        return s.hasProperty(net.minecraft.world.level.block.SlabBlock.TYPE)
+                ? s.setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP) : s;
+    }
+
+    private static BlockState upright(Block log) {
+        BlockState s = log.defaultBlockState();
+        return s.hasProperty(RotatedPillarBlock.AXIS) ? s.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y) : s;
+    }
+
+    /**
+     * Round 21 (the person: "make sure the market is a cool place"): the partner market is a cobbled square, 13 by 11.
+     * Three covered stalls along the back, each with its own colour, counter, goods and job site against the back
+     * wall, so the trader works from behind the counter and you shop from the square; a smaller stall on the left
+     * (the Mekanism Trader's, where there's a chamber), the notice board and benches on the right, lamp posts at the
+     * entrance, and a fountain with benches in the middle.
+     *
+     * <p>Local x 0..12 along the front, z 0..10 back from it, the entrance in the middle of the front (z = 0).
+     */
+    static void square(Plan p, long seed) {
+        int w = 13, d = 11;
+        java.util.Random rng = new java.util.Random(seed);
+        for (int x = 0; x < w; x++) for (int z = 0; z < d; z++) p.fill(x, -2, z, Blocks.COBBLESTONE);
+        for (int x = 0; x < w; x++) {
+            for (int z = 0; z < d; z++) {
+                int r = rng.nextInt(20);
+                Block cob = r < 9 ? Blocks.STONE_BRICKS : r < 14 ? Blocks.POLISHED_ANDESITE : r < 17 ? Blocks.COBBLESTONE
+                        : r < 19 ? Blocks.MOSSY_STONE_BRICKS : Blocks.CRACKED_STONE_BRICKS;
+                p.set(x, -1, z, cob);
+            }
+        }
+        for (int y = 0; y <= 3; y++) for (int x = 0; x < w; x++) for (int z = 0; z < d; z++) p.air(x, y, z);
+        Block log = log(p.pal), planks = planks(p.pal), fence = fence(p.pal), slab = slab(p.pal);
+        BlockState hanging = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
+
+        // The three back stalls: Stallkeeper (red), Grocer (yellow), Broker (blue).
+        Block[] stripes = {Blocks.RED_WOOL, Blocks.YELLOW_WOOL, Blocks.BLUE_WOOL};
+        Block[] jobs = {ModBlocks.MARKET_COUNTER.get(), ModBlocks.PRODUCE_STAND.get(), ModBlocks.LEDGER_DESK.get()};
+        BlockState[] shelf = {Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, p.front),
+                Blocks.HAY_BLOCK.defaultBlockState(), Blocks.BOOKSHELF.defaultBlockState()};
+        BlockState[][] goods = {
+                {Blocks.POTTED_CACTUS.defaultBlockState(), Blocks.DECORATED_POT.defaultBlockState()},
+                {Blocks.MELON.defaultBlockState(), Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, p.front)},
+                {Blocks.LANTERN.defaultBlockState(), Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, p.front)}};
+        for (int i = 0; i < 3; i++) {
+            int a = 1 + i * 4;
+            for (int y = 0; y <= 2; y++) {
+                p.set(a, y, 10, upright(log));
+                p.set(a + 2, y, 10, upright(log));
+            }
+            p.set(a + 1, 0, 10, p.facingState(jobs[i], p.front));
+            p.set(a + 1, 1, 10, shelf[i]);
+            p.set(a + 1, 2, 10, planks);
+            // The counter: the trader stands behind it, at z = 9, and gets in from the gaps either side.
+            p.set(a, 0, 8, topSlab(slab));
+            p.set(a + 1, 0, 8, topSlab(slab));
+            p.set(a + 2, 0, 8, topSlab(slab));
+            p.set(a, 1, 8, fence);
+            p.set(a, 2, 8, fence);
+            p.set(a + 2, 1, 8, fence);
+            p.set(a + 2, 2, 8, fence);
+            p.set(a + 1, 1, 8, goods[i][0]);
+            p.set(a + 2, 0, 9, goods[i][1]);
+            for (int x = a; x <= a + 2; x++) {
+                for (int z = 7; z <= 10; z++) p.set(x, 3, z, (x - a) % 2 == 0 ? stripes[i] : Blocks.WHITE_WOOL);
+            }
+            p.set(a + 1, 2, 9, hanging);
+        }
+        // Between and beside the stalls: crates and potted azaleas against the back.
+        for (int x : new int[]{0, 4, 8, 12}) {
+            p.set(x, 0, 10, barrelUp());
+            p.set(x, 1, 10, x == 0 || x == 12 ? Blocks.POTTED_FLOWERING_AZALEA_BUSH.defaultBlockState() : Blocks.POTTED_FERN.defaultBlockState());
+        }
+
+        // Left: the small stall (the Mekanism Trader's chamber where there is one, a produce corner where there isn't).
+        for (int y = 0; y <= 2; y++) {
+            p.set(0, y, 3, upright(log));
+            p.set(0, y, 6, upright(log));
+        }
+        p.set(1, 0, 3, topSlab(slab));
+        p.set(1, 1, 3, fence);
+        p.set(1, 2, 3, fence);
+        p.set(1, 0, 6, topSlab(slab));
+        p.set(1, 1, 6, fence);
+        p.set(1, 2, 6, fence);
+        Block chamber = MarketProfessions.chamber();
+        p.set(0, 0, 4, barrelUp());
+        p.set(0, 0, 5, chamber != null ? p.facingState(chamber, p.right) : Blocks.HAY_BLOCK.defaultBlockState());
+        p.set(0, 1, 4, Blocks.POTTED_RED_TULIP.defaultBlockState());
+        for (int x = 0; x <= 2; x++) {
+            for (int z = 3; z <= 6; z++) p.set(x, 3, z, (z % 2 == 0) ? Blocks.LIME_WOOL : Blocks.WHITE_WOOL);
+        }
+        p.set(1, 2, 4, hanging);
+
+        // Right: the notice board between two benches, under a lamp.
+        p.set(12, 0, 4, p.facingState(ModBlocks.NOTICE_BOARD.get(), p.left));
+        p.set(12, 0, 3, slab(p.pal).defaultBlockState());
+        p.set(12, 0, 5, stairs(p.pal).defaultBlockState().setValue(StairBlock.FACING, p.right));
+        p.set(12, 0, 6, stairs(p.pal).defaultBlockState().setValue(StairBlock.FACING, p.right));
+        p.set(12, 0, 2, Blocks.STONE_BRICK_WALL);
+        p.set(12, 1, 2, fence);
+        p.set(12, 2, 2, fence);
+        p.set(12, 3, 2, Blocks.LANTERN);
+
+        // Lamp posts either side of the entrance.
+        for (int x : new int[]{0, 12}) {
+            p.set(x, 0, 0, Blocks.STONE_BRICK_WALL);
+            p.set(x, 1, 0, fence);
+            p.set(x, 2, 0, fence);
+            p.set(x, 3, 0, Blocks.LANTERN);
+        }
+
+        // The fountain: a stone rim round a pool with a lamp column in the middle, flowers on the corners.
+        for (int x = 4; x <= 8; x++) {
+            for (int z = 2; z <= 6; z++) {
+                boolean rim = x == 4 || x == 8 || z == 2 || z == 6;
+                boolean corner = (x == 4 || x == 8) && (z == 2 || z == 6);
+                p.set(x, -2, z, Blocks.STONE_BRICKS);
+                if (rim) {
+                    p.set(x, -1, z, Blocks.STONE_BRICKS);
+                    p.set(x, 0, z, corner ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICK_SLAB.defaultBlockState());
+                } else if (x == 6 && z == 4) {
+                    p.set(x, -1, z, Blocks.CHISELED_STONE_BRICKS);
+                } else {
+                    p.set(x, -1, z, Blocks.WATER);
+                }
+            }
+        }
+        p.set(6, 0, 4, Blocks.STONE_BRICK_WALL);
+        p.set(6, 1, 4, Blocks.STONE_BRICK_WALL);
+        p.set(6, 2, 4, Blocks.LANTERN);
+        Block[] flowers = {Blocks.POTTED_POPPY, Blocks.POTTED_DANDELION, Blocks.POTTED_BLUE_ORCHID, Blocks.POTTED_ALLIUM};
+        int f = 0;
+        for (int x : new int[]{4, 8}) for (int z : new int[]{2, 6}) p.set(x, 1, z, flowers[f++]);
+        // Benches facing the fountain.
+        for (int z : new int[]{3, 5}) {
+            p.set(3, 0, z, stairs(p.pal).defaultBlockState().setValue(StairBlock.FACING, p.left));
+            p.set(9, 0, z, stairs(p.pal).defaultBlockState().setValue(StairBlock.FACING, p.right));
         }
     }
 
