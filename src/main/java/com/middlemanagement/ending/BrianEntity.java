@@ -750,7 +750,10 @@ public class BrianEntity extends Monster implements PowerableMob {
         int[][] corners = {{1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
         for (int i = 0; i < CORES; i++) {
             int x = c.getX() + corners[i][0] * CORE_OFFSET, z = c.getZ() + corners[i][1] * CORE_OFFSET;
-            int y = level.hasChunk(x >> 4, z >> 4) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : c.getY();
+            // A core 12 blocks off can land in a chunk nobody has loaded yet (the edge of a game test, or a player's
+            // view distance); an entity added there is silently dropped, so load it first.
+            level.getChunk(x >> 4, z >> 4);
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             if (Math.abs(y - c.getY()) > 16) y = c.getY();
             GoopCoreEntity core = ModEntities.GOOP_CORE.get().create(level);
             if (core == null) continue;
