@@ -1,0 +1,72 @@
+Middle Management flight QA: 70 passed, 0 failed
+
+PASS  Speeder: boards with a right-click
+PASS  Speeder: flies forward
+PASS  Speeder: climbs
+PASS  Speeder: descends
+PASS  Speeder: strafes
+PASS  Speeder: settles when you let go
+PASS  Speeder: hovers in place
+PASS  Speeder: sinks when the tank runs dry
+PASS  Speeder: gets off
+PASS  Speeder: sneak + right-click picks it up
+PASS  Carrier: boards with a right-click
+PASS  Carrier: flies forward
+PASS  Carrier: climbs
+PASS  Carrier: descends
+PASS  Carrier: strafes
+PASS  Carrier: settles when you let go
+PASS  Carrier: hovers in place
+PASS  Carrier: a second rider boards
+PASS  Carrier: the second rider gets off
+PASS  Carrier: sinks when the tank runs dry
+PASS  Carrier: gets off
+PASS  Carrier: sneak + right-click picks it up
+PASS  Freighter: boards with a right-click
+PASS  Freighter: flies forward
+PASS  Freighter: climbs
+PASS  Freighter: descends
+PASS  Freighter: strafes
+PASS  Freighter: settles when you let go
+PASS  Freighter: hovers in place
+PASS  Freighter: sinks when the tank runs dry
+PASS  Freighter: gets off
+PASS  Freighter: sneak + right-click picks it up
+PASS  Executive Flight suit: lets you fly
+PASS  Executive Flight suit: takes off and hovers
+PASS  Executive Flight suit: climbs and flies forward
+PASS  Executive Flight suit: draws charge while you fly
+PASS  Executive Flight suit: an empty suit bills your account
+PASS  Executive Flight suit: a dry suit lets you down gently
+PASS  Executive Flight suit: tidy up
+PASS  Level 12 perk: flight on company grounds
+PASS  Level 12 perk: takes off and hovers on company grounds
+PASS  Level 12 perk: climbs on company grounds
+PASS  Level 12 perk: no flight far from company grounds
+PASS  Level 12 perk: tidy up
+PASS  Screens: stand by the tower
+PASS  Screen opens and draws: Pager task list
+PASS  Screen closes: Pager task list
+PASS  Screen opens and draws: Pocket Computer
+PASS  Screen closes: Pocket Computer
+PASS  Screen opens and draws: Inbox Chute
+PASS  Screen closes: Inbox Chute
+PASS  Screen opens and draws: Requisitions (Hiring Terminal)
+PASS  Screen closes: Requisitions (Hiring Terminal)
+PASS  Screen opens and draws: Synthesizer
+PASS  Screen closes: Synthesizer
+PASS  Screen opens and draws: Company Access Terminal
+PASS  Screen closes: Company Access Terminal
+PASS  Screen opens and draws: Jammed camera static
+PASS  Screen closes: Jammed camera static
+PASS  Armor Station opens from the block
+PASS  Armor Station closes
+PASS  Shift tooltip: shows company value and Reclamation pay
+PASS  Recipe viewer: Synthesizer page opens
+PASS  Recipe viewer: Synthesizer page closes
+PASS  Recipe viewer: Goop Enricher page opens
+PASS  Recipe viewer: Goop Enricher page closes
+PASS  Machine overlay: look at a Goop Canister
+PASS  Map waypoints: the company's places reach the client
+PASS  Desk shows the weekly team directive
+PASS  Desk closes
