@@ -223,8 +223,8 @@ public final class MarketProfessions {
         VillagerTrades.ItemListing smith = smithTemplate(event.getType());
         if (smith != null && OfficeConfig.smithTemplates()) {
             List<VillagerTrades.ItemListing> master = event.getTrades().get(5);
+            VillagerTrades.ItemListing keep = master == null || master.isEmpty() ? null : master.get(0);
             if (master != null) {
-                VillagerTrades.ItemListing keep = master.isEmpty() ? null : master.get(0);
                 master.clear();
                 master.add(NETHERITE_TEMPLATE);
                 if (highTierMetals()) master.add(smith);
@@ -234,8 +234,8 @@ public final class MarketProfessions {
             // the loader's event doesn't cover, so the master row there gets the same treatment.
             var experimental = VillagerTrades.EXPERIMENTAL_TRADES.get(event.getType());
             if (experimental != null && EXPERIMENTAL_MASTER.containsKey(event.getType())) {
-                VillagerTrades.ItemListing[] original = EXPERIMENTAL_MASTER.get(event.getType());
-                VillagerTrades.ItemListing second = highTierMetals() ? smith : original.length > 0 ? original[0] : null;
+                // The second trade comes from the ordinary table: the experimental rows depend on the villager's biome.
+                VillagerTrades.ItemListing second = highTierMetals() ? smith : keep;
                 experimental.put(5, second == null ? new VillagerTrades.ItemListing[]{NETHERITE_TEMPLATE}
                         : new VillagerTrades.ItemListing[]{NETHERITE_TEMPLATE, second});
             }
