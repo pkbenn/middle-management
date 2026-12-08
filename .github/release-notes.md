@@ -1,17 +1,21 @@
-## What's new in 0.7.1
+## What's new in 0.7.2
 
-- **Final fight rebalanced:** a playtest showed the last boss hitting far too hard, even through top-tier armor. His attacks now do half the damage, and he's tougher to wear down to make up for it. Numbers are under the spoilers below.
-- The handbook and wiki are updated with the new numbers.
+- **Villages talk.** Villagers, mayors and guards now remark on the world as you walk past: what's going on around them, news from other villages, and what you've done. Company guards also chat with villagers on their rounds. What they say changes as the company grows.
+- **The goop spreads differently** once it starts creeping out from the company's grounds. Details are under the spoilers below.
+- **Kinder to wildlife:** goop grass no longer harms passive or neutral animals.
+- The wiki, handbook and server guide are updated.
 
 ## Is it safe on an existing world?
 
-Yes. Back up first, as always. Nothing in the world changes; only the final fight's numbers do.
+Yes. Back up first, as always. Nothing is removed or renamed, and new settings fill in with their defaults. If your world is already past Level 8, expect the changes below to start working right away.
 
 <details><summary>Server owners: what changes when you update (spoilers)</summary>
 
-- **Herobrine hits half as hard.** First phase (armor applies): bolt 3.5, pellets 2.5, glob 4.5, punch 5, beam 7, falling globs 3.5. Second phase (ignores armor): bolts 2.5 in threes, pellets 2, falling globs 2.5, and no hit above 3 (a heart and a half, down from three hearts). Lightning under open sky is 3 too.
-- **He's harder to wear down instead:** his goop shell is 1,400 plus 450 per extra player (was 800 plus 300), each goop core has 250 plus 75 per extra player (was 150 plus 50) and regrows the shell 35 a second (was 25), and he now regrows 3 health a second in both phases. Health (1,000), the 40-per-hit cap and everything else are unchanged.
-- The aim: a fight well beyond Botania's Gaia Guardian and short of Draconic Evolution's Chaos Guardian.
+- **Standing on goop grass turns monsters and livestock.** From Level 8, a zombie, husk, skeleton, stray, spider, creeper or enderman that stands on goop grass for about 16 seconds turns goopified on the spot. A cow, pig, sheep or chicken turns into a goop animal the same way. The lawn grows where each one turns, by about half its health in blocks. Monsters no longer rise after *dying* on it (that was a 2 in 5 roll in 0.7.0 and 0.7.1). Goop block mob farms are still untouched. Babies don't turn, and none turn where 8 goopified or 8 goop animals are already within 32 blocks.
+- **Only hostile monsters get bitten.** Goop grass and living goop now only harm monsters that are hostile by default (witches, cave spiders, slimes, pillagers and the like). Horses, wolves, rabbits, foxes, bees, llamas, polar bears, zombified piglins and other passive or neutral mobs are left alone. `takeover.grassHarmsMobs` now only covers those hostile monsters.
+- **Goop Drifters carry the infection.** At night drifters fly to plain ground at the lawn's edge and sink into it, turning a small patch to goop grass. Goop Nests only let drifters out while the goop is spreading (not before Level 8, and not after the final fight).
+- **Infection can run ahead of the slow front.** At Levels 8 to 11, deaths, turnings, grazing and drifters can now push goop grass up to 24 blocks past the slow creep's line (it used to stop at the line). New setting `takeover.infectionReach` (24; 0 keeps the old behaviour, -1 removes the limit). The takeover itself is unchanged.
+- **Village chatter.** New settings `villages.chatter` (on) and `villages.remarkSeconds` (60, the least time between two remarks to the same player). Lines show in chat to players within 12 to 16 blocks of the speaker. Guards' tone follows `villages.guardMoods`.
 
 </details>
 
