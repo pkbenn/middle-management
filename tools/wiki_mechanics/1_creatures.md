@@ -55,23 +55,29 @@ pages you've unlocked. Can't be hurt or pushed.
 harmless. It appears once goop grass is spreading (Level 8): every 5 seconds each player has a 1 in 3 chance of one
 rising on goop grass 16 to 40 blocks away, until there are 4 within 48 blocks of them (`takeover.livingGoopPerPlayer`).
 Two in three are medium, one in three large. It leaves players alone until one hits it. Then it, and every living goop
-within 16 blocks, goes after that player for 30 seconds. It hunts animals and monsters, and never touches villagers,
-staff, golems, pets or named or leashed animals. It keeps rising after the ending: the grass stops growing, but it doesn't
+within 16 blocks, goes after that player for 30 seconds. It hunts monsters that are hostile by default (witches, cave
+spiders, slimes, pillagers and the like), and never touches passive or neutral mobs, villagers, staff, golems, pets or
+named or leashed animals. It keeps rising after the ending: the grass stops growing, but it doesn't
 stop being alive. A World Seed is the cure.
 
 **Breach goop.** In a containment breach, 3 to 5 small living goop get loose on one floor (on the annex's lower floors
 once it's built). Clear them in 3 minutes. Any left slip into the vents and leave Goop Residue behind.
 
-**Goop animals.** Once goop grass is spreading, a cow, pig, sheep or chicken that dies on it has a 1 in 2 chance of
-getting back up as a goop version. Small herds also turn up on goop lawns: every 10 seconds, a 1 in 8 chance per player,
+**Goop animals.** Once goop grass is spreading, a cow, pig, sheep or chicken that stands on goop grass for about 16
+seconds (near a player) turns into its goop version on the spot, and the lawn grows where it turned by about half its
+health in blocks. Babies don't turn, and none turn where 8 goop animals are already within 32 blocks; the grass leaves
+those alone rather than eat them. Small herds also turn up on goop lawns: every 10 seconds, a 1 in 8 chance per player,
 24 to 48 blocks away, until 6 are around. They can't breed, be milked, sheared or ridden, and ignore everyone. About every
 30 seconds a grazing one turns a patch of plain grass next to goop grass into goop grass, but never past where the goop
 is allowed to reach yet. Their deaths don't feed the lawn, and the lawn doesn't bite them.
 
 **Goopified monsters.** Once goop grass is spreading, a zombie, husk, skeleton, stray, spider, creeper or enderman that
-dies on goop grass has a 2 in 5 chance of getting back up two seconds later, goopified: the same monster under a coat of
-white goop with a faint blue light in its eyes. Deaths on goop *blocks* never count, so goop block mob farms work exactly
-as before. Babies and name-tagged mobs never rise, and no more get up where 8 are already within 32 blocks.
+stands on goop grass for about 16 seconds (near a player) turns goopified on the spot: the same monster under a coat of
+white goop with a faint blue light in its eyes. Goop flecks rise off it while it soaks up the goop; stepping off lets it
+wear off at the same rate. The lawn grows where it turned, by about half its health in blocks (a zombie turns about 10).
+It keeps its armor and weapon, and an enderman drops whatever block it was carrying. Goop *blocks* never count, so goop
+block mob farms work exactly as before. Babies and name-tagged mobs never turn, and none turn where 8 goopified are
+already within 32 blocks: those get bitten like any other hostile monster.
 
 - They leave you alone until you hit one. Then it and every goopified mob within 16 blocks go after you for 30 seconds.
 - They never touch a block: zombies don't break doors, endermen don't pick anything up, and a goopified creeper's burst
@@ -81,14 +87,21 @@ as before. Babies and name-tagged mobs never rise, and no more get up where 8 ar
 - Like goop animals, they graze goop grass onto plain grass beside it, never past where the goop may reach yet. Their
   deaths don't feed the lawn, guards ignore them, goop grass doesn't bite them and goop blocks don't digest them.
 - Health: zombie and skeleton 24, spider and creeper 20, enderman 40. They drop 0 to 2 goop blobs when a player kills
-  them, plus a little XP. `takeover.goopifiedMobs = false` turns rising off.
+  them, plus a little XP. `takeover.goopifiedMobs = false` turns turning off.
+- Until 0.7.2 they rose from monsters that *died* on goop grass (2 in 5). Standing on it is what does it now.
 
-**Goop Drifter.** Small floating jellies, 4 health, harmless. At night each player has a 1 in 4 chance every 10 seconds
-of a flock of 3 to 5 rising out of the goop nearby, up to 8 around. They drift together, roost in Goop Husk trees and
-sink back into the goop at sunrise. Nothing hunts them.
+**Goop Drifter.** Small floating jellies, 4 health, harmless to you. At night each player has a 1 in 4 chance every 10
+seconds of a flock of 3 to 5 rising out of the goop nearby, up to 8 around. They drift together, roost in Goop Husk
+trees and sink back into the goop at sunrise. Nothing hunts them.
 
-**Goop Nest (a block).** One in three rotted trees grows a nest where its crown was. After dark it lets out drifters, up
-to 4 within 16 blocks. Breaking one gives a Goop Specimen and angers every living goop within 16 blocks.
+They carry the infection. After about 30 seconds of drifting, now and then (about once every 20 seconds) a drifter sets
+off for plain ground within 12 blocks that's no more than 4 blocks from goop grass, flies there and sinks into it: that
+block and up to four beside it turn to goop grass, and the drifter is gone. The result is a speckle of new patches just
+past the lawn's edge that soon join up. They only seed where infection may reach yet (see Goop grass). Swatting them and
+breaking nests is how you slow it down.
+
+**Goop Nest (a block).** One in three rotted trees grows a nest where its crown was. After dark, while the goop is
+spreading, it lets out drifters (about one a minute), up to 4 within 16 blocks. Breaking one gives a Goop Specimen and angers every living goop within 16 blocks.
 
 <!-- gate: Show the late game (big spoilers) -->
 

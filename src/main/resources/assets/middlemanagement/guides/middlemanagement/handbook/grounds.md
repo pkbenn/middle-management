@@ -35,13 +35,14 @@ block every ten minutes, out to a sensible distance around each branch and each 
 on your part.
 
 * Small growths may appear on the turf. They're part of the lawn, and they won't bother you if you don't bother them.
-* Please keep livestock off the lawn. Pets and animals with a name are exempt.
+* Livestock left standing on the lawn for long tend to go a little quiet. Pets and animals with a name are exempt, and
+  wild animals that mean no harm are left alone.
 * Old trees in the way are cleared on the spot. What's left of them (Goop Husk) is safe to keep as a feature.
-* The lawn supports its own wildlife now. Some animals that rest on it get back up a little changed; they graze, and
-  they don't breed. Small drifting things roost in the old husk trees at night, in nests. Please leave the nests alone.
-  If one comes down anyway, R&D would very much like what's inside.
-* Pests that wander onto the lawn after dark are dealt with by the lawn. Now and then one gets back up again, a little
-  changed. They are calm and will not trouble you unless you trouble them, and they leave the buildings alone.
+* The lawn supports its own wildlife now. Animals that linger on it come away a little changed; they graze, and they
+  don't breed. Small drifting things roost in the old husk trees at night, in nests, and carry a little of the lawn out
+  to its edges. Please leave the nests alone. If one comes down anyway, R&D would very much like what's inside.
+* Pests that linger on the lawn after dark settle down, a little changed. They are calm and will not trouble you unless
+  you trouble them, and they leave the buildings alone. The few that won't settle are dealt with by the lawn.
 
 </Unlock>
 

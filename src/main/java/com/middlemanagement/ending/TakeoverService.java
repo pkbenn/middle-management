@@ -647,15 +647,15 @@ public final class TakeoverService {
 
     /**
      * Round 19b: how far infection (mobs turning, deaths on the lawn, goop animals grazing, drifters) may spread the lawn.
-     * Null means anywhere: during the takeover, or when takeover.infectionReach is -1. Before the takeover it's up to
+     * Null means anywhere: outside the expansion stage, or when takeover.infectionReach is -1. During expansion it's up to
      * takeover.infectionReach blocks past the slow front, so patches and veins show ahead of the line without the world
      * being eaten before Level 12.
      */
     @Nullable
     public static java.util.function.Predicate<BlockPos> infectionLimit(ServerLevel level, TakeoverData data) {
-        int stage = stage(data);
-        if (stage == TAKEOVER) return null;
-        if (stage < EXPANSION) return p -> false;
+        // Only the expansion stage has a limit. Landscaping never spreads (its callers stop first); with no stage at all a
+        // block of goop grass carried off with Silk Touch still grows from deaths, as it always has.
+        if (stage(data) != EXPANSION) return null;
         int reach = OfficeConfig.infectionReach();
         if (reach < 0) return null;
         List<BlockPos> towers = new ArrayList<>();

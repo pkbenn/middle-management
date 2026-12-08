@@ -64,6 +64,8 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 |---|---|---|
 | `villages.goopPerEmerald` | 8 | In company villages, goop charged per emerald a trade used to cost. |
 | `villages.guardMoods` | true | Village guards grow stricter as the company grows (watchful from `takeover.expansionLevel`, a daily assembly once the takeover starts) and relax after Herobrine. They never harm villagers. False keeps them friendly. |
+| `villages.chatter` | true | Guards say things to villagers as they go about their day (friendly, curt or rude, following `villages.guardMoods`), and villagers, mayors and guards remark on the world as players walk past: the company, goop grass and its creatures, drifters, posters, the player's job and the bosses they've killed, news from other villages. Players within 12 to 16 blocks see it in chat. |
+| `villages.remarkSeconds` | 60 | The least time between two remarks to the same player. |
 | `villages.posters` | true | The company hangs cheerful posters (paintings) on the outside walls of partner villages: 3 each, 4 from `takeover.landscapingLevel`, 6 from `takeover.expansionLevel`, 8 during the takeover, one at a time while a player is near. Liberated villages lose theirs. They never touch a block. False stops new ones (knock old ones down by hand). |
 | `employees.enabled` | true | Company employees wander the world near towers. Turn off to remove them entirely. |
 | `employees.radius` | 1000 | How far from a tower employees can turn up. |
@@ -106,11 +108,12 @@ over whatever is there) or skip it for that tower. Departments, which players pi
 | `takeover.guardsHuntAnimals` | true | Guards shoot animals in range during the takeover. Tamed, leashed and name-tagged animals are spared. |
 | `takeover.founderSightings` | true | A figure is sometimes seen standing on goop grass at night. |
 | `takeover.livingGoop` | true | Living goop gets up out of goop grass (from `takeover.expansionLevel`). It hunts animals and monsters and leaves players alone until one hits it; then it and any living goop within 16 blocks go after that player for 30 seconds. |
-| `takeover.grassHarmsMobs` | true | Once goop grass is spreading, animals and monsters standing on it lose 1 health every 2 seconds. Players, guards, employees, villagers, golems, pets and named or leashed animals are never hurt. |
+| `takeover.grassHarmsMobs` | true | Once goop grass is spreading, monsters that are hostile by default and that the goop doesn't turn (witches, cave spiders, slimes, pillagers and so on) lose 1 health every 2 seconds while standing on it. Passive and neutral mobs, players, guards, employees, villagers, golems, pets and named or leashed mobs are never hurt. |
 | `takeover.treesRot` | true | Natural trees inside the spreading goop rot: logs turn to Goop Husk and the leaves fall away. Trees with only player-placed leaves, and log builds, are left alone. |
 | `takeover.livingGoopPerPlayer` | 4 | How many living goop can be around one player. 0 turns them off. |
-| `takeover.wildlife` | true | Once goop grass is spreading (Level 8), cows, pigs, sheep and chickens that die on it can get back up as goop animals, small herds turn up on goop lawns, Goop Drifters float over goop land at night, and rotting trees can grow Goop Nests. Pets and named or leashed animals never rise. |
-| `takeover.goopifiedMobs` | true | Once the goop is spreading, zombies, husks, skeletons, strays, spiders, creepers and endermen that die on goop grass can get back up goopified (2 in 5). They leave players alone until hit and never break, take or blow up blocks. Deaths on goop *blocks* never count, so goop block mob farms are unaffected. Herobrine's own goopified in the final fight are not affected by this setting. |
+| `takeover.wildlife` | true | Once goop grass is spreading (Level 8), cows, pigs, sheep and chickens that stand on it for about 16 seconds turn into goop animals (the lawn grows where they turn), small herds turn up on goop lawns, rotting trees can grow Goop Nests, and Goop Drifters come out of the lawn and the nests at night and carry goop to plain ground at the lawn's edge. Pets, babies and named or leashed animals never turn. |
+| `takeover.goopifiedMobs` | true | Once the goop is spreading, zombies, husks, skeletons, strays, spiders, creepers and endermen that stand on goop grass for about 16 seconds turn goopified, and the lawn grows where they turn. They leave players alone until hit and never break, take or blow up blocks. Goop *blocks* never turn anything, so goop block mob farms are unaffected. Herobrine's own goopified in the final fight are not affected by this setting. |
+| `takeover.infectionReach` | 24 | How far past the slow expansion front (Levels 8 to 11) the grass can spread from infection: mobs turning, deaths on the lawn, goop animals grazing and drifters seeding. 0 keeps it inside the front, -1 removes the limit. No limit during the takeover either way. |
 
 ### Fighting back (spoilers: the Union, Herobrine, the Goop Portal)
 
@@ -170,8 +173,10 @@ All of these need operator level 2 unless noted.
 | No company landscaping before Level 12 | `takeover.earlyStages = false` |
 | Keep village guards friendly | `villages.guardMoods = false` |
 | No company posters in villages | `villages.posters = false` |
-| Keep animals and trees safe from goop grass | `takeover.grassHarmsMobs = false`, `takeover.treesRot = false` |
-| No goopified monsters rising on goop grass | `takeover.goopifiedMobs = false` |
+| Keep monsters and trees safe from goop grass | `takeover.grassHarmsMobs = false`, `takeover.treesRot = false` (farm animals turning is `takeover.wildlife`) |
+| No goopified monsters turning on goop grass | `takeover.goopifiedMobs = false` |
+| Keep infection inside the slow front before Level 12 | `takeover.infectionReach = 0` |
+| Quiet villages (no guard or villager chatter) | `villages.chatter = false` |
 | Clean up an ending that already ran | `/middlemanagement takeover undo`, then walk around the affected area |
 | Remove wandering employees | `employees.enabled = false` |
 | No office incidents | `incidents.enabled = false` |

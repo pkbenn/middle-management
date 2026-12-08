@@ -249,9 +249,6 @@ public final class InfectionGameTests {
 
             d.active = true;
             helper.assertTrue(TakeoverService.infectionLimit(level, d) == null, "no limit during the takeover");
-            fresh(d, 3);
-            var none = TakeoverService.infectionLimit(level, d);
-            helper.assertTrue(none != null && !none.test(v.bell), "and none at all before Level 8");
         } finally {
             saved.restore(d);
             territory.villages.remove(v);

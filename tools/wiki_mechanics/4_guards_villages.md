@@ -27,9 +27,31 @@ following the highest level anyone on the server has reached (`villages.guardMoo
 | Peacekeepers | The Level 12 takeover starts | A daily assembly at the bell (below). |
 | Friendly again | Herobrine is beaten | Back to hellos and goop. |
 
+**They talk.** The guards say things to the villagers while they go about it, and their tone follows the mood: warm and
+chatty at first, curt and suspicious from Level 8, cold and rude in the takeover, and a little sheepish once Herobrine is
+beaten. Each guard speaks at most every 30 seconds, and players within 16 blocks see it in chat (`villages.chatter`).
+
 **The assembly.** At noon the village is called to the bell and held still nearby. A little after noon one villager is
 picked to stand at the company kiosk until nightfall (6 PM). Everyone else is let go at about 2:20 PM. Anyone who
 wanders more than 16 blocks off during the assembly is pushed back, with 4 seconds' protection from fall damage. The
 mayor is never picked, and children are left out of it.
+
+## What people say
+
+Villagers, mayors and guards remark on the world as you walk past, the way townsfolk do in a role-playing game. When one
+within 8 blocks can see you, it may say something that fits what's going on right now. You hear at most one remark a
+minute (`villages.remarkSeconds`), and everyone within 12 blocks of the speaker hears it too.
+
+What they pick from:
+
+- **How the company treats their village.** Content at first, uneasy from Level 8, sad and regretful in the takeover
+  (the mayor most of all), and relieved once Herobrine is beaten and the company is under new leadership.
+- **Outside the company.** Villages that never joined trade rumors about it, and grow worried once the takeover starts.
+  Villages a rebel freed talk about being free.
+- **What's around them.** Goop grass near the village, goopified monsters and goop livestock nearby, drifters over the
+  fields at night, and the company's posters.
+- **You.** Whether you work for the company (welcome at first, wary later), and whether you've killed the Ender Dragon,
+  the Wither or a Warden.
+- **News.** Other villages that joined the company, or threw it out.
 
 <!-- /gate -->

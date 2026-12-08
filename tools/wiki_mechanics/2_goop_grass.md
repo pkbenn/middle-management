@@ -11,7 +11,7 @@ through stages, and the stage is **server-wide**: it follows the highest level a
 | Stage | Starts when | What happens |
 |---|---|---|
 | Landscaping | Anyone reaches Level 4 | Tower grounds (44 blocks from a tower's middle) and the ground around company villages (12 blocks from the bell or Access Terminal) turn white. It stays put. |
-| Expansion | Anyone reaches Level 8 | It creeps outward, about a block every 10 minutes, up to 96 blocks from towers and 48 from villages. Living goop starts rising, prey on it gets bitten, natural trees inside it rot, and goop wildlife appears. |
+| Expansion | Anyone reaches Level 8 | It creeps outward, about a block every 10 minutes, up to 96 blocks from towers and 48 from villages. Living goop starts rising, monsters and livestock standing on it turn goopified or into goop animals, other hostile monsters get bitten, natural trees inside it rot, and goop wildlife appears. |
 | Takeover | Anyone reaches Level 12 | The front moves about a block a minute (`takeover.blocksPerMinute`), up to 640 blocks from towers and 320 from villages. Guards clear animals off company ground, the Founder is seen at night, and most coworkers stop coming in. |
 | After the fight | Herobrine is beaten for the first time | The grass stops growing for good. What's there stays, and living goop still rises from it. |
 
@@ -26,8 +26,14 @@ Admins can pause or undo it (see Server owners). Villages a rebel freed never gr
   you. Places nobody visits don't change until somebody does.
 - **Deaths feed it, like sculk.** When anything dies within 5 blocks of goop grass, the grass grows outward from there by
   about half the creature's maximum health in blocks (1 to 48). This works anywhere, even far from a tower, so a block of
-  goop grass carried off with Silk Touch keeps the habit. During the expansion stage, deaths can't push it past the
-  stage's limits. Goop animals' deaths don't count.
+  goop grass carried off with Silk Touch keeps the habit. Goop animals' and goopified monsters' deaths don't count.
+- **Turning feeds it.** When a mob turns goopified or into a goop animal, the grass grows from where it stood by about
+  half its health in blocks, the same as a death.
+- **Drifters carry it.** At night Goop Drifters sink into plain ground near the lawn's edge and turn a small patch (see
+  Creatures).
+- **How far infection may run ahead.** Before the takeover, deaths, turnings, grazing and drifters can push the grass up
+  to 24 blocks past the slow front (`takeover.infectionReach`; 0 keeps it inside the front, -1 removes the limit). Before
+  0.7.2 they couldn't pass the front at all. During the takeover there's no limit.
 
 ## What it turns, and what it doesn't
 
@@ -38,12 +44,18 @@ Admins can pause or undo it (see Server owners). Villages a rebel freed never gr
 
 ## What it does to living things
 
-From the expansion stage, every 2 seconds, anything that counts as prey standing on goop grass near a player loses 1
-health (`takeover.grassHarmsMobs`). Living goop hunts the same prey.
+From the expansion stage, every 2 seconds, the goop works on mobs standing on goop grass near a player:
 
-- **Prey:** animals and monsters.
-- **Never hurt:** players, guards, employees, coworkers, villagers, golems, allays, tamed pets, named or leashed animals,
-  anything being ridden or riding, bosses, and the goop's own creatures. The goop wants people alive and working.
+- **It turns the kinds it keeps.** Zombies, husks, skeletons, strays, spiders, creepers and endermen turn goopified after
+  about 16 seconds (`takeover.goopifiedMobs`). Cows, pigs, sheep and chickens turn into goop animals the same way
+  (`takeover.wildlife`). They aren't hurt while it happens.
+- **It bites other hostile monsters.** Monsters that are hostile by default and have no goop version (witches, cave
+  spiders, drowned, slimes, pillagers, piglins and so on) lose 1 health (`takeover.grassHarmsMobs`). So do kept monsters
+  that can't turn right now (babies, or too many goopified around). Living goop hunts the same monsters.
+- **It never hurts:** passive or neutral mobs that aren't on those lists (horses, wolves, rabbits, foxes, bees, llamas,
+  polar bears, zombified piglins and the like), calves and other farm babies, players, guards, employees, coworkers,
+  villagers, golems, allays, tamed pets, named or leashed animals, anything being ridden or riding, bosses, and the
+  goop's own creatures. The goop wants people alive and working. (Before 0.7.2 it bit every animal.)
 
 ## Trees rot
 
