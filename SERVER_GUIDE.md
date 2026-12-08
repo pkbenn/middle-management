@@ -67,6 +67,19 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | `villages.chatter` | true | Guards say things to villagers as they go about their day (friendly, curt or rude, following `villages.guardMoods`), and villagers, mayors and guards remark on the world as players walk past: the company, goop grass and its creatures, drifters, posters, the player's job and the bosses they've killed, news from other villages. Players within 12 to 16 blocks see it in chat. |
 | `villages.remarkSeconds` | 60 | The least time between two remarks to the same player. |
 | `villages.posters` | true | The company hangs cheerful posters (paintings) on the outside walls of partner villages: 3 each, 4 from `takeover.landscapingLevel`, 6 from `takeover.expansionLevel`, 8 during the takeover, one at a time while a player is near. Liberated villages lose theirs. They never touch a block. False stops new ones (knock old ones down by hand). |
+| `villages.markets` | true | Every village a player walks into (any mod's, found by its bell with at least two villagers) gets a small market stall by the bell, on clear ground, with a villager to run it. False stops new stalls. |
+| `villages.growth` | true | Partner villages get a full market hall (three new jobs, three new villagers), then a company contractor adds a building every few days while the village is Steady or better. |
+| `villages.growthDays` | 3 | Minecraft days between new buildings in a partner village. |
+| `villages.growthMax` | 10 | Buildings added to one partner village, not counting the market. |
+| `villages.dividends` | true | Each Minecraft day a partner village pays the player who signed it 5%, 10% or 20% of one task's pay by its prosperity (Steady, Thriving, Grand). Up to a week waits for offline players. |
+| `villages.news` | true | Big deeds (dragon, wither, warden, elder guardian, reaching Level 12, the final boss, lost caravans) become news villagers pass on by name. |
+| `villages.newsBlocksPerDay` | 800 | How far news spreads in a Minecraft day. Caravans carry it faster. |
+| `villages.newsDays` | 30 | Days before news is forgotten. |
+| `villages.caravans` | true | Villages that are Steady or better send caravans (a trader, two pack llamas, two company guards) to nearby villages players have found. |
+| `villages.caravanMax` | 6 | Most caravans on the road at once. |
+| `villages.caravanRange` | 1500 | Farthest a caravan goes, in blocks (never closer than 120). |
+| `villages.caravanSpeed` | 0.8 | Blocks a second a caravan covers while no player is near. |
+| `villages.masterTradeItem` | `mekanism:pellet_plutonium` | What master Stallkeepers and Brokers sell, 3 a restock, for 6 emerald blocks and 16 emeralds. If no item has this id, nobody sells it; empty turns it off. |
 | `employees.enabled` | true | Company employees wander the world near towers. Turn off to remove them entirely. |
 | `employees.radius` | 1000 | How far from a tower employees can turn up. |
 | `employees.barracks` | true | Each tower gets a Company Barracks: an 8-bunk bunkhouse north-west of the tower, levelled and built by the crew over natural ground (see building lots below). After dark (about 6:30 PM to 5:30 AM), employees head for the nearest company property within 160 blocks (a tower or a partner village or terminal claim), sleep in the barracks or stay within 10 blocks, and go home if there's none near. No new employees turn up after dark. Without a barracks they wait by the tower's front steps. |
@@ -177,6 +190,10 @@ All of these need operator level 2 unless noted.
 | No goopified monsters turning on goop grass | `takeover.goopifiedMobs = false` |
 | Keep infection inside the slow front before Level 12 | `takeover.infectionReach = 0` |
 | Quiet villages (no guard or villager chatter) | `villages.chatter = false` |
+| No market stalls in other villages | `villages.markets = false` |
+| Partner villages stay the size they are | `villages.growth = false` |
+| No caravans | `villages.caravans = false` |
+| No plutonium at the market | `villages.masterTradeItem = ""` |
 | Clean up an ending that already ran | `/middlemanagement takeover undo`, then walk around the affected area |
 | Remove wandering employees | `employees.enabled = false` |
 | No office incidents | `incidents.enabled = false` |

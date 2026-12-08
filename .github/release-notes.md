@@ -1,21 +1,28 @@
-## What's new in 0.7.2
+## What's new in 0.8.0: villages worth taking over
 
-- **Villages talk.** Villagers, mayors and guards now remark on the world as you walk past: what's going on around them, news from other villages, and what you've done. Company guards also chat with villagers on their rounds. What they say changes as the company grows.
-- **The goop spreads differently** once it starts creeping out from the company's grounds. Details are under the spoilers below.
-- **Kinder to wildlife:** goop grass no longer harms passive or neutral animals.
-- The wiki, handbook and server guide are updated.
+- **A market stall in every village.** The first time you walk into any village (vanilla or from another mod), a small striped stall goes up by the bell, with a villager to run it.
+- **Three new jobs.** The Market Counter makes a Stallkeeper (goods from far-off places), the Produce Stand a Grocer (food in bulk), the Ledger Desk a Broker (metals and gems). All three blocks can be crafted.
+- **Plutonium at the market.** With Mekanism installed, master Stallkeepers and master Brokers sell plutonium pellets, 3 a restock, for 6 emerald blocks and 16 emeralds.
+- **Partner villages grow.** Signing a village gets it a full market hall with all three jobs and three new villagers. After that a company contractor turns up every few days and puts up a house, garden, well or lamp post while the village is doing well.
+- **Prosperity.** Every village is Struggling, Steady, Thriving or Grand, depending on its people, your trade there, its defenders, its market, and any goop at the fence. Partner villages pay the player who signed them a daily dividend that grows with it.
+- **News travels.** Kill the dragon and the nearest villages hear about it first, the rest over the next few days. Villagers will tell your friends about it, by name.
+- **Caravans.** Thriving villages send traders, with pack llamas and two company guards, to other villages you've found. They trade on the road, carry the news, and the guards defend them.
+- The wiki (new page: Villages, markets and caravans), handbook (new page: Village Markets), credits and server guide are updated.
 
 ## Is it safe on an existing world?
 
-Yes. Back up first, as always. Nothing is removed or renamed, and new settings fill in with their defaults. If your world is already past Level 8, expect the changes below to start working right away.
+Yes. Back up first, as always. Nothing is removed or renamed, and new settings fill in with their defaults. One thing to know: **villages you already have will change.** The first time someone visits each one after the update, it gets a market stall (on open ground, never over paths or buildings), and your existing partner villages start building their market halls. Turn off `villages.markets` and `villages.growth` before you update if you don't want that.
 
-<details><summary>Server owners: what changes when you update (spoilers)</summary>
+<details><summary>Server owners: the new settings</summary>
 
-- **Standing on goop grass turns monsters and livestock.** From Level 8, a zombie, husk, skeleton, stray, spider, creeper or enderman that stands on goop grass for about 16 seconds turns goopified on the spot. A cow, pig, sheep or chicken turns into a goop animal the same way. The lawn grows where each one turns, by about half its health in blocks. Monsters no longer rise after *dying* on it (that was a 2 in 5 roll in 0.7.0 and 0.7.1). Goop block mob farms are still untouched. Babies don't turn, and none turn where 8 goopified or 8 goop animals are already within 32 blocks.
-- **Only hostile monsters get bitten.** Goop grass and living goop now only harm monsters that are hostile by default (witches, cave spiders, slimes, pillagers and the like). Horses, wolves, rabbits, foxes, bees, llamas, polar bears, zombified piglins and other passive or neutral mobs are left alone. `takeover.grassHarmsMobs` now only covers those hostile monsters.
-- **Goop Drifters carry the infection.** At night drifters fly to plain ground at the lawn's edge and sink into it, turning a small patch to goop grass. Goop Nests only let drifters out while the goop is spreading (not before Level 8, and not after the final fight).
-- **Infection can run ahead of the slow front.** At Levels 8 to 11, deaths, turnings, grazing and drifters can now push goop grass up to 24 blocks past the slow creep's line (it used to stop at the line). New setting `takeover.infectionReach` (24; 0 keeps the old behaviour, -1 removes the limit). The takeover itself is unchanged.
-- **Village chatter.** New settings `villages.chatter` (on) and `villages.remarkSeconds` (60, the least time between two remarks to the same player). Lines show in chat to players within 12 to 16 blocks of the speaker. Guards' tone follows `villages.guardMoods`.
+- `villages.markets` (on): market stalls in every village players visit.
+- `villages.growth` (on), `villages.growthDays` (3), `villages.growthMax` (10): partner markets and new buildings.
+- `villages.dividends` (on): the daily partner dividend (5%, 10% or 20% of one task's pay).
+- `villages.news` (on), `villages.newsBlocksPerDay` (800), `villages.newsDays` (30): travelling news.
+- `villages.caravans` (on), `villages.caravanMax` (6), `villages.caravanRange` (1500), `villages.caravanSpeed` (0.8): caravans.
+- `villages.masterTradeItem` (`mekanism:pellet_plutonium`): the master market trade. Empty turns it off; an id that doesn't exist means nobody sells anything.
+
+Full details are in the server guide and on the wiki's "Villages, markets and caravans" page.
 
 </details>
 

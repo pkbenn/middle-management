@@ -237,13 +237,15 @@ public final class MarketGameTests {
             helper.assertTrue(c.traveled > 40 && c.traveled < 200 && data.caravans.contains(c), "it moves along as a dot (" + c.traveled + ")");
 
             BlockPos at = BlockPos.containing(CaravanService.point(from, to, c.traveled));
+            for (int cx = -2; cx <= 2; cx++) {
+                for (int cz = -2; cz <= 2; cz++) level.getChunk((at.getX() >> 4) + cx, (at.getZ() >> 4) + cz);
+            }
+            at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
             WanderingTrader trader = CaravanService.materialize(level, c, from, to, at);
             helper.assertTrue(trader != null && trader.getUUID().equals(c.trader), "near a player it's out for real");
             AABB box = trader.getBoundingBox().inflate(16);
-            int tagged = level.getEntitiesOfClass(com.middlemanagement.npc.GuardEntity.class, box, g -> g.getTags().contains(CaravanService.TAG)).size();
-            int any = level.getEntitiesOfClass(com.middlemanagement.npc.GuardEntity.class, trader.getBoundingBox().inflate(64)).size();
-            helper.assertValueEqual(tagged, CaravanService.ESCORTS, "two company guards walk with it (guards within 64: " + any
-                    + ", trader at " + trader.blockPosition() + ", spawned " + CaravanService.lastEscorts + ")");
+            helper.assertValueEqual(level.getEntitiesOfClass(com.middlemanagement.npc.GuardEntity.class, box,
+                    g -> g.getTags().contains(CaravanService.TAG)).size(), CaravanService.ESCORTS, "two company guards walk with it");
             helper.assertValueEqual(level.getEntitiesOfClass(TraderLlama.class, box,
                     l -> l.getTags().contains(CaravanService.TAG) && l.isLeashed()).size(), CaravanService.LLAMAS, "two llamas on leads");
             helper.assertTrue(!trader.getOffers().isEmpty(), "and it trades");

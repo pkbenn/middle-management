@@ -56,8 +56,6 @@ public final class CaravanService {
     /** Who arrived where lately, for the villagers to mention: town id -> (from town id, game time). */
     static final Map<Integer, long[]> ARRIVED = new HashMap<>();
     static final Map<Integer, long[]> DEPARTED = new HashMap<>();
-    /** What the last materialize did with its guards (for the game test's message). */
-    public static final List<String> lastEscorts = new ArrayList<>();
 
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
@@ -209,12 +207,20 @@ public final class CaravanService {
         }
     }
 
+    /** The ground a few blocks from {@code ground}, or {@code ground} itself if that spot's chunk isn't loaded. */
+    static BlockPos near(ServerLevel level, BlockPos ground, int dx, int dz) {
+        BlockPos p = ground.offset(dx, 0, dz);
+        return level.isLoaded(p) ? surface(level, p) : ground;
+    }
+
     static BlockPos surface(ServerLevel level, BlockPos pos) {
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
     }
 
     /** Puts the caravan out in the world at {@code at}: the trader, the llamas on leads, and the guards. */
+    @Nullable
     public static WanderingTrader materialize(ServerLevel level, TownData.Caravan c, TownData.Town from, TownData.Town to, BlockPos at) {
+        if (!level.isLoaded(at)) return null;
         BlockPos ground = surface(level, at);
         WanderingTrader trader = EntityType.WANDERING_TRADER.create(level);
         if (trader == null) return null;
@@ -231,23 +237,18 @@ public final class CaravanService {
         for (int i = 0; i < LLAMAS; i++) {
             TraderLlama llama = EntityType.TRADER_LLAMA.create(level);
             if (llama == null) continue;
-            llama.moveTo(ground.getX() + 0.5 + (i == 0 ? 2 : -2), ground.getY(), ground.getZ() + 0.5, 0, 0);
+            BlockPos l = near(level, ground, i == 0 ? 2 : -2, 0);
+            llama.moveTo(l.getX() + 0.5, l.getY(), l.getZ() + 0.5, 0, 0);
             llama.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), MobSpawnType.EVENT, null);
             llama.setPersistenceRequired();
             tag(llama, c);
             level.addFreshEntity(llama);
             llama.setLeashedTo(trader, true);
         }
-        lastEscorts.clear();
         for (int i = 0; i < ESCORTS; i++) {
-            BlockPos g = surface(level, ground.offset(i == 0 ? 2 : -2, 0, 2));
+            BlockPos g = near(level, ground, i == 0 ? 2 : -2, 2);
             GuardEntity guard = GuardService.spawnPostGuard(level, g, ground, 8, null);
-            if (guard != null) {
-                tag(guard, c);
-                lastEscorts.add(g + (guard.isRemoved() ? " removed" : level.getEntity(guard.getUUID()) != null ? " added" : " not added"));
-            } else {
-                lastEscorts.add(g + " null");
-            }
+            if (guard != null) tag(guard, c);
         }
         c.progressAt = level.getServer().overworld().getGameTime();
         TownData.get(level.getServer()).setDirty();
