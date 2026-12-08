@@ -56,6 +56,8 @@ public final class CaravanService {
     /** Who arrived where lately, for the villagers to mention: town id -> (from town id, game time). */
     static final Map<Integer, long[]> ARRIVED = new HashMap<>();
     static final Map<Integer, long[]> DEPARTED = new HashMap<>();
+    /** What the last materialize did with its guards (for the game test's message). */
+    public static final List<String> lastEscorts = new ArrayList<>();
 
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
@@ -236,10 +238,16 @@ public final class CaravanService {
             level.addFreshEntity(llama);
             llama.setLeashedTo(trader, true);
         }
+        lastEscorts.clear();
         for (int i = 0; i < ESCORTS; i++) {
             BlockPos g = surface(level, ground.offset(i == 0 ? 2 : -2, 0, 2));
             GuardEntity guard = GuardService.spawnPostGuard(level, g, ground, 8, null);
-            if (guard != null) tag(guard, c);
+            if (guard != null) {
+                tag(guard, c);
+                lastEscorts.add(g + (guard.isRemoved() ? " removed" : guard.isAddedToLevel() ? " added" : " not added"));
+            } else {
+                lastEscorts.add(g + " null");
+            }
         }
         c.progressAt = level.getServer().overworld().getGameTime();
         TownData.get(level.getServer()).setDirty();

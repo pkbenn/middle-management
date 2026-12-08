@@ -52,6 +52,9 @@ What they pick from:
   fields at night, and the company's posters.
 - **You.** Whether you work for the company (welcome at first, wary later), and whether you've killed the Ender Dragon,
   the Wither or a Warden.
-- **News.** Other villages that joined the company, or threw it out.
+- **News.** Other villages that joined the company, or threw it out, and big deeds by other players, by name, once the
+  news has reached them (see Villages, markets and caravans).
+- **Their village.** How it's doing (its prosperity), its market, the company contractor at work, caravans coming and
+  going, and, from the market jobs, their trade.
 
 <!-- /gate -->
