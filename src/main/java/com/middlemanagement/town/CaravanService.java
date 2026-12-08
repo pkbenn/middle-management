@@ -244,7 +244,7 @@ public final class CaravanService {
             GuardEntity guard = GuardService.spawnPostGuard(level, g, ground, 8, null);
             if (guard != null) {
                 tag(guard, c);
-                lastEscorts.add(g + (guard.isRemoved() ? " removed" : guard.isAddedToLevel() ? " added" : " not added"));
+                lastEscorts.add(g + (guard.isRemoved() ? " removed" : level.getEntity(guard.getUUID()) != null ? " added" : " not added"));
             } else {
                 lastEscorts.add(g + " null");
             }
