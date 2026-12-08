@@ -1153,7 +1153,7 @@ public final class ScreenshotDirector {
                 // Round 21: the market square, the notice board, market day and a festival at night.
                 new Shot("r21a_market_square", sq(6.5, 7.5, -10.5), sq(6.5, 0.5, 5.5), null, 2,
                         server -> marketScene(server.overworld()), false, SETTLE_TICKS + 20),
-                new Shot("r21b_market_stalls", sq(2.5, 2.3, 3.2), sq(6.0, 1.0, 9.5), null),
+                new Shot("r21b_market_stalls", sq(3.8, 2.1, 7.4), sq(7.0, 1.3, 9.6), null),
                 new Shot("r21c_notice_board", sq(10.5, 1.6, 4.5), sq(12.5, 1.2, 4.5), null, 2,
                         server -> boardScene(server), true, SETTLE_TICKS),
                 new Shot("r21d_market_day", sq(6.5, 6.5, -9.5), sq(6.5, 0.5, 4.5), null, 2,
@@ -1170,8 +1170,8 @@ public final class ScreenshotDirector {
                                 e.setCustomNameVisible(true);
                             }
                         }, true, SETTLE_TICKS),
-                new Shot("r21f_festival_night", sq(6.5, 4.5, -11.5), sq(6.5, 4.0, 5.5), null, 2,
-                        server -> festivalScene(server), false, SETTLE_TICKS));
+                new Shot("r21f_festival_night", sq(6.5, 3.2, -6.5), sq(6.5, 6.5, 5.5), null, 2,
+                        server -> festivalScene(server), false, 30));   // short: catch the rockets as they burst
     }
 
     // ---------------------------------------------------------------- round 21 scenes
@@ -1307,13 +1307,13 @@ public final class ScreenshotDirector {
     private static void festivalScene(MinecraftServer server) {
         ServerLevel level = server.overworld();
         viewer(server).closeContainer();
-        level.setDayTime(18000);
+        level.setDayTime(13800);   // just after sunset: dark enough for fireworks, light enough to see the feast
         var data = com.middlemanagement.town.TownData.get(server);
         var town = squareTown(server);
         com.middlemanagement.town.MarketDayService.startFestival(level, data, town, "dragon", GARY, com.middlemanagement.town.NewsService.now(server));
         net.minecraft.util.RandomSource r = level.getRandom();
-        for (int i = 0; i < 7; i++) {
-            com.middlemanagement.town.MarketDayService.firework(level, squareSite().offset(2 + r.nextInt(9), 1, 2 + r.nextInt(7)), r, 3 + (i % 2));
+        for (int i = 0; i < 8; i++) {   // flight 1 bursts about 20 to 30 ticks up, about 12 blocks over the square
+            com.middlemanagement.town.MarketDayService.firework(level, squareSite().offset(1 + r.nextInt(11), 1, 3 + r.nextInt(8)), r, 1);
         }
     }
 
