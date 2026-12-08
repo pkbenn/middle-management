@@ -359,7 +359,7 @@ public final class Builds {
         // Between and beside the stalls: crates and potted azaleas against the back.
         for (int x : new int[]{0, 4, 8, 12}) {
             p.set(x, 0, 10, barrelUp());
-            p.set(x, 1, 10, x == 0 || x == 12 ? Blocks.POTTED_FLOWERING_AZALEA_BUSH.defaultBlockState() : Blocks.POTTED_FERN.defaultBlockState());
+            p.set(x, 1, 10, x == 0 || x == 12 ? Blocks.POTTED_FLOWERING_AZALEA.defaultBlockState() : Blocks.POTTED_FERN.defaultBlockState());
         }
 
         // Left: the small stall (the Mekanism Trader's chamber where there is one, a produce corner where there isn't).
