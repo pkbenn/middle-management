@@ -721,6 +721,10 @@ GALLERY = {
                                 "outside walls, more as the company grows, and lose them all when liberated."),
         ("posters-ingame.jpg", "In game: company posters on a village house."),
     ],
+    "markets": [
+        ("market-job-sites.png", "The market job sites, drawn from the mod's current textures: the Market Counter (Stallkeeper), "
+                                 "the Produce Stand (Grocer) and the Ledger Desk (Broker)."),
+    ],
     "rnd_annex": [
         ("annex-ingame.jpg", "In game: the R&D Annex west of the tower, joined to floor 3 by the glass sky bridge."),
     ],
@@ -828,6 +832,24 @@ def poster_pictures(out):
     sheet.save(out / "company-posters.png", optimize=True)
 
 
+def market_pictures(out):
+    """Round 20: the three market job sites (front with the top above it), drawn from the current textures."""
+    blk = ASSETS / "textures/block"
+    names = ["market_counter", "produce_stand", "ledger_desk"]
+    if not all((blk / f"{n}_front.png").exists() and (blk / f"{n}_top.png").exists() for n in names):
+        return
+    scale, pad, bg = 6, 16, (34, 36, 40, 255)
+    w = 16 * scale
+    sheet = Image.new("RGBA", (len(names) * (w + pad) + pad, w + w // 2 + pad * 2), bg)
+    for i, n in enumerate(names):
+        top = Image.open(blk / f"{n}_top.png").convert("RGBA").resize((w, w // 2), Image.NEAREST)
+        front = Image.open(blk / f"{n}_front.png").convert("RGBA").resize((w, w), Image.NEAREST)
+        x = pad + i * (w + pad)
+        sheet.alpha_composite(top, (x, pad))
+        sheet.alpha_composite(front, (x, pad + w // 2))
+    sheet.save(out / "market-job-sites.png", optimize=True)
+
+
 def gallery_html(stem, out):
     pics = GALLERY.get(stem, [])
     figs = []
@@ -851,6 +873,7 @@ def main():
     people_pictures(out)
     poster_pictures(out)
     goopified_pictures(out)
+    market_pictures(out)
     recipes = load_recipes()
     pages = read_pages()
     chapters = sorted([p for p in pages.values() if not p["parent"] and not p["classified"] and p["stem"] != "index"],
