@@ -1316,7 +1316,6 @@ public final class ScreenshotDirector {
             com.middlemanagement.town.MarketDayService.firework(level, squareSite().offset(2 + r.nextInt(9), 1, 2 + r.nextInt(7)), r, 3 + (i % 2));
         }
     }
-    }
 
     // ---------------------------------------------------------------- round 19 scenes
 
