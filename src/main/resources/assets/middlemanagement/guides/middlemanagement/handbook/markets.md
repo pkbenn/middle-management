@@ -26,12 +26,13 @@ market stall appears beside its bell, with a resident to run it. You're welcome.
 **New jobs.** A villager without work who finds one of these takes the job that goes with it, the way they take a
 lectern or a composter:
 
-* **Market Counter: Stallkeeper.** Goods from far-off places: sand, ice, mud, saplings that don't grow here.
-* **Produce Stand: Grocer.** Cooked food by the stack, pies, golden carrots, and golden apples for the well-paid.
-* **Ledger Desk: Broker.** Buys and sells metals and gems.
-* **Mechanism Trader.** Where this world has a certain ore-processing machine, a resident who finds one deals in
-  alloys and machine parts. Every master Mechanism Trader sells a rare reactor fuel pellet. Market stalls keep one of
-  those machines in the corner for them.
+* **Market Counter: Stallkeeper.** Goods from far-off places.
+* **Produce Stand: Grocer.** Food, and plenty of it.
+* **Ledger Desk: Broker.** Metals and gems, bought and sold.
+* **Mekanism Trader.** Where this world has a certain ore-processing machine, a resident who finds one goes into the
+  machine trade. Market stalls keep one of those machines in the corner for them.
+
+What each of them sells is between you and them. The best stock goes to their best customers.
 
 **How a village is doing.** Every village has a prosperity rating: Struggling, Steady, Thriving or Grand. It goes up
 with its residents, the trading you do there, the golems and guards keeping it safe, and its market and buildings.

@@ -5,7 +5,7 @@
     "middlemanagement:produce_stand",
     "middlemanagement:ledger_desk",
     {
-      "id": "middlemanagement:mechanism_trader",
+      "id": "middlemanagement:mekanism_trader",
       "required": false
     }
   ]

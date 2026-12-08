@@ -21,6 +21,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.block.BedBlock;
@@ -76,30 +77,30 @@ public final class MarketGameTests {
             v.discard();
         }
         for (String job : MarketProfessions.JOBS) {
-            if (job.equals("mechanism_trader") && MarketProfessions.MECHANISM_TRADER == null) continue;
+            if (job.equals("mekanism_trader") && MarketProfessions.MEKANISM_TRADER == null) continue;
             for (int lvl = 1; lvl <= 5; lvl++) {
                 helper.assertTrue(!MarketProfessions.listings(job, lvl).isEmpty(), job + " has level " + lvl + " trades");
             }
         }
-        // Round 20b: the Mechanism Trader takes an Enrichment Chamber, and every master one sells the fuel pellet.
+        // Round 20b: the Mekanism Trader takes an Enrichment Chamber, and every master one sells the fuel pellet.
         Villager v = helper.spawn(EntityType.VILLAGER, new BlockPos(2, 2, 2));
         v.setNoAi(true);
         if (net.neoforged.fml.ModList.get().isLoaded("mekanism")) {
             Block chamber = MarketProfessions.chamber();
-            helper.assertTrue(chamber != null && MarketProfessions.MECHANISM_TRADER != null, "with the mod installed the job exists");
+            helper.assertTrue(chamber != null && MarketProfessions.MEKANISM_TRADER != null, "with the mod installed the job exists");
             var held = PoiTypes.forState(chamber.defaultBlockState());
             helper.assertTrue(held.isPresent() && held.get().is(PoiTypeTags.ACQUIRABLE_JOB_SITE)
-                    && MarketProfessions.MECHANISM_TRADER.get().acquirableJobSite().test(held.get()), "the Enrichment Chamber is its job site");
+                    && MarketProfessions.MEKANISM_TRADER.get().acquirableJobSite().test(held.get()), "the Enrichment Chamber is its job site");
             for (int lvl = 1; lvl <= 4; lvl++) {
-                for (var listing : MarketProfessions.listings("mechanism_trader", lvl)) {
+                for (var listing : MarketProfessions.listings("mekanism_trader", lvl)) {
                     helper.assertTrue(listing.getOffer(v, level.getRandom()) != null, "every level " + lvl + " trade names a real item");
                 }
             }
-            helper.assertValueEqual(MarketProfessions.listings("mechanism_trader", 5).size(), 1, "the master level has one trade, so it's always offered");
-            v.setVillagerData(v.getVillagerData().setProfession(MarketProfessions.MECHANISM_TRADER.get()).setLevel(5));
+            helper.assertValueEqual(MarketProfessions.listings("mekanism_trader", 5).size(), 1, "the master level has one trade, so it's always offered");
+            v.setVillagerData(v.getVillagerData().setProfession(MarketProfessions.MEKANISM_TRADER.get()).setLevel(5));
             MerchantOffer pellet = null;
             for (MerchantOffer o : v.getOffers()) if (o.getResult().getItem() == MarketProfessions.masterItem()) pellet = o;
-            helper.assertTrue(pellet != null, "a master Mechanism Trader sells the pellet");
+            helper.assertTrue(pellet != null, "a master Mekanism Trader sells the pellet");
             helper.assertValueEqual(BuiltInRegistries.ITEM.getKey(pellet.getResult().getItem()).toString(), "mekanism:pellet_plutonium", "the pellet");
             helper.assertTrue(pellet.getItemCostA().item().value() == net.minecraft.world.item.Items.EMERALD_BLOCK, "priced in emerald blocks");
             helper.assertTrue(Builds.plan(Builds.STALL, new BlockPos(0, 70, 0), Direction.NORTH, "oak", 1L).stream()
@@ -107,7 +108,7 @@ public final class MarketGameTests {
             helper.assertTrue(Builds.plan(Builds.MARKET, new BlockPos(0, 70, 0), Direction.NORTH, "oak", 1L).stream()
                     .anyMatch(p -> p.state().is(chamber)), "and so does the partner market");
         } else {
-            helper.assertTrue(MarketProfessions.chamber() == null, "without the mod there's no Mechanism Trader");
+            helper.assertTrue(MarketProfessions.chamber() == null, "without the mod there's no Mekanism Trader");
         }
         for (String job : List.of("stallkeeper", "broker")) {
             for (var listing : MarketProfessions.listings(job, 5)) {
@@ -116,6 +117,26 @@ public final class MarketGameTests {
             }
         }
         v.discard();
+        helper.succeed();
+    }
+
+    /** Round 20c: master smiths sell the netherite template, plus one high-tier template each when that mod is there. */
+    @GameTest(template = "test_pad", batch = "round20")
+    public static void masterSmithsSellUpgradeTemplates(GameTestHelper helper) {
+        for (VillagerProfession job : List.of(VillagerProfession.ARMORER, VillagerProfession.WEAPONSMITH, VillagerProfession.TOOLSMITH)) {
+            Villager v = helper.spawn(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+            v.setNoAi(true);
+            v.setVillagerData(v.getVillagerData().setProfession(job).setLevel(5));
+            var offers = v.getOffers();
+            helper.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(net.minecraft.world.item.Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)),
+                    "a master " + job + " always sells the netherite template");
+            helper.assertValueEqual(offers.size(), 2, "a master " + job + " has two trades");
+            if (MarketProfessions.highTierMetals()) {
+                helper.assertTrue(offers.stream().anyMatch(o -> BuiltInRegistries.ITEM.getKey(o.getResult().getItem()).getNamespace().equals("allthemodium")),
+                        "and a high-tier template");
+            }
+            v.discard();
+        }
         helper.succeed();
     }
 

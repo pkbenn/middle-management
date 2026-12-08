@@ -187,9 +187,14 @@ public final class OfficeConfig {
             .defineInRange("villages.caravanSpeed", 0.8, 0.05, 20.0);
 
     public static final ModConfigSpec.ConfigValue<String> MASTER_TRADE_ITEM = BUILDER
-            .comment("The rare item every master Mechanism Trader sells (one at a time, for 6 emerald blocks and 16 emeralds).",
+            .comment("The rare item every master Mekanism Trader sells (one at a time, for 6 emerald blocks and 16 emeralds).",
                     "If no item has this id, nobody sells it. Empty turns the trade off. Changes apply to villagers who reach master after the change.")
             .define("villages.masterTradeItem", "mekanism:pellet_plutonium");
+
+    public static final ModConfigSpec.BooleanValue SMITH_TEMPLATES = BUILDER
+            .comment("Master armorers, weaponsmiths and toolsmiths sell upgrade smithing templates (netherite, plus one high-tier",
+                    "metal template each when that mod is installed) in place of their usual master trades.")
+            .define("villages.smithTemplates", true);
 
     public static final ModConfigSpec.DoubleValue PREMIUM = BUILDER
             .comment("Extra price on endgame items (tag middlemanagement:premium: elytra, nether star, netherite, totems...).",
@@ -574,6 +579,10 @@ public final class OfficeConfig {
 
     public static String masterTradeItem() {
         return SPEC.isLoaded() ? MASTER_TRADE_ITEM.get() : "mekanism:pellet_plutonium";
+    }
+
+    public static boolean smithTemplates() {
+        return !SPEC.isLoaded() || SMITH_TEMPLATES.get();
     }
 
     public static int goopPerEmerald() {

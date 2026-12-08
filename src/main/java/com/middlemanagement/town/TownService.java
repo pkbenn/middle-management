@@ -153,7 +153,7 @@ public final class TownService {
         town.stall = site.origin().immutable();
         data.setDirty();
         BlockPos stand = site.origin().relative(site.facing().getClockWise()).relative(site.facing().getOpposite());
-        int wanted = MarketProfessions.chamber() != null ? 2 : 1;   // a Stallkeeper, and a Mechanism Trader when there's a chamber
+        int wanted = MarketProfessions.chamber() != null ? 2 : 1;   // a Stallkeeper, and a Mekanism Trader when there's a chamber
         for (int i = unemployed(level, town.bell); i < wanted; i++) spawnVillager(level, stand);
         return true;
     }

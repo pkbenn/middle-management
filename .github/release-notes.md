@@ -2,12 +2,13 @@
 
 - **A market stall in every village.** The first time you walk into any village (vanilla or from another mod), a small striped stall goes up by the bell, with a villager to run it.
 - **Three new jobs.** The Market Counter makes a Stallkeeper (goods from far-off places), the Produce Stand a Grocer (food in bulk), the Ledger Desk a Broker (metals and gems). All three blocks can be crafted.
-- **The Mechanism Trader.** With Mekanism installed, a villager who claims an Enrichment Chamber becomes a Mechanism Trader (alloys, carbon, substrate, bio fuel), and every master Mechanism Trader sells plutonium pellets, guaranteed: 3 a restock, for 6 emerald blocks and 16 emeralds. Every village's market stall and every partner market hall has a chamber, so you'll find them in villages.
+- **The Mekanism Trader.** With Mekanism installed, a villager who claims an Enrichment Chamber becomes a Mekanism Trader (alloys, carbon, substrate, bio fuel), and every master Mekanism Trader sells plutonium pellets, guaranteed: 3 a restock, for 6 emerald blocks and 16 emeralds. Every village's market stall and every partner market hall has a chamber, so you'll find them in villages.
+- **Smiths sell upgrade templates.** Master armorers, weaponsmiths and toolsmiths in every village sell the netherite upgrade template, and with Allthemodium installed each also sells one of its upgrade templates (toolsmith Allthemodium, weaponsmith Vibranium, armorer Unobtainium). These replace their usual master trades.
 - **Partner villages grow.** Signing a village gets it a full market hall with all three jobs and three new villagers. After that a company contractor turns up every few days and puts up a house, garden, well or lamp post while the village is doing well.
 - **Prosperity.** Every village is Struggling, Steady, Thriving or Grand, depending on its people, your trade there, its defenders, its market, and any goop at the fence. Partner villages pay the player who signed them a daily dividend that grows with it.
 - **News travels.** Kill the dragon and the nearest villages hear about it first, the rest over the next few days. Villagers will tell your friends about it, by name.
 - **Caravans.** Villages doing well send traders, with pack llamas and two company guards, to other villages you've found. They trade on the road, carry the news, and the guards defend them.
-- The wiki (new page: Villages, markets and caravans), handbook (new page: Village Markets), credits and server guide are updated.
+- The wiki (a new Villages section, written without trade spoilers; the full trade lists are on the spoiler page "Villages, markets and caravans"), handbook (new page: Village Markets), credits and server guide are updated.
 
 ## Is it safe on an existing world?
 
@@ -20,7 +21,8 @@ Yes. Back up first, as always. Nothing is removed or renamed, and new settings f
 - `villages.dividends` (on): the daily partner dividend (5%, 10% or 20% of one task's pay).
 - `villages.news` (on), `villages.newsBlocksPerDay` (800), `villages.newsDays` (30): travelling news.
 - `villages.caravans` (on), `villages.caravanMax` (6), `villages.caravanRange` (1500), `villages.caravanSpeed` (0.8): caravans.
-- `villages.masterTradeItem` (`mekanism:pellet_plutonium`): what master Mechanism Traders sell. Empty turns it off; an id that doesn't exist means nobody sells anything.
+- `villages.smithTemplates` (on): master smiths sell upgrade smithing templates. Smiths already at master keep their old trades.
+- `villages.masterTradeItem` (`mekanism:pellet_plutonium`): what master Mekanism Traders sell. Empty turns it off; an id that doesn't exist means nobody sells anything.
 
 Full details are in the server guide and on the wiki's "Villages, markets and caravans" page.
 

@@ -53,21 +53,21 @@ public final class MarketProfessions {
     public static final DeferredHolder<VillagerProfession, VillagerProfession> BROKER = PROFESSIONS.register("broker",
             () -> profession("broker", LEDGER_POI));
 
-    /** Round 20b: the pack's ore-processing mod, whose Enrichment Chamber is the Mechanism Trader's job site. */
+    /** Round 20b: the pack's ore-processing mod, whose Enrichment Chamber is the Mekanism Trader's job site. */
     public static final boolean MEK = net.neoforged.fml.ModList.get().isLoaded("mekanism");
     public static final ResourceLocation CHAMBER = ResourceLocation.fromNamespaceAndPath("mekanism", "enrichment_chamber");
     /** Only registered when that mod is installed; null otherwise. */
     @Nullable
-    public static final DeferredHolder<PoiType, PoiType> CHAMBER_POI = MEK ? POI.register("mechanism_trader",
+    public static final DeferredHolder<PoiType, PoiType> CHAMBER_POI = MEK ? POI.register("mekanism_trader",
             () -> poi(BuiltInRegistries.BLOCK.get(CHAMBER))) : null;
     @Nullable
-    public static final DeferredHolder<VillagerProfession, VillagerProfession> MECHANISM_TRADER = MEK ? PROFESSIONS.register("mechanism_trader",
-            () -> profession("mechanism_trader", CHAMBER_POI)) : null;
+    public static final DeferredHolder<VillagerProfession, VillagerProfession> MEKANISM_TRADER = MEK ? PROFESSIONS.register("mekanism_trader",
+            () -> profession("mekanism_trader", CHAMBER_POI)) : null;
 
     /** The Enrichment Chamber block, when the pack has it. */
     @Nullable
     public static Block chamber() {
-        if (MECHANISM_TRADER == null) return null;
+        if (MEKANISM_TRADER == null) return null;
         Block b = BuiltInRegistries.BLOCK.get(CHAMBER);
         return b == net.minecraft.world.level.block.Blocks.AIR ? null : b;
     }
@@ -88,7 +88,7 @@ public final class MarketProfessions {
     }
 
     public static boolean isMarketJob(VillagerProfession p) {
-        return p == STALLKEEPER.get() || p == GROCER.get() || p == BROKER.get() || (MECHANISM_TRADER != null && p == MECHANISM_TRADER.get());
+        return p == STALLKEEPER.get() || p == GROCER.get() || p == BROKER.get() || (MEKANISM_TRADER != null && p == MEKANISM_TRADER.get());
     }
 
     // ------------------------------------------------------------------ trades
@@ -163,9 +163,9 @@ public final class MarketProfessions {
                     List.of(buy(Items.LAPIS_LAZULI, 8, 1, 12, 20), sell(5, Items.IRON_BLOCK, 1, 12, 10), sell(2, Items.QUARTZ, 4, 12, 10)),
                     List.of(buy(Items.DIAMOND, 1, 6, 12, 30), sell(10, Items.DIAMOND, 1, 6, 15), sell(4, Items.AMETHYST_SHARD, 8, 12, 15)),
                     List.of(sell(18, Items.NETHERITE_SCRAP, 1, 3, 30), sell(14, Items.ANCIENT_DEBRIS, 1, 3, 30)));
-            // Round 20b (the person's ask): the Mechanism Trader. Its master level has the fuel pellet and nothing else,
-            // so every master Mechanism Trader sells it (a level offers up to two of its trades, picked at random).
-            case "mechanism_trader" -> List.of(
+            // Round 20b (the person's ask): the Mekanism Trader. Its master level has the fuel pellet and nothing else,
+            // so every master Mekanism Trader sells it (a level offers up to two of its trades, picked at random).
+            case "mekanism_trader" -> List.of(
                     List.of(buyModded("mekanism:ingot_osmium", 6, 1, 16, 2), buyModded("mekanism:ingot_tin", 8, 1, 16, 2),
                             sellModded(1, "mekanism:bio_fuel", 8, 16, 1)),
                     List.of(sellModded(2, "mekanism:alloy_infused", 2, 12, 5), sellModded(2, "mekanism:enriched_carbon", 6, 12, 5),
@@ -177,12 +177,56 @@ public final class MarketProfessions {
         };
     }
 
+    /**
+     * Round 20c (the person's ask): the village smiths' master level. Every armorer, weaponsmith and toolsmith sells the
+     * netherite upgrade template at master, and with the high-tier metals mod installed each one also sells one of its
+     * three upgrade templates (toolsmith the first tier, weaponsmith the second, armorer the third). Those two replace
+     * the smith's own master trades, so both always show (a level offers two of its trades). Without that mod the
+     * smith keeps its first vanilla master trade next to the netherite template.
+     */
+    static final VillagerTrades.ItemListing NETHERITE_TEMPLATE = (trader, random) ->
+            new MerchantOffer(new ItemCost(Items.EMERALD, 24), Optional.of(new ItemCost(Items.DIAMOND, 4)),
+                    new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), 3, 30, 0.05F);
+
+    static VillagerTrades.ItemListing modTemplate(String id, int emeraldBlocks) {
+        return (trader, random) -> {
+            Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElse(Items.AIR);
+            return item == Items.AIR ? null : new MerchantOffer(new ItemCost(Items.EMERALD_BLOCK, emeraldBlocks),
+                    Optional.of(new ItemCost(Items.NETHERITE_INGOT, 1)), new ItemStack(item), 2, 30, 0.05F);
+        };
+    }
+
+    /** The smith's high-tier template, or null for jobs that aren't smiths. */
+    @Nullable
+    public static VillagerTrades.ItemListing smithTemplate(VillagerProfession p) {
+        if (p == VillagerProfession.TOOLSMITH) return modTemplate("allthemodium:allthemodium_upgrade_smithing_template", 4);
+        if (p == VillagerProfession.WEAPONSMITH) return modTemplate("allthemodium:vibranium_upgrade_smithing_template", 6);
+        if (p == VillagerProfession.ARMORER) return modTemplate("allthemodium:unobtainium_upgrade_smithing_template", 8);
+        return null;
+    }
+
+    public static boolean highTierMetals() {
+        return BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse("allthemodium:allthemodium_upgrade_smithing_template"));
+    }
+
     @SubscribeEvent
     static void onTrades(VillagerTradesEvent event) {
+        VillagerTrades.ItemListing smith = smithTemplate(event.getType());
+        if (smith != null && OfficeConfig.smithTemplates()) {
+            List<VillagerTrades.ItemListing> master = event.getTrades().get(5);
+            if (master != null) {
+                VillagerTrades.ItemListing keep = master.isEmpty() ? null : master.get(0);
+                master.clear();
+                master.add(NETHERITE_TEMPLATE);
+                if (highTierMetals()) master.add(smith);
+                else if (keep != null) master.add(keep);
+            }
+            return;
+        }
         String job = event.getType() == STALLKEEPER.get() ? "stallkeeper"
                 : event.getType() == GROCER.get() ? "grocer"
                 : event.getType() == BROKER.get() ? "broker"
-                : MECHANISM_TRADER != null && event.getType() == MECHANISM_TRADER.get() ? "mechanism_trader" : null;
+                : MEKANISM_TRADER != null && event.getType() == MEKANISM_TRADER.get() ? "mekanism_trader" : null;
         if (job == null) return;
         List<List<VillagerTrades.ItemListing>> table = table(job);
         for (int i = 0; i < table.size(); i++) {
@@ -197,5 +241,5 @@ public final class MarketProfessions {
         return level >= 1 && level <= t.size() ? t.get(level - 1) : List.of();
     }
 
-    public static final List<String> JOBS = List.of("stallkeeper", "grocer", "broker", "mechanism_trader");
+    public static final List<String> JOBS = List.of("stallkeeper", "grocer", "broker", "mekanism_trader");
 }

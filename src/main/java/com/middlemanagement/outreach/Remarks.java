@@ -93,7 +93,7 @@ public final class Remarks {
             Map.entry("villager.job_stallkeeper", 3),
             Map.entry("villager.job_grocer", 3),
             Map.entry("villager.job_broker", 3),
-            Map.entry("villager.job_mechanism_trader", 3),
+            Map.entry("villager.job_mekanism_trader", 3),
             Map.entry("villager.news_dragon", 4),
             Map.entry("villager.news_wither", 3),
             Map.entry("villager.news_warden", 3),

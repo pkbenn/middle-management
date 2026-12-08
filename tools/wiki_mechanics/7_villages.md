@@ -1,7 +1,7 @@
 ---
 title: Villages, markets and caravans
 summary: Market stalls in every village, the three market jobs, partner markets and growing villages, prosperity, news that travels, and guarded caravans.
-spoilers: false
+spoilers: true
 ---
 
 Every village a player walks into is remembered by its bell, whatever mod generated it. Nothing is added to a village
@@ -12,7 +12,7 @@ once at least two ordinary villagers live near its bell, so colonies whose peopl
 
 The first time a player comes within 48 blocks of a village bell (with at least two villagers around), a small striped
 market stall goes up on clear ground 5 to 18 blocks from the bell. Its Market Counter is a job site. With Mekanism
-installed the stall also has an Enrichment Chamber in one corner, the Mechanism Trader's job site. If the village doesn't
+installed the stall also has an Enrichment Chamber in one corner, the Mekanism Trader's job site. If the village doesn't
 have enough unemployed villagers, new ones move in to take the jobs (`villages.markets`).
 
 ## The three market jobs
@@ -22,18 +22,27 @@ have enough unemployed villagers, new ones move in to take the jobs (`villages.m
 | Market Counter | Stallkeeper | Goods from elsewhere: sand, red sand, clay, ice, mud, cocoa, cactus, cherry saplings, mangrove propagules, nautilus shells; name tags and saddles at master. |
 | Produce Stand | Grocer | Cooked food in bulk, cake, pies, honey, golden carrots; golden apples at master. Buys bread, sugar cane, beetroot, berries. |
 | Ledger Desk | Broker | Buys iron, copper, gold, lapis and diamonds; sells coal, iron, redstone, quartz, amethyst, diamonds; netherite scrap and ancient debris at master. |
-| Enrichment Chamber (Mekanism) | Mechanism Trader | Buys osmium and tin; sells bio fuel, enriched carbon, infused, reinforced and atomic alloys, substrate, HDPE sheets; **plutonium pellets at master, always**. Only exists with Mekanism installed. |
+| Enrichment Chamber (Mekanism) | Mekanism Trader | Buys osmium and tin; sells bio fuel, enriched carbon, infused, reinforced and atomic alloys, substrate, HDPE sheets; **plutonium pellets at master, always**. Only exists with Mekanism installed. |
 
 All three blocks can be crafted, so you can give your own villagers these jobs. They show in JEI with Just Enough
 Professions installed.
 
-**The Mechanism Trader and plutonium.** With Mekanism installed, an unemployed villager next to an Enrichment Chamber
-takes the Mechanism Trader job, the way villagers take a lectern or a composter. Its master level has a single trade, so
-every master Mechanism Trader sells it: Mekanism's plutonium pellet, 3 per restock, for 6 emerald blocks and 16 emeralds
+**The Mekanism Trader and plutonium.** With Mekanism installed, an unemployed villager next to an Enrichment Chamber
+takes the Mekanism Trader job, the way villagers take a lectern or a composter. Its master level has a single trade, so
+every master Mekanism Trader sells it: Mekanism's plutonium pellet, 3 per restock, for 6 emerald blocks and 16 emeralds
 (about half a nether star on the company's value table, roughly what building the reactor chain costs). The item is set
 by `villages.masterTradeItem` (default `mekanism:pellet_plutonium`). Every village's market stall and every partner
 market hall gets an Enrichment Chamber, so there's one in every village players visit. Without Mekanism the job doesn't
 exist and nothing is placed. (Breaking a village's chamber gives you the machine, like any block.)
+
+## Master smiths
+
+At master level, every armorer, weaponsmith and toolsmith (in any village, not only partners) sells the netherite
+upgrade smithing template: 3 per restock, for 24 emeralds and 4 diamonds. With Allthemodium installed each smith also
+sells one of its upgrade templates, 2 per restock, for emerald blocks and a netherite ingot: the toolsmith the
+Allthemodium template (4 blocks), the weaponsmith Vibranium (6) and the armorer Unobtainium (8). These replace the
+smith's usual master trades, so both always show; without Allthemodium the smith keeps its first usual master trade.
+Smiths who were already masters keep their old trades. Turn it off with `villages.smithTemplates`.
 
 ## Partner villages grow
 
