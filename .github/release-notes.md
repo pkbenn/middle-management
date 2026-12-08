@@ -16,6 +16,12 @@
 - **Names.** Every villager and guard has a name.
 - The wiki (a new Villages section, written without trade spoilers; the full trade lists are on the spoiler page "Villages, markets and caravans"), handbook (new page: Village Markets), credits and server guide are updated.
 
+**Also in this release** (0.7.1 and 0.7.2 were never published, so they ship here):
+
+- **Herobrine hits half as hard**, and makes up for it with a bigger shell, tougher cores and regeneration.
+- **Villages talk.** Villagers, mayors and guards remark on the world as you walk past.
+- **The goop spreads differently** once it creeps out from the company's grounds, and goop grass no longer harms passive or neutral animals. Details are on the wiki behind spoilers.
+
 ## Is it safe on an existing world?
 
 Yes. Back up first, as always. Nothing is removed or renamed, and new settings fill in with their defaults. One thing to know: **villages you already have will change.** The first time someone visits each one after the update, it gets a market stall (on open ground, never over paths or buildings), and your existing partner villages start building their market squares. Villagers also get names, every village you've found raises its watch (two to four guards by the bell), and every seventh day is market day. Turn off `villages.markets`, `villages.growth`, `villages.watch`, `villages.names` or `villages.marketDays` before you update if you don't want those. Decorations for market days and festivals only go on empty spots and are removed afterwards.
