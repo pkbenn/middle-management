@@ -398,6 +398,7 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
             current = dutyVillager;
             kind = dutyKind;
             at = 0;
+            if (kind == DUTY_ESCORT && current != null) com.middlemanagement.outreach.GuardDuty.chatter(GuardEntity.this, current, "escort", 1.0F);
             if (kind == DUTY_GOOP) {
                 setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(com.middlemanagement.registry.ModItems.COMPANY_GOOP.get()));
                 setDropChance(EquipmentSlot.OFFHAND, 0.0F);
@@ -455,6 +456,7 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
                     if (at >= 70) clearDuty();
                 }
                 case DUTY_CURFEW -> {
+                    if (at == 1) com.middlemanagement.outreach.GuardDuty.chatter(GuardEntity.this, v, "curfew", 0.7F);
                     if (at % 20 == 1) com.middlemanagement.outreach.GuardDuty.steerHome(GuardEntity.this, v);
                     if (!com.middlemanagement.outreach.GuardDuty.outdoors(v) || at > 200) clearDuty();
                 }
@@ -463,6 +465,7 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
                     if (to == null || v.distanceToSqr(to.getX() + 0.5, v.getY(), to.getZ() + 0.5) <= 8 * 8 || at > 200) {
                         clearDuty();
                     } else if (at % 20 == 1) {
+                        if (at == 1) com.middlemanagement.outreach.GuardDuty.chatter(GuardEntity.this, v, "shove", 0.7F);
                         swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                         com.middlemanagement.outreach.GuardDuty.shove(GuardEntity.this, v, to);
                     }

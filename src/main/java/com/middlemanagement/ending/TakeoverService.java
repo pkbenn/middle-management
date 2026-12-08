@@ -527,10 +527,30 @@ public final class TakeoverService {
     // ---------------------------------------------------------------- round 17: the lawn feeds
 
     /**
-     * Who the goop treats as food: animals and monsters, wild or farmed. Never players, company staff, villagers, golems,
-     * other goop, bosses, or anything someone has claimed (tamed, owned, named or leashed).
+     * What the goop works on: the kinds it keeps (the goopified monsters and the four farm animals, which turn) and any
+     * other monster that's hostile by default (which it eats). Round 19b, the person's rule: passive and neutral mobs
+     * that aren't on those lists (wolves, horses, rabbits, bees, llamas, zombified piglins...) are never touched. Never
+     * players, company staff, villagers, golems, other goop, bosses, or anything someone has claimed (tamed, owned,
+     * named or leashed) either.
      */
     public static boolean isPrey(LivingEntity e) {
+        if (!claimable(e)) return false;
+        return keeps(e) || hostileByDefault(e);
+    }
+
+    /** The kinds the goop turns rather than eats: the goopified monsters' originals and cows, pigs, sheep and chickens. */
+    public static boolean keeps(LivingEntity e) {
+        return com.middlemanagement.goopified.Goopified.goopVersion(e.getType()) != null
+                || com.middlemanagement.wildlife.Assimilated.goopVersion(e.getType()) != null;
+    }
+
+    /** Hostile by default: a monster that attacks on sight (zombified piglins, wolves and other neutral mobs don't count). */
+    public static boolean hostileByDefault(LivingEntity e) {
+        return e instanceof net.minecraft.world.entity.monster.Enemy && !(e instanceof net.minecraft.world.entity.NeutralMob);
+    }
+
+    /** Whether the goop may lay a finger on {@code e} at all: nobody's pet, no person, no boss, no goop. */
+    static boolean claimable(LivingEntity e) {
         if (!(e instanceof Mob mob) || !e.isAlive() || e.getType().getCategory() == MobCategory.MISC) return false;
         if (e instanceof LivingGoopEntity || com.middlemanagement.goopified.Goopified.is(e) || e instanceof BrianEntity || e instanceof FounderEntity
                 || com.middlemanagement.wildlife.Assimilated.is(e)) return false;
@@ -552,17 +572,25 @@ public final class TakeoverService {
     public static final int HARM_TICKS = 40;
     public static final float HARM = 1.0F;
 
-    /** Every two seconds, once the goop is spreading: prey standing on goop grass near a player loses 1 health. */
+    /**
+     * Every two seconds, once the goop is spreading, for mobs standing on goop grass near a player: the kinds the goop
+     * keeps soak it up and turn after a while (see {@link com.middlemanagement.goopified.Exposure}); other monsters that
+     * are hostile by default lose 1 health. Passive and neutral mobs are left alone, and so are kept kinds that can't
+     * turn right now (a baby cow, or too many goop animals around), unless they're hostile anyway.
+     */
     @SubscribeEvent
     static void onHarmTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        if (server.getTickCount() % HARM_TICKS != 7 || !OfficeConfig.grassHarmsMobs() || stage(server) < EXPANSION) return;
-        Set<LivingEntity> bitten = new HashSet<>();
+        if (server.getTickCount() % HARM_TICKS != 7 || stage(server) < EXPANSION) return;
+        boolean harm = OfficeConfig.grassHarmsMobs();
+        Set<LivingEntity> seen = new HashSet<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
             for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(48, 24, 48),
                     m -> isPrey(m) && onGoopGrass(m))) {
-                if (bitten.add(mob)) bite(level, mob);
+                if (!seen.add(mob)) continue;
+                if (com.middlemanagement.goopified.Exposure.expose(level, mob)) continue;
+                if (harm && hostileByDefault(mob)) bite(level, mob);
             }
         }
     }
@@ -587,8 +615,8 @@ public final class TakeoverService {
         if (data.reverting || data.stalemate) return;
         int stage = stage(data);
         if (stage == LANDSCAPING) return;   // company landscaping stays where it was put
-        // While it's only expanding, deaths feed the lawn but can't push it past the slow front.
-        grow(level, dead.blockPosition(), charge(dead), dead.getRandom(), stage == EXPANSION ? earlyLimit(level, data) : null);
+        // While it's only expanding, deaths feed the lawn but only a little way past the slow front (infectionLimit).
+        grow(level, dead.blockPosition(), charge(dead), dead.getRandom(), infectionLimit(level, data));
     }
 
     /** How many blocks a death turns: half its health, so a chicken barely registers and a golem feeds a lawn. */
@@ -615,6 +643,27 @@ public final class TakeoverService {
 
     public static java.util.function.Predicate<BlockPos> earlyLimitForTests(ServerLevel level, TakeoverData data) {
         return earlyLimit(level, data);
+    }
+
+    /**
+     * Round 19b: how far infection (mobs turning, deaths on the lawn, goop animals grazing, drifters) may spread the lawn.
+     * Null means anywhere: during the takeover, or when takeover.infectionReach is -1. Before the takeover it's up to
+     * takeover.infectionReach blocks past the slow front, so patches and veins show ahead of the line without the world
+     * being eaten before Level 12.
+     */
+    @Nullable
+    public static java.util.function.Predicate<BlockPos> infectionLimit(ServerLevel level, TakeoverData data) {
+        int stage = stage(data);
+        if (stage == TAKEOVER) return null;
+        if (stage < EXPANSION) return p -> false;
+        int reach = OfficeConfig.infectionReach();
+        if (reach < 0) return null;
+        List<BlockPos> towers = new ArrayList<>();
+        for (TowerData.Tower t : TowerService.towers(level)) towers.add(t.center());
+        List<BlockPos> villages = villageSources(level);
+        double tf = earlyFront(data, START_RADIUS, EXPANSION_TOWER_MAX) + reach;
+        double vf = earlyFront(data, VILLAGE_START, EXPANSION_VILLAGE_MAX) + reach;
+        return p -> insideFront(p.getX(), p.getZ(), tf, towers) || insideFront(p.getX(), p.getZ(), vf, villages);
     }
 
     public static int grow(ServerLevel level, BlockPos at, int charge, RandomSource random,
@@ -656,14 +705,13 @@ public final class TakeoverService {
 
     /**
      * A goop animal standing on {@code under} grazes: one block of plain grass within two blocks that touches goop grass
-     * turns, if the goop is allowed to reach it yet (the slow front while it's expanding; anywhere during the takeover,
-     * like deaths). Returns whether a block turned.
+     * turns, if infection is allowed to reach it yet ({@link #infectionLimit}, like deaths). Returns whether a block turned.
      */
     public static boolean graze(ServerLevel level, BlockPos under, RandomSource random) {
         TakeoverData data = TakeoverData.get(level.getServer());
         int stage = stage(data);
         if (data.reverting || data.stalemate || stage < EXPANSION) return false;
-        java.util.function.Predicate<BlockPos> allowed = stage == EXPANSION ? earlyLimit(level, data) : null;
+        java.util.function.Predicate<BlockPos> allowed = infectionLimit(level, data);
         for (int i = 0; i < 6; i++) {
             BlockPos p = under.offset(random.nextInt(5) - 2, random.nextInt(3) - 1, random.nextInt(5) - 2);
             if (!level.getBlockState(p).is(Blocks.GRASS_BLOCK) || !touchesGoop(level, p)) continue;

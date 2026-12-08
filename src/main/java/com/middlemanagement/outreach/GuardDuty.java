@@ -47,7 +47,9 @@ import java.util.UUID;
  * grows. Friendly at first (hellos, goop at noon). Watchful once anyone reaches the expansion level (following people
  * about, spot checks, everyone indoors after dark). Once the Level 12 takeover starts, a daily assembly at the bell: the
  * village is called in and held still, one villager is picked to stand at the company kiosk until nightfall, and anyone
- * who wanders off is pushed back. Friendly again once Herobrine is beaten. Guards never damage a villager.
+ * who wanders off is pushed back. Friendly again once Herobrine is beaten. Guards never damage a villager. Round 19b:
+ * the guards talk while they do it, in a tone that follows the mood (see {@link #chatter}); players within 16 blocks
+ * hear them.
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)
 public final class GuardDuty {
@@ -288,9 +290,61 @@ public final class GuardDuty {
         return Math.abs(dz) >= Math.abs(dx) ? pad.offset(0, 0, Integer.signum(dz)) : pad.offset(Integer.signum(dx), 0, 0);
     }
 
+    // ---------------------------------------------------------------- round 19b: what a guard says
+
+    /** How many lines each tone has for each moment (keys middlemanagement.guard.chatter.TONE.EVENT.N). */
+    public static final Map<String, Integer> CHATTER = Map.ofEntries(
+            Map.entry("friendly.greet", 8), Map.entry("friendly.goop", 6), Map.entry("after.greet", 6),
+            Map.entry("watchful.shadow", 6), Map.entry("watchful.check", 8), Map.entry("watchful.curfew", 6),
+            Map.entry("peacekeepers.shadow", 5), Map.entry("peacekeepers.check", 6), Map.entry("peacekeepers.curfew", 6),
+            Map.entry("peacekeepers.shove", 8), Map.entry("peacekeepers.escort", 6));
+    /** A guard says something at most this often, and players this close hear it. */
+    public static final int CHATTER_COOLDOWN = 600;
+    public static final double CHATTER_RANGE = 16;
+    private static final Map<UUID, Long> SPOKE = new HashMap<>();
+
+    /** The guards' tone of voice: friendly, watchful, peacekeepers, or "after" once Herobrine is beaten. */
+    public static String tone(MinecraftServer server) {
+        int mood = mood(server);
+        if (mood == FRIENDLY) return OfficeConfig.guardMoods() && TakeoverData.get(server).stalemate ? "after" : "friendly";
+        return mood == WATCHFUL ? "watchful" : "peacekeepers";
+    }
+
+    /**
+     * Maybe ({@code chance}) has {@code guard} say something to {@code v} for {@code event} (greet, goop, shadow, check,
+     * curfew, shove, escort) in today's tone, if it has a line for it and hasn't spoken in the last 30 seconds.
+     */
+    public static void chatter(GuardEntity guard, Villager v, String event, float chance) {
+        if (!(guard.level() instanceof ServerLevel level) || !OfficeConfig.villageChatter() || guard.getRandom().nextFloat() >= chance) return;
+        String tone = tone(level.getServer());
+        // Back to friendly after the stalemate: the greetings are sheepish, the goop is the same as ever.
+        if (tone.equals("after") && !CHATTER.containsKey("after." + event)) tone = "friendly";
+        say(guard, v, tone, event);
+    }
+
+    /** Says a random {@code tone}.{@code event} line to everyone within 16 blocks. Returns it, or null (no line, or too soon). */
+    @Nullable
+    public static Component say(GuardEntity guard, Villager v, String tone, String event) {
+        if (!(guard.level() instanceof ServerLevel level)) return null;
+        Integer count = CHATTER.get(tone + "." + event);
+        if (count == null) return null;
+        long now = level.getGameTime();
+        Long last = SPOKE.get(guard.getUUID());
+        if (last != null && now - last < CHATTER_COOLDOWN && now >= last) return null;
+        SPOKE.put(guard.getUUID(), now);
+        if (SPOKE.size() > 512) SPOKE.values().removeIf(t -> now - t > CHATTER_COOLDOWN);
+        Component line = Component.translatable("middlemanagement.guard.chatter", guard.getDisplayName(),
+                Component.translatable("middlemanagement.guard.chatter." + tone + "." + event + "." + guard.getRandom().nextInt(count), v.getDisplayName()));
+        for (ServerPlayer p : level.players()) {
+            if (p.distanceToSqr(guard) <= CHATTER_RANGE * CHATTER_RANGE) p.sendSystemMessage(line);
+        }
+        return line;
+    }
+
     // ---------------------------------------------------------------- what a guard does at the villager
 
     public static void greet(GuardEntity guard, Villager v) {
+        chatter(guard, v, "greet", 0.6F);
         look(v, guard);
         v.level().broadcastEntityEvent(v, (byte) 14);
         v.playSound(SoundEvents.VILLAGER_YES, 0.6F, 1.0F);
@@ -299,6 +353,7 @@ public final class GuardDuty {
     /** A Company Goop into the villager's pockets. Villagers keep it: they never drop what they carry. */
     public static void handGoop(GuardEntity guard, Villager v) {
         v.getInventory().addItem(new ItemStack(ModItems.COMPANY_GOOP.get()));
+        chatter(guard, v, "goop", 0.7F);
         look(v, guard);
         v.level().broadcastEntityEvent(v, (byte) 14);
         v.playSound(SoundEvents.ITEM_PICKUP, 0.5F, 1.2F);
@@ -308,6 +363,7 @@ public final class GuardDuty {
     /** Stopped for a look: the villager stands still and shakes their head. The guard's goal lets go when it ends. */
     public static void spotCheck(GuardEntity guard, Villager v) {
         hold(v, CHECK_HOLD, true);
+        chatter(guard, v, "check", 0.7F);
         look(v, guard);
         v.setUnhappyCounter(40);
         v.playSound(SoundEvents.VILLAGER_NO, 0.7F, 1.0F);
@@ -315,6 +371,7 @@ public final class GuardDuty {
 
     /** The villager glances back at the guard following them. */
     public static void glance(Villager v, GuardEntity guard) {
+        chatter(guard, v, "shadow", 0.25F);
         look(v, guard);
     }
 

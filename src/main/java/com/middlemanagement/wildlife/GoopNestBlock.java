@@ -1,6 +1,5 @@
 package com.middlemanagement.wildlife;
 
-import com.middlemanagement.OfficeConfig;
 import com.middlemanagement.ending.LivingGoopEntity;
 import com.middlemanagement.registry.ModEntities;
 import net.minecraft.core.BlockPos;
@@ -19,7 +18,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Goop Nest (round 18): a swollen sac of goop that grows where a rotting tree's crown was. After dark it lets out Goop
- * Drifters, a few at a time. Breaking one gives a Goop Specimen and upsets every living goop within 16 blocks.
+ * Drifters, a few at a time, which carry goop to the lawn's edge (round 19b). Breaking one gives a Goop Specimen and
+ * upsets every living goop within 16 blocks.
  */
 public class GoopNestBlock extends Block {
     /** A nest stops letting drifters out once this many are around it. */
@@ -37,7 +37,7 @@ public class GoopNestBlock extends Block {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!OfficeConfig.wildlife() || !night(level)) return;
+        if (!night(level) || !Assimilated.awake(level)) return;   // round 19b: not before the goop spreads, nor after the stalemate
         release(level, pos);
     }
 

@@ -1,0 +1,238 @@
+package com.middlemanagement.outreach;
+
+import com.middlemanagement.MiddleManagement;
+import com.middlemanagement.OfficeConfig;
+import com.middlemanagement.career.CareerService;
+import com.middlemanagement.ending.TakeoverData;
+import com.middlemanagement.goopified.Goopified;
+import com.middlemanagement.npc.GuardEntity;
+import com.middlemanagement.registry.ModBlocks;
+import com.middlemanagement.wildlife.Assimilated;
+import com.middlemanagement.wildlife.GoopDrifterEntity;
+import com.middlemanagement.wildlife.GoopNestBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.npc.Villager;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Round 19b (the person's ask, after Skyrim's townsfolk): villagers, mayors and guards remark on what's going on around
+ * them and what you've done as you walk past. Each remark is picked from the topics that apply right now: how the
+ * company is treating their village (friendly, watchful, the takeover's peacekeeping, or relief once Herobrine is
+ * beaten and the company is under new leadership), being outside the company or freed from it, goop grass at the fence,
+ * goopified monsters and goop livestock nearby, drifters at night, the posters, whether you work for the company, the
+ * dragon, wither or warden you've killed, and news of other villages joining or throwing the company out. A player
+ * hears at most one every {@code villages.remarkSeconds}; everyone within 12 blocks of the speaker hears it.
+ */
+@EventBusSubscriber(modid = MiddleManagement.MODID)
+public final class Remarks {
+    private Remarks() {}
+
+    /** How many lines each speaker has on each topic (keys middlemanagement.remark.SPEAKER.TOPIC.N). */
+    public static final Map<String, Integer> LINES = Map.ofEntries(
+            Map.entry("villager.friendly", 6),
+            Map.entry("villager.watchful", 6),
+            Map.entry("villager.peacekeepers", 8),
+            Map.entry("villager.after", 6),
+            Map.entry("mayor.friendly", 4),
+            Map.entry("mayor.watchful", 4),
+            Map.entry("mayor.peacekeepers", 6),
+            Map.entry("mayor.after", 4),
+            Map.entry("villager.outsider", 6),
+            Map.entry("villager.outsider_takeover", 5),
+            Map.entry("villager.liberated", 6),
+            Map.entry("villager.goop_near", 6),
+            Map.entry("villager.goopified", 5),
+            Map.entry("villager.goop_animals", 5),
+            Map.entry("villager.drifters", 4),
+            Map.entry("villager.posters", 4),
+            Map.entry("villager.employee_friendly", 4),
+            Map.entry("villager.employee_wary", 5),
+            Map.entry("villager.employee_after", 3),
+            Map.entry("villager.deed_dragon", 3),
+            Map.entry("villager.deed_wither", 2),
+            Map.entry("villager.deed_warden", 2),
+            Map.entry("villager.rumor_joined", 3),
+            Map.entry("villager.rumor_liberated", 3),
+            Map.entry("guard.friendly", 4),
+            Map.entry("guard.watchful", 4),
+            Map.entry("guard.peacekeepers", 5),
+            Map.entry("guard.after", 4),
+            Map.entry("guard.goopified", 3),
+            Map.entry("guard.deed_dragon", 2),
+            Map.entry("guard.deed_wither", 1),
+            Map.entry("guard.deed_warden", 1));
+    /** How close a speaker must be to start talking, and how far a remark carries. */
+    public static final double REACH = 8, CARRY = 12;
+    private static final Map<UUID, Long> NEXT = new HashMap<>();
+
+    /** One topic a speaker could bring up: its line key (without the number), how likely, and a name to put in it. */
+    public record Topic(String key, int weight, @Nullable String arg) {}
+
+    @SubscribeEvent
+    static void onTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % 20 != 13 || !OfficeConfig.villageChatter()) return;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.isSpectator()) continue;
+            ServerLevel level = player.serverLevel();
+            long now = level.getGameTime();
+            Long next = NEXT.get(player.getUUID());
+            if (next != null && now < next && next - now <= OfficeConfig.remarkSeconds() * 20L) continue;
+            if (player.getRandom().nextInt(4) != 0) continue;
+            LivingEntity speaker = speaker(level, player);
+            if (speaker == null) continue;
+            if (remark(level, speaker, player, player.getRandom()) != null) NEXT.put(player.getUUID(), now + OfficeConfig.remarkSeconds() * 20L);
+        }
+    }
+
+    /** The closest villager or guard within {@link #REACH} blocks who can see {@code player} and isn't busy. */
+    @Nullable
+    static LivingEntity speaker(ServerLevel level, ServerPlayer player) {
+        LivingEntity best = null;
+        double bestD = REACH * REACH;
+        for (Mob m : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(REACH),
+                e -> e.isAlive() && !e.isBaby() && !e.isSleeping() && (e instanceof Villager || e instanceof GuardEntity))) {
+            if (m instanceof GuardEntity g && g.getTarget() != null) continue;
+            double d = m.distanceToSqr(player);
+            if (d < bestD && m.hasLineOfSight(player)) {
+                bestD = d;
+                best = m;
+            }
+        }
+        return best;
+    }
+
+    /** {@code speaker} says something to {@code player} and everyone near. Returns the line, or null if it had nothing to say. */
+    @Nullable
+    public static Component remark(ServerLevel level, LivingEntity speaker, ServerPlayer player, RandomSource random) {
+        List<Topic> topics = topics(level, speaker, player);
+        int total = 0;
+        for (Topic t : topics) total += t.weight();
+        if (total <= 0) return null;
+        int roll = random.nextInt(total);
+        Topic pick = topics.get(0);
+        for (Topic t : topics) {
+            roll -= t.weight();
+            if (roll < 0) {
+                pick = t;
+                break;
+            }
+        }
+        Integer count = LINES.get(pick.key());
+        if (count == null) return null;
+        String key = "middlemanagement.remark." + pick.key() + "." + random.nextInt(count);
+        Component said = pick.arg() == null ? Component.translatable(key) : Component.translatable(key, pick.arg());
+        Component line = Component.translatable("middlemanagement.remark", speaker.getDisplayName(), said);
+        for (ServerPlayer p : level.players()) {
+            if (p.distanceToSqr(speaker) <= CARRY * CARRY) p.sendSystemMessage(line);
+        }
+        if (speaker instanceof Mob mob) mob.getLookControl().setLookAt(player, 30F, 30F);
+        return line;
+    }
+
+    /** Everything {@code speaker} could bring up with {@code player} right now. Public for the game tests. */
+    public static List<Topic> topics(ServerLevel level, LivingEntity speaker, ServerPlayer player) {
+        List<Topic> out = new ArrayList<>();
+        MinecraftServer server = level.getServer();
+        TakeoverData data = TakeoverData.get(server);
+        String tone = GuardDuty.tone(server);
+        boolean guard = speaker instanceof GuardEntity;
+        String who = guard ? "guard" : VillageService.isMayor(speaker) ? "mayor" : "villager";
+        TerritoryData territory = TerritoryData.get(server);
+        TerritoryData.Village home = homeOf(level, territory, speaker.blockPosition());
+        boolean partner = home != null && !home.liberated;
+        boolean employed = CareerService.get(player).hired;
+
+        if (guard) {
+            add(out, "guard." + tone, 4, null);
+        } else if (partner) {
+            add(out, who + "." + tone, 4, null);
+            add(out, "villager." + tone, who.equals("mayor") ? 1 : 0, null);
+            if (!PosterService.posters(level, home.bell).isEmpty()) add(out, "villager.posters", 1, null);
+            if (employed) {
+                String e = switch (tone) {
+                    case "friendly" -> "villager.employee_friendly";
+                    case "after" -> "villager.employee_after";
+                    default -> "villager.employee_wary";
+                };
+                add(out, e, 2, null);
+            }
+        } else if (home != null) {
+            add(out, "villager.liberated", 4, null);
+        } else {
+            add(out, data.active ? "villager.outsider_takeover" : "villager.outsider", 4, null);
+        }
+
+        String place = guard ? "guard." : "villager.";
+        var near = speaker.getBoundingBox().inflate(24);
+        if (!level.getEntitiesOfClass(Mob.class, near, e -> Goopified.is(e) && !Goopified.summoned(e)).isEmpty()) add(out, place + "goopified", 2, null);
+        if (!guard) {
+            if (goopGrassNear(level, speaker.blockPosition())) add(out, "villager.goop_near", 2, null);
+            if (!level.getEntitiesOfClass(Animal.class, near, e -> e instanceof Assimilated.GoopAnimal).isEmpty()) add(out, "villager.goop_animals", 2, null);
+            if (GoopNestBlock.night(level) && !level.getEntitiesOfClass(GoopDrifterEntity.class, speaker.getBoundingBox().inflate(32)).isEmpty()) {
+                add(out, "villager.drifters", 2, null);
+            }
+            List<String> joined = new ArrayList<>(), freed = new ArrayList<>();
+            for (TerritoryData.Village v : territory.villages) {
+                if (v == home || v.name.isEmpty()) continue;
+                (v.liberated ? freed : joined).add(v.name);
+            }
+            if (!joined.isEmpty() && !data.stalemate) add(out, "villager.rumor_joined", 1, joined.get(level.getRandom().nextInt(joined.size())));
+            if (!freed.isEmpty()) add(out, "villager.rumor_liberated", 2, freed.get(level.getRandom().nextInt(freed.size())));
+        }
+        if (killed(player, EntityType.ENDER_DRAGON)) add(out, place + "deed_dragon", 1, null);
+        if (killed(player, EntityType.WITHER)) add(out, place + "deed_wither", 1, null);
+        if (killed(player, EntityType.WARDEN)) add(out, place + "deed_warden", 1, null);
+        return out;
+    }
+
+    private static void add(List<Topic> out, String key, int weight, @Nullable String arg) {
+        if (weight > 0 && LINES.containsKey(key)) out.add(new Topic(key, weight, arg));
+    }
+
+    /** The company village (partner or freed) {@code pos} is in, or null. */
+    @Nullable
+    public static TerritoryData.Village homeOf(ServerLevel level, TerritoryData territory, BlockPos pos) {
+        TerritoryData.Village best = null;
+        double bestD = (double) Villages.RADIUS * Villages.RADIUS;
+        for (TerritoryData.Village v : territory.villages) {
+            if (!v.dim.equals(level.dimension())) continue;
+            double d = v.bell.distSqr(pos);
+            if (d <= bestD) {
+                bestD = d;
+                best = v;
+            }
+        }
+        return best;
+    }
+
+    static boolean goopGrassNear(ServerLevel level, BlockPos at) {
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-12, -4, -12), at.offset(12, 3, 12))) {
+            if (level.getBlockState(p).is(ModBlocks.GOOP_GRASS.get())) return true;
+        }
+        return false;
+    }
+
+    static boolean killed(ServerPlayer player, EntityType<?> type) {
+        return player.getStats().getValue(Stats.ENTITY_KILLED.get(type)) > 0;
+    }
+}

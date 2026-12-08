@@ -115,6 +115,17 @@ public final class OfficeConfig {
                     "again after Herobrine is beaten. Guards never harm villagers either way. False keeps them friendly for good.")
             .define("villages.guardMoods", true);
 
+    public static final ModConfigSpec.BooleanValue VILLAGE_CHATTER = BUILDER
+            .comment("Villagers, mayors and guards talk. Guards say things to villagers as they go about their day (friendly, curt or",
+                    "rude, following villages.guardMoods), and villagers, mayors and guards remark on the world as players walk past:",
+                    "the company, goop grass and what it's done to the animals, drifters, the player's job and the bosses they've beaten,",
+                    "news from other villages. Players within 12 to 16 blocks see it in chat.")
+            .define("villages.chatter", true);
+
+    public static final ModConfigSpec.IntValue REMARK_SECONDS = BUILDER
+            .comment("The least time, in seconds, between two remarks to the same player (villages.chatter).")
+            .defineInRange("villages.remarkSeconds", 60, 5, 3600);
+
     public static final ModConfigSpec.BooleanValue VILLAGE_POSTERS = BUILDER
             .comment("The company hangs its posters on the outside walls of partner villages: 3 per village, 4 once anyone reaches",
                     "the landscaping level, 6 at the expansion level and 8 during the takeover, one at a time while a player is",
@@ -177,9 +188,10 @@ public final class OfficeConfig {
             .defineInRange("takeover.villageMaxRadius", 320, 16, 30_000);
 
     public static final ModConfigSpec.BooleanValue TAKEOVER_HARMS_MOBS = BUILDER
-            .comment("Whether goop grass slowly hurts animals and monsters standing on it (1 damage every 2 seconds) once it is",
-                    "spreading (takeover.expansionLevel or the takeover). Players, guards, employees, villagers, golems, pets and",
-                    "named or leashed animals are never hurt.")
+            .comment("Whether goop grass slowly hurts monsters standing on it (1 damage every 2 seconds) once it is spreading",
+                    "(takeover.expansionLevel or the takeover). Only monsters that are hostile by default and that the goop doesn't",
+                    "turn (see takeover.goopifiedMobs and takeover.wildlife). Passive and neutral mobs, players, guards, employees,",
+                    "villagers, golems, pets and named or leashed mobs are never hurt.")
             .define("takeover.grassHarmsMobs", true);
 
     public static final ModConfigSpec.BooleanValue TAKEOVER_TREES_ROT = BUILDER
@@ -204,17 +216,25 @@ public final class OfficeConfig {
             .defineInRange("takeover.livingGoopPerPlayer", 4, 0, 32);
 
     public static final ModConfigSpec.BooleanValue TAKEOVER_WILDLIFE = BUILDER
-            .comment("Whether the goop keeps some of what it eats, once it is spreading: cows, pigs, sheep and chickens that die on goop",
-                    "grass can get back up as goop animals, small herds of them turn up on goop lawns, Goop Drifters float over goop",
-                    "land at night, and rotting trees can grow Goop Nests. Pets and named or leashed animals never rise.")
+            .comment("Whether the goop keeps animals, once it is spreading: cows, pigs, sheep and chickens that stand on goop grass for",
+                    "about 16 seconds turn into goop animals (the lawn grows where they turn), small herds of them turn up on goop lawns,",
+                    "rotting trees can grow Goop Nests, and Goop Drifters come out of the lawn and the nests at night and carry goop to",
+                    "plain ground at the lawn's edge. Pets, babies and named or leashed animals never turn.")
             .define("takeover.wildlife", true);
 
     public static final ModConfigSpec.BooleanValue TAKEOVER_GOOPIFIED = BUILDER
-            .comment("Whether monsters that die on goop grass can get back up goopified, once the goop is spreading: zombies, husks,",
-                    "skeletons, strays, spiders, creepers and endermen. Goopified mobs leave everyone alone until hit, never break or",
-                    "move blocks (a goopified creeper's blast spares every block), and drop a little goop. Deaths on goop BLOCKS never",
-                    "count, so goop block mob farms work as before. Herobrine's own goopified in the final fight are not affected.")
+            .comment("Whether monsters that stand on goop grass for about 16 seconds turn goopified, once the goop is spreading:",
+                    "zombies, husks, skeletons, strays, spiders, creepers and endermen. The lawn grows where one turns. Goopified mobs",
+                    "leave everyone alone until hit, never break or move blocks (a goopified creeper's blast spares every block), and",
+                    "drop a little goop. Goop BLOCKS never turn anything, so goop block mob farms work as before. Herobrine's own",
+                    "goopified in the final fight are not affected.")
             .define("takeover.goopifiedMobs", true);
+
+    public static final ModConfigSpec.IntValue TAKEOVER_INFECTION_REACH = BUILDER
+            .comment("How far past the slow expansion front (from takeover.expansionLevel until the takeover) goop grass can spread",
+                    "from infection: mobs turning, deaths on the lawn, goop animals grazing and Goop Drifters seeding. 0 keeps it",
+                    "inside the front, -1 means no limit. During the takeover there is no limit either way.")
+            .defineInRange("takeover.infectionReach", 24, -1, 1024);
 
     public static final ModConfigSpec.BooleanValue INCIDENTS = BUILDER
             .comment("Whether office incidents happen at towers during office hours: containment breaches, fire drills, surprise",
@@ -421,12 +441,24 @@ public final class OfficeConfig {
         return !SPEC.isLoaded() || TAKEOVER_GOOPIFIED.get();
     }
 
+    public static int infectionReach() {
+        return SPEC.isLoaded() ? TAKEOVER_INFECTION_REACH.get() : 24;
+    }
+
     public static boolean treesRot() {
         return !SPEC.isLoaded() || TAKEOVER_TREES_ROT.get();
     }
 
     public static boolean guardMoods() {
         return !SPEC.isLoaded() || GUARD_MOODS.get();
+    }
+
+    public static boolean villageChatter() {
+        return !SPEC.isLoaded() || VILLAGE_CHATTER.get();
+    }
+
+    public static int remarkSeconds() {
+        return SPEC.isLoaded() ? REMARK_SECONDS.get() : 60;
     }
 
     public static boolean villagePosters() {

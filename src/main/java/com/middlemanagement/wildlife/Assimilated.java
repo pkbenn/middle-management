@@ -1,10 +1,8 @@
 package com.middlemanagement.wildlife;
 
-import com.middlemanagement.MiddleManagement;
 import com.middlemanagement.OfficeConfig;
 import com.middlemanagement.ending.TakeoverData;
 import com.middlemanagement.ending.TakeoverService;
-import com.middlemanagement.registry.ModDamageTypes;
 import com.middlemanagement.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,29 +23,25 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Animal;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Goop animals: a cow, pig, sheep or chicken the goop got hold of and kept. They look like the animal under a white goop
- * coat, can't breed, can't be milked, sheared or ridden, ignore everyone, and graze: now and then they turn a patch of
- * plain grass next to existing goop grass into goop grass, never past where the goop is allowed to reach yet. Their
- * deaths don't feed the lawn, and the lawn doesn't bite them.
+ * Goop animals: a cow, pig, sheep or chicken the goop got hold of and kept. Round 19b: one turns after standing on
+ * goop grass for about 16 seconds (see {@link com.middlemanagement.goopified.Exposure}); the goop no longer eats farm
+ * animals. They look like the animal under a white goop coat, can't breed, can't be milked, sheared or ridden, ignore
+ * everyone, and graze: now and then they turn a patch of plain grass next to existing goop grass into goop grass,
+ * never past where infection may reach yet. Their deaths don't feed the lawn, and the lawn doesn't bite them.
  */
-@EventBusSubscriber(modid = MiddleManagement.MODID)
 public final class Assimilated {
     private Assimilated() {}
 
     /** One in this many ticks a grazing goop animal standing on goop grass turns a bit of grass: about every 30 s. */
     public static final int GRAZE_ODDS = 600;
-    /** Half of the farm animals that die on goop grass get back up. */
-    public static final float RISE_CHANCE = 0.5F;
+    /** No more turn near a spot with this many goop animals already within {@link #CROWD_RADIUS} blocks. */
+    public static final int CROWD = 8, CROWD_RADIUS = 32;
 
     /** Marks the four goop animals, so other systems can leave them out without listing them. */
     public interface GoopAnimal {}
@@ -75,22 +69,17 @@ public final class Assimilated {
         drop.forEach(goals::removeGoal);
     }
 
-    /** Whether the goop is far enough along for animals to rise and goop animals to graze. */
+    /** Whether the goop is far enough along for animals to turn, goop animals to graze and drifters to seed. */
     public static boolean awake(ServerLevel level) {
         if (!OfficeConfig.wildlife()) return false;
         TakeoverData data = TakeoverData.get(level.getServer());
         return !data.reverting && !data.stalemate && TakeoverService.stage(data) >= TakeoverService.EXPANSION;
     }
 
-    /** Lowest priority, so a death insurance or a perk cancels never raises anything. */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    static void onDeath(LivingDeathEvent event) {
-        if (event.isCanceled()) return;
-        LivingEntity dead = event.getEntity();
-        if (!(dead.level() instanceof ServerLevel level) || !event.getSource().is(ModDamageTypes.ABSORBED)) return;
-        if (dead.isBaby() || goopVersion(dead.getType()) == null || !awake(level)) return;
-        if (dead.getRandom().nextFloat() >= RISE_CHANCE) return;
-        rise(level, dead);
+    /** Whether there are already enough goop animals around {@code at} that no more turn there. */
+    public static boolean crowded(ServerLevel level, net.minecraft.world.phys.Vec3 at) {
+        return level.getEntitiesOfClass(Animal.class, new net.minecraft.world.phys.AABB(at, at).inflate(CROWD_RADIUS),
+                a -> a instanceof GoopAnimal).size() >= CROWD;
     }
 
     /** The goop version of {@code dead}, standing where it fell. Returns it, or null if there's no goop version. */

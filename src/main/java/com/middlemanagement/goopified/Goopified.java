@@ -4,13 +4,8 @@ import com.middlemanagement.MiddleManagement;
 import com.middlemanagement.OfficeConfig;
 import com.middlemanagement.ending.TakeoverData;
 import com.middlemanagement.ending.TakeoverService;
-import com.middlemanagement.registry.ModBlocks;
-import com.middlemanagement.registry.ModDamageTypes;
 import com.middlemanagement.registry.ModEntities;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,7 +13,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -29,32 +23,28 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Goopified mobs (round 19, the person's design). A monster that dies on goop grass once the goop is spreading may get
- * back up a couple of seconds later, goopified: the same monster under a coat of white goop. Like the goop animals and
- * living goop, it leaves players alone until one hits it (then it and every goopified mob within 16 blocks go after
- * that player for 30 seconds), and it never breaks, takes or blows up a block. Deaths on goop BLOCKS never count, so a
- * goop block mob farm stays a farm. Herobrine also raises goopified mobs in the final fight; those are tagged
- * {@link #SUMMON_TAG}, go straight for the fighters and drop nothing.
+ * Goopified mobs (round 19, the person's design). Round 19b: a monster that stands on goop grass for about 16 seconds,
+ * once the goop is spreading, turns goopified on the spot (see {@link Exposure}): the same monster under a coat of white
+ * goop, and the lawn grows where it turned. Like the goop animals and living goop, it leaves players alone until one
+ * hits it (then it and every goopified mob within 16 blocks go after that player for 30 seconds), and it never breaks,
+ * takes or blows up a block. Goop BLOCKS never turn anything, so a goop block mob farm stays a farm. Herobrine also
+ * raises goopified mobs in the final fight; those are tagged {@link #SUMMON_TAG}, go straight for the fighters and drop
+ * nothing.
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)
 public final class Goopified {
@@ -62,12 +52,8 @@ public final class Goopified {
 
     /** Herobrine's own: they attack players on sight, drop nothing and go back into him in the second phase. */
     public static final String SUMMON_TAG = "middlemanagement_herobrines_goopified";
-    /** Two in five monsters that die on goop grass get back up. */
-    public static final float RISE_CHANCE = 0.4F;
-    /** No more get up near a spot with this many goopified already within {@link #CROWD_RADIUS} blocks. */
+    /** No more turn near a spot with this many goopified already within {@link #CROWD_RADIUS} blocks. */
     public static final int CROWD = 8, CROWD_RADIUS = 32;
-    /** How long a body lies there before it gets back up. */
-    public static final int RISE_DELAY = 40;
     /** Hitting one angers every goopified mob this close, for this long. */
     public static final double ALERT_RADIUS = 16;
     public static final int ANGER_TICKS = 600;
@@ -151,67 +137,18 @@ public final class Goopified {
         }
     }
 
-    // ---------------------------------------------------------------- getting back up
+    // ---------------------------------------------------------------- turning
 
-    /** Whether the goop is far enough along for monsters to rise. */
+    /** Whether the goop is far enough along for monsters to turn. */
     public static boolean awake(ServerLevel level) {
         if (!OfficeConfig.goopifiedMobs()) return false;
         TakeoverData data = TakeoverData.get(level.getServer());
         return !data.reverting && !data.stalemate && TakeoverService.stage(data) >= TakeoverService.EXPANSION;
     }
 
-    /** Where it died counts: on goop grass (or just above it). A goop BLOCK is never goop grass, so farms are safe. */
-    public static boolean groundAllows(LivingEntity dead) {
-        if (TakeoverService.onGoopGrass(dead)) return true;
-        BlockPos below = dead.blockPosition().below();
-        return dead.level().getBlockState(below).is(ModBlocks.GOOP_GRASS.get());
-    }
-
     public static boolean crowded(ServerLevel level, Vec3 at) {
         return level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(CROWD_RADIUS),
                 e -> e instanceof GoopifiedMob && !summoned(e)).size() >= CROWD;
-    }
-
-    /** Whether this death could rise at all (before the dice). Public for the game tests. */
-    public static boolean couldRise(LivingEntity dead, DamageSource source) {
-        if (is(dead) || dead.isBaby() || dead.hasCustomName() || dead.isPassenger() || dead.isVehicle()) return false;
-        if (source.is(ModDamageTypes.DIGESTED)) return false;   // died in a goop block: a farm, and it stays one
-        return goopVersion(dead.getType()) != null && groundAllows(dead);
-    }
-
-    private record Pending(ResourceKey<Level> dim, EntityType<? extends Mob> type, Vec3 at, float yaw, long when) {}
-
-    private static final List<Pending> PENDING = new ArrayList<>();
-
-    /** Lowest priority, so a death that insurance or a perk cancels never raises anything. */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    static void onDeath(LivingDeathEvent event) {
-        if (event.isCanceled()) return;
-        LivingEntity dead = event.getEntity();
-        if (!(dead.level() instanceof ServerLevel level) || !couldRise(dead, event.getSource()) || !awake(level)) return;
-        if (crowded(level, dead.position()) || dead.getRandom().nextFloat() >= RISE_CHANCE) return;
-        synchronized (PENDING) {
-            PENDING.add(new Pending(level.dimension(), goopVersion(dead.getType()), dead.position(), dead.getYRot(), level.getGameTime() + RISE_DELAY));
-        }
-    }
-
-    @SubscribeEvent
-    static void onServerTick(ServerTickEvent.Post event) {
-        if (PENDING.isEmpty()) return;
-        MinecraftServer server = event.getServer();
-        synchronized (PENDING) {
-            for (Iterator<Pending> it = PENDING.iterator(); it.hasNext(); ) {
-                Pending p = it.next();
-                ServerLevel level = server.getLevel(p.dim());
-                if (level == null) {
-                    it.remove();
-                    continue;
-                }
-                if (level.getGameTime() < p.when()) continue;
-                it.remove();
-                if (level.isLoaded(BlockPos.containing(p.at()))) rise(level, p.type(), p.at(), p.yaw());
-            }
-        }
     }
 
     /** A goopified mob getting up at {@code at}. Returns it, or null if it couldn't be made. */

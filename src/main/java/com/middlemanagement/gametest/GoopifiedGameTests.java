@@ -4,18 +4,13 @@ import com.middlemanagement.MiddleManagement;
 import com.middlemanagement.ending.TakeoverService;
 import com.middlemanagement.goop.GoopBlock;
 import com.middlemanagement.goopified.Goopified;
-import com.middlemanagement.registry.ModBlocks;
-import com.middlemanagement.registry.ModDamageTypes;
 import com.middlemanagement.registry.ModEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -48,31 +43,15 @@ public final class GoopifiedGameTests {
     }
 
     /**
-     * Monsters that die on goop grass can rise; on a goop block (a mob farm), on stone, as a baby, with a name, or killed
-     * by the goop block itself, never. Each kind has its goopified version; animals and other mobs don't.
+     * Each kind the goop keeps has its goopified version (round 19b: they turn by standing on goop grass, see
+     * InfectionGameTests); animals and other mobs don't, and a goop BLOCK is never goop grass.
      */
     @GameTest(template = "test_pad")
-    public static void onlyGoopGrassRaisesThem(GameTestHelper helper) {
+    public static void eachKindHasAGoopifiedVersion(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        level.setBlock(helper.absolutePos(new BlockPos(1, 1, 1)), ModBlocks.GOOP_GRASS.get().defaultBlockState(), 3);
-        level.setBlock(helper.absolutePos(new BlockPos(3, 1, 1)), ModBlocks.GOOP_BLOCK.get().defaultBlockState(), 3);
-        DamageSource plain = level.damageSources().generic();
-        DamageSource digested = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(ModDamageTypes.DIGESTED));
-
-        Zombie onGrass = place(helper, EntityType.ZOMBIE, new BlockPos(1, 2, 1));
-        Zombie onFarm = place(helper, EntityType.ZOMBIE, new BlockPos(3, 2, 1));
         Zombie onStone = place(helper, EntityType.ZOMBIE, new BlockPos(1, 2, 3));
-        helper.assertTrue(Goopified.couldRise(onGrass, plain), "a zombie that dies on goop grass can rise");
-        helper.assertFalse(Goopified.couldRise(onFarm, plain), "never on a goop block: farms stay farms");
-        helper.assertFalse(Goopified.couldRise(onStone, plain), "not on plain ground");
-        helper.assertFalse(Goopified.couldRise(onGrass, digested), "never when a goop block killed it");
-        onGrass.setBaby(true);
-        helper.assertFalse(Goopified.couldRise(onGrass, plain), "babies don't");
-        onGrass.setBaby(false);
-        onGrass.setCustomName(Component.literal("Steve"));
-        helper.assertFalse(Goopified.couldRise(onGrass, plain), "named mobs don't");
         var cow = place(helper, EntityType.COW, new BlockPos(1, 2, 1));
-        helper.assertFalse(Goopified.couldRise(cow, plain), "animals are the goop animals' business, not this");
+        helper.assertTrue(Goopified.goopVersion(EntityType.COW) == null, "animals are the goop animals' business, not this");
 
         helper.assertTrue(Goopified.goopVersion(EntityType.ZOMBIE) == ModEntities.GOOPIFIED_ZOMBIE.get()
                 && Goopified.goopVersion(EntityType.HUSK) == ModEntities.GOOPIFIED_ZOMBIE.get(), "zombies and husks");
@@ -90,7 +69,7 @@ public final class GoopifiedGameTests {
         helper.assertFalse(TakeoverService.isPrey(risen), "goop grass doesn't bite its own");
         helper.assertTrue(TakeoverService.isPrey(onStone), "(it does bite ordinary zombies)");
         helper.assertFalse(GoopBlock.canDigest(risen), "and goop blocks don't digest them");
-        for (Mob m : List.of(onGrass, onFarm, onStone, cow, risen)) m.discard();
+        for (Mob m : List.of(onStone, cow, risen)) m.discard();
         helper.succeed();
     }
 
