@@ -595,7 +595,7 @@ INTEGRATIONS = [
     ("Jade", "Shows company block details when you look at them."),
     ("JourneyMap and FTB Chunks", "Company places show on your map, and the Signal Jammer hides you from their player tracking."),
     ("Curios", "Company accessories go in accessory slots."),
-    ("Mekanism", "Goop is a Mekanism chemical and infusion type; goop machines and tanks connect to Mekanism pipes. Villagers take the Mekanism Trader job from its Enrichment Chamber (one comes with every village market stall), and every master Mekanism Trader sells plutonium pellets."),
+    ("Mekanism", "Goop is a Mekanism chemical and infusion type; goop machines and tanks connect to Mekanism pipes. Villagers take the Mekanism Trader job from its Enrichment Chamber (one comes with every village market stall)."),
     ("Just Enough Professions", "Shows the Stallkeeper, Grocer and Broker job sites in JEI."),
     ("Advanced Peripherals", "The Signal Jammer also blocks its player detector."),
     ("Create", "Goop goes through Create's machines: a heated mixer enriches it, a press compacts blobs and Liquid Goop into Company Goop, fans wash goop grass and husk back to dirt and logs, and millstones and crushing wheels break them down. None of it makes goop from nothing."),
@@ -642,6 +642,26 @@ def mechanics_pages():
         stem = re.sub(r"^\d+_", "", f.stem)
         spoil = meta.get("spoilers", "true").lower() != "false"
         out.append(("how-" + stem.replace("_", "-"), meta.get("title", nice(stem)), meta.get("summary", ""), h, spoil))
+    return out
+
+
+VILLAGES = ROOT / "tools/wiki_villages"
+
+
+def village_pages():
+    """
+    The Villages section (the person's ask, 0.8.0): plain, spoiler-free pages about what changes in villages. Trade
+    lists stay out on purpose (the person: "do not spoil the new trades"); the numbers live on the spoiler-gated
+    How it works page. Returns [(id, title, summary, html, gallery)], the first being the section's landing page.
+    """
+    out = []
+    for f in sorted(VILLAGES.glob("*.md")):
+        meta, body = frontmatter(f.read_text())
+        h = markdown.markdown(body, extensions=["tables", "sane_lists"])
+        h = h.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+        stem = re.sub(r"^\d+_", "", f.stem)
+        pid = "villages" if not out else "villages-" + stem.replace("_", "-")
+        out.append((pid, meta.get("title", nice(stem)), meta.get("summary", ""), h, meta.get("gallery", "")))
     return out
 
 
@@ -913,6 +933,18 @@ def main():
         toc.append((ch, kids))
     for p in endgame:
         add(p, "Endgame (spoilers)", "endgame", spoil=True)
+    villages = village_pages()
+    for vid, title, summary, body, gal in villages:
+        sub = ""
+        if vid == "villages":
+            sub = "<nav class=\"subs\">" + "".join(f'<a class="sub" href="#{v[0]}"><span>{html.escape(v[1])}</span></a>'
+                                                for v in villages[1:]) + "</nav>"
+        crumb = "" if vid == "villages" else '<p class="crumb"><a href="#villages">Villages</a></p>'
+        articles.append(f'<article id="{vid}" data-cat="villages" hidden>{crumb}'
+                        f'<header class="ph"><div><h1>{html.escape(title)}</h1><p class="stamp">{html.escape(summary)}</p></div></header>'
+                        f'<div class="prose">{body}{gallery_html(gal, out) if gal else ""}{sub}</div></article>')
+        plain = re.sub(r"<[^>]+>", " ", body)
+        search.append({"id": vid, "t": title, "c": "Villages", "x": html.unescape(re.sub(r"\s+", " ", plain))[:4000], "s": 0})
     mechanics = mechanics_pages()
     for mid, title, summary, body, spoil in mechanics:
         head = (f'<article id="{mid}" data-cat="mechanics" hidden><p class="crumb"><a href="#mechanics">How it works</a></p>'
@@ -939,6 +971,9 @@ def main():
         items = "".join(f'<li><a href="#{k["id"]}">{html.escape(k["title"])}</a></li>' for k in kids)
         toc_html.append(f'<li class="cat"><a class="ch" href="#{ch["id"]}">{icon(ch["icon"], where, 24, False) if ch["icon"] else ""}'
                         f'<span>{html.escape(ch["title"])}</span></a><ul>{items}</ul></li>')
+    if villages:
+        toc_html.append('<li class="cat"><a class="ch" href="#villages"><i class="ic glyph" aria-hidden="true">&#8962;</i><span>Villages</span></a><ul>'
+                        + "".join(f'<li><a href="#{v[0]}">{html.escape(v[1])}</a></li>' for v in villages[1:]) + "</ul></li>")
     toc_html.append('<li class="cat"><a class="ch" href="#endgame"><i class="ic glyph" aria-hidden="true">!</i><span>Endgame (spoilers)</span></a><ul>'
                     + "".join(f'<li><a href="#{p["id"]}">{html.escape(p["title"])}</a></li>' for p in endgame) + "</ul></li>")
     toc_html.append('<li class="cat"><a class="ch" href="#mechanics"><i class="ic glyph" aria-hidden="true">?</i><span>How it works</span></a><ul>'
@@ -951,6 +986,9 @@ def main():
     for ch, kids in toc:
         cards.append(f'<a class="card" href="#{ch["id"]}">{icon(ch["icon"], where, 48, False) if ch["icon"] else ""}'
                      f'<span><b>{html.escape(ch["title"])}</b><small>{len(kids) + 1} pages</small></span></a>')
+    if villages:
+        cards.append('<a class="card" href="#villages"><i class="ic glyph big" aria-hidden="true">&#8962;</i>'
+                     f'<span><b>Villages</b><small>{len(villages)} pages</small></span></a>')
     cards.append('<a class="card hazard" href="#endgame"><i class="ic glyph big" aria-hidden="true">!</i>'
                  f'<span><b>Endgame</b><small>{len(endgame)} pages, spoilers</small></span></a>')
 
