@@ -1,6 +1,7 @@
 ---
 title: Market day and festivals
 summary: The weekly market, and the parties villages throw
+gallery: market_day
 ---
 
 **Market day.** Every seventh Minecraft day, from morning to dusk, is market day in every village players have found.

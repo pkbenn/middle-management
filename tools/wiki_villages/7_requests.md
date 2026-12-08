@@ -1,6 +1,7 @@
 ---
 title: Requests and titles
 summary: The village notice board, and becoming a village's Thane
+gallery: requests
 ---
 
 Every village stall and market square has a **Notice Board**, and you can craft one for any village you've found

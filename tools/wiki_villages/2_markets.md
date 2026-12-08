@@ -1,6 +1,7 @@
 ---
 title: Markets and new jobs
 summary: Market stalls, market squares, and the villagers who work them
+gallery: market_square
 ---
 
 **Market stalls, everywhere.** The first time a player comes near a village bell, a small striped market stall goes up

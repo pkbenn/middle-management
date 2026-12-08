@@ -713,6 +713,20 @@ def lawn_picture(out):
 # Pictures for a page, by handbook page name: (file in the wiki folder, caption). Files are made by lawn_picture or
 # copied from tools/wiki_images.
 GALLERY = {
+    "market_square": [
+        ("market-square-ingame.jpg", "In game: a partner village's market square, with two of the village watch at the entrance and the bell in front."),
+        ("market-stalls-ingame.jpg", "Inside the square: the covered stalls, each trader working from behind the counter."),
+    ],
+    "requests": [
+        ("notice-board-ingame.jpg", "In game: the notice board, with three requests (one finished) and your standing in the village."),
+    ],
+    "market_day": [
+        ("market-day-ingame.jpg", "Market day: rugs in front of the stalls, crates and banners at the entrance."),
+        ("festival-ingame.jpg", "A festival at dusk: feast tables, banners and fireworks over the square."),
+    ],
+    "watch": [
+        ("village-watch-ingame.jpg", "In game: two of the village watch, Sentry Norah and Sentry Cedric. Every villager has a name too."),
+    ],
     "grounds": [
         ("goop-grass-lawn.png", "Goop grass, drawn from the mod's current textures: one living tissue with veins that run on "
                                 "from block to block, three variants so a lawn never repeats, and a frayed edge where it meets plain ground."),

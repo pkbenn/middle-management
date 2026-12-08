@@ -1,6 +1,7 @@
 ---
 title: The village watch
 summary: Village guards, on duty and on the road
+gallery: watch
 ---
 
 Every village players have found keeps a watch of its own: two guards, three once the village is Thriving and four
