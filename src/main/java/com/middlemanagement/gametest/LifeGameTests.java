@@ -68,4 +68,29 @@ public final class LifeGameTests {
             p.discard();
         });
     }
+
+    @GameTest(template = "test_pad")
+    public static void shootDownACourierForItsParcel(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = TestPlayers.survivor(helper);
+        CareerData d = CareerService.get(p);
+        d.hired = true;
+        d.level = 4;
+        d.credits = 1_000_000;
+        BlockPos origin = helper.absolutePos(new BlockPos(0, 1, 0));
+        TowerData.Tower tower = TowerData.get(level).register(origin, 1);
+        var drone = com.middlemanagement.life.CourierDroneEntity.launch(level, tower, java.util.List.of(tower));
+        helper.assertTrue(drone != null && drone.isAlive(), "a courier takes off");
+        drone.hurt(level.damageSources().playerAttack(p), 100);
+        helper.assertTrue(d.credits < 1_000_000, "the mailroom docks your pay");
+        var parcel = new net.minecraft.world.item.ItemStack(com.middlemanagement.registry.ModItems.COMPANY_PARCEL.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, parcel);
+        int before = p.getInventory().items.stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+        parcel.use(level, p, InteractionHand.MAIN_HAND);
+        int after = p.getInventory().items.stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+        helper.assertTrue(after > before - 1, "the parcel had something in it");
+        TowerData.get(level).towers().remove(origin);
+        p.discard();
+        helper.succeed();
+    }
 }

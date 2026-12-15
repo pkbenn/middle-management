@@ -6299,12 +6299,28 @@ def goop_moth_entity():
     t.save('entity/goop_moth.png')
 
 
+def company_parcel():
+    """A cardboard box with company-blue tape and a white address label."""
+    t = Tex(seed=2503)
+    shaded_panel(t, 2, 4, 13, 13, (184, 140, 92), noise=5, grad=8)
+    t.rect(2, 4, 13, 6, (204, 160, 108))                  # lid
+    t.rect(7, 4, 8, 13, COMPANY)                          # tape
+    t.rect(3, 8, 6, 10, (240, 236, 226))                  # label
+    t.rect(4, 9, 5, 9, (90, 90, 100))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/company_parcel.png')
+
+
 def lifeblood_textures():
     veinworm_entity()
     lifeblood_vial()
     lifeblood_vial('item/partial_lifeblood_vial.png', 3, 2413)
     lifeblood_serum()
     lifeblood_purifier()
+    dune_strider_entity()
+    goop_moth_entity()
+    company_parcel()
 
 
 def round24():
@@ -6356,7 +6372,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks, round22_models, round23, round23b):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks, round22_models, round23, round23b, round24, lifeblood_textures):
         f()
     print('textures written to', os.path.normpath(ROOT))
 

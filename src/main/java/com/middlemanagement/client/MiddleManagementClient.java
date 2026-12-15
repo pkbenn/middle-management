@@ -95,6 +95,7 @@ public final class MiddleManagementClient {
         event.registerEntityRenderer(ModEntities.DUNE_STRIDER.get(), LifeModels.DuneStriderRenderer::new);
         event.registerEntityRenderer(ModEntities.GOOP_MOTH.get(), LifeModels.GoopMothRenderer::new);
         event.registerEntityRenderer(ModEntities.LOST_INTERN.get(), LostInternRenderer::new);
+        event.registerEntityRenderer(ModEntities.COURIER_DRONE.get(), CourierDroneRenderer::new);
         event.registerEntityRenderer(ModEntities.ELDER_WORM.get(), WormModels.ElderWormRenderer::new);
         event.registerEntityRenderer(ModEntities.ORNITHOPTER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.ORNITHOPTER, "ornithopter", 1.8F, 1.5F));
         event.registerEntityRenderer(ModEntities.FREIGHTER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.FREIGHTER, "freighter", 1.5F));
