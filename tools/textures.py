@@ -1045,7 +1045,7 @@ def hull_plating(t, x, y, w, h, pw=9, ph=7, grime=True):
 
 
 def speeder_entity():
-    t = Tex(64, 64, seed=40)
+    t = Tex(128, 64, seed=40)
     hull, stripe, dark = (232, 236, 242), COMPANY, (52, 56, 64)
 
     def body(name, x, y, w, h):
@@ -1085,6 +1085,12 @@ def speeder_entity():
         t.rect(x, y, x + w - 1, y + h - 1, (90, 250, 240))
         t.noise(x, y, x + w - 1, y + h - 1, 10)
     box(t, 40, 40, 10, 1, 20, glow_part)
+    # Round 22: handlebars, stem, windscreen, tail thruster and nozzle.
+    box(t, 72, 0, 12, 1, 1, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, dark, noise=3, bevel=False))
+    box(t, 100, 0, 2, 3, 2, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(dark, 20), noise=3, bevel=False))
+    box(t, 72, 20, 8, 4, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
+    box(t, 72, 4, 6, 4, 4, lambda n, x, y, w, h: thruster_box(t, n, x, y, w, h, hull))
+    box(t, 72, 14, 4, 2, 1, lambda n, x, y, w, h: nozzle_box(t, n, x, y, w, h))
     t.save('entity/speeder.png')
 
 
@@ -1366,6 +1372,7 @@ def carrier_entity():
     box(t, 110, 84, 32, 8, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
     box(t, 180, 0, 32, 5, 6, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
     box(t, 0, 122, 30, 1, 46, lambda n, x, y, w, h: glow_box(t, n, x, y, w, h))
+    vehicle_thrusters(t, hull)
     t.save('entity/carrier.png')
 
 
@@ -1397,6 +1404,7 @@ def freighter_entity():
     box(t, 130, 78, 32, 8, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
     box(t, 130, 90, 32, 5, 6, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
     box(t, 0, 114, 30, 1, 50, lambda n, x, y, w, h: glow_box(t, n, x, y, w, h))
+    vehicle_thrusters(t, hull)
     t.save('entity/freighter.png')
 
 
@@ -5526,12 +5534,89 @@ def bucket(name, liquid):
     t.save('item/%s.png' % name)
 
 
+def thruster_box(t, name, x, y, w, h, hull):
+    """A thruster pod: company-blue cowling with a steel intake ring at the front and cooling slots along the sides."""
+    base = COMPANY_DARK if name not in ('front', 'back') else lit(STEEL, -20)
+    shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=4)
+    if name in ('left', 'right', 'top', 'bottom'):
+        for xx in range(x + 2, x + w - 2, 3):
+            t.rect(xx, y + 1, xx, y + h - 2, lit(base, -34))
+            if xx + 1 < x + w:
+                t.rect(xx + 1, y + 1, xx + 1, y + h - 2, lit(base, 16))
+        if name in ('left', 'right'):
+            t.rect(x, y + h - 1, x + w - 1, y + h - 1, HAZARD)
+    if name == 'front' and w >= 4 and h >= 4:
+        t.rect(x + 1, y + 1, x + w - 2, y + h - 2, (26, 28, 32))
+        t.inset(x + 1, y + 1, x + w - 2, y + h - 2, hi=-16, lo=20)
+
+
+def nozzle_box(t, name, x, y, w, h):
+    """The thruster's exhaust: white-hot in the middle fading to the company's teal at the rim."""
+    for yy in range(y, y + h):
+        for xx in range(x, x + w):
+            k = max(abs(xx - (x + (w - 1) / 2)) / max(1, w / 2), abs(yy - (y + (h - 1) / 2)) / max(1, h / 2))
+            t.set(xx, yy, mix((235, 255, 255), (60, 220, 230), min(1, k)))
+
+
+def vehicle_thrusters(t, hull):
+    """The twin pods VehicleModels.thrusters() adds to the carrier and the freighter (same UVs in both atlases)."""
+    box(t, 186, 14, 6, 6, 12, lambda n, x, y, w, h: thruster_box(t, n, x, y, w, h, hull))
+    box(t, 186, 34, 4, 4, 1, lambda n, x, y, w, h: nozzle_box(t, n, x, y, w, h))
+    box(t, 224, 14, 1, 7, 8, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(hull, -10), noise=3, bevel=w > 2)
+        or (t.rect(x, y + h - 3, x + w - 1, y + h - 2, COMPANY) if n in ('left', 'right') else None))
+
+
+def round22_models():
+    speeder_entity()
+    carrier_entity()
+    freighter_entity()
+
+
+def creative_tab():
+    """Round 22: the creative tab's background, same layout as the vanilla item tab (195 x 136: a 9 x 5 grid, the
+    hotbar row, the scroll track) but drawn as a company terminal: beige casing, slots as little green screens."""
+    t = Tex(256, 256, seed=2201)
+    for y in range(256):
+        for x in range(256):
+            t.set(x, y, (0, 0, 0), 0)
+    shaded_panel(t, 0, 0, 194, 135, BEIGE, noise=4, grad=8)
+    t.outline(-90)
+    for x in range(1, 194):
+        t.set(x, 1, lit(BEIGE, 30))
+    t.rect(1, 2, 193, 3, COMPANY)                        # company stripe under the top edge
+    t.rect(1, 4, 193, 4, COMPANY_DARK)
+    for x0, y0 in ((3, 7), (189, 7), (3, 130), (189, 130)):
+        t.screw(x0, y0)
+
+    def well(x0, y0, x1, y1):
+        t.rect(x0, y0, x1, y1, lit(BEIGE, -70))           # shadowed top/left lip
+        t.rect(x0 + 1, y0 + 1, x1, y1, lit(BEIGE, 34))    # lit bottom/right lip
+        t.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, (12, 18, 14))
+
+    def slot(x0, y0):
+        well(x0, y0, x0 + 17, y0 + 17)
+        t.vgrad(x0 + 1, y0 + 1, x0 + 16, y0 + 16, (18, 46, 26), (8, 26, 14))
+        t.scanlines(x0 + 1, y0 + 1, x0 + 16, y0 + 16, d=-6)
+        t.adjust(x0 + 1, y0 + 1, 18); t.adjust(x0 + 2, y0 + 1, 10)
+    for row in range(5):
+        for col in range(9):
+            slot(8 + col * 18, 17 + row * 18)
+    t.rect(8, 108, 169, 108, lit(BEIGE, -30))             # divider above the hotbar
+    t.rect(8, 109, 169, 109, lit(BEIGE, 20))
+    for col in range(9):
+        slot(8 + col * 18, 111)
+    well(174, 17, 187, 128)                               # scroll track
+    t.vgrad(175, 18, 186, 127, (40, 44, 50), (24, 26, 30))
+    t.save('gui/creative_tab.png')
+
+
 def round22_blocks():
     for f in (synthesizer_top, territory_terminal_front, guard_post_side, guard_post_top, drop_box_front, drop_box_side,
               drop_box_top, company_alloy_block, produce_stand_top, staff_directory_frame, goop_portal_bottom, uplink_top):
         f()
     bucket('goop_bucket', GOOP)
     bucket('enriched_goop_bucket', mix(GOOP, ENRICHED, 0.6))
+    creative_tab()
 
 
 def main():
@@ -5572,7 +5657,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks, round22_models):
         f()
     print('textures written to', os.path.normpath(ROOT))
 

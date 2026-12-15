@@ -84,14 +84,14 @@ public class ArmorStationScreen extends AbstractContainerScreen<ArmorStationMenu
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        g.fill(x - 2, y - 2, x + imageWidth + 2, y + imageHeight + 2, 0xFF0B2A16);
-        g.fill(x, y, x + imageWidth, y + imageHeight, TerminalScreen.BG);
+        TerminalScreen.drawMonitor(g, x, y, imageWidth, imageHeight, (System.currentTimeMillis() % 3_600_000L) / 50.0F);
         g.fill(x + 6, y + 15, x + imageWidth - 6, y + 16, TerminalScreen.DIM);
         g.fill(x + 6, y + 114, x + imageWidth - 6, y + 115, TerminalScreen.DIM);
         g.fill(x + 6, y + ArmorStationMenu.INV_Y - 5, x + imageWidth - 6, y + ArmorStationMenu.INV_Y - 4, TerminalScreen.DIM);
         for (Slot slot : menu.slots) {
             int sx = x + slot.x - 1, sy = y + slot.y - 1;
             g.fill(sx, sy, sx + 18, sy + 18, TerminalScreen.DIM);
+            g.fill(sx, sy, sx + 17, sy + 17, 0xFF0B3A1A);
             g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF020A05);
         }
         ItemStack suit = menu.suit();

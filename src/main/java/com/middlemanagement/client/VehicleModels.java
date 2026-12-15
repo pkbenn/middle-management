@@ -14,7 +14,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 
-/** Box models for the carrier (open six-seater) and the freighter (two-seat cab, cargo box behind). Front is -z. */
+/** Box models for the carrier (open six-seater) and the freighter (two-seat cab, cargo box behind), each with twin thruster pods. Front is -z. */
 public final class VehicleModels {
     public static final ModelLayerLocation CARRIER =
             new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "carrier"), "main");
@@ -22,6 +22,20 @@ public final class VehicleModels {
             new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "freighter"), "main");
 
     private VehicleModels() {}
+
+    /** Round 22: twin thruster pods on the hull's flanks, each with a glowing nozzle and a tail fin. Same UVs in both atlases. */
+    private static void thrusters(PartDefinition p, float y, float z) {
+        for (int side = -1; side <= 1; side += 2) {
+            String s = side < 0 ? "right" : "left";
+            CubeListBuilder pod = CubeListBuilder.create().texOffs(186, 14);
+            CubeListBuilder nozzle = CubeListBuilder.create().texOffs(186, 34);
+            CubeListBuilder fin = CubeListBuilder.create().texOffs(224, 14);
+            if (side < 0) { pod.mirror(); nozzle.mirror(); fin.mirror(); }
+            p.addOrReplaceChild("pod_" + s, pod.addBox(-3, -3, 0, 6, 6, 12), PartPose.offset(side * 21, y, z));
+            p.addOrReplaceChild("nozzle_" + s, nozzle.addBox(-2, -2, 0, 4, 4, 1), PartPose.offset(side * 21, y, z + 12));
+            p.addOrReplaceChild("fin_" + s, fin.addBox(-0.5F, -7, 0, 1, 7, 8), PartPose.offset(side * 21, y - 3, z + 3));
+        }
+    }
 
     public static LayerDefinition carrier() {
         MeshDefinition mesh = new MeshDefinition();
@@ -37,6 +51,7 @@ public final class VehicleModels {
         p.addOrReplaceChild("windshield", CubeListBuilder.create().texOffs(110, 84).addBox(-16, -8, 0, 32, 8, 1), PartPose.offset(0, 16, -26));
         p.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(180, 0).addBox(-16, -5, -6, 32, 5, 6), PartPose.offset(0, 22, -26));
         p.addOrReplaceChild("glow", CubeListBuilder.create().texOffs(0, 122).addBox(-15, 0, -23, 30, 1, 46), PartPose.offset(0, 22, 0));
+        thrusters(p, 19, 12);
         return LayerDefinition.create(mesh, 256, 192);
     }
 
@@ -49,6 +64,7 @@ public final class VehicleModels {
         p.addOrReplaceChild("windshield", CubeListBuilder.create().texOffs(130, 78).addBox(-16, -8, 0, 32, 8, 1), PartPose.offset(0, 16, -28));
         p.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(130, 90).addBox(-16, -5, -6, 32, 5, 6), PartPose.offset(0, 22, -28));
         p.addOrReplaceChild("glow", CubeListBuilder.create().texOffs(0, 114).addBox(-15, 0, -25, 30, 1, 50), PartPose.offset(0, 22, 0));
+        thrusters(p, 19, 14);
         return LayerDefinition.create(mesh, 256, 192);
     }
 
