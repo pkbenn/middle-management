@@ -55,7 +55,7 @@ public class CourierDroneEntity extends Mob {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (level().isClientSide()) return;
+        if (level().isClientSide() || isNoAi()) return;   // noAi = display piece, stays put
         if (destination == null || tickCount > LIFE) {
             discard();
             return;

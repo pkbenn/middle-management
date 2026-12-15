@@ -1216,12 +1216,12 @@ public final class ScreenshotDirector {
                             level.addFreshEntity(biter);
                         }, false, SETTLE_TICKS),
                 // Round 25: the new creatures side by side, and the Nest Queen with her sacs.
-                new Shot("r25a_creatures", Vec3.atLowerCornerOf(vehicles()).add(90.0, 4.0, 14.0), Vec3.atLowerCornerOf(vehicles()).add(90.0, 2.0, 0.0), null, 2,
+                new Shot("r25a_creatures", Vec3.atLowerCornerOf(vehicles()).add(160.0, 3.5, 10.0), Vec3.atLowerCornerOf(vehicles()).add(160.0, 1.5, 0.0), null, 2,
                         server -> {
                             var level = server.overworld();
                             level.setDayTime(6000);
                             server.setDifficulty(Difficulty.EASY, true);   // peaceful deletes monsters
-                            BlockPos v = vehicles().offset(90, 0, 0);
+                            BlockPos v = vehicles().offset(160, 0, 0);   // away from the village guards
                             java.util.List<net.minecraft.world.entity.Mob> mobs = new java.util.ArrayList<>();
                             mobs.add(ModEntities.DUNE_STRIDER.get().create(level));
                             mobs.add(ModEntities.VEINWORM.get().create(level));
@@ -1233,6 +1233,7 @@ public final class ScreenshotDirector {
                                 var m = mobs.get(i);
                                 m.moveTo(v.getX() + at[i][0], v.getY() + at[i][1], v.getZ() + at[i][2], 180, 0);
                                 m.setNoAi(true);
+                                m.setInvulnerable(true);
                                 m.setPersistenceRequired();
                                 level.addFreshEntity(m);
                             }
