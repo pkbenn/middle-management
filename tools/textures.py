@@ -11,6 +11,7 @@ vertical gradient so nothing reads as a flat fill.
 import math
 import os
 import random
+import zlib
 
 from PIL import Image
 
@@ -1533,8 +1534,14 @@ CHEST = ["..###......###..", ".#####....#####.", ".##############.", ".#########
          "...##########...", "....########...."]
 LEGS = ["", "", "...##########...", "...##########...", "...####..####...", "...####..####...", "...###....###...",
         "...###....###...", "...###....###...", "...###....###...", "...###....###...", "...###....###..."]
-BOOTS = ["", "", "", "", "", "", "", "...###....###...", "...###....###...", "...###....###...", "..####....####..",
-         ".#####....#####.", ".#####....#####."]
+BOOTS = ["", "", "", "", "", "...###....###...", "...###....###...", "...###....###...", "...###....###...",
+         "...###....###...", "..####....####..", ".#####....#####.", ".#####....#####."]
+
+VISOR_HELMET = ["", "", ".....######.....", "....########....", "...##########...", "..############..",
+                "..############..", "..############..", "..############..", "..############..", "..####....####..",
+                "...###....###..."]
+ARMOR_VISOR = {'riot': (92, 128, 170), 'asset_protection': (210, 44, 54), 'synergy': (60, 210, 200),
+               'company_alloy': (120, 190, 226)}
 
 ARMOR_LINES = {
     # name: (base, trim, accent)
@@ -2899,11 +2906,13 @@ def armor_icon(line, piece):
     trims and each line's own details (cap and vest, riot visor and hazard band, gold-trimmed black plate, glowing
     synergy lines, pale alloy plates)."""
     base, trim, accent = ARMOR_LINES[line]
-    t = Tex(seed=hash((line, piece)) % 1000)
+    t = Tex(seed=zlib.crc32(('%s/%s' % (line, piece)).encode()) % 1000)   # stable, unlike hash()
     rows = {'helmet': HELMET, 'chestplate': CHEST, 'leggings': LEGS, 'boots': BOOTS}[piece]
     cells = [(x, y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == '#']
     if line == 'security' and piece == 'helmet':
         cells = [(x, y) for x, y in cells if y <= 6] + [(x, 7) for x in range(1, 15)]   # a cap with a brim
+    elif piece == 'helmet':
+        cells = [(x, y) for y, row in enumerate(VISOR_HELMET) for x, ch in enumerate(row) if ch == '#']
     x0, x1 = min(c[0] for c in cells), max(c[0] for c in cells)
     y0, y1 = min(c[1] for c in cells), max(c[1] for c in cells)
     mat = 'cotton' if line == 'security' and piece in ('chestplate', 'leggings') else ('plastic' if line == 'synergy' else 'metal')
@@ -2925,20 +2934,27 @@ def armor_icon(line, piece):
                 put(x, 6, lit(trim, -10))                                         # band
             put(7, 4, lit(accent, 30)); put(8, 4, accent); put(7, 5, lit(accent, -20)); put(8, 5, lit(accent, -36))
         else:
-            visor = {'riot': (40, 46, 60), 'asset_protection': (200, 40, 50), 'synergy': lit(TEAL, -10),
-                     'company_alloy': (120, 190, 226)}[line]
-            for x in range(4, 12):
-                put(x, 7, lit(visor, 10 - (x - 4) * 3))
-                put(x, 6, lit(base, -18))
-            put(5, 7, lit(visor, 60)); put(6, 7, lit(visor, 36))                  # glare
-            for x in range(5, 11):
-                put(x, 3, lit(trim if line != 'riot' else base, 22))             # the crest
+            visor = ARMOR_VISOR[line]
+            for x in range(5, 11):                                                # visor glass, wraps to the cheeks
+                put(x, 8, lit(visor, 16 - (x - 5) * 4)); put(x, 9, lit(visor, -10 - (x - 5) * 4))
+            put(5, 8, lit(visor, 70)); put(6, 8, lit(visor, 44)); put(5, 9, lit(visor, 24))   # glare
+            for x in range(3, 13):
+                put(x, 7, lit(base, -22))                                         # brow ridge
+            for x in range(6, 10):
+                put(x, 2, lit(trim if line != 'riot' else base, 30)); put(x, 3, lit(trim if line != 'riot' else base, 12))  # crest
+            for y in (10, 11):
+                put(4, y, lit(base, -14)); put(11, y, lit(base, -24))             # cheek guards
             if line == 'riot':
-                put(3, 6, (30, 30, 34)); put(12, 6, (30, 30, 34))
+                for x in (6, 8):
+                    put(x, 10, (30, 30, 34)); put(x + 1, 10, (30, 30, 34))        # breathing grille
+                put(7, 10, (30, 30, 34)); put(8, 10, lit(base, -10))
             if line == 'synergy':
-                t.glow(7.5, 7, 3.2, TEAL, 0.35)
-            for x, y in ((3, 5), (12, 5)):
-                put(x, y, lit(base, 36)); put(x, y + 1, lit(base, -36))           # rivets
+                t.glow(7.5, 8.5, 3.2, TEAL, 0.35)
+            if line == 'asset_protection':
+                for x in range(3, 13):
+                    put(x, 6, lit(trim, 14 - (x - 3) * 3))                        # gold band
+            for x, y in ((3, 6), (12, 6)):
+                put(x, y, lit(base, 40)); put(x, y + 1, lit(base, -40))           # rivets
     elif piece == 'chestplate':
         for y in range(2, 12):
             put(7, y, lit(base, -16)); put(8, y, lit(base, 6))                    # center seam
@@ -2952,8 +2968,9 @@ def armor_icon(line, piece):
                 put(x, y, lit(base, 12))                                          # vest pockets
             put(10, 3, lit(accent, 30)); put(11, 3, accent); put(10, 4, lit(accent, -20)); put(11, 4, lit(accent, -36))
         if line == 'riot':
-            for x in range(3, 13):
-                put(x, 7, HAZARD if (x // 2) % 2 == 0 else (30, 30, 34))
+            for y in (7, 8):
+                for x in range(3, 13):
+                    put(x, y, lit(HAZARD, 8 - y) if (x + y) % 4 < 2 else (30, 30, 34))   # diagonal hazard band
         if line == 'asset_protection':
             for x in range(3, 13):
                 put(x, 3, lit(trim, 10 if x < 8 else -10))
@@ -2965,7 +2982,10 @@ def armor_icon(line, piece):
             t.glow(7.5, 4.5, 2.6, TEAL, 0.35)
         if line == 'company_alloy':
             for x in range(4, 12):
-                t.blend(x, 3, ALLOY_SHEEN, 0.5)
+                t.blend(x, 3, ALLOY_SHEEN, 0.6)
+            for y in range(2, 11):
+                put(5, y, lit(base, -34)); put(10, y, lit(base, -34))             # panel lines
+            put(7, 7, ALLOY_SHEEN); put(8, 7, lit(ALLOY_SHEEN, -30))              # core light
             put(4, 10, lit(base, 30)); put(11, 10, lit(base, 30))
     elif piece == 'leggings':
         for x in range(3, 13):
@@ -2983,15 +3003,21 @@ def armor_icon(line, piece):
                 put(4, y, lit(TEAL, -y)); put(11, y, lit(TEAL, -y))
         if line == 'asset_protection':
             put(4, 8, trim); put(11, 8, trim)
+        if line == 'company_alloy':
+            for y in range(4, 12):
+                put(5, y, lit(base, -30)); put(10, y, lit(base, -30))
+        if line != 'riot':
+            for x in (4, 5, 10, 11):
+                put(x, 7, lit(base, 22)); put(x, 8, lit(base, -26))               # knee plates
     else:
         for x in range(16):
-            put(x, 12, lit(base, -40)); put(x, 11, lit(base, -6))                 # soles
-            put(x, 7, lit(trim, 6))                                               # cuffs
-        put(2, 11, lit(base, 30)); put(11, 11, lit(base, 30))                    # toe caps
-        if line == 'synergy':
-            put(4, 9, TEAL); put(11, 9, TEAL)
-        else:
-            put(4, 9, trim); put(12, 9, trim)
+            put(x, 12, lit(base, -44)); put(x, 11, lit(base, -6))                 # soles
+            put(x, 5, lit(trim, 10)); put(x, 6, lit(trim, -14))                   # cuffs
+        put(2, 11, lit(base, 34)); put(1, 11, lit(base, 20)); put(11, 11, lit(base, 34)); put(10, 11, lit(base, 20))   # toe caps
+        detail = TEAL if line == 'synergy' else (HAZARD if line == 'riot' else trim)
+        for y in (8, 9):
+            put(4, y, lit(detail, -6 * (y - 8))); put(12, y, lit(detail, -6 * (y - 8)))
+
     edge_outline(t, lit(base, -96) if sum(base) > 200 else (14, 14, 18))
     t.save('item/%s_%s.png' % ('riot' if line == 'riot' else line, piece))
 
@@ -3003,8 +3029,7 @@ def armor_layers(line):
     tex_name = {'security': 'security', 'riot': 'riot_gear', 'asset_protection': 'asset_protection', 'synergy': 'synergy',
                 'company_alloy': 'company_alloy'}[line]
     mat = 'plastic' if line == 'synergy' else ('cotton' if line == 'security' else 'metal')
-    visor = {'riot': (40, 46, 60), 'asset_protection': (200, 40, 50), 'synergy': lit(TEAL, -10),
-             'company_alloy': (120, 190, 226), 'security': None}[line]
+    visor = ARMOR_VISOR.get(line)
     for layer in (1, 2):
         p = Person(300 + layer + len(line), 64, 32)
         if layer == 1:
@@ -3021,9 +3046,22 @@ def armor_layers(line):
                 for i in range(1, 7):
                     p.px('head', 'front', i, 3, lit(visor, 12 - i * 3)); p.px('head', 'front', i, 4, lit(visor, -i * 3))
                 p.px('head', 'front', 1, 3, lit(visor, 60)); p.px('head', 'front', 2, 3, lit(visor, 40))
-                p.adj('head', 'front', 1, 2, -14); p.adj('head', 'front', 6, 2, -14)
+                for f, cols in (('right', (6, 7)), ('left', (0, 1))):                                   # visor wraps round
+                    for i in cols:
+                        p.px('head', f, i, 3, lit(visor, -4)); p.px('head', f, i, 4, lit(visor, -22))
+                    p.px('head', f, cols[0] if f == 'right' else cols[1], 2, lit(base, -26))
                 for i in range(8):
-                    p.adj('head', 'front', i, 5, -10)
+                    p.adj('head', 'front', i, 2, -18)                                                   # brow ridge
+                    p.adj('head', 'front', i, 5, -12)
+                for i in (0, 7):
+                    for j in (5, 6, 7):
+                        p.adj('head', 'front', i, j, -14)                                               # cheek guards
+                if line == 'riot':
+                    for i in (2, 3, 4, 5):
+                        p.px('head', 'front', i, 6, (28, 28, 32) if i % 2 == 0 else lit(base, -24))   # breathing grille
+                if line == 'asset_protection':
+                    for f in SIDES:
+                        p.row('head', 1, c=trim, faces=(f,))                                           # gold band
                 for i in range(3, 5):
                     for j in range(8):
                         p.px('head', 'top', i, j, lit(trim if line != 'riot' else base, 18 - j * 2))   # crest
@@ -3053,9 +3091,14 @@ def armor_layers(line):
                 for i in range(1, 7):
                     p.px('body', 'back', i, 2, lit((214, 220, 230), 6 if i % 2 else -6))
                     p.px('body', 'back', i, 3, lit((214, 220, 230), -18 if i % 3 == 0 else -6))
+            for j in range(1, 11):
+                p.adj('body', 'back', 3, j, -14); p.adj('body', 'back', 4, j, 8)                        # spine plate
             if line == 'riot':
-                for i in range(8):
-                    p.px('body', 'front', i, 6, HAZARD if (i // 2) % 2 == 0 else (30, 30, 34))
+                for f in SIDES:
+                    x0, y0, w, h = p.rect('body', f)
+                    for i in range(w):
+                        for j in (6, 7):
+                            p.px('body', f, i, j, lit(HAZARD, 4 - 6 * (j - 6)) if (x0 + i + j) % 4 < 2 else (30, 30, 34))
             if line == 'asset_protection':
                 for i in range(8):
                     p.px('body', 'front', i, 1, lit(trim, 10 - i * 2))
@@ -3067,7 +3110,17 @@ def armor_layers(line):
                 p.px('body', 'front', 3, 3, (240, 255, 255)); p.px('body', 'front', 4, 3, (200, 250, 250))
             if line == 'company_alloy':
                 for i in range(1, 7):
-                    p.t.blend(20 + i, 20 + 2, ALLOY_SHEEN, 0.5)
+                    p.t.blend(20 + i, 20 + 2, ALLOY_SHEEN, 0.6)
+                for f in ('front', 'back'):
+                    for j in range(1, 11):
+                        p.adj('body', f, 1, j, -44); p.adj('body', f, 6, j, -44)                        # panel lines
+                for j in (5, 8):
+                    p.row('body', j, d=-22)                                                             # graphite undersuit at the joints
+                p.row('rarm', 6, d=-30)
+                p.px('body', 'front', 3, 6, ALLOY_SHEEN); p.px('body', 'front', 4, 6, lit(ALLOY_SHEEN, -30))   # core light
+            if line == 'synergy':
+                for j in range(2, 8):
+                    p.px('body', 'back', 2, j, lit(TEAL, -6 - j)); p.px('body', 'back', 5, j, lit(TEAL, -6 - j))   # power pack
             # Arms: shoulder pads, forearm guards.
             p.fill('rarm', base, mat)
             p.fill('rarm', lit(trim, -6), mat, rows=(0, 2), ends=False)
@@ -3091,6 +3144,9 @@ def armor_layers(line):
             p.row('rleg', 7, c=lit(trim, -4))
             p.row('rleg', 11, d=-20)
             p.adj('rleg', 'front', 1, 9, 22); p.adj('rleg', 'front', 2, 9, 12)
+            for i in range(4):
+                p.adj('rleg', 'front', i, 10, 10)                                                       # toe cap
+            p.row('rleg', 8, c=TEAL if line == 'synergy' else (HAZARD if line == 'riot' else trim), d=-10, faces=('left', 'right'))
             if line == 'synergy':
                 p.px('rleg', 'front', 1, 8, TEAL); p.px('rleg', 'front', 2, 8, TEAL)
         else:
@@ -3108,6 +3164,13 @@ def armor_layers(line):
             for j in range(8):
                 p.adj('rleg', 'front', 1, j, 6); p.adj('rleg', 'right', 2, j, -8)
             p.row('rleg', 0, d=-10)
+            if line != 'riot':
+                for i in range(4):
+                    p.adj('rleg', 'front', i, 4, 18); p.adj('rleg', 'front', i, 5, -20)                # knee plate
+            if line == 'company_alloy':
+                for j in range(1, 8):
+                    p.adj('rleg', 'right', 1, j, -40)
+                p.row('rleg', 6, d=-26)
             if line == 'riot':
                 p.fill('rleg', (34, 34, 40), 'leather', rows=(4, 6), ends=False)
                 p.row('rleg', 4, d=14)
