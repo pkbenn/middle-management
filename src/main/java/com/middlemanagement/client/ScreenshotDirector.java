@@ -1219,6 +1219,8 @@ public final class ScreenshotDirector {
                 new Shot("r25a_creatures", Vec3.atLowerCornerOf(vehicles()).add(90.0, 4.0, 14.0), Vec3.atLowerCornerOf(vehicles()).add(90.0, 2.0, 0.0), null, 2,
                         server -> {
                             var level = server.overworld();
+                            level.setDayTime(6000);
+                            server.setDifficulty(Difficulty.EASY, true);   // peaceful deletes monsters
                             BlockPos v = vehicles().offset(90, 0, 0);
                             java.util.List<net.minecraft.world.entity.Mob> mobs = new java.util.ArrayList<>();
                             mobs.add(ModEntities.DUNE_STRIDER.get().create(level));
@@ -1238,6 +1240,7 @@ public final class ScreenshotDirector {
                 new Shot("r25b_nest_queen", Vec3.atLowerCornerOf(vehicles()).add(120.0, 7.0, 16.0), Vec3.atLowerCornerOf(vehicles()).add(120.0, 2.0, 0.0), null, 2,
                         server -> {
                             var level = server.overworld();
+                            server.setDifficulty(Difficulty.EASY, true);
                             BlockPos v = vehicles().offset(120, 1, 0);
                             var queen = ModEntities.NEST_QUEEN.get().create(level);
                             queen.moveTo(v.getX() + 0.5, v.getY(), v.getZ() + 0.5, 180, 0);
