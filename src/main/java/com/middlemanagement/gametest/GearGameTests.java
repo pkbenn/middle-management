@@ -183,4 +183,29 @@ public final class GearGameTests {
         helper.assertTrue(recipe.get().value().getResultItem(helper.getLevel().registryAccess()).is(ModItems.EMPLOYEE_HANDBOOK.get()), "makes a handbook");
         helper.succeed();
     }
+
+    /** Round 22: the radiation-poisoning project pays a Dosimeter Badge, which shields fully and clears any dose while worn. */
+    @GameTest(template = "test_pad")
+    public static void dosimeterBadgeStopsRadiation(GameTestHelper helper) {
+        boolean mekanism = net.neoforged.fml.ModList.get().isLoaded("mekanism");
+        helper.assertValueEqual(SpecialProjects.available().stream().anyMatch(p -> p.id().equals("exposure")), mekanism,
+                "the exposure project is listed only with Mekanism");
+        if (!mekanism) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer player = TestPlayers.mock(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        CareerService.setLevel(player, 4);
+        helper.assertTrue(SpecialProjects.complete(player, SpecialProjects.byId("exposure")), "filed");
+        helper.assertValueEqual(count(player, GearItems.badge(Badge.DOSIMETER_BADGE)), 1, "Dosimeter Badge awarded");
+        helper.assertValueEqual(com.middlemanagement.compat.mekanism.MekanismRadiation.shielding(new ItemStack(GearItems.badge(Badge.DOSIMETER_BADGE))), 1.0,
+                "full radiation shielding where Mekanism looks");
+        com.middlemanagement.compat.mekanism.MekanismRadiation.irradiate(player, 5.0);
+        helper.assertTrue(com.middlemanagement.compat.mekanism.MekanismRadiation.dose(player) >= 5.0, "dosed");
+        GearService.refresh(player);   // no Curios on the test server: badges count from the inventory
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
+        helper.assertTrue(com.middlemanagement.compat.mekanism.MekanismRadiation.dose(player) < 0.001, "dose cleared while worn");
+        helper.succeed();
+    }
 }

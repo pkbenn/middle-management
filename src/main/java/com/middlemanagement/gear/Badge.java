@@ -15,7 +15,9 @@ public enum Badge {
     HAZMAT_BADGE(0, "body"),
     NOISE_CANCELLING_HEADPHONES(0, "head"),
     COMMUNITY_LIAISON_PIN(0, "necklace"),
-    FREQUENT_FLYER_CARD(0, "charm");
+    FREQUENT_FLYER_CARD(0, "charm"),
+    /** Round 22: full radiation immunity (Mekanism's, the only player radiation in the pack). Also fits belt and necklace slots. */
+    DOSIMETER_BADGE(0, "charm");
 
     public static final int MAX_TIER = 4;
 

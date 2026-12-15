@@ -241,7 +241,7 @@ public final class ReviewGameTests {
             "guard_contract", "branch_charter", "field_drone",              // benefits bought at the terminal
             "coffee", "decaf", "energy_bar", "goop_gummies", "mystery_meat", // the vending machine and employee trades
             "synergy_helmet", "synergy_chestplate", "synergy_leggings", "synergy_boots", // Dr. Pike's prototype program (and reissues)
-            "hazmat_badge", "noise_cancelling_headphones", "community_liaison_pin", "frequent_flyer_card"); // special projects
+            "hazmat_badge", "noise_cancelling_headphones", "community_liaison_pin", "frequent_flyer_card", "dosimeter_badge"); // special projects
 
     /** Every suit module comes from Dr. Pike: his program's steps, special projects, or his spare-module table. */
     private static boolean fromPike(String id) {

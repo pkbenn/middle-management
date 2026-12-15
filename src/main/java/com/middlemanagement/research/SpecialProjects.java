@@ -70,7 +70,15 @@ public final class SpecialProjects {
             new Project("bastion", null, "minecraft:nether/find_bastion", 1, List.of(), false),
             new Project("exile", null, "minecraft:adventure/voluntary_exile", 1, List.of(), false),
             new Project("sculk", null, "minecraft:adventure/kill_mob_near_sculk_catalyst", 1, List.of(), false),
-            new Project("levitate", null, "minecraft:end/levitate", 1, List.of(), false));
+            new Project("levitate", null, "minecraft:end/levitate", 1, List.of(), false),
+            // Round 22: radiation poisoning (Mekanism's advancement); listed only when that mod is installed.
+            new Project("exposure", null, "mekanism:radiation_poisoning", 3, List.of(badge(Badge.DOSIMETER_BADGE)), false));
+
+    /** The projects this pack can complete: an advancement from a mod that isn't installed is left off the desk. */
+    public static List<Project> available() {
+        return PROJECTS.stream().filter(p -> p.advancement() == null
+                || net.neoforged.fml.ModList.get().isLoaded(ResourceLocation.parse(p.advancement()).getNamespace())).toList();
+    }
 
     private SpecialProjects() {}
 

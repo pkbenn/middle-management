@@ -287,6 +287,9 @@ quest('hazmat', 13.5, 3.5, 'Hazmat Badge',
 quest('headphones', 15, 3.5, 'Noise-Cancelling Headphones',
       ['The Warden project\'s reward. Wear them in a head curio slot to ignore Darkness.'],
       item='noise_cancelling_headphones', deps=['projects'], subtitle='The Warden')
+quest('dosimeter', 18, 3.5, 'Dosimeter Badge',
+      ['The radiation exposure project\'s reward, for anyone who has suffered radiation poisoning. Wear it in a charm, belt or necklace curio slot and radiation can\'t touch you; any dose you already carry clears while you wear it.'],
+      item='dosimeter_badge', deps=['projects'], subtitle='Radiation exposure')
 quest('upward', 16.5, 3.5, 'Upward Mobility',
       ['The Ender Dragon project\'s reward: a Synergy Boots module that steps up full blocks and moves freely through water.'],
       item='module_upward_mobility', deps=['projects'], subtitle='The Ender Dragon')

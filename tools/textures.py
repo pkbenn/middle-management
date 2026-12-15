@@ -5610,6 +5610,26 @@ def creative_tab():
     t.save('gui/creative_tab.png')
 
 
+def dosimeter_badge():
+    """A film-badge dosimeter: a steel clip, a cream plastic holder, the filter window's strip of coloured bands, and a
+    small radiation trefoil on a yellow label."""
+    t = Tex(seed=2210)
+    t.rect(6, 0, 9, 2, STEEL)                                   # clip
+    t.rect(7, 1, 8, 1, lit(STEEL, 40))
+    shaded_panel(t, 3, 2, 12, 15, (226, 222, 206), noise=3, grad=8)
+    t.rect(4, 4, 11, 7, (40, 44, 52))                           # filter window
+    for i, c in enumerate(((200, 90, 60), (90, 160, 210), (210, 200, 120), (130, 130, 140))):
+        t.rect(4 + 2 * i, 5, 5 + 2 * i, 6, c)
+    t.inset(4, 4, 11, 7, hi=-14, lo=20)
+    t.rect(4, 8, 11, 14, HAZARD)                                # label
+    for x, y in ((6, 9), (7, 9), (8, 9), (9, 9), (7, 10), (8, 10), (7, 11), (8, 11),
+                 (6, 12), (5, 12), (4, 13), (5, 13), (9, 12), (10, 12), (10, 13), (11, 13)):
+        t.set(x, y, BLACK)                                      # trefoil
+    t.light_from_top_left(20, -26)
+    t.outline(-75)
+    t.save('item/dosimeter_badge.png')
+
+
 def round22_blocks():
     for f in (synthesizer_top, territory_terminal_front, guard_post_side, guard_post_top, drop_box_front, drop_box_side,
               drop_box_top, company_alloy_block, produce_stand_top, staff_directory_frame, goop_portal_bottom, uplink_top):
@@ -5617,6 +5637,7 @@ def round22_blocks():
     bucket('goop_bucket', GOOP)
     bucket('enriched_goop_bucket', mix(GOOP, ENRICHED, 0.6))
     creative_tab()
+    dosimeter_badge()
 
 
 def main():

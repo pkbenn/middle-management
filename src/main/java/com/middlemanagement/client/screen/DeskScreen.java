@@ -1175,7 +1175,7 @@ public class DeskScreen extends TerminalScreen {
 
     private void renderSpecial(GuiGraphics g, int y) {
         CareerData d = data();
-        var projects = com.middlemanagement.research.SpecialProjects.PROJECTS;
+        var projects = com.middlemanagement.research.SpecialProjects.available();
         int x = left + 10;
         text(g, clip(Component.translatable("middlemanagement.project.header",
                 com.middlemanagement.research.SpecialProjects.doneCount(d), projects.size()), PANEL_W - 20), x, y, DIM);

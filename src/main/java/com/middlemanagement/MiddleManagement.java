@@ -29,6 +29,7 @@ public class MiddleManagement {
         com.middlemanagement.goop.GoopFluids.register(modEventBus);
         if (net.neoforged.fml.ModList.get().isLoaded("mekanism")) {
             com.middlemanagement.compat.mekanism.MekanismGoop.register(modEventBus);
+            com.middlemanagement.compat.mekanism.MekanismRadiation.register(modEventBus);
         }
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);

@@ -2153,6 +2153,13 @@
   "middlemanagement.remark.villager.introduce.1": "Name's %s. Born here, never left. Never wanted to.",
   "middlemanagement.remark.villager.introduce.2": "Everyone calls me %s. Well, it is my name.",
   "middlemanagement.remark.villager.introduce.3": "%s. Pleased to meet you. Mind the chickens.",
+  "middlemanagement.jei.handbook": "Employee Handbook: \"%s\". Hover the item and hold the guide key to open that page.",
+  "item.middlemanagement.dosimeter_badge": "Dosimeter Badge",
+  "middlemanagement.badge.dosimeter_badge.effect": "Immune to radiation",
+  "middlemanagement.tooltip.dosimeter_badge": "Fits a charm, belt or necklace slot. Any dose you've already taken clears while you wear it.",
+  "middlemanagement.project.exposure": "Incident Report: Radiation Exposure",
+  "middlemanagement.project.exposure.reward": "%s CR + Dosimeter Badge",
+  "middlemanagement.project.exposure.note": "Thank you for reporting your exposure promptly. Please wear the enclosed badge at all times. It will not happen again.",
   "middlemanagement.jei.handbook.access_terminal": "Company Access Terminal",
   "middlemanagement.jei.handbook.armor_station": "Armor Station",
   "middlemanagement.jei.handbook.asset_protection_boots": "Company Armor",
@@ -2181,6 +2188,7 @@
   "middlemanagement.jei.handbook.desk_computer": "Your Desk Computer",
   "middlemanagement.jei.handbook.desk_pad": "Your Keycard",
   "middlemanagement.jei.handbook.detector_module": "Signal Jammer",
+  "middlemanagement.jei.handbook.dosimeter_badge": "Special Projects",
   "middlemanagement.jei.handbook.drop_box": "The Biodiversity Program",
   "middlemanagement.jei.handbook.elevator": "Getting Around the Tower",
   "middlemanagement.jei.handbook.employee_handbook": "Employee Handbook",
@@ -2264,6 +2272,5 @@
   "middlemanagement.jei.handbook.territory_terminal": "Territory Terminal",
   "middlemanagement.jei.handbook.transit_pad": "Transit Pads",
   "middlemanagement.jei.handbook.vending_machine": "The Cafeteria",
-  "middlemanagement.jei.handbook.wristwatch": "Badges",
-  "middlemanagement.jei.handbook": "Employee Handbook: \"%s\". Hover the item and hold the guide key to open that page."
+  "middlemanagement.jei.handbook.wristwatch": "Badges"
 }
