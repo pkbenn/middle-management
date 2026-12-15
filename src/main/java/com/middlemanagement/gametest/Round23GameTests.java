@@ -81,6 +81,11 @@ public final class Round23GameTests {
         for (int y = 0; y < 5; y++) level.setBlock(base.above(y), Blocks.OAK_LOG.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(base.offset(1, 5, 0), Blocks.OAK_LOG.defaultBlockState(), Block.UPDATE_ALL);
         helper.assertValueEqual(GoopTools.tree(level, base).size(), 5, "the rest of the tree, diagonal branch included");
+        helper.assertTrue(!GoopTools.natural(level, base), "bare logs (a cabin wall) aren't felled");
+        level.setBlock(base.offset(1, 6, 0), Blocks.OAK_LEAVES.defaultBlockState(), Block.UPDATE_ALL);
+        helper.assertTrue(GoopTools.natural(level, base), "logs under natural leaves are a tree");
+        level.setBlock(base.offset(1, 6, 0), Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), Block.UPDATE_ALL);
+        helper.assertTrue(!GoopTools.natural(level, base), "player-placed leaves don't count");
         helper.succeed();
     }
 

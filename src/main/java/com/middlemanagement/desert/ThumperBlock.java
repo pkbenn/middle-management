@@ -44,6 +44,15 @@ public class ThumperBlock extends Block implements EntityBlock {
         return (l, p, s, be) -> ((ThumperBlockEntity) be).serverTick();
     }
 
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        // Say so at once, rather than let someone wait thirty seconds for a worm that can't come.
+        if (level instanceof ServerLevel server && placer instanceof net.minecraft.world.entity.player.Player p && !ThumperBlockEntity.desert(server, pos)) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("middlemanagement.thumper.no_desert")
+                    .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        }
+    }
+
     /** The Elder Worm sheds Sandbiters where it dives (phase 2 and up), at most 8 around. */
     static void shedSandbiters(ServerLevel level, BlockPos at, int count) {
         if (level.getEntitiesOfClass(SandbiterEntity.class, new net.minecraft.world.phys.AABB(at).inflate(48)).size() >= 8) return;

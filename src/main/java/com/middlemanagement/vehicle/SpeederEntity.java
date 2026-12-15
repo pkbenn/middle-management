@@ -269,8 +269,15 @@ public class SpeederEntity extends Entity {
             lastZ = getZ();
             if (rider != null && fuel() > 0 && moved > 0.0025) {
                 if (!com.middlemanagement.department.DepartmentService.freeFuelTick(rider, tickCount)) setFuel(fuel() - 1);
+                if (fuel() == 20 * 60 && rider instanceof Player p) {
+                    p.displayClientMessage(Component.translatable("middlemanagement.speeder.low").withStyle(ChatFormatting.GOLD), true);
+                }
                 if (fuel() == 0 && rider instanceof Player p) {
-                    p.displayClientMessage(Component.translatable("middlemanagement.speeder.empty").withStyle(ChatFormatting.RED), true);
+                    // Tops itself up from the driver's pockets, cheapest fuel first, so nobody drops out of the sky.
+                    boolean topped = false;
+                    for (String kind : new String[] {"bio", "goop", "enriched"}) if (!topped) topped = refuel(p, kind, false) > 0;
+                    p.displayClientMessage(topped ? fuelText()
+                            : Component.translatable("middlemanagement.speeder.empty").withStyle(ChatFormatting.RED), true);
                 }
             }
         }

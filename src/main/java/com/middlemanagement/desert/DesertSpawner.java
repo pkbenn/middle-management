@@ -29,6 +29,8 @@ public final class DesertSpawner {
             ServerLevel level = player.serverLevel();
             if (!ElderWormEntity.targetable(player) || level.getDifficulty() == Difficulty.PEACEFUL) continue;
             if (!level.getBlockState(player.getOnPos()).is(BlockTags.SAND)) continue;
+            // A lit camp or base is left alone, like vanilla spawning; charm wearers are ignored by biters anyway.
+            if (level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, player.blockPosition()) >= 8 || SandwalkerCharm.worn(player)) continue;
             var biome = level.getBiome(player.blockPosition());
             if (!biome.is(Tags.Biomes.IS_DESERT) && !biome.is(BiomeTags.IS_BADLANDS)) continue;
             if (player.getRandom().nextInt(ODDS) != 0) continue;

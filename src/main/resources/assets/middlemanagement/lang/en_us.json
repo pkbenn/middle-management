@@ -298,7 +298,7 @@
   "middlemanagement.speeder.fuel": "Fuel %s:%s",
   "middlemanagement.speeder.clearance": "Driving a company speeder needs keycard clearance %s.",
   "middlemanagement.speeder.issued": "Company vehicle issued: a speeder with a starter tank. WASD to fly, Space to climb, Ctrl to descend, Shift to get off. Sneak + right-click to pick it up.",
-  "middlemanagement.speeder.empty": "Out of fuel. Land, then right-click the speeder holding goop, Bio Fuel or Enriched Goop.",
+  "middlemanagement.speeder.empty": "Out of fuel and none in your pockets. You'll sink slowly: land, then right-click the vehicle holding goop, Bio Fuel or Enriched Goop.",
   "item.middlemanagement.pocket_computer": "Pocket Computer",
   "item.middlemanagement.pocket_scanner": "Pocket Scanner",
   "block.middlemanagement.company_scanner": "Company Scanner",
@@ -2411,5 +2411,7 @@
   "middlemanagement.jei.handbook.vending_machine": "The Cafeteria",
   "middlemanagement.jei.handbook.wormtooth_blade": "Desert Field Notes",
   "middlemanagement.jei.handbook.wristwatch": "Badges",
-  "block.middlemanagement.prescience_crystal": "Prescience Crystal Ball"
+  "block.middlemanagement.prescience_crystal": "Prescience Crystal Ball",
+  "middlemanagement.speeder.low": "One minute of fuel left. Carry goop, Bio Fuel or Enriched Goop and the tank tops itself up when it runs dry.",
+  "middlemanagement.thumper.no_desert": "Nothing out here will hear it. Thumpers only call worms from open desert or badlands sand."
 }

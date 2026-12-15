@@ -64,7 +64,7 @@ public final class GoopTools {
         if (BUSY.get() || player.isShiftKeyDown()) return;
         if (tool.is(GearItems.GOOP_PICKAXE.get()) || tool.is(GearItems.GOOP_SHOVEL.get())) {
             breakAll(player, area(player, pos, state, tool));
-        } else if (tool.is(GearItems.GOOP_AXE.get()) && state.is(BlockTags.LOGS)) {
+        } else if (tool.is(GearItems.GOOP_AXE.get()) && state.is(BlockTags.LOGS) && natural(level, pos)) {
             breakAll(player, tree(level, pos));
         }
     }
@@ -99,6 +99,20 @@ public final class GoopTools {
             }
         }
         return out;
+    }
+
+    /** A real tree: the logs reach natural (non player-placed) leaves. Stops the axe felling a log cabin's walls. */
+    public static boolean natural(ServerLevel level, BlockPos start) {
+        List<BlockPos> logs = new ArrayList<>(tree(level, start));
+        logs.add(start);
+        for (BlockPos log : logs) {
+            for (BlockPos n : BlockPos.betweenClosed(log.offset(-1, -1, -1), log.offset(1, 1, 1))) {
+                BlockState s = level.getBlockState(n);
+                if (s.is(BlockTags.LEAVES) && !(s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+                        && s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT))) return true;
+            }
+        }
+        return false;
     }
 
     /** Every log touching this one (diagonals too), up to {@link #TREE_LIMIT}. */
