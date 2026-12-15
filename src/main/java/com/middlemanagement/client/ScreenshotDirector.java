@@ -1231,7 +1231,10 @@ public final class ScreenshotDirector {
                             double[][] at = {{-5, 1, 0}, {-1, 1, 1}, {2.5, 1, 0}, {5, 4, 0}, {1, 3.5, 3}};
                             for (int i = 0; i < mobs.size(); i++) {
                                 var m = mobs.get(i);
-                                m.moveTo(v.getX() + at[i][0], v.getY() + at[i][1], v.getZ() + at[i][2], 180, 0);
+                                float yaw = i == 1 ? 120 : 180;   // the Veinworm side-on so its length shows
+                                m.moveTo(v.getX() + at[i][0], v.getY() + at[i][1], v.getZ() + at[i][2], yaw, 0);
+                                m.setYBodyRot(yaw);
+                                m.setYHeadRot(yaw);
                                 m.setNoAi(true);
                                 m.setInvulnerable(true);
                                 m.setPersistenceRequired();
