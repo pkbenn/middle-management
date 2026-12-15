@@ -242,6 +242,7 @@ public final class ReviewGameTests {
             "eotm_plaque", "tenure_goop",                                   // Employee of the Month, shares and special projects
             "guard_contract", "branch_charter", "field_drone",              // benefits bought at the terminal
             "elder_worm_tooth", "sandwalker_charm",                         // the Elder Worm's loot
+            "partial_lifeblood_vial",                                       // Veinworms
             "coffee", "decaf", "energy_bar", "goop_gummies", "mystery_meat", // the vending machine and employee trades
             "synergy_helmet", "synergy_chestplate", "synergy_leggings", "synergy_boots", // Dr. Pike's prototype program (and reissues)
             "hazmat_badge", "noise_cancelling_headphones", "community_liaison_pin", "frequent_flyer_card", "dosimeter_badge"); // special projects

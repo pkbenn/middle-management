@@ -60,7 +60,12 @@ public class SandbiterEntity extends Monster {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25, false));
         goalSelector.addGoal(6, new RandomStrollGoal(this, 0.8));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, e -> !(e instanceof Player p && SandwalkerCharm.worn(p))));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, e -> !(e instanceof Player p && spares(p))));
+    }
+
+    /** Charm wearers are left alone; the Veinworm overrides this. */
+    protected boolean spares(Player player) {
+        return SandwalkerCharm.worn(player);
     }
 
     @Override
@@ -90,7 +95,7 @@ public class SandbiterEntity extends Monster {
             setDeltaMovement(Vec3.ZERO);
             if (tickCount % 5 != 0) return;
             Player prey = level.getNearestPlayer(getX(), getY(), getZ(), AMBUSH_RANGE,
-                    e -> e instanceof Player p && ElderWormEntity.targetable(p) && !SandwalkerCharm.worn(p));
+                    e -> e instanceof Player p && ElderWormEntity.targetable(p) && !spares(p));
             if (prey != null) leap(level, prey);
             return;
         }
@@ -157,12 +162,18 @@ public class SandbiterEntity extends Monster {
 
     /** Puts {@code count} buried biters in the sand around {@code centre}. */
     public static void bury(ServerLevel level, BlockPos centre, int count, int spread) {
+        bury(ModEntities.SANDBITER.get(), level, centre, count, spread);
+    }
+
+    /** Buries worms of {@code type}; a lit spot (block light 8+, a camp or base) is skipped. */
+    public static void bury(EntityType<? extends SandbiterEntity> type, ServerLevel level, BlockPos centre, int count, int spread) {
         for (int i = 0; i < count; i++) {
             int x = centre.getX() + level.random.nextInt(spread * 2 + 1) - spread;
             int z = centre.getZ() + level.random.nextInt(spread * 2 + 1) - spread;
             int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             if (!level.getBlockState(new BlockPos(x, top - 1, z)).is(BlockTags.SAND)) continue;
-            SandbiterEntity biter = ModEntities.SANDBITER.get().create(level);
+            if (level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, new BlockPos(x, top, z)) >= 8) continue;
+            SandbiterEntity biter = type.create(level);
             if (biter == null) continue;
             biter.moveTo(x + 0.5, top - 1.2, z + 0.5, level.random.nextFloat() * 360, 0);
             biter.setBuried(true);

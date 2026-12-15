@@ -3,6 +3,14 @@ package com.middlemanagement.gametest;
 import com.middlemanagement.MiddleManagement;
 import com.middlemanagement.desert.ElderWormEntity;
 import com.middlemanagement.desert.SandbiterEntity;
+import com.middlemanagement.desert.VeinwormEntity;
+import com.middlemanagement.registry.ModItems;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import java.util.Collections;
 import com.middlemanagement.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -39,6 +47,50 @@ public final class DesertGameTests {
             helper.assertFalse(biter.buried(), "it bursts out at the player");
             biter.discard();
             player.discard();
+        });
+    }
+
+    /** The person's ask: a 50-health worm that ignores the charm, drops partial vials, nine to a vial. */
+    @GameTest(template = "test_pad", timeoutTicks = 100)
+    public static void veinwormIgnoresTheCharmAndNineVialsMakeOne(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = TestPlayers.survivor(helper);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SANDWALKER_CHARM.get()));
+        player.moveTo(helper.absoluteVec(new Vec3(4.5, 2, 4.5)));
+        VeinwormEntity worm = ModEntities.VEINWORM.get().create(level);
+        helper.assertTrue(worm != null, "a veinworm");
+        helper.assertValueEqual(worm.getMaxHealth(), 50.0F, "50 health");
+        worm.moveTo(helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        worm.setBuried(true);
+        level.addFreshEntity(worm);
+        CraftingInput nine = CraftingInput.of(3, 3, Collections.nCopies(9, new ItemStack(ModItems.PARTIAL_LIFEBLOOD_VIAL.get())));
+        var vial = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, nine, level);
+        helper.assertTrue(vial.isPresent() && vial.get().value().assemble(nine, level.registryAccess()).is(ModItems.LIFEBLOOD_VIAL.get()),
+                "nine partial vials make a Lifeblood Vial");
+        helper.succeedWhen(() -> {
+            helper.assertFalse(worm.buried(), "the charm doesn't fool it");
+            worm.discard();
+            player.discard();
+        });
+    }
+
+    /** Torches keep worms out of a camp: a lit spot is skipped, a dark one isn't. */
+    @GameTest(template = "test_pad", timeoutTicks = 100)
+    public static void wormsDontSpawnInLitGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos dark = new BlockPos(1, 1, 1), lit = new BlockPos(5, 1, 5);
+        helper.setBlock(dark, Blocks.SAND);
+        helper.setBlock(lit, Blocks.SAND);
+        helper.setBlock(lit.above().east(), Blocks.GLOWSTONE);
+        helper.runAfterDelay(10, () -> {
+            SandbiterEntity.bury(ModEntities.VEINWORM.get(), level, helper.absolutePos(dark), 1, 0);
+            SandbiterEntity.bury(ModEntities.VEINWORM.get(), level, helper.absolutePos(lit), 1, 0);
+            AABB around = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(12);
+            var worms = level.getEntitiesOfClass(VeinwormEntity.class, around);
+            helper.assertValueEqual(worms.size(), 1, "one worm: only the dark spot");
+            helper.assertTrue(worms.get(0).blockPosition().getX() == helper.absolutePos(dark).getX(), "in the dark spot");
+            worms.forEach(VeinwormEntity::discard);
+            helper.succeed();
         });
     }
 

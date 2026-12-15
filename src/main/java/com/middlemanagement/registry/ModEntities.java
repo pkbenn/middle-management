@@ -197,6 +197,9 @@ public final class ModEntities {
     public static final Supplier<EntityType<com.middlemanagement.desert.SandbiterEntity>> SANDBITER = ENTITIES.register("sandbiter",
             () -> EntityType.Builder.<com.middlemanagement.desert.SandbiterEntity>of(com.middlemanagement.desert.SandbiterEntity::new, MobCategory.MONSTER)
                     .sized(0.8F, 0.7F).eyeHeight(0.45F).clientTrackingRange(8).build("middlemanagement:sandbiter"));
+    public static final Supplier<EntityType<com.middlemanagement.desert.VeinwormEntity>> VEINWORM = ENTITIES.register("veinworm",
+            () -> EntityType.Builder.<com.middlemanagement.desert.VeinwormEntity>of(com.middlemanagement.desert.VeinwormEntity::new, MobCategory.MONSTER)
+                    .sized(1.6F, 1.4F).eyeHeight(0.9F).clientTrackingRange(10).build("middlemanagement:veinworm"));
     public static final Supplier<EntityType<com.middlemanagement.desert.ElderWormEntity>> ELDER_WORM = ENTITIES.register("elder_worm",
             () -> EntityType.Builder.<com.middlemanagement.desert.ElderWormEntity>of(com.middlemanagement.desert.ElderWormEntity::new, MobCategory.MONSTER)
                     .sized(com.middlemanagement.desert.ElderWormEntity.HEAD_SIZE, com.middlemanagement.desert.ElderWormEntity.HEAD_SIZE)
@@ -238,6 +241,7 @@ public final class ModEntities {
         event.put(GOOP_DRIFTER.get(), com.middlemanagement.wildlife.GoopDrifterEntity.createAttributes().build());
         event.put(AUDITOR.get(), com.middlemanagement.office.AuditorEntity.createAttributes().build());
         event.put(SANDBITER.get(), com.middlemanagement.desert.SandbiterEntity.createAttributes().build());
+        event.put(VEINWORM.get(), com.middlemanagement.desert.VeinwormEntity.createAttributes().build());
         event.put(ELDER_WORM.get(), com.middlemanagement.desert.ElderWormEntity.createAttributes().build());
         event.put(COWORKER.get(), com.middlemanagement.office.CoworkerEntity.createAttributes().build());
     }

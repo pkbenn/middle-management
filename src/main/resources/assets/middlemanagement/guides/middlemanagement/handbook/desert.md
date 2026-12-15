@@ -8,6 +8,8 @@ item_ids:
   - middlemanagement:elder_worm_tooth
   - middlemanagement:wormtooth_blade
   - middlemanagement:sandwalker_charm
+  - middlemanagement:lifeblood_vial
+  - middlemanagement:partial_lifeblood_vial
 ---
 
 # Desert Field Notes
@@ -22,6 +24,16 @@ occupants. Please do not feed them.
 Small worms, about a block long, that wait under the sand. Walk within ten blocks of one and it bursts out and jumps
 at you. After a while it burrows again. You can't see or hurt one while it's buried. They turn up anywhere there's
 desert sand, day or night, except round a well-lit camp, and the Elder Worm sheds more wherever it dives.
+
+## Veinworms
+
+Sandbiters grown to two blocks long, armoured and much harder to put down: fifty health, a heavy bite that slows you,
+and they shrug off knockback. They ambush the same way, but the Sandwalker Charm doesn't fool them. They turn up less
+often, desert and badlands, day or night, and never in a well-lit spot: torches round your camp keep them out.
+
+Each one leaves one or two **Partial Lifeblood Vials** (more with Looting). Nine make a full **Lifeblood Vial**.
+
+<RecipeFor id="middlemanagement:lifeblood_vial" />
 
 ## The Thumper
 
@@ -60,6 +72,7 @@ on the worm while you're inside and it gags and spits everyone out.
 - **Elder Worm Teeth** (3 to 5). Two make a **Wormtooth Blade**: a fast, very sharp sword.
 - The **Sandwalker Charm**: wear it as a charm or just carry it. Sandbiters leave you alone and you move quickly on sand.
 - A pile of **Prescience Goop**.
+- **Lifeblood Vials** (3 to 5).
 
 Whoever lands the killing blow gets all of that. Every other fighter who hit it gets their own Sandwalker Charm and two
 teeth straight into their pack.

@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "middlemanagement:partial_lifeblood_vial"
+    },
+    {
+      "item": "middlemanagement:partial_lifeblood_vial"
+    },
+    {
+      "item": "middlemanagement:partial_lifeblood_vial"
+    },
+    {
+      "item": "middlemanagement:partial_lifeblood_vial"
+    },
+    {
+      "item": "middlemanagement:partial_lifeblood_vial"
+    },
+    {
+      "item": "middlemanagement:partial_lifeblood_vial"
+    },
+    {
+      "item": "middlemanagement:partial_lifeblood_vial"
+    },
+    {
+      "item": "middlemanagement:partial_lifeblood_vial"
+    },
+    {
+      "item": "middlemanagement:partial_lifeblood_vial"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "middlemanagement:lifeblood_vial"
+  }
+}

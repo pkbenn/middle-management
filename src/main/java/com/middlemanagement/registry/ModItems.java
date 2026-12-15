@@ -148,6 +148,11 @@ public final class ModItems {
                     .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.NETHERITE, 5, -2.0F))));
     public static final DeferredItem<com.middlemanagement.desert.SandwalkerCharm> SANDWALKER_CHARM = ITEMS.registerItem("sandwalker_charm",
             p -> new com.middlemanagement.desert.SandwalkerCharm(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    // Lifeblood: Veinworms drop partial vials (nine make one), the Elder Worm drops full ones.
+    public static final DeferredItem<Item> LIFEBLOOD_VIAL = ITEMS.registerItem("lifeblood_vial",
+            p -> new Item(p.rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> PARTIAL_LIFEBLOOD_VIAL = ITEMS.registerItem("partial_lifeblood_vial",
+            p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final DeferredItem<BlockItem> MARKET_COUNTER = ITEMS.registerSimpleBlockItem("market_counter", ModBlocks.MARKET_COUNTER);
     public static final DeferredItem<BlockItem> PRODUCE_STAND = ITEMS.registerSimpleBlockItem("produce_stand", ModBlocks.PRODUCE_STAND);
     public static final DeferredItem<BlockItem> LEDGER_DESK = ITEMS.registerSimpleBlockItem("ledger_desk", ModBlocks.LEDGER_DESK);
@@ -235,6 +240,8 @@ public final class ModItems {
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_CHICKEN, 0xEDEAE0, 0xD24A3A, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SANDBITER_SPAWN_EGG = ITEMS.register("sandbiter_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.SANDBITER, 0xD9C08A, 0x8A5A3C, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> VEINWORM_SPAWN_EGG = ITEMS.register("veinworm_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.VEINWORM, 0x96583E, 0xC82824, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ELDER_WORM_SPAWN_EGG = ITEMS.register("elder_worm_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.ELDER_WORM, 0xC9A66B, 0x5A2E22, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_DRIFTER_SPAWN_EGG = ITEMS.register("goop_drifter_spawn_egg",

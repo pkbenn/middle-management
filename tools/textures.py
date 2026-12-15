@@ -6156,6 +6156,59 @@ def crystal_ball_block():
     t.save('block/crystal_ball_brass.png')
 
 
+def veinworm_entity():
+    """The Veinworm: the Sandbiter's shape, rust-dark, with red Lifeblood veins showing through the hide."""
+    t = Tex(64, 32, seed=2411)
+    base = (150, 92, 66)
+    vein = (200, 40, 36)
+    def veins(n, x, y, w, h, shade):
+        worm_hide(t, n, x, y, w, h, lit(base, shade), ring=2)
+        for xx in range(x, x + w):
+            yy = y + (xx * 3 + shade) % max(1, h)
+            t.set(xx, yy, lit(vein, -(xx % 3) * 12))
+    def head(n, x, y, w, h):
+        veins(n, x, y, w, h, 0)
+        if n == 'front':
+            t.rect(x, y, x + w - 1, y + h - 1, lit(vein, -40))
+            t.rect(x + 1, y + 1, x + w - 2, y + h - 2, (30, 6, 8))
+            for xx in range(x, x + w, 2):
+                t.set(xx, y, (236, 232, 214)); t.set(xx, y + h - 1, (236, 232, 214))
+            for yy in range(y + 1, y + h - 1, 2):
+                t.set(x, yy, (236, 232, 214)); t.set(x + w - 1, yy, (236, 232, 214))
+    box(t, 0, 0, 6, 6, 5, head)
+    box(t, 24, 0, 5, 5, 5, lambda n, x, y, w, h: veins(n, x, y, w, h, -6))
+    box(t, 0, 12, 4, 4, 5, lambda n, x, y, w, h: veins(n, x, y, w, h, -12))
+    box(t, 20, 12, 3, 3, 4, lambda n, x, y, w, h: veins(n, x, y, w, h, -18))
+    t.save('entity/veinworm.png')
+
+
+def lifeblood_vial(path='item/lifeblood_vial.png', fill=9, seed=2412):
+    """A stoppered glass vial; the Lifeblood is a deep glowing red with a gold shimmer. fill = rows of liquid."""
+    t = Tex(seed=seed)
+    glass = (200, 220, 230)
+    for y in range(4, 15):
+        for x in range(5, 11):
+            t.set(x, y, lit(glass, 10 - x), 150)
+    for y in range(15 - fill, 15):
+        for x in range(6, 10):
+            gold = (x * 2 + y) % 9 == 0
+            t.set(x, y, (240, 190, 80) if gold else lit((190, 24, 30), 12 - (y - (15 - fill)) * 3))
+    t.rect(6, 2, 9, 3, (130, 90, 60))                     # cork
+    t.rect(5, 4, 10, 4, lit(glass, 20))                   # lip
+    t.set(6, 6, (245, 250, 255)); t.set(6, 7, (245, 250, 255))   # glare
+    if fill >= 6:
+        t.glow(7.5, 11, 3.5, (255, 80, 60), 0.25)
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save(path)
+
+
+def lifeblood_textures():
+    veinworm_entity()
+    lifeblood_vial()
+    lifeblood_vial('item/partial_lifeblood_vial.png', 3, 2413)
+
+
 def round24():
     crystal_ball_block()
     prescience_crystal()
