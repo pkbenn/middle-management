@@ -26,7 +26,7 @@ doesn't, and a blank means the two have nothing to do with each other.
 | **Goop Enricher** | | ✗ | | ★ items or liquid | ✓ items | ✓ items | | ✗ |
 | **Goop Canister** | ✗ | | ★ touching | ✓ liquid | ✗ | ✗ | | ✗ |
 | **A plain mob farm** | | | | | | | | ★ hopper |
-| **Any power source** | ✓ cables | | | needs none | | | ★ cables | |
+| **Any power source** | ✓ cables | | | needs none | ✓ cables | | ★ cables | |
 
 ## The pairings
 
@@ -41,6 +41,7 @@ doesn't, and a blank means the two have nothing to do with each other.
 | Goop Enricher → Guard Post or Signal Jammer | Hopper or item pipe. | Fuel that lasts longer. | Enriched Goop counts as 6 Goop here, from 4 Goop in. |
 | Goop Canister → Armor Station | A fluid pipe drawing Liquid Goop out of the canister. | Suit fuel from your canister stock. | Enriched is still the better fuel. |
 | Power → Goop Enricher | Cable on any side. | 1 Enriched Goop every 5 seconds from 4 Company Goop. | 80 FE a tick while working (8,000 FE each), takes up to 2,000 FE a tick, stores 100,000. |
+| Power → Signal Jammer | Cable on any side. | A jammer that never runs dry. | 20 FE a tick keeps it on; 240,000 FE is worth one goop (10 minutes). Goop and FE fill the same tank. |
 | Power → Synthesizer | Cable on any side. | Raw resources from Company Goop, from Level 7. | 500 FE per Goop spent, takes up to 40,000 FE a tick, stores 4,000,000. It takes Goop from your inventory, not from pipes. |
 | Mob farm → Drop Box | Hopper or item pipe into the box. | Mob drops sold to the box's owner, a lot at a time. | Mobs digested by goop drop blobs instead of loot, so a kill floor is either a goop farm or a Drop Box farm, not both. The weekly limits still apply, and the box holds 1,728 items while it waits. |
 
@@ -72,6 +73,7 @@ The Goop Portal pushes power into every machine touching it, on all six sides, a
 gives up to 48 billion FE each Minecraft day and at most 8 million FE in any one tick.
 
 - **Next to a Synthesizer:** the Synthesizer can take 40,000 FE a tick, so one portal could run 200 of them at once.
+- **Next to a Signal Jammer:** the jammer never needs goop again.
 - **Next to a Goop Enricher:** the enricher never runs out of power, but its speed doesn't change, so goop is the limit.
 - **Into a Mekanism or other cable network:** the portal feeds the whole network up to its per-tick limit.
 

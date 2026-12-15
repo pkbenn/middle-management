@@ -25,6 +25,8 @@ a guard, up to three per post. Right-click the post with goop to pay their upkee
 
 Guards start lightly equipped and improve as you're promoted, so contracts cost more as you rise.
 
+**Power:** none. Guards are paid instead: 1 goop per guard per Minecraft day, by hand or hopper (Enriched Goop counts as 6, a Goop Block as 9). Their equipment tiers (security uniform, then riot gear, then Asset Protection) follow your promotions, not their pay.
+
 <RecipeFor id="middlemanagement:guard_post" />
 
 </Unlock>

@@ -367,7 +367,7 @@
   "middlemanagement.view.connecting": "CONNECTING...",
   "middlemanagement.view.hint": "PRESS %s TO DISCONNECT",
   "middlemanagement.jammer.on": "Jamming a %3$s x %3$s area. Fuel: %1$sh %2$sm.",
-  "middlemanagement.jammer.off": "Out of fuel. It runs on Company Goop.",
+  "middlemanagement.jammer.off": "Out of fuel. It runs on Company Goop, or on power from any cable.",
   "middlemanagement.jammer.full": "The tank is full.",
   "item.middlemanagement.detector_module": "Detector Module",
   "item.middlemanagement.enriched_goop": "Enriched Goop",

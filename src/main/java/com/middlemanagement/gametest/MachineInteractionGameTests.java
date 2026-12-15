@@ -100,6 +100,13 @@ public final class MachineInteractionGameTests {
         expect(wrong, "A mob farm (rotten flesh) into Drop Box", true, takesItem(level, dropBox, new ItemStack(Items.ROTTEN_FLESH, 4)));
         expect(wrong, "Power into Goop Enricher", true, takesPower(level, enricher));
         expect(wrong, "Power into Synthesizer", true, takesPower(level, synth));
+        expect(wrong, "Power into Signal Jammer", true, takesPower(level, jammer));
+        if (level.getBlockEntity(jammer) instanceof com.middlemanagement.tracking.SignalJammerBlockEntity j) {
+            int before = j.fuel();
+            j.energy.receiveEnergy(2_000, false);
+            expect(wrong, "2,000 FE gives the jammer 100 ticks", true, j.fuel() - before == 100);
+            expect(wrong, "Signal Jammer never gives power back", false, j.energy.extractEnergy(100, false) > 0);
+        }
         expect(wrong, "Armor Station needs no power", false, level.getCapability(Capabilities.EnergyStorage.BLOCK, station, Direction.UP) != null);
         expect(wrong, "Reclamation Unit won't take Goop itself", false, takesItem(level, reclaim, goop));
         helper.assertTrue(wrong.isEmpty(), wrong.size() + " cell(s) of the machines table don't match: " + String.join(" | ", wrong));

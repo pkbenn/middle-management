@@ -33,4 +33,6 @@ desks on floor 1. You'll get to know them.
 The **Staff Directory** by reception lists everyone at your branch. Use it to read it. Staff changes are handled by HR,
 and the directory is updated as they happen. Please don't ask at reception.
 
+**Power:** none. It works as soon as it's placed, and no cable, fuel or pipe connects to it.
+
 </Unlock>

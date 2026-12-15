@@ -41,4 +41,6 @@ assures us it's local.
 
 The cafeteria is also where you'll find Dr. Pike from Research and Development, from Level 4.
 
+**Power:** none. Dispensers hand out the daily ration for free, and the vending machine takes goop or credits.
+
 </Unlock>

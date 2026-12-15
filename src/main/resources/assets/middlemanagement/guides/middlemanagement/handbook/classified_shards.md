@@ -25,6 +25,8 @@ It isn't endless. Each portal gives up to **48 billion FE per Minecraft day** (a
 the day), at most 8 million FE in any one tick. The count starts over at the start of each day. Right-click it to see
 how much is left today. Server owners can change both numbers.
 
+**Power:** the Goop Portal needs none. It is the power source: up to 48 billion FE a Minecraft day and 8 million FE a tick, pushed into every machine touching it and pulled by any cable.
+
 <RecipeFor id="middlemanagement:goop_portal" />
 
 </Unlock>

@@ -21,6 +21,8 @@ whole stack, empty-handed to take the goop out. Sneak-use empty-handed to get ba
 
 Two per employee.
 
+**Power:** none. The junk you feed it is the fuel: one item a second, paid out as goop at 10% of each item's value.
+
 <RecipeFor id="middlemanagement:reclamation_unit" />
 
 </Unlock>

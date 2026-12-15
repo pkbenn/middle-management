@@ -25,6 +25,8 @@ Creature drops are the only things the company buys. It sells them back for a li
 The **Biodiversity Drop Box** goes under a farm's hopper and sells what lands in it while you're online. It holds 1,728
 items.
 
+**Power:** the Drop Box needs none. Hoppers and item pipes feed it from any side.
+
 <RecipeFor id="middlemanagement:drop_box" />
 
 </Unlock>

@@ -24,6 +24,8 @@ Right-click a pad to pick a destination from every pad you can reach.
 * A pad you build is public: anyone can use it, for one goop a trip from a [Goop Canister](goop_canister.md) next to it.
 * Fit a **Privacy Module** and the pad asks for a code, then shows that code's private list of destinations.
 
+**Power:** company pads are free. A pad you build burns 1 goop a trip from a Goop Canister touching it, and won't send anyone without one.
+
 <RecipeFor id="middlemanagement:transit_pad" />
 <RecipeFor id="middlemanagement:privacy_module" />
 

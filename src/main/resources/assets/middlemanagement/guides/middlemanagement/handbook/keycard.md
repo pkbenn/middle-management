@@ -28,4 +28,6 @@ your chair. It stays with you if you die. We'd hate for you to be locked out.
 The Desk Pad in the lobby takes you to your chair. The one on each upper floor brings you back down. It only works
 inside your own branch, and it never has a cooldown. Punctuality matters.
 
+**Power:** none. It works as soon as it's placed, and no cable, fuel or pipe connects to it.
+
 </Unlock>
