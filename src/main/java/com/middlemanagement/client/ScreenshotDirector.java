@@ -1182,6 +1182,19 @@ public final class ScreenshotDirector {
                             speeder.moveTo(v.getX() + 3.5, v.getY() + 1.2, v.getZ() + 7.5, 120, 0);
                             speeder.setFuel(com.middlemanagement.vehicle.SpeederEntity.MAX_FUEL);
                             server.overworld().addFreshEntity(speeder);
+                        }, false, SETTLE_TICKS),
+                // Round 23: an ornithopter hovering in the open with a guard in the gunner's seat.
+                new Shot("r23a_ornithopter", Vec3.atLowerCornerOf(vehicles()).add(14.0, 6.5, 16.0), Vec3.atLowerCornerOf(vehicles()).add(10.0, 5.0, 8.0), null, 2,
+                        server -> {
+                            var level = server.overworld();
+                            level.setDayTime(6000);
+                            BlockPos v = vehicles();
+                            var thopter = ModEntities.ORNITHOPTER.get().create(level);
+                            thopter.moveTo(v.getX() + 10.0, v.getY() + 4.0, v.getZ() + 8.0, 150, 0);
+                            thopter.setFuel(com.middlemanagement.vehicle.SpeederEntity.MAX_FUEL);
+                            level.addFreshEntity(thopter);
+                            var guard = com.middlemanagement.npc.GuardService.spawnPostGuard(level, thopter.blockPosition(), thopter.blockPosition(), 8, null);
+                            if (guard != null) guard.startRiding(thopter, true);
                         }, false, SETTLE_TICKS));
     }
 
