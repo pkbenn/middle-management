@@ -25,7 +25,7 @@ item_ids:
 | Vehicle | Level | Seats | Notes |
 | --- | --- | --- | --- |
 | Speeder | 3 | 1 | Quick and nimble |
-| Carrier | 5 | 6 | Passengers need no keycard |
+| Carrier | 5 | 8 | Passengers need no keycard |
 | Freighter | 6 | 2 | A double chest of cargo in the back |
 | Ornithopter | 4 | 4 | Pilot, co-pilot and two door gunners. Crafted, not issued |
 

@@ -1364,16 +1364,16 @@ def nose_box(t, name, x, y, w, h):
 
 
 def carrier_entity():
-    t = Tex(256, 192, seed=62)
+    t = Tex(256, 256, seed=62)
     hull = (226, 232, 240)
-    box(t, 0, 0, 36, 6, 52, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, hull))
-    box(t, 0, 60, 2, 8, 52, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, lit(hull, -8), lights=False))
-    box(t, 110, 60, 28, 3, 8, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
-    box(t, 110, 74, 28, 6, 2, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
-    box(t, 110, 84, 32, 8, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
-    box(t, 180, 0, 32, 5, 6, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
-    box(t, 0, 122, 30, 1, 46, lambda n, x, y, w, h: glow_box(t, n, x, y, w, h))
-    vehicle_thrusters(t, hull)
+    box(t, 0, 0, 36, 6, 76, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, hull))
+    box(t, 0, 84, 2, 8, 76, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, lit(hull, -8), lights=False))
+    box(t, 160, 84, 28, 3, 8, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
+    box(t, 160, 96, 28, 6, 2, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
+    box(t, 160, 106, 32, 8, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
+    box(t, 160, 116, 32, 5, 6, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
+    box(t, 0, 170, 30, 1, 70, lambda n, x, y, w, h: glow_box(t, n, x, y, w, h))
+    vehicle_thrusters(t, hull, 200, 172)
     t.save('entity/carrier.png')
 
 
@@ -5621,11 +5621,12 @@ def nozzle_box(t, name, x, y, w, h):
             t.set(xx, yy, mix((235, 255, 255), (60, 220, 230), min(1, k)))
 
 
-def vehicle_thrusters(t, hull):
-    """The twin pods VehicleModels.thrusters() adds to the carrier and the freighter (same UVs in both atlases)."""
-    box(t, 186, 14, 6, 6, 12, lambda n, x, y, w, h: thruster_box(t, n, x, y, w, h, hull))
-    box(t, 186, 34, 4, 4, 1, lambda n, x, y, w, h: nozzle_box(t, n, x, y, w, h))
-    box(t, 224, 14, 1, 7, 8, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(hull, -10), noise=3, bevel=w > 2)
+def vehicle_thrusters(t, hull, u=186, v=14):
+    """The twin pods VehicleModels.thrusters() adds to the carrier and the freighter: pod at (u, v), nozzle at
+    (u, v + 20), fin at (u + 38, v)."""
+    box(t, u, v, 6, 6, 12, lambda n, x, y, w, h: thruster_box(t, n, x, y, w, h, hull))
+    box(t, u, v + 20, 4, 4, 1, lambda n, x, y, w, h: nozzle_box(t, n, x, y, w, h))
+    box(t, u + 38, v, 1, 7, 8, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(hull, -10), noise=3, bevel=w > 2)
         or (t.rect(x, y + h - 3, x + w - 1, y + h - 2, COMPANY) if n in ('left', 'right') else None))
 
 
@@ -5823,95 +5824,88 @@ def wing_box(t, name, x, y, w, h):
         t.rect(x, y, x + w - 1, y, (60, 64, 72))
 
 
-def thopter_panel(t, name, x, y, w, h, base=(30, 30, 35)):
-    """Matte black ornithopter plating: dark panels, faint seams, a few amber running lights."""
-    shaded_panel(t, x, y, x + w - 1, y + h - 1, base if name != 'bottom' else lit(base, -12), noise=3, grad=5)
-    hull_plating(t, x, y, w, h, pw=10, ph=6, grime=False)
-    if name in ('right', 'left') and w >= 12 and h >= 5:
-        t.rect(x, y + 1, x + w - 1, y + 1, lit(base, 14))           # a ridge catching the light
-    if name == 'front' and w >= 8 and h >= 4:
-        t.set(x + 1, y + h - 2, (255, 170, 60)); t.set(x + w - 2, y + h - 2, (255, 170, 60))
-
-
-def thopter_canopy(t, name, x, y, w, h):
-    """Ribbed cockpit glass: only the black frame is drawn, so the crew shows through the panes."""
-    frame = (22, 22, 26)
-    if name == 'bottom':
-        t.rect(x, y, x + w - 1, y + h - 1, frame)
+def thopter_canopy(t, name, x, y, w, h, frame=COMPANY_DARK):
+    """Ribbed cockpit glass: only the frame is drawn, so the crew shows through the panes. The back face opens into
+    the cabin and the floor sits on the hull, so both stay clear."""
+    if name in ('back', 'bottom'):
         return
     for xx in range(x, x + w):
-        t.set(xx, y, frame); t.set(xx, y + h - 1, lit(frame, 8))
+        t.set(xx, y, frame); t.set(xx, y + h - 1, lit(frame, 10))
     for yy in range(y, y + h):
-        t.set(x, yy, frame); t.set(x + w - 1, yy, lit(frame, 8))
+        t.set(x, yy, frame); t.set(x + w - 1, yy, lit(frame, 10))
     step = 4 if name != 'top' else 5
     for xx in range(x + step, x + w - 1, step):
         for yy in range(y, y + h):
             t.set(xx, yy, lit(frame, 6))
-    if name in ('front', 'right', 'left') and h > 8:
+    if name in ('front', 'right', 'left'):
         for xx in range(x, x + w):
             t.set(xx, y + h // 2, lit(frame, 4))
 
 
-def thopter_wing(t, name, x, y, w, h):
-    """A long dragonfly wing: smoky membrane cells between black veins, a pale leading edge."""
-    t.vgrad(x, y, x + w - 1, y + h - 1, (78, 82, 92), (46, 48, 56))
-    t.noise(x, y, x + w - 1, y + h - 1, 4)
-    if h >= 3:
-        for xx in range(x, x + w, 4):
-            for yy in range(y, y + h):
-                t.set(xx, yy, (16, 16, 20))
-        for yy in range(y + 2, y + h, 3):
-            for xx in range(x, x + w):
-                if (xx - x) % 8 < 4:
-                    t.set(xx, yy, (16, 16, 20))
-        t.rect(x, y, x + w - 1, y, (150, 156, 166))
+def thopter_cabin(t, name, x, y, w, h, hull):
+    """The closed crew compartment: carrier plating, a framed gun window in each side, open to the cockpit in front."""
+    if name == 'front':
+        return
+    vehicle_hull(t, name, x, y, w, h, hull, lights=False)
+    if name in ('left', 'right'):
+        x0, x1, y0, y1 = x + 4, x + w - 5, y + 2, y + 7
+        for yy in range(y0, y1 + 1):
+            for xx in range(x0, x1 + 1):
+                t.set(xx, yy, (0, 0, 0), 0)
+        for xx in range(x0 - 1, x1 + 2):
+            t.set(xx, y0 - 1, COMPANY_DARK); t.set(xx, y1 + 1, lit(COMPANY_DARK, 12))
+        for yy in range(y0 - 1, y1 + 2):
+            t.set(x0 - 1, yy, COMPANY_DARK); t.set(x1 + 1, yy, COMPANY_DARK)
 
 
 def ornithopter_entity():
     t = Tex(256, 128, seed=2330)
-    black = (30, 30, 35)
-    plain = lambda base: (lambda n, x, y, w, h: thopter_panel(t, n, x, y, w, h, base))
-    box(t, 0, 0, 14, 6, 26, plain(black))                                   # hull
-    box(t, 80, 0, 14, 17, 16, lambda n, x, y, w, h: thopter_canopy(t, n, x, y, w, h))
-    box(t, 140, 0, 10, 6, 3, plain(lit(black, 6)))                          # nose
+    hull = (226, 232, 240)      # the carrier's white and company blue
+    plain = lambda base, lights=False: (lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, base, lights=lights))
+    small = lambda base: (lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=3, bevel=w > 2 and h > 2))
+    box(t, 0, 0, 20, 8, 30, plain(hull, True))                                 # hull
+    box(t, 100, 0, 20, 12, 22, lambda n, x, y, w, h: thopter_cabin(t, n, x, y, w, h, hull))
+    box(t, 184, 0, 16, 12, 18, lambda n, x, y, w, h: thopter_canopy(t, n, x, y, w, h))
+    box(t, 0, 40, 16, 8, 10, plain(lit(hull, -6)))                             # chin
+    box(t, 56, 40, 10, 6, 4, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
+    box(t, 88, 40, 8, 7, 18, plain(hull))                                      # tail
+    box(t, 144, 40, 5, 5, 18, plain(lit(hull, -8)))
+    box(t, 192, 40, 1, 8, 6, small(COMPANY))                                   # fin
+    box(t, 0, 60, 6, 4, 22, plain(lit(hull, -10)))                             # wing spine
     def engine(n, x, y, w, h):
-        thopter_panel(t, n, x, y, w, h, lit(black, 8))
+        thruster_box(t, n, x, y, w, h, hull)
         if n == 'back':
-            t.rect(x, y, x + w - 1, y + h - 1, (255, 150, 70)); t.set(x + 1, y + 1, (255, 230, 160))
-    box(t, 166, 0, 3, 3, 8, engine)
-    box(t, 188, 0, 1, 3, 1, plain(lit(black, -6)))                          # legs
-    box(t, 196, 0, 2, 1, 4, plain(lit(black, -6)))                          # feet
-    box(t, 0, 34, 6, 6, 16, plain(black))                                   # tail
-    box(t, 44, 34, 4, 4, 16, plain(lit(black, -4)))
-    box(t, 84, 34, 1, 6, 5, plain(lit(black, 4)))                           # fin
-    box(t, 96, 34, 6, 4, 20, plain(lit(black, 4)))                          # wing spine
-    box(t, 148, 34, 2, 18, 2, plain(lit(black, -4)))                        # pylon
+            t.rect(x, y, x + w - 1, y + h - 1, (90, 250, 240)); t.set(x + 1, y + 1, (220, 255, 250))
+    box(t, 60, 60, 4, 4, 10, engine)
     def gun(n, x, y, w, h):
-        t.rect(x, y, x + w - 1, y + h - 1, (40, 42, 48))
-        t.rect(x, y, x + w - 1, y, (70, 72, 80))
-    box(t, 156, 34, 8, 2, 2, gun)
-    box(t, 0, 62, 40, 1, 7, lambda n, x, y, w, h: thopter_wing(t, n, x, y, w, h))
+        t.rect(x, y, x + w - 1, y + h - 1, (60, 64, 72))
+        t.rect(x, y, x + w - 1, y, (96, 100, 110))
+    box(t, 60, 76, 8, 2, 2, gun)
+    box(t, 84, 76, 1, 3, 1, small((60, 64, 72)))                               # legs
+    box(t, 90, 76, 3, 1, 5, small((60, 64, 72)))                               # feet
+    box(t, 0, 90, 44, 1, 8, lambda n, x, y, w, h: wing_box(t, n, x, y, w, h))
     t.save('entity/ornithopter.png')
 
 
 def ornithopter_item():
-    """Side-on: long black body, ribbed bubble nose, segmented tail, a fan of four wings above."""
+    """Side-on: long white body with the company stripe, ribbed glass nose, segmented tail, a fan of wings above."""
     t = Tex(seed=2331)
-    black = (34, 34, 40)
-    t.rect(3, 9, 9, 11, black)                           # hull
-    t.rect(1, 8, 4, 11, (24, 24, 28))                    # cockpit frame
-    t.rect(2, 9, 3, 10, (140, 180, 210))                 # glass
-    t.set(0, 10, black)                                  # nose tip
-    t.rect(10, 9, 15, 10, lit(black, -4))                # tail
-    t.set(15, 8, lit(black, 10))                         # fin
-    t.rect(6, 7, 7, 8, lit(black, 6))                    # pylon
-    for i, (x0, y0) in enumerate(((7, 6), (6, 5), (8, 4), (7, 3))):
+    hull = (226, 232, 240)
+    t.rect(4, 7, 10, 11, hull)                           # cabin
+    t.rect(4, 9, 10, 9, COMPANY)                         # stripe
+    t.rect(7, 8, 8, 8, (60, 64, 72))                     # gun window
+    t.rect(1, 7, 4, 11, COMPANY_DARK)                    # cockpit frame
+    t.rect(2, 8, 3, 10, (140, 200, 235))                 # glass
+    t.set(0, 10, lit(hull, -10))                         # nose
+    t.rect(11, 8, 15, 10, lit(hull, -10))                # tail
+    t.set(15, 7, COMPANY)                                # fin
+    for i, (x0, y0) in enumerate(((7, 6), (6, 5), (8, 5), (7, 4))):
         for k in range(8):
             xx, yy = (x0 - k, y0 - k // 3) if i % 2 == 0 else (x0 + k, y0 - k // 3)
             if 0 <= xx < 16 and 0 <= yy < 16:
-                t.set(xx, yy, (90, 96, 108) if k % 2 else (54, 56, 64))
-    t.rect(4, 12, 4, 13, (20, 20, 24)); t.rect(8, 12, 8, 13, (20, 20, 24))   # legs
-    t.set(12, 10, (255, 160, 70))                        # engine glow
+                t.set(xx, yy, (60, 64, 72) if k % 3 == 0 else (214, 222, 214))
+    t.rect(4, 12, 4, 13, (60, 64, 72)); t.rect(9, 12, 9, 13, (60, 64, 72))   # legs
+    t.set(12, 11, (90, 250, 240))                        # engine glow
     t.light_from_top_left(20, -28)
     t.outline(-80)
     t.save('item/ornithopter.png')
@@ -5967,6 +5961,7 @@ def prescience_goop():
 
 
 def round23b():
+    carrier_entity()
     ornithopter_entity()
     ornithopter_item()
     deflector_belt()

@@ -61,7 +61,7 @@ public final class ModEntities {
 
     public static final Supplier<EntityType<com.middlemanagement.vehicle.OrnithopterEntity>> ORNITHOPTER = ENTITIES.register("ornithopter",
             () -> EntityType.Builder.of(com.middlemanagement.vehicle.OrnithopterEntity::new, MobCategory.MISC)
-                    .sized(2.5F, 1.4F)
+                    .sized(3.5F, 2.2F)
                     .clientTrackingRange(12)
                     .build("middlemanagement:ornithopter"));
 

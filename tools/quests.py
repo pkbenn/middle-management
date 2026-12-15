@@ -149,7 +149,7 @@ quest('speeder', 2, 3, 'Company Speeder',
        '', 'A full tank is 15 minutes of flight. Right-click it holding fuel to open the tank: goop, Bio Fuel or Enriched Goop.'],
       item='speeder', deps=['desk'], subtitle='15 minutes per tank')
 quest('carrier', -1.5, 1.5, 'Company Carrier',
-      ['Six seats, issued at level 5. The driver needs a level 5 keycard; anyone can ride along.',
+      ['Eight seats, issued at level 5. The driver needs a level 5 keycard; anyone can ride along.',
        '', 'Slower than the speeder, same tank and fuels.'],
       item='carrier', deps=['speeder'], subtitle='Room for the team')
 quest('freighter', -1.5, 3, 'Company Freighter',

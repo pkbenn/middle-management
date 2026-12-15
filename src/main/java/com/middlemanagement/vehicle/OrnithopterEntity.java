@@ -37,8 +37,8 @@ public class OrnithopterEntity extends SpeederEntity {
     public static final int FIRE_TICKS = 20;
     public static final int CREW = 4;
     /** Pilot, co-pilot, left door gunner, right door gunner. */
-    private static final Vec3[] SEATS = {new Vec3(-0.25, 0.1, 0.9), new Vec3(0.25, 0.1, 0.9),
-            new Vec3(-0.62, 0.15, -0.1), new Vec3(0.62, 0.15, -0.1)};
+    private static final Vec3[] SEATS = {new Vec3(-0.375, 0.5, 1.4), new Vec3(0.375, 0.5, 1.4),
+            new Vec3(-0.66, 0.5, -0.45), new Vec3(0.66, 0.5, -0.45)};
 
     private boolean patrol;
     private BlockPos home = BlockPos.ZERO;
