@@ -21,7 +21,7 @@ occupants. Please do not feed them.
 
 Small worms, about a block long, that wait under the sand. Walk within ten blocks of one and it bursts out and jumps
 at you. After a while it burrows again. You can't see or hurt one while it's buried. They turn up anywhere there's
-desert sand, day or night, and the Elder Worm sheds more wherever it dives.
+desert sand, day or night, except round a well-lit camp, and the Elder Worm sheds more wherever it dives.
 
 ## The Thumper
 

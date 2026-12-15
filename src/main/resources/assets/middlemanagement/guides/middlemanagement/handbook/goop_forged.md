@@ -33,7 +33,7 @@ faster and hit harder, and they don't burn.
 
 * **Pickaxe:** mines 3 x 3. Ores sometimes give up a little goop, now and then Enriched Goop.
 * **Shovel:** digs 3 x 3.
-* **Axe:** brings the whole tree down, up to 96 logs.
+* **Axe:** brings the whole tree down, up to 96 logs. Only real trees (logs under natural leaves), so your log cabin is safe.
 * **Sword:** dissolves armor. Every hit wears each armor piece down and adds goop damage that armor and Protection
   don't stop, so even armor that can't break won't save its owner.
 
