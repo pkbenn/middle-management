@@ -167,6 +167,10 @@ public final class ModItems {
             p -> new Item(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> NEST_QUEEN_SPAWN_EGG = ITEMS.register("nest_queen_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.NEST_QUEEN, 0xEDEAE0, 0xC8A8D8, new Item.Properties()));
+    public static final DeferredItem<Item> CHAIRMANS_SIGNET = ITEMS.registerItem("chairmans_signet",
+            p -> new Item(p.stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> CHAIRMAN_SPAWN_EGG = ITEMS.register("chairman_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.CHAIRMAN, 0x1E2640, 0xD4AF37, new Item.Properties()));
     public static final DeferredItem<BlockItem> MARKET_COUNTER = ITEMS.registerSimpleBlockItem("market_counter", ModBlocks.MARKET_COUNTER);
     public static final DeferredItem<BlockItem> PRODUCE_STAND = ITEMS.registerSimpleBlockItem("produce_stand", ModBlocks.PRODUCE_STAND);
     public static final DeferredItem<BlockItem> LEDGER_DESK = ITEMS.registerSimpleBlockItem("ledger_desk", ModBlocks.LEDGER_DESK);

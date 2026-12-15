@@ -6390,6 +6390,45 @@ def nest_queen_items():
     t.save('item/hive_heart.png')
 
 
+def chairman_entity():
+    """The Chairman: navy pinstripe three-piece, gold tie and signet, silver hair swept back, a red pocket square."""
+    p = Person(2509)
+    skin, hair, suit, shirt, tie = (214, 172, 140), (196, 196, 204), (30, 38, 64), (244, 244, 240), (212, 170, 60)
+    draw_head(p, skin, hair, 'slick', eyes='normal', iris=(60, 70, 90), mouth='thin')
+    F = 'front'
+    p.fill('body', suit, 'wool')
+    for j in range(0, 12):
+        for i in (1, 6):
+            p.adj('body', F, i, j, 14)                       # pinstripes
+    for j in range(0, 6):
+        for i in (3, 4):
+            p.px('body', F, i, j, lit(shirt, -j * 2))
+    for j in range(1, 9):
+        p.px('body', F, 3, j, lit(tie, 6 - j)); p.px('body', F, 4, j, lit(tie, -j))
+    for j in range(0, 12):
+        p.adj('body', F, 2, j, 10 if j < 6 else -4); p.adj('body', F, 5, j, 6 if j < 6 else -8)
+    p.px('body', F, 6, 2, (200, 40, 40)); p.px('body', F, 6, 3, (170, 30, 30))   # pocket square
+    for part in ('rarm', 'larm'):
+        p.fill(part, suit, 'wool')
+        draw_hands(p, part, skin, cuff=lit(shirt, -4), cuff_row=9)
+    p.px('rarm', 'front', 1, 10, (230, 190, 70))             # the signet
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, lit(suit, -4))
+        draw_shoes(p, part, (20, 18, 18))
+    p.save('entity/chairman.png')
+    t = Tex(seed=2510)                                        # the signet ring icon
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 9.5) ** 2) ** 0.5
+            if 3.0 <= d < 5.0:
+                t.set(x, y, lit((220, 178, 64), int(14 - (y - 4) * 3)))
+    t.rect(5, 3, 10, 6, (220, 178, 64)); t.rect(6, 4, 9, 5, (30, 38, 64))     # the seal
+    t.set(7, 4, (220, 178, 64))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/chairmans_signet.png')
+
+
 def lifeblood_textures():
     veinworm_entity()
     lifeblood_vial()
@@ -6402,6 +6441,7 @@ def lifeblood_textures():
     nest_queen_entity()
     egg_sac_entity()
     nest_queen_items()
+    chairman_entity()
 
 
 def round24():

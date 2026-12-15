@@ -37,4 +37,24 @@ public final class BossGameTests {
             });
         });
     }
+
+    @GameTest(template = "test_pad", timeoutTicks = 40)
+    public static void theChairmanBringsSecurityAndMoreAtHalfHealth(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var chairman = com.middlemanagement.boss.ChairmanEntity.arrive(level, helper.absolutePos(new BlockPos(4, 1, 4)));
+        helper.assertTrue(chairman != null, "the Chairman");
+        helper.runAfterDelay(2, () -> {
+            var box = chairman.getBoundingBox().inflate(16);
+            int detail = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Vindicator.class, box).size();
+            helper.assertTrue(detail >= com.middlemanagement.boss.ChairmanEntity.DETAIL, "his security detail: " + detail);
+            chairman.setHealth(com.middlemanagement.boss.ChairmanEntity.MAX_HEALTH * 0.4F);
+            helper.runAfterDelay(2, () -> {
+                int more = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Vindicator.class, box).size();
+                helper.assertTrue(more >= 2 * com.middlemanagement.boss.ChairmanEntity.DETAIL, "reinforcements at half health");
+                level.getEntitiesOfClass(net.minecraft.world.entity.monster.Vindicator.class, box).forEach(v -> v.discard());
+                chairman.discard();
+                helper.succeed();
+            });
+        });
+    }
 }
