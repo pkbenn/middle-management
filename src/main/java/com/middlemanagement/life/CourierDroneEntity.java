@@ -114,21 +114,20 @@ public class CourierDroneEntity extends Mob {
                 BlockPos c = tower.center();
                 if (level.getNearestPlayer(c.getX(), c.getY(), c.getZ(), 96, false) == null || level.random.nextInt(ODDS) != 0) continue;
                 if (level.getEntitiesOfClass(CourierDroneEntity.class, new net.minecraft.world.phys.AABB(c).inflate(160)).size() >= MAX_PER_TOWER) continue;
-                launch(level, tower, towers);
+                launch(level, c, towers.stream().filter(t -> t != tower).map(TowerData.Tower::center).toList());
             }
         }
     }
 
-    /** One drone up from {@code from}, bound for another branch or the horizon. */
+    /** One drone up from the branch centred at {@code from}, bound for one of {@code others} or the horizon. */
     @Nullable
-    public static CourierDroneEntity launch(ServerLevel level, TowerData.Tower from, List<TowerData.Tower> towers) {
+    public static CourierDroneEntity launch(ServerLevel level, BlockPos from, List<BlockPos> others) {
         CourierDroneEntity drone = ModEntities.COURIER_DRONE.get().create(level);
         if (drone == null) return null;
-        Vec3 start = Vec3.atCenterOf(from.center()).add(0, ALTITUDE, 0);
+        Vec3 start = Vec3.atCenterOf(from).add(0, ALTITUDE, 0);
         Vec3 to;
-        List<TowerData.Tower> others = towers.stream().filter(t -> t != from).toList();
         if (!others.isEmpty()) {
-            to = Vec3.atCenterOf(others.get(level.random.nextInt(others.size())).center()).add(0, ALTITUDE, 0);
+            to = Vec3.atCenterOf(others.get(level.random.nextInt(others.size()))).add(0, ALTITUDE, 0);
         } else {
             double a = level.random.nextDouble() * Math.PI * 2;
             to = start.add(Math.cos(a) * 400, 0, Math.sin(a) * 400);

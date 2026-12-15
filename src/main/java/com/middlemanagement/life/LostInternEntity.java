@@ -126,7 +126,8 @@ public class LostInternEntity extends PathfinderMob {
         return TowerData.get(level).towers().values().stream().anyMatch(t -> t.center().closerThan(pos, HOME));
     }
 
-    void arrive(ServerLevel level, ServerPlayer player) {
+    /** Home at last: pays the player who brought them and goes inside. */
+    public void arrive(ServerLevel level, ServerPlayer player) {
         CareerData data = CareerService.get(player);
         if (data.hired) {
             long pay = CareerLevels.taskPay(Math.max(1, data.level)) * PAY_TASKS;

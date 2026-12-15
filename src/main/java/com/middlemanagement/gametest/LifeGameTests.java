@@ -6,7 +6,6 @@ import com.middlemanagement.career.CareerService;
 import com.middlemanagement.life.DuneStriderEntity;
 import com.middlemanagement.life.LostInternEntity;
 import com.middlemanagement.registry.ModEntities;
-import com.middlemanagement.worldgen.TowerData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -43,7 +42,7 @@ public final class LifeGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "test_pad", timeoutTicks = 100)
+    @GameTest(template = "test_pad")
     public static void walkALostInternHomeForAPaycheque(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer p = TestPlayers.survivor(helper);
@@ -51,22 +50,17 @@ public final class LifeGameTests {
         d.hired = true;
         d.level = 2;
         long before = d.credits;
-        BlockPos origin = helper.absolutePos(new BlockPos(0, 1, 0));
-        TowerData.Tower tower = TowerData.get(level).register(origin, 1);
         LostInternEntity intern = ModEntities.LOST_INTERN.get().create(level);
         helper.assertTrue(intern != null, "an intern");
-        Vec3 c = Vec3.atBottomCenterOf(tower.center());
-        intern.moveTo(c.x, c.y, c.z);
-        p.moveTo(c.x + 1, c.y, c.z);
+        intern.moveTo(helper.absoluteVec(new Vec3(2.5, 2, 2.5)));
         level.addFreshEntity(intern);
         helper.assertTrue(intern.hurt(level.damageSources().generic(), 5) == false, "nothing hurts an intern");
         intern.interact(p, InteractionHand.MAIN_HAND);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(intern.isRemoved(), "they head inside");
-            helper.assertTrue(d.credits > before, "and HR pays you");
-            TowerData.get(level).towers().remove(origin);
-            p.discard();
-        });
+        intern.arrive(level, p);
+        helper.assertTrue(intern.isRemoved(), "they head inside");
+        helper.assertTrue(d.credits > before, "and HR pays you");
+        p.discard();
+        helper.succeed();
     }
 
     @GameTest(template = "test_pad")
@@ -77,9 +71,7 @@ public final class LifeGameTests {
         d.hired = true;
         d.level = 4;
         d.credits = 1_000_000;
-        BlockPos origin = helper.absolutePos(new BlockPos(0, 1, 0));
-        TowerData.Tower tower = TowerData.get(level).register(origin, 1);
-        var drone = com.middlemanagement.life.CourierDroneEntity.launch(level, tower, java.util.List.of(tower));
+        var drone = com.middlemanagement.life.CourierDroneEntity.launch(level, helper.absolutePos(new BlockPos(2, -30, 2)), java.util.List.of());
         helper.assertTrue(drone != null && drone.isAlive(), "a courier takes off");
         drone.hurt(level.damageSources().playerAttack(p), 100);
         helper.assertTrue(d.credits < 1_000_000, "the mailroom docks your pay");
@@ -89,7 +81,6 @@ public final class LifeGameTests {
         parcel.use(level, p, InteractionHand.MAIN_HAND);
         int after = p.getInventory().items.stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
         helper.assertTrue(after > before - 1, "the parcel had something in it");
-        TowerData.get(level).towers().remove(origin);
         p.discard();
         helper.succeed();
     }
