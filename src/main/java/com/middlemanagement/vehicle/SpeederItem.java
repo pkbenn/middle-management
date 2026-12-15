@@ -39,6 +39,7 @@ public class SpeederItem extends Item {
         // A picked-up vehicle keeps its fuel (and cargo); a new one comes with a starter tank.
         vehicle.setFuel(tag.contains("fuel") ? tag.getInt("fuel") : SpeederEntity.STARTER_FUEL);
         vehicle.loadPickup(tag);
+        if (context.getPlayer() != null) vehicle.setOwner(context.getPlayer().getUUID());
         if (context.getPlayer() == null || !context.getPlayer().getAbilities().instabuild) context.getItemInHand().shrink(1);
         return InteractionResult.CONSUME;
     }

@@ -156,4 +156,23 @@ public final class Round23GameTests {
             zombie.discard();
         });
     }
+
+    @GameTest(template = "test_pad")
+    public static void onlyTheOwnerPicksUpAVehicle(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = TestPlayers.survivor(helper), other = TestPlayers.survivor(helper);
+        var speeder = com.middlemanagement.registry.ModEntities.SPEEDER.get().create(level);
+        speeder.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 2.5)));
+        speeder.setOwner(owner.getUUID());
+        level.addFreshEntity(speeder);
+        other.setShiftKeyDown(true);
+        speeder.interact(other, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(speeder.isAlive(), "someone else can't pocket it");
+        owner.setShiftKeyDown(true);
+        speeder.interact(owner, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(speeder.isRemoved(), "the owner can");
+        owner.discard();
+        other.discard();
+        helper.succeed();
+    }
 }

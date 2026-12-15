@@ -164,7 +164,11 @@ public class SpeederEntity extends Entity {
             return InteractionResult.sidedSuccess(client);
         }
         if (player.isSecondaryUseActive() && stack.isEmpty()) {
-            if (!client && !isVehicle()) pickUp(player);
+            if (!client && !isVehicle()) {
+                // Only whoever put it down (or an operator) can pocket it: friends can still ride and drive it.
+                if (owner == null || owner.equals(player.getUUID()) || player.hasPermissions(2) || player.getAbilities().instabuild) pickUp(player);
+                else player.displayClientMessage(Component.translatable("middlemanagement.speeder.not_yours").withStyle(ChatFormatting.RED), true);
+            }
             return InteractionResult.sidedSuccess(client);
         }
         if (isVehicle()) {
@@ -184,6 +188,14 @@ public class SpeederEntity extends Entity {
             }
         }
         return InteractionResult.sidedSuccess(client);
+    }
+
+    /** Who put it down; null for vehicles placed before owners were recorded (anyone may pick those up). */
+    @Nullable
+    private java.util.UUID owner;
+
+    public void setOwner(@Nullable java.util.UUID owner) {
+        this.owner = owner;
     }
 
     protected void pickUp(Player player) {
@@ -312,10 +324,12 @@ public class SpeederEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         setFuel(tag.getInt("fuel"));
+        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("fuel", fuel());
+        if (owner != null) tag.putUUID("owner", owner);
     }
 }
