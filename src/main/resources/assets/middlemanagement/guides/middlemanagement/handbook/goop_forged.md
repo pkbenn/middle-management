@@ -63,6 +63,8 @@ check whose side you're on.
 A personal shield for a belt slot. While it holds charge it stops every projectile aimed at you (arrows, bolts,
 lasers, fireballs, anything thrown) and every rushed blow. A slow, deliberate, full-strength strike gets through. It
 holds 2 million FE, about 400 shots, and charges in any FE charger. An Energy Siphon or a Severance Pulse will empty it.
+Every stop makes the field buzz and flicker blue around you, and around anyone else wearing one, so everybody knows
+who is shielded.
 
 ## Prescience Goop
 

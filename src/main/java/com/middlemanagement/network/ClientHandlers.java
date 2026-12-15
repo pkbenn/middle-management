@@ -9,6 +9,12 @@ import net.neoforged.fml.loading.FMLEnvironment;
 final class ClientHandlers {
     private ClientHandlers() {}
 
+    static void shieldFlash(ShieldFlashPayload payload) {
+        if (FMLEnvironment.dist.isClient()) {
+            com.middlemanagement.client.ShieldEffects.hit(payload.entityId());
+        }
+    }
+
     static void careerSync(CareerSyncPayload payload) {
         if (FMLEnvironment.dist.isClient()) {
             com.middlemanagement.client.ClientPayloadHandler.careerSync(payload);

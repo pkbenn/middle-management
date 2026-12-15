@@ -80,8 +80,13 @@ public class DeflectorBelt extends Item {
         if (belt.isEmpty() || energy(belt) < cost) return false;
         setEnergy(belt, energy(belt) - cost);
         if (entity.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, entity.getX(), entity.getY(0.6), entity.getZ(), 10, 0.4, 0.5, 0.4, 0.15);
-            level.playSound(null, entity.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 0.6F);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, entity.getX(), entity.getY(0.6), entity.getZ(), 6, 0.4, 0.5, 0.4, 0.1);
+            level.playSound(null, entity.blockPosition(), com.middlemanagement.registry.ModSounds.SHIELD_BUZZ.get(), SoundSource.PLAYERS,
+                    1.0F, 0.9F + level.random.nextFloat() * 0.2F);
+            var flash = new com.middlemanagement.network.ShieldFlashPayload(entity.getId());
+            for (ServerPlayer p : level.players()) {
+                if (p.distanceToSqr(entity) < 96 * 96) com.middlemanagement.network.Net.send(p, flash);
+            }
         }
         if (energy(belt) < cost && entity instanceof ServerPlayer p) {
             p.displayClientMessage(Component.translatable("middlemanagement.belt.empty").withStyle(ChatFormatting.RED), true);

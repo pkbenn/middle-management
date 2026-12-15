@@ -26,6 +26,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNTHESIZER_RUN = sound("synthesizer_run");
     public static final DeferredHolder<SoundEvent, SoundEvent> OFFICE_HUM = sound("office_hum");
     public static final DeferredHolder<SoundEvent, SoundEvent> LASER_SHOT = sound("laser_shot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHIELD_BUZZ = sound("shield_buzz");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, name)));

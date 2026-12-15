@@ -29,6 +29,8 @@ public final class ModNetwork {
                 (payload, context) -> ClientHandlers.locateResult(payload));
         registrar.playToClient(RemoteViewPayload.TYPE, RemoteViewPayload.STREAM_CODEC,
                 (payload, context) -> ClientHandlers.remoteView(payload));
+        registrar.playToClient(ShieldFlashPayload.TYPE, ShieldFlashPayload.STREAM_CODEC,
+                (payload, context) -> ClientHandlers.shieldFlash(payload));
         registrar.playToClient(JammedPlayersPayload.TYPE, JammedPlayersPayload.STREAM_CODEC,
                 (payload, context) -> com.middlemanagement.compat.ClientJammed.update(payload.players()));
         registrar.playToClient(WaypointsPayload.TYPE, WaypointsPayload.STREAM_CODEC,
