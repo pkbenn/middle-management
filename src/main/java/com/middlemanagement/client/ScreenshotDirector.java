@@ -1203,6 +1203,7 @@ public final class ScreenshotDirector {
                         server -> {
                             var level = server.overworld();
                             level.setDayTime(6000);
+                            server.setDifficulty(Difficulty.EASY, true);   // peaceful deletes monsters; this is the last shot
                             BlockPos v = vehicles();
                             var worm = ModEntities.ELDER_WORM.get().create(level);
                             worm.moveTo(v.getX() + 14.0, v.getY() + 8.0, v.getZ() - 6.0, 0, 0);
