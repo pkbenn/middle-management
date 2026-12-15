@@ -49,6 +49,16 @@ public class DeskComputerBlock extends TerminalBlock implements EntityBlock {
     }
 
     @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        // A Lifeblood Vial on the desk computer goes to the Home Office.
+        if (player instanceof ServerPlayer sp && com.middlemanagement.desert.Lifeblood.handIn(sp, com.middlemanagement.desert.Lifeblood.COMPANY)) {
+            return net.minecraft.world.ItemInteractionResult.SUCCESS;
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(player instanceof ServerPlayer serverPlayer) || !(level.getBlockEntity(pos) instanceof DeskComputerBlockEntity desk)) {
             return InteractionResult.sidedSuccess(level.isClientSide());

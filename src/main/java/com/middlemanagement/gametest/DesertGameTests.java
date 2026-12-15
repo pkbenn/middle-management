@@ -74,6 +74,49 @@ public final class DesertGameTests {
         });
     }
 
+    /** The first vial picks a side (after a confirm), the other side then refuses; the serum, its effect and the purifier work. */
+    @GameTest(template = "test_pad")
+    public static void lifebloodPicksASideAndTheSerumWorks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = TestPlayers.survivor(helper);
+        var data = com.middlemanagement.career.CareerService.get(p);
+        data.hired = true;
+        data.level = 4;
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.LIFEBLOOD_VIAL.get(), 3));
+        helper.assertTrue(com.middlemanagement.desert.Lifeblood.handIn(p, com.middlemanagement.desert.Lifeblood.PIKE), "Pike asks first");
+        helper.assertValueEqual(p.getMainHandItem().getCount(), 3, "nothing taken until you confirm");
+        com.middlemanagement.desert.Lifeblood.handIn(p, com.middlemanagement.desert.Lifeblood.PIKE);
+        helper.assertValueEqual(p.getMainHandItem().getCount(), 2, "one vial to Pike");
+        helper.assertValueEqual(com.middlemanagement.desert.Lifeblood.side(data), "pike", "side chosen");
+        helper.assertValueEqual(com.middlemanagement.util.ItemMatch.count(p, ModItems.LIFEBLOOD_SERUM.get()), 2, "two serums back");
+        long credits = data.credits;
+        com.middlemanagement.desert.Lifeblood.handIn(p, com.middlemanagement.desert.Lifeblood.COMPANY);
+        helper.assertTrue(p.getMainHandItem().getCount() == 2 && data.credits == credits, "the company is refused once you've sided with Pike");
+
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.middlemanagement.registry.ModEffects.LIFEBLOOD, 200, 0));
+        float health = p.getHealth();
+        p.hurt(com.middlemanagement.registry.ModDamageTypes.goopRuin(level, null, null), 5);
+        helper.assertValueEqual(p.getHealth(), health, "goop can't hurt you with Lifeblood in you");
+
+        var zombie = ModEntities.GOOPIFIED_ZOMBIE.get().create(level);
+        helper.assertTrue(zombie != null, "a goopified zombie");
+        zombie.moveTo(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
+        level.addFreshEntity(zombie);
+        new ItemStack(ModItems.LIFEBLOOD_SERUM.get()).interactLivingEntity(p, zombie, InteractionHand.MAIN_HAND);
+        helper.assertTrue(zombie.isRemoved() && !level.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class,
+                new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(8), z -> z.getType() == net.minecraft.world.entity.EntityType.ZOMBIE).isEmpty(),
+                "the serum washes the goop out: a plain zombie again");
+
+        BlockPos grass = new BlockPos(2, 1, 6);
+        helper.setBlock(grass, com.middlemanagement.registry.ModBlocks.GOOP_GRASS.get());
+        int done = com.middlemanagement.desert.LifebloodPurifierBlock.purify(level, helper.absolutePos(new BlockPos(4, 2, 4)));
+        helper.assertTrue(done >= 1, "the purifier found the goop grass");
+        helper.assertBlockPresent(Blocks.GRASS_BLOCK, grass);
+        level.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(8)).forEach(z -> z.discard());
+        p.discard();
+        helper.succeed();
+    }
+
     /** Torches keep worms out of a camp: a lit spot is skipped, a dark one isn't. */
     @GameTest(template = "test_pad", timeoutTicks = 100)
     public static void wormsDontSpawnInLitGround(GameTestHelper helper) {
@@ -87,7 +130,11 @@ public final class DesertGameTests {
             SandbiterEntity.bury(ModEntities.VEINWORM.get(), level, helper.absolutePos(lit), 1, 0);
             AABB around = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(12);
             var worms = level.getEntitiesOfClass(VeinwormEntity.class, around);
-            helper.assertValueEqual(worms.size(), 1, "one worm: only the dark spot");
+            BlockPos d = helper.absolutePos(dark);
+            int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, d.getX(), d.getZ());
+            helper.assertValueEqual(worms.size(), 1, "one worm: only the dark spot (sand y " + d.getY() + ", top " + top + ", below top "
+                    + level.getBlockState(new BlockPos(d.getX(), top - 1, d.getZ())) + ", light "
+                    + level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, new BlockPos(d.getX(), top, d.getZ())) + ")");
             helper.assertTrue(worms.get(0).blockPosition().getX() == helper.absolutePos(dark).getX(), "in the dark spot");
             worms.forEach(VeinwormEntity::discard);
             helper.succeed();

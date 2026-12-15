@@ -247,6 +247,11 @@ public final class ModBlocks {
             () -> new com.middlemanagement.desert.ThumperBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
 
+    /** Lifeblood: turns goop grass back to grass round it. */
+    public static final DeferredBlock<com.middlemanagement.desert.LifebloodPurifierBlock> LIFEBLOOD_PURIFIER = BLOCKS.register("lifeblood_purifier",
+            () -> new com.middlemanagement.desert.LifebloodPurifierBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED).strength(3.0F, 6.0F).sound(SoundType.AMETHYST).lightLevel(state -> 7)));
+
     /** Hire contracted guards here; they're paid in Goop from its tank. */
     public static final DeferredBlock<com.middlemanagement.gear.SeverancePulseBlock> SEVERANCE_PULSE = BLOCKS.register("severance_pulse",
             () -> new com.middlemanagement.gear.SeverancePulseBlock(BlockBehaviour.Properties.of()

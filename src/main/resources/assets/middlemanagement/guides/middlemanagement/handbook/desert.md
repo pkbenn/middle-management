@@ -10,6 +10,8 @@ item_ids:
   - middlemanagement:sandwalker_charm
   - middlemanagement:lifeblood_vial
   - middlemanagement:partial_lifeblood_vial
+  - middlemanagement:lifeblood_serum
+  - middlemanagement:lifeblood_purifier
 ---
 
 # Desert Field Notes
@@ -34,6 +36,21 @@ often, desert and badlands, day or night, and never in a well-lit spot: torches 
 Each one leaves one or two **Partial Lifeblood Vials** (more with Looting). Nine make a full **Lifeblood Vial**.
 
 <RecipeFor id="middlemanagement:lifeblood_vial" />
+
+## Lifeblood
+
+Two parties want your vials, and **the first full vial you hand over decides which one gets them from then on** (you
+are asked to confirm). Either way, hold the vial and use it on them:
+
+- **The Home Office:** use a vial on your desk computer. Each one pays three assignments' worth of credits.
+- **Dr. Pike:** use a vial on him in the cafeteria. Each one comes back as two **Lifeblood Serums**.
+
+A **Lifeblood Serum** clears every harmful effect, gives you Regeneration II, and five minutes of Lifeblood: goop can't
+hurt you, and your hits on anything made of goop land half again as hard. Use one on a goopified mob or goop animal
+instead and it turns back into what it was. Four serums build a **Lifeblood Purifier**, which turns goop grass within
+sixteen blocks back to grass, eight blocks a second, with no fuel.
+
+<RecipeFor id="middlemanagement:lifeblood_purifier" />
 
 ## The Thumper
 

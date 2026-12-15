@@ -153,6 +153,9 @@ public final class ModItems {
             p -> new Item(p.rarity(net.minecraft.world.item.Rarity.EPIC)));
     public static final DeferredItem<Item> PARTIAL_LIFEBLOOD_VIAL = ITEMS.registerItem("partial_lifeblood_vial",
             p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<com.middlemanagement.desert.LifebloodSerumItem> LIFEBLOOD_SERUM = ITEMS.registerItem("lifeblood_serum",
+            p -> new com.middlemanagement.desert.LifebloodSerumItem(p.stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<BlockItem> LIFEBLOOD_PURIFIER = ITEMS.registerSimpleBlockItem("lifeblood_purifier", ModBlocks.LIFEBLOOD_PURIFIER);
     public static final DeferredItem<BlockItem> MARKET_COUNTER = ITEMS.registerSimpleBlockItem("market_counter", ModBlocks.MARKET_COUNTER);
     public static final DeferredItem<BlockItem> PRODUCE_STAND = ITEMS.registerSimpleBlockItem("produce_stand", ModBlocks.PRODUCE_STAND);
     public static final DeferredItem<BlockItem> LEDGER_DESK = ITEMS.registerSimpleBlockItem("ledger_desk", ModBlocks.LEDGER_DESK);

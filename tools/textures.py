@@ -6203,10 +6203,56 @@ def lifeblood_vial(path='item/lifeblood_vial.png', fill=9, seed=2412):
     t.save(path)
 
 
+def lifeblood_serum():
+    """A round flask: Lifeblood thinned with something clear and bright, a red-gold glow, wax seal."""
+    t = Tex(seed=2414)
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 10) ** 2) ** 0.5
+            if d < 4.8:
+                t.set(x, y, lit((220, 60, 50) if y > 8 else (235, 120, 90), int(14 - d * 3)))
+    t.rect(6, 3, 9, 5, (200, 220, 230))                   # neck
+    t.rect(6, 2, 9, 2, (150, 30, 30))                     # wax seal
+    t.set(5, 8, (250, 250, 255)); t.set(5, 9, (250, 250, 255))
+    t.glow(7.5, 10, 4.0, (255, 210, 120), 0.3)
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/lifeblood_serum.png')
+    e = Tex(18, 18, seed=2415)
+    for y in range(18):
+        for x in range(18):
+            d = ((x - 8.5) ** 2 + (y - 10) ** 2) ** 0.5
+            if d < 5.5 or (abs(x - 8.5) < 2 and 2 <= y < 8):
+                e.set(x, y, lit((200, 40, 36), int(10 - d * 3)))
+    e.set(8, 9, (250, 210, 120)); e.set(9, 9, (250, 210, 120)); e.set(8, 10, (250, 210, 120))
+    e.outline(-70)
+    e.save('mob_effect/lifeblood.png')
+
+
+def lifeblood_purifier():
+    """A brass-framed glass tank of Lifeblood: red core with gold veins, a vent grille on top."""
+    t = Tex(seed=2416)
+    shaded_panel(t, 0, 0, 15, 15, (196, 150, 70), noise=4)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            t.set(x, y, lit((180, 26, 30), 10 - (y - 3) * 2 + (6 if (x + y * 2) % 9 == 0 else 0)))
+    t.rect(3, 3, 12, 3, (210, 230, 240))                 # liquid line under the glass
+    t.set(4, 5, (245, 250, 255)); t.set(4, 6, (245, 250, 255))
+    t.save('block/lifeblood_purifier_side.png')
+    t = Tex(seed=2417)
+    shaded_panel(t, 0, 0, 15, 15, (196, 150, 70), noise=4)
+    for y in range(4, 12, 2):
+        t.rect(4, y, 11, y, (60, 30, 24))
+    t.rect(7, 7, 8, 8, (220, 50, 40))
+    t.save('block/lifeblood_purifier_top.png')
+
+
 def lifeblood_textures():
     veinworm_entity()
     lifeblood_vial()
     lifeblood_vial('item/partial_lifeblood_vial.png', 3, 2413)
+    lifeblood_serum()
+    lifeblood_purifier()
 
 
 def round24():

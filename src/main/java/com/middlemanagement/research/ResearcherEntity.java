@@ -73,7 +73,8 @@ public class ResearcherEntity extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer sp && !com.middlemanagement.union.UnionService.talk(sp, this)) ResearchService.open(sp, this);
+        if (player instanceof ServerPlayer sp && !com.middlemanagement.desert.Lifeblood.handIn(sp, com.middlemanagement.desert.Lifeblood.PIKE)
+                && !com.middlemanagement.union.UnionService.talk(sp, this)) ResearchService.open(sp, this);
         return InteractionResult.sidedSuccess(level().isClientSide());
     }
 

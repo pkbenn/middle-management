@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "middlemanagement:block/lifeblood_purifier_side",
+    "top": "middlemanagement:block/lifeblood_purifier_top",
+    "bottom": "middlemanagement:block/lifeblood_purifier_top"
+  }
+}
