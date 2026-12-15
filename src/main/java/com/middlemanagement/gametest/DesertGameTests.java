@@ -74,7 +74,7 @@ public final class DesertGameTests {
         });
     }
 
-    /** The first vial picks a side (after a confirm), the other side then refuses; the serum, its effect and the purifier work. */
+    /** Every vial is its own choice: Pike gives serums, the company pays; the serum, its effect and the purifier work. */
     @GameTest(template = "test_pad")
     public static void lifebloodPicksASideAndTheSerumWorks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -83,15 +83,13 @@ public final class DesertGameTests {
         data.hired = true;
         data.level = 4;
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.LIFEBLOOD_VIAL.get(), 3));
-        helper.assertTrue(com.middlemanagement.desert.Lifeblood.handIn(p, com.middlemanagement.desert.Lifeblood.PIKE), "Pike asks first");
-        helper.assertValueEqual(p.getMainHandItem().getCount(), 3, "nothing taken until you confirm");
-        com.middlemanagement.desert.Lifeblood.handIn(p, com.middlemanagement.desert.Lifeblood.PIKE);
+        helper.assertTrue(com.middlemanagement.desert.Lifeblood.handIn(p, com.middlemanagement.desert.Lifeblood.PIKE), "Pike takes it");
         helper.assertValueEqual(p.getMainHandItem().getCount(), 2, "one vial to Pike");
-        helper.assertValueEqual(com.middlemanagement.desert.Lifeblood.side(data), "pike", "side chosen");
         helper.assertValueEqual(com.middlemanagement.util.ItemMatch.count(p, ModItems.LIFEBLOOD_SERUM.get()), 2, "two serums back");
         long credits = data.credits;
         com.middlemanagement.desert.Lifeblood.handIn(p, com.middlemanagement.desert.Lifeblood.COMPANY);
-        helper.assertTrue(p.getMainHandItem().getCount() == 2 && data.credits == credits, "the company is refused once you've sided with Pike");
+        helper.assertTrue(p.getMainHandItem().getCount() == 1 && data.credits > credits, "the next one can go to the company instead");
+        helper.assertTrue(com.middlemanagement.desert.Lifeblood.given(data, "pike") == 1 && com.middlemanagement.desert.Lifeblood.given(data, "company") == 1, "both counted");
 
         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.middlemanagement.registry.ModEffects.LIFEBLOOD, 200, 0));
         float health = p.getHealth();

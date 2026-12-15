@@ -165,13 +165,24 @@ public class SandbiterEntity extends Monster {
         bury(ModEntities.SANDBITER.get(), level, centre, count, spread);
     }
 
+    /** The open sand surface nearest height {@code y} (within 6 blocks): the air block on top of it, or MIN_VALUE. */
+    private static int surface(ServerLevel level, int x, int y, int z) {
+        for (int yy = y + 6; yy >= y - 6; yy--) {
+            BlockPos above = new BlockPos(x, yy + 1, z);
+            if (level.getBlockState(new BlockPos(x, yy, z)).is(BlockTags.SAND) && level.getBlockState(above).getCollisionShape(level, above).isEmpty()) {
+                return yy + 1;
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
     /** Buries worms of {@code type}; a lit spot (block light 8+, a camp or base) is skipped. */
     public static void bury(EntityType<? extends SandbiterEntity> type, ServerLevel level, BlockPos centre, int count, int spread) {
         for (int i = 0; i < count; i++) {
             int x = centre.getX() + level.random.nextInt(spread * 2 + 1) - spread;
             int z = centre.getZ() + level.random.nextInt(spread * 2 + 1) - spread;
-            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            if (!level.getBlockState(new BlockPos(x, top - 1, z)).is(BlockTags.SAND)) continue;
+            int top = surface(level, x, centre.getY(), z);
+            if (top == Integer.MIN_VALUE) continue;
             if (level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, new BlockPos(x, top, z)) >= 8) continue;
             SandbiterEntity biter = type.create(level);
             if (biter == null) continue;

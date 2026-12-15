@@ -13,9 +13,6 @@ import com.middlemanagement.registry.ModEffects;
 import com.middlemanagement.registry.ModItems;
 import com.middlemanagement.util.ItemMatch;
 import com.middlemanagement.wildlife.Assimilated;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,51 +27,31 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
- * Lifeblood, and who gets it. A player's first full vial decides their side for good: the Home Office (use the vial on
- * a desk computer: {@link #COMPANY_PAY} task pays each) or Dr. Pike (use it on him: two Lifeblood Serums each). The
- * first hand-in asks for a second click within {@link #CONFIRM_TICKS} so nobody picks a side by accident.
+ * Lifeblood, and who gets it. Every vial is its own choice, never locked in: the Home Office (use the vial on a desk
+ * computer: {@link #COMPANY_PAY} task pays each) or Dr. Pike (use it on him: {@link #SERUMS} Lifeblood Serums each).
+ * Each side's count is kept per player for later story beats.
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)
 public final class Lifeblood {
     public static final String COMPANY = "company", PIKE = "pike";
-    public static final int COMPANY_PAY = 3, SERUMS = 2, CONFIRM_TICKS = 200;
+    public static final int COMPANY_PAY = 3, SERUMS = 2;
     /** Lifeblood (from the serum) makes your hits on goop creatures land this much harder. */
     public static final float GOOP_BANE = 1.5F;
 
-    /** Who asked to hand in, to whom, and when; not saved: a restart just asks again. */
-    private static final Map<UUID, String> PENDING = new HashMap<>();
-    private static final Map<UUID, Long> PENDING_AT = new HashMap<>();
-
     private Lifeblood() {}
 
-    public static String side(CareerData data) {
-        return data.extras.getString("lifeblood");
+    /** How many vials this player has given {@code side} (kept for the story's later turns). */
+    public static int given(CareerData data, String side) {
+        return data.extras.getInt("lifeblood_" + side);
     }
 
-    /** Hands the held vial to {@code side}. Returns true if the click was used (handed in, asked to confirm, or refused). */
+    /** Hands the held vial to {@code side}. Returns true if a vial was handed in. */
     public static boolean handIn(ServerPlayer player, String side) {
         ItemStack held = player.getMainHandItem();
         if (!held.is(ModItems.LIFEBLOOD_VIAL.get())) return false;
         CareerData data = CareerService.get(player);
         if (!data.hired) return false;
-        String chosen = side(data);
-        if (!chosen.isEmpty() && !chosen.equals(side)) {
-            say(player, side, "refused");
-            return true;
-        }
-        if (chosen.isEmpty()) {
-            long now = player.serverLevel().getGameTime();
-            Long at = PENDING_AT.get(player.getUUID());
-            if (!side.equals(PENDING.get(player.getUUID())) || at == null || now - at > CONFIRM_TICKS) {
-                PENDING.put(player.getUUID(), side);
-                PENDING_AT.put(player.getUUID(), now);
-                say(player, side, "confirm");
-                return true;
-            }
-            PENDING.remove(player.getUUID());
-            data.extras.putString("lifeblood", side);
-            say(player, side, "chosen");
-        }
+        data.extras.putInt("lifeblood_" + side, given(data, side) + 1);
         if (!player.getAbilities().instabuild) held.shrink(1);
         if (side.equals(COMPANY)) {
             long pay = CareerLevels.taskPay(Math.max(1, data.level)) * COMPANY_PAY;

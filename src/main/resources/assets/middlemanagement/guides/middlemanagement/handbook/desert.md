@@ -39,8 +39,7 @@ Each one leaves one or two **Partial Lifeblood Vials** (more with Looting). Nine
 
 ## Lifeblood
 
-Two parties want your vials, and **the first full vial you hand over decides which one gets them from then on** (you
-are asked to confirm). Either way, hold the vial and use it on them:
+Two parties want your vials. Every vial is your own call, one at a time: hold it and use it on whoever gets it.
 
 - **The Home Office:** use a vial on your desk computer. Each one pays three assignments' worth of credits.
 - **Dr. Pike:** use a vial on him in the cafeteria. Each one comes back as two **Lifeblood Serums**.
