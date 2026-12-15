@@ -6135,7 +6135,23 @@ def prescience_crystal():
     t.save('item/prescience_crystal.png')
 
 
+def crystal_ball_block():
+    """The placed ball: swirling blue glass with a glint, and brass for the stand."""
+    t = Tex(seed=2409)
+    for y in range(16):
+        for x in range(16):
+            swirl = (x * 3 + y * 5 + (x * y) % 5) % 7
+            t.set(x, y, lit((40, 70, 190) if swirl < 4 else (80, 120, 235), 10 - (y // 2)))
+    t.rect(6, 6, 9, 9, (240, 200, 80)); t.rect(7, 7, 8, 8, (250, 230, 140))   # the eye
+    t.set(3, 3, (235, 245, 255)); t.set(4, 2, (235, 245, 255))
+    t.save('block/crystal_ball_glass.png')
+    t = Tex(seed=2410)
+    shaded_panel(t, 0, 0, 15, 15, (196, 150, 70), noise=5)
+    t.save('block/crystal_ball_brass.png')
+
+
 def round24():
+    crystal_ball_block()
     prescience_crystal()
     elder_worm_entity()
     sandbiter_entity()

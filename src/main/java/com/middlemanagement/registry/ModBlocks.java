@@ -237,6 +237,11 @@ public final class ModBlocks {
                     .mapColor(MapColor.METAL).strength(3.5F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(state -> 6)));
 
+    /** Round 24: the Prescience Crystal Ball, placed. */
+    public static final DeferredBlock<com.middlemanagement.goop.PrescienceCrystalBlock> PRESCIENCE_CRYSTAL = BLOCKS.register("prescience_crystal",
+            () -> new com.middlemanagement.goop.PrescienceCrystalBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE).strength(1.0F, 3.0F).sound(SoundType.AMETHYST).noOcclusion().lightLevel(state -> 9)));
+
     /** Round 24: calls the Elder Worm in the desert, and lures it during the fight. */
     public static final DeferredBlock<com.middlemanagement.desert.ThumperBlock> THUMPER = BLOCKS.register("thumper",
             () -> new com.middlemanagement.desert.ThumperBlock(BlockBehaviour.Properties.of()

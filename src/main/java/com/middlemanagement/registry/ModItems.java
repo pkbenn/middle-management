@@ -137,7 +137,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SEVERANCE_PULSE = ITEMS.registerSimpleBlockItem("severance_pulse", ModBlocks.SEVERANCE_PULSE);
 
     public static final DeferredItem<com.middlemanagement.goop.PrescienceCrystalItem> PRESCIENCE_CRYSTAL = ITEMS.registerItem("prescience_crystal",
-            p -> new com.middlemanagement.goop.PrescienceCrystalItem(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+            p -> new com.middlemanagement.goop.PrescienceCrystalItem(ModBlocks.PRESCIENCE_CRYSTAL.get(), p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
 
     // Round 24: the desert.
     public static final DeferredItem<BlockItem> THUMPER = ITEMS.registerSimpleBlockItem("thumper", ModBlocks.THUMPER);

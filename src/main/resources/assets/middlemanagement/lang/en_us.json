@@ -2265,7 +2265,7 @@
   "advancements.middlemanagement.wormtooth_blade.description": "Make a Wormtooth Blade.",
   "item.middlemanagement.prescience_crystal": "Prescience Crystal Ball",
   "middlemanagement.tooltip.prescience_crystal": "Gaze into it to see everyone online: their dimension, health, gear and what they're up to. Never where.",
-  "middlemanagement.tooltip.prescience_crystal1": "Needs Level 5.",
+  "middlemanagement.tooltip.prescience_crystal1": "Needs Level 5. Set it on a desk, or gaze into it in your hand.",
   "middlemanagement.prescience_crystal.level": "The crystal stays cloudy. You need Level %s.",
   "middlemanagement.prescience_crystal.title": "PRESCIENCE: WHO IS ONLINE",
   "middlemanagement.prescience_crystal.jammed": "Signal jammed. The crystal can't see them.",
@@ -2410,5 +2410,6 @@
   "middlemanagement.jei.handbook.transit_pad": "Transit Pads",
   "middlemanagement.jei.handbook.vending_machine": "The Cafeteria",
   "middlemanagement.jei.handbook.wormtooth_blade": "Desert Field Notes",
-  "middlemanagement.jei.handbook.wristwatch": "Badges"
+  "middlemanagement.jei.handbook.wristwatch": "Badges",
+  "block.middlemanagement.prescience_crystal": "Prescience Crystal Ball"
 }

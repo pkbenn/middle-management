@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "middlemanagement:item/prescience_crystal"
-  }
+  "parent": "middlemanagement:block/prescience_crystal"
 }

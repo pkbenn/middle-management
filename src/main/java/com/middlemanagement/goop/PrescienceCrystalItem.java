@@ -24,26 +24,31 @@ import net.minecraft.world.level.Level;
  * dimension comes from), their company level, health, armour, experience and what they're up to. Never where they are.
  * Someone inside a running Signal Jammer's field shows as jammed. Mid-game: it needs Level {@link #LEVEL}.
  */
-public class PrescienceCrystalItem extends Item {
+public class PrescienceCrystalItem extends net.minecraft.world.item.BlockItem {
     public static final int LEVEL = 5, COOLDOWN = 100;
 
-    public PrescienceCrystalItem(Properties properties) {
-        super(properties);
+    public PrescienceCrystalItem(net.minecraft.world.level.block.Block block, Properties properties) {
+        super(block, properties);
     }
 
+    /** Gazing into it from your hand (right-click in the air); right-click a block to set it down instead. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.success(stack);
+        if (player instanceof ServerPlayer sp && gaze(sp)) sp.getCooldowns().addCooldown(this, COOLDOWN);
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    /** Opens the menu for {@code sp}, if their level allows it. Used by the item and the placed ball. */
+    public static boolean gaze(ServerPlayer sp) {
         CareerData mine = CareerService.get(sp);
         if (!sp.getAbilities().instabuild && (!mine.hired || mine.level < LEVEL)) {
             sp.displayClientMessage(Component.translatable("middlemanagement.prescience_crystal.level", LEVEL).withStyle(ChatFormatting.RED), true);
-            return InteractionResultHolder.fail(stack);
+            return false;
         }
         Net.send(sp, new PrescienceInfoPayload(snapshot(sp)));
-        level.playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.2F);
-        sp.getCooldowns().addCooldown(this, COOLDOWN);
-        return InteractionResultHolder.consume(stack);
+        sp.level().playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.2F);
+        return true;
     }
 
     /** Everyone online, as the crystal sees them. Nothing here gives away a position. */
