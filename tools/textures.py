@@ -6111,19 +6111,25 @@ def thumper_textures():
 
 
 def prescience_crystal():
-    """A deep-blue crystal shard with a gold eye glinting inside, like the goop it's grown from."""
+    """A crystal ball: a glass orb full of swirling blue prescience goop, a gold eye at its heart, on a brass stand."""
     t = Tex(seed=2408)
-    shape = {2: (7, 8), 3: (6, 9), 4: (6, 9), 5: (5, 10), 6: (5, 10), 7: (4, 11), 8: (4, 11), 9: (4, 11), 10: (5, 10),
-             11: (5, 10), 12: (6, 9), 13: (7, 8)}
-    for y, (x0, x1) in shape.items():
-        for x in range(x0, x1 + 1):
-            facet = 18 if x < 7.5 else -14
-            t.set(x, y, lit((60, 90, 200), facet - (y - 2) * 2))
-    for y in range(3, 13):
-        t.set(7, y, lit((120, 150, 245), 10))             # bright ridge
-    t.set(7, 8, (240, 200, 80)); t.set(8, 8, (250, 230, 140))   # the eye
-    t.glow(7.5, 8.0, 3.0, (110, 140, 255), 0.35)
-    t.set(6, 4, (230, 240, 255))
+    cx, cy, r = 7.5, 6.5, 5.6
+    for y in range(16):
+        for x in range(16):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d <= r:
+                swirl = (x * 3 + y * 5 + int(d * 4)) % 7
+                base = (40, 70, 190) if swirl < 4 else (80, 120, 235)
+                t.set(x, y, lit(base, int(16 - d * 4)))
+    for x, y in ((4, 3), (5, 2), (4, 4)):
+        t.set(x, y, (235, 245, 255))                      # glare on the glass
+    t.set(7, 6, (240, 200, 80)); t.set(8, 6, (250, 230, 140)); t.set(7, 7, (200, 150, 60))   # the eye
+    t.glow(7.5, 6.5, 4.0, (110, 140, 255), 0.3)
+    brass = (196, 150, 70)
+    t.rect(5, 12, 10, 12, lit(brass, 14))                 # stand: collar, neck, foot
+    t.rect(6, 13, 9, 13, brass)
+    t.rect(3, 14, 12, 14, lit(brass, -10))
+    t.rect(4, 15, 11, 15, lit(brass, -30))
     t.light_from_top_left(16, -22)
     t.outline(-80)
     t.save('item/prescience_crystal.png')
