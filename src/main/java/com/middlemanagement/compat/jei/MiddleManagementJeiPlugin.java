@@ -140,7 +140,7 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
     static final class Panel implements IDrawable {
         @Override
         public int getWidth() {
-            return 150;
+            return 162;
         }
 
         @Override
@@ -150,9 +150,9 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
 
         @Override
         public void draw(GuiGraphics g, int x, int y) {
-            g.fill(x, y, x + 150, y + 42, 0xFF0E3A1C);
-            g.fill(x + 1, y + 1, x + 149, y + 41, com.middlemanagement.client.screen.TerminalScreen.BG);
-            for (int yy = y + 1; yy < y + 41; yy += 2) g.fill(x + 1, yy, x + 149, yy + 1, 0x18000000);
+            g.fill(x, y, x + 162, y + 42, 0xFF0E3A1C);
+            g.fill(x + 1, y + 1, x + 161, y + 41, com.middlemanagement.client.screen.TerminalScreen.BG);
+            for (int yy = y + 1; yy < y + 41; yy += 2) g.fill(x + 1, yy, x + 161, yy + 1, 0x18000000);
         }
     }
 
@@ -199,7 +199,7 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
 
         @Override
         public int getWidth() {
-            return 150;
+            return 162;
         }
 
         @Override
@@ -260,7 +260,7 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
 
         @Override
         public int getWidth() {
-            return 150;
+            return 162;
         }
 
         @Override

@@ -1175,11 +1175,11 @@ public final class ScreenshotDirector {
                 // Round 22: the vehicles' new thrusters from behind in daylight, and the speeder up close.
                 new Shot("r22a_vehicles_thrusters", Vec3.atLowerCornerOf(vehicles()).add(11.0, 3.2, 7.5), Vec3.atLowerCornerOf(vehicles()).add(4.0, 1.4, 0.5), null, 2,
                         server -> server.overworld().setDayTime(6000), false, SETTLE_TICKS),
-                new Shot("r22d_speeder_close", Vec3.atLowerCornerOf(vehicles()).add(-2.5, 2.4, 5.0), Vec3.atLowerCornerOf(vehicles()).add(-1.0, 1.2, 0.5), null, 2,
+                new Shot("r22d_speeder_close", Vec3.atLowerCornerOf(vehicles()).add(7.0, 2.6, 11.5), Vec3.atLowerCornerOf(vehicles()).add(3.5, 1.3, 7.5), null, 2,
                         server -> {
                             var speeder = ModEntities.SPEEDER.get().create(server.overworld());
                             BlockPos v = vehicles();
-                            speeder.moveTo(v.getX() - 1.0, v.getY() + 1.2, v.getZ() + 0.5, 130, 0);
+                            speeder.moveTo(v.getX() + 3.5, v.getY() + 1.2, v.getZ() + 7.5, 120, 0);
                             speeder.setFuel(com.middlemanagement.vehicle.SpeederEntity.MAX_FUEL);
                             server.overworld().addFreshEntity(speeder);
                         }, false, SETTLE_TICKS));
