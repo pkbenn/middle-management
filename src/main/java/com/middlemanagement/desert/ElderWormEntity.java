@@ -221,6 +221,7 @@ public class ElderWormEntity extends Monster {
     public void tick() {
         super.tick();
         recordTrail();
+        if (tickCount % 40 == 0) WormAlarm.sound(this);   // villagers run indoors
     }
 
     @Override

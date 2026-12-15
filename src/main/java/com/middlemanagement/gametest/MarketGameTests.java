@@ -144,7 +144,7 @@ public final class MarketGameTests {
     @GameTest(template = "test_pad", batch = "round20")
     public static void buildingPlansAreComplete(GameTestHelper helper) {
         BlockPos o = new BlockPos(1000, 70, 1000);
-        for (String kind : List.of(Builds.STALL, Builds.MARKET, Builds.HALL, Builds.HOUSE, Builds.LAMP, Builds.GARDEN, Builds.WELL)) {
+        for (String kind : List.of(Builds.STALL, Builds.MARKET, Builds.HALL, Builds.HOUSE, Builds.LAMP, Builds.GARDEN, Builds.WELL, Builds.WATCHTOWER)) {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 List<Builds.Place> plan = Builds.plan(kind, o, facing, "oak", 12345L);
                 helper.assertTrue(!plan.isEmpty(), kind + " has blocks");

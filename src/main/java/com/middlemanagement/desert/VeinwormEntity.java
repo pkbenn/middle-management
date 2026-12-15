@@ -33,6 +33,12 @@ public class VeinwormEntity extends SandbiterEntity {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (tickCount % 40 == 0 && !buried()) WormAlarm.sound(this);   // villagers run indoors
+    }
+
+    @Override
     protected boolean spares(Player player) {
         return false;
     }

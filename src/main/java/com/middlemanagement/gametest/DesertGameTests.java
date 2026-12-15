@@ -115,6 +115,24 @@ public final class DesertGameTests {
         helper.succeed();
     }
 
+    /** Desert villages fear the worm: villagers near one take cover as if the bell had rung. */
+    @GameTest(template = "test_pad")
+    public static void villagersHideFromWorms(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(level);
+        VeinwormEntity worm = ModEntities.VEINWORM.get().create(level);
+        helper.assertTrue(villager != null && worm != null, "a villager and a worm");
+        villager.moveTo(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
+        worm.moveTo(helper.absoluteVec(new Vec3(5.5, 2, 5.5)));
+        level.addFreshEntity(villager);
+        level.addFreshEntity(worm);
+        helper.assertTrue(com.middlemanagement.desert.WormAlarm.sound(worm) >= 1, "the alarm reaches the villager");
+        helper.assertTrue(villager.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.HEARD_BELL_TIME), "they heard it");
+        villager.discard();
+        worm.discard();
+        helper.succeed();
+    }
+
     /** Torches keep worms out of a camp: a lit spot is skipped, a dark one isn't. */
     @GameTest(template = "test_pad", timeoutTicks = 100)
     public static void wormsDontSpawnInLitGround(GameTestHelper helper) {

@@ -47,10 +47,11 @@ public final class Builds {
     /** A building kind's footprint (width along the front, depth) and how much room it needs above the floor. */
     public record Size(int w, int d, int h) {}
 
-    public static final String STALL = "stall", MARKET = "market", HALL = "hall", HOUSE = "house", LAMP = "lamp", GARDEN = "garden", WELL = "well";
+    public static final String STALL = "stall", MARKET = "market", HALL = "hall", HOUSE = "house", LAMP = "lamp", GARDEN = "garden", WELL = "well",
+            WATCHTOWER = "watchtower";
 
     /** What the crews build after the market, in order, round and round. Houses bring beds (so more villagers) and jobs. */
-    public static final List<String> GROWTH = List.of(HOUSE, LAMP, HOUSE, GARDEN, HOUSE, WELL, HOUSE, LAMP, HOUSE, GARDEN);
+    public static final List<String> GROWTH = List.of(HOUSE, LAMP, HOUSE, GARDEN, WATCHTOWER, HOUSE, WELL, HOUSE, LAMP, HOUSE, GARDEN);
 
     public static Size size(String kind) {
         return switch (kind) {
@@ -60,6 +61,7 @@ public final class Builds {
             case HOUSE -> new Size(7, 7, 7);
             case GARDEN -> new Size(7, 7, 2);
             case WELL -> new Size(5, 5, 4);
+            case WATCHTOWER -> new Size(5, 5, 12);
             default -> new Size(3, 3, 4);   // lamp
         };
     }
@@ -192,6 +194,7 @@ public final class Builds {
             case HOUSE -> house(p, seed);
             case GARDEN -> garden(p, seed);
             case WELL -> well(p);
+            case WATCHTOWER -> watchtower(p);
             default -> lamp(p);
         }
         return p.out;
@@ -577,5 +580,34 @@ public final class Builds {
             }
         }
         for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) p.set(x, 3, z, slab);
+    }
+
+    /**
+     * A watchtower, so a growing village looks guarded: log corners on a stone foot, a ladder up the inside, a railed
+     * lookout at the top under a roof, and a lantern.
+     */
+    static void watchtower(Plan p) {
+        int n = 5;
+        Block log = log(p.pal), planks = planks(p.pal), fence = fence(p.pal), slab = slab(p.pal);
+        p.foundation(n, n, 2, Blocks.COBBLESTONE);
+        for (int y = 0; y <= 11; y++) for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) p.air(x, y, z);
+        for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) {
+            boolean edge = x == 0 || z == 0 || x == n - 1 || z == n - 1;
+            if (edge) p.set(x, 0, z, Blocks.STONE_BRICKS);
+        }
+        for (int x : new int[]{0, 4}) for (int z : new int[]{0, 4}) for (int y = 1; y <= 10; y++) p.set(x, y, z, log);
+        p.air(2, 0, 0);
+        p.air(2, 1, 0);   // the doorway
+        // Ladder up the back wall to the lookout.
+        for (int y = 1; y <= 8; y++) p.set(2, y, 4, planks);
+        for (int y = 0; y <= 8; y++) p.set(2, y, 3, p.facingState(Blocks.LADDER, p.front));
+        for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) {
+            if (!(x == 2 && z == 3)) p.set(x, 8, z, planks);   // floor, with the hatch where the ladder comes up
+            boolean edge = x == 0 || z == 0 || x == n - 1 || z == n - 1;
+            boolean corner = (x == 0 || x == 4) && (z == 0 || z == 4);
+            if (edge && !corner) p.set(x, 9, z, fence);
+            p.set(x, 11, z, slab);
+        }
+        p.set(2, 10, 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
 }
