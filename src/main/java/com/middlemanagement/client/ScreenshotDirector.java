@@ -1214,6 +1214,41 @@ public final class ScreenshotDirector {
                             biter.setPersistenceRequired();
                             biter.setNoAi(true);
                             level.addFreshEntity(biter);
+                        }, false, SETTLE_TICKS),
+                // Round 25: the new creatures side by side, and the Nest Queen with her sacs.
+                new Shot("r25a_creatures", Vec3.atLowerCornerOf(vehicles()).add(90.0, 4.0, 14.0), Vec3.atLowerCornerOf(vehicles()).add(90.0, 2.0, 0.0), null, 2,
+                        server -> {
+                            var level = server.overworld();
+                            BlockPos v = vehicles().offset(90, 0, 0);
+                            java.util.List<net.minecraft.world.entity.Mob> mobs = new java.util.ArrayList<>();
+                            mobs.add(ModEntities.DUNE_STRIDER.get().create(level));
+                            mobs.add(ModEntities.VEINWORM.get().create(level));
+                            mobs.add(ModEntities.LOST_INTERN.get().create(level));
+                            mobs.add(ModEntities.COURIER_DRONE.get().create(level));
+                            mobs.add(ModEntities.GOOP_MOTH.get().create(level));
+                            double[][] at = {{-5, 1, 0}, {-1, 1, 1}, {2.5, 1, 0}, {5, 4, 0}, {1, 3.5, 3}};
+                            for (int i = 0; i < mobs.size(); i++) {
+                                var m = mobs.get(i);
+                                m.moveTo(v.getX() + at[i][0], v.getY() + at[i][1], v.getZ() + at[i][2], 180, 0);
+                                m.setNoAi(true);
+                                m.setPersistenceRequired();
+                                level.addFreshEntity(m);
+                            }
+                        }, false, SETTLE_TICKS),
+                new Shot("r25b_nest_queen", Vec3.atLowerCornerOf(vehicles()).add(120.0, 7.0, 16.0), Vec3.atLowerCornerOf(vehicles()).add(120.0, 2.0, 0.0), null, 2,
+                        server -> {
+                            var level = server.overworld();
+                            BlockPos v = vehicles().offset(120, 1, 0);
+                            var queen = ModEntities.NEST_QUEEN.get().create(level);
+                            queen.moveTo(v.getX() + 0.5, v.getY(), v.getZ() + 0.5, 180, 0);
+                            queen.setNoAi(true);
+                            level.addFreshEntity(queen);
+                            for (int i = 0; i < 3; i++) {
+                                var sac = ModEntities.EGG_SAC.get().create(level);
+                                sac.moveTo(v.getX() - 5 + i * 5, v.getY(), v.getZ() + 5, 0, 0);
+                                sac.setNoAi(true);
+                                level.addFreshEntity(sac);
+                            }
                         }, false, SETTLE_TICKS));
     }
 
