@@ -345,6 +345,7 @@ public final class CareerService {
         int level = data.level;
         Achievements.career(player, level);
         PromotionPerks.announce(player, level);
+        Perks.announce(player);
         com.middlemanagement.town.NewsService.promoted(player, level);
         if (level == PromotionPerks.BIG_BOARD) {
             // The bigger board starts today, not at tomorrow's refresh: one extra task the others don't duplicate.
