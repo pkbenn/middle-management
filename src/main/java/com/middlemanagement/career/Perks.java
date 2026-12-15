@@ -38,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Performance Points: one per promotion and one for the first kill of each big boss (Ender Dragon, Wither, Warden,
- * Elder Worm, Brian). Spent one a rank on personal perks in three columns, from the chat menu ({@code /company perks}).
+ * Elder Worm, Brian, Nest Queen). Spent one a rank on personal perks in three columns, from the chat menu ({@code /company perks}).
  * Free respec once a real week. The numbers are pack-sized on purpose: a full build is a real power spike.
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)
@@ -107,7 +107,7 @@ public final class Perks {
 
     private static List<Supplier<EntityType<?>>> bosses() {
         return List.of(() -> EntityType.ENDER_DRAGON, () -> EntityType.WITHER, () -> EntityType.WARDEN,
-                ModEntities.ELDER_WORM::get, ModEntities.BRIAN::get);
+                ModEntities.ELDER_WORM::get, ModEntities.BRIAN::get, ModEntities.NEST_QUEEN::get);
     }
 
     /** Points earned: one per promotion, one per boss kind ever killed. */

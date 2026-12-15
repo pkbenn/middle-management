@@ -6312,6 +6312,84 @@ def company_parcel():
     t.save('item/company_parcel.png')
 
 
+GOOP_WHITE = (236, 232, 222)
+
+
+def nest_queen_entity():
+    """Bloated goop-white abdomen veined lilac, a darker chitin thorax and head, black mandibles."""
+    t = Tex(128, 64, seed=2504)
+    def abdomen(n, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, GOOP_WHITE, noise=7, grad=12, bevel=False)
+        for xx in range(x, x + w):
+            yy = y + (xx * 5 + (xx // 3)) % max(1, h)
+            t.set(xx, yy, (190, 160, 214))
+        for xx in range(x + 2, x + w - 2, 5):
+            for yy in range(y + 2, y + h - 2, 6):
+                t.set(xx, yy, (250, 248, 240)); t.set(xx + 1, yy, (214, 200, 230))
+    box(t, 0, 0, 18, 14, 20, abdomen)
+    box(t, 76, 0, 10, 3, 12, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, (210, 190, 226), noise=6, grad=6, bevel=False))
+    chitin = (120, 104, 132)
+    box(t, 0, 34, 12, 9, 10, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, chitin, noise=6, grad=10, bevel=False))
+    def head(n, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(chitin, -10), noise=6, grad=10, bevel=False)
+        if n == 'front':
+            for ex in (x + 1, x + w - 3):
+                t.rect(ex, y + 2, ex + 1, y + 3, (240, 220, 120))
+    box(t, 44, 34, 9, 8, 7, head)
+    box(t, 76, 16, 2, 2, 6, lambda n, x, y, w, h: t.rect(x, y, x + w - 1, y + h - 1, (40, 34, 44)))
+    box(t, 96, 16, 8, 2, 2, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(chitin, -20), noise=4, grad=4, bevel=False))
+    t.save('entity/nest_queen.png')
+
+
+def egg_sac_entity():
+    """A translucent-looking goop lump with a dark shape curled inside."""
+    t = Tex(64, 64, seed=2505)
+    def sac(n, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, (226, 220, 236), noise=8, grad=10, bevel=False)
+        if n in ('front', 'back', 'left', 'right'):
+            cx, cy = x + w // 2, y + h // 2
+            for yy in range(cy - 2, cy + 2):
+                for xx in range(cx - 3, cx + 2):
+                    t.set(xx, yy, (150, 130, 170))
+    box(t, 0, 0, 12, 11, 12, sac)
+    box(t, 0, 24, 8, 3, 8, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, (240, 236, 246), noise=6, grad=6, bevel=False))
+    t.save('entity/egg_sac.png')
+
+
+def nest_queen_items():
+    t = Tex(seed=2506)                                    # Nest Bait: a goop ball with an egg pressed in
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 8.5) ** 2) ** 0.5
+            if d < 5.5:
+                t.set(x, y, lit(GOOP_WHITE, int(10 - d * 3)))
+    t.rect(6, 6, 9, 10, (226, 206, 160)); t.rect(7, 5, 8, 5, (226, 206, 160))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/nest_bait.png')
+    t = Tex(seed=2507)                                    # Queen's Jelly: a lilac jelly blob, glossy
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) / 6) ** 2 + ((y - 9.5) / 4.5) ** 2
+            if d < 1:
+                t.set(x, y, lit((200, 160, 230), int(16 - d * 30)))
+    t.set(5, 7, (250, 245, 255)); t.set(6, 7, (250, 245, 255))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/queens_jelly.png')
+    t = Tex(seed=2508)                                    # Hive Heart: a gold-set lilac heart
+    heart = ["..XX..XX..", ".XXXXXXXX.", "XXXXXXXXXX", "XXXXXXXXXX", ".XXXXXXXX.", "..XXXXXX..", "...XXXX...", "....XX...."]
+    for j, row in enumerate(heart):
+        for i, c in enumerate(row):
+            if c == 'X':
+                t.set(3 + i, 4 + j, lit((200, 150, 230), 12 - j * 3))
+    t.rect(7, 1, 8, 3, (220, 180, 70))
+    t.set(6, 6, (250, 245, 255))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/hive_heart.png')
+
+
 def lifeblood_textures():
     veinworm_entity()
     lifeblood_vial()
@@ -6321,6 +6399,9 @@ def lifeblood_textures():
     dune_strider_entity()
     goop_moth_entity()
     company_parcel()
+    nest_queen_entity()
+    egg_sac_entity()
+    nest_queen_items()
 
 
 def round24():

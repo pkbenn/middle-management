@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "middlemanagement:company_goop"
+    },
+    {
+      "item": "minecraft:egg"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "middlemanagement:nest_bait"
+  }
+}

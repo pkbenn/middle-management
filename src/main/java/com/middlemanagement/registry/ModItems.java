@@ -158,6 +158,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> LIFEBLOOD_PURIFIER = ITEMS.registerSimpleBlockItem("lifeblood_purifier", ModBlocks.LIFEBLOOD_PURIFIER);
     public static final DeferredItem<com.middlemanagement.life.CompanyParcelItem> COMPANY_PARCEL = ITEMS.registerItem("company_parcel",
             p -> new com.middlemanagement.life.CompanyParcelItem(p.stacksTo(16)));
+    // The Nest Queen: bait to call her, jelly she drops, the Hive Heart charm made from it.
+    public static final DeferredItem<com.middlemanagement.boss.NestBaitItem> NEST_BAIT = ITEMS.registerItem("nest_bait",
+            p -> new com.middlemanagement.boss.NestBaitItem(p.stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> QUEENS_JELLY = ITEMS.registerItem("queens_jelly",
+            p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> HIVE_HEART = ITEMS.registerItem("hive_heart",
+            p -> new Item(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> NEST_QUEEN_SPAWN_EGG = ITEMS.register("nest_queen_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.NEST_QUEEN, 0xEDEAE0, 0xC8A8D8, new Item.Properties()));
     public static final DeferredItem<BlockItem> MARKET_COUNTER = ITEMS.registerSimpleBlockItem("market_counter", ModBlocks.MARKET_COUNTER);
     public static final DeferredItem<BlockItem> PRODUCE_STAND = ITEMS.registerSimpleBlockItem("produce_stand", ModBlocks.PRODUCE_STAND);
     public static final DeferredItem<BlockItem> LEDGER_DESK = ITEMS.registerSimpleBlockItem("ledger_desk", ModBlocks.LEDGER_DESK);

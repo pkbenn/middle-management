@@ -130,7 +130,7 @@ public class LostInternEntity extends PathfinderMob {
     public void arrive(ServerLevel level, ServerPlayer player) {
         CareerData data = CareerService.get(player);
         if (data.hired) {
-            long pay = CareerLevels.taskPay(Math.max(1, data.level)) * PAY_TASKS;
+            long pay = CareerLevels.taskPay(Math.max(CareerLevels.CREDITS_LEVEL, data.level)) * PAY_TASKS;
             data.credits += pay;
             CareerService.sync(player);
             player.sendSystemMessage(Component.translatable("middlemanagement.intern.home", String.format("%,d", pay)).withStyle(ChatFormatting.GREEN));

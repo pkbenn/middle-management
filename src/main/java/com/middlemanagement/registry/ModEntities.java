@@ -210,6 +210,14 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.middlemanagement.life.CourierDroneEntity>of(com.middlemanagement.life.CourierDroneEntity::new, MobCategory.MISC)
                     .sized(1.0F, 0.9F).eyeHeight(0.5F).clientTrackingRange(16).build("middlemanagement:courier_drone"));
 
+    /** Round 25: the Nest Queen and her egg sacs. */
+    public static final Supplier<EntityType<com.middlemanagement.boss.NestQueenEntity>> NEST_QUEEN = ENTITIES.register("nest_queen",
+            () -> EntityType.Builder.<com.middlemanagement.boss.NestQueenEntity>of(com.middlemanagement.boss.NestQueenEntity::new, MobCategory.MONSTER)
+                    .sized(2.6F, 2.0F).eyeHeight(1.4F).clientTrackingRange(12).build("middlemanagement:nest_queen"));
+    public static final Supplier<EntityType<com.middlemanagement.boss.EggSacEntity>> EGG_SAC = ENTITIES.register("egg_sac",
+            () -> EntityType.Builder.<com.middlemanagement.boss.EggSacEntity>of(com.middlemanagement.boss.EggSacEntity::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.9F).eyeHeight(0.5F).clientTrackingRange(10).build("middlemanagement:egg_sac"));
+
     /** Round 24: the desert's little worms and the Elder Worm boss. */
     public static final Supplier<EntityType<com.middlemanagement.desert.SandbiterEntity>> SANDBITER = ENTITIES.register("sandbiter",
             () -> EntityType.Builder.<com.middlemanagement.desert.SandbiterEntity>of(com.middlemanagement.desert.SandbiterEntity::new, MobCategory.MONSTER)
@@ -265,6 +273,8 @@ public final class ModEntities {
         event.put(GOOP_DRIFTER.get(), com.middlemanagement.wildlife.GoopDrifterEntity.createAttributes().build());
         event.put(AUDITOR.get(), com.middlemanagement.office.AuditorEntity.createAttributes().build());
         event.put(SANDBITER.get(), com.middlemanagement.desert.SandbiterEntity.createAttributes().build());
+        event.put(NEST_QUEEN.get(), com.middlemanagement.boss.NestQueenEntity.createAttributes().build());
+        event.put(EGG_SAC.get(), com.middlemanagement.boss.EggSacEntity.createAttributes().build());
         event.put(COURIER_DRONE.get(), com.middlemanagement.life.CourierDroneEntity.createAttributes().build());
         event.put(LOST_INTERN.get(), com.middlemanagement.life.LostInternEntity.createAttributes().build());
         event.put(GOOP_MOTH.get(), com.middlemanagement.life.GoopMothEntity.createAttributes().build());

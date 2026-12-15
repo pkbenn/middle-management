@@ -54,7 +54,7 @@ public final class Lifeblood {
         data.extras.putInt("lifeblood_" + side, given(data, side) + 1);
         if (!player.getAbilities().instabuild) held.shrink(1);
         if (side.equals(COMPANY)) {
-            long pay = CareerLevels.taskPay(Math.max(1, data.level)) * COMPANY_PAY;
+            long pay = CareerLevels.taskPay(Math.max(CareerLevels.CREDITS_LEVEL, data.level)) * COMPANY_PAY;
             data.credits += pay;
             player.sendSystemMessage(Component.translatable("middlemanagement.lifeblood.company.paid", String.format("%,d", pay)).withStyle(ChatFormatting.GREEN));
             CareerService.sync(player);
