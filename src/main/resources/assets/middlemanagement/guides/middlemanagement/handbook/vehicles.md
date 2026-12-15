@@ -33,7 +33,7 @@ Vehicles run on goop, bio fuel or Enriched Goop: a full tank is fifteen minutes 
 you're moving. One goop adds a minute and a half, one Enriched Goop seven and a half. Right-click with fuel to open the
 tank. Carry spare fuel and the tank tops itself up from your pockets when it runs dry; you get a warning at one minute left. Driving needs keycard clearance (3, 5 or 6); passengers need none. Each vehicle is issued at its level, and the
 shop sells more. Vehicles can't be damaged. Sneak and right-click with an empty hand to pick one up, fuel and cargo
-and all.
+and all. Only whoever put it down can pick it up; anyone with clearance can still drive it.
 
 The company's own ships fly between branches. Wave at the pilots. They don't wave back.
 
