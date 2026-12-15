@@ -35,7 +35,7 @@ it, eats it and is stunned for five seconds with its head out of the sand. **Bri
 
 ## The Elder Worm
 
-About ninety blocks of worm with a mouth eight blocks across. It swims through the ground without breaking a block.
+About eighty blocks of worm with a mouth eight blocks across. It swims through the ground without breaking a block.
 Sand ripples and a rising rumble give you a second and a half of warning before it bursts up under you. A bite hits
 hard through any armour, then it holds you in its gullet for two seconds, where armour doesn't help at all.
 
@@ -46,14 +46,23 @@ hard through any armour, then it holds you in its gullet for two seconds, where 
   fliers and riders too, so an ornithopter isn't safe.
 
 It has 1,000 health and **never heals**. It can only be hurt while it's out of the sand: digging down to it does
-nothing. No single hit counts for more than 40, and each fighter lands at most one hit every half second. If everyone
-leaves for a minute it sinks away and the fight starts over.
+nothing. No single hit counts for more than 40, and each fighter lands at most one hit every half second (explosives
+all share one turn). Every extra fighter who joins in makes it tougher: with two of you each hit counts for two thirds,
+with four for two fifths. If everyone leaves for a minute it sinks away and the fight starts over.
+
+When it crosses into a new phase it comes straight up at once and the sand round its prey fills with Sandbiters.
+
+**Swallowed?** You come out after two seconds, thrown up onto the sand. A teammate can cut that short: land 40 damage
+on the worm while you're inside and it gags and spits everyone out.
 
 ## What it leaves
 
 - **Elder Worm Teeth** (3 to 5). Two make a **Wormtooth Blade**: a fast, very sharp sword.
 - The **Sandwalker Charm**: wear it as a charm or just carry it. Sandbiters leave you alone and you move quickly on sand.
 - A pile of **Prescience Goop**.
+
+Whoever lands the killing blow gets all of that. Every other fighter who hit it gets their own Sandwalker Charm and two
+teeth straight into their pack.
 
 <RecipeFor id="middlemanagement:wormtooth_blade" />
 
