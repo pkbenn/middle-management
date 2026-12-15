@@ -6429,6 +6429,40 @@ def chairman_entity():
     t.save('item/chairmans_signet.png')
 
 
+def auditor_general_entity():
+    """The Auditor General: charcoal suit, red armband, grey hair in a severe part, half-moon glasses."""
+    p = Person(2520)
+    skin, hair, suit, shirt, red = (200, 160, 130), (120, 120, 126), (46, 46, 50), (236, 236, 230), (190, 30, 30)
+    draw_head(p, skin, hair, 'slick', eyes='normal', iris=(50, 50, 50), mouth='thin')
+    F = 'front'
+    for i in (1, 2, 5, 6):
+        p.px('head', F, i, 4, (30, 30, 30))                 # glasses rims
+    p.fill('body', suit, 'wool')
+    for j in range(0, 6):
+        for i in (3, 4):
+            p.px('body', F, i, j, lit(shirt, -j * 2))
+    for j in range(1, 8):
+        p.px('body', F, 3, j, (24, 24, 28)); p.px('body', F, 4, j, (18, 18, 22))   # black tie
+    for part in ('rarm', 'larm'):
+        p.fill(part, suit, 'wool')
+        draw_hands(p, part, skin, cuff=lit(shirt, -4), cuff_row=9)
+    for side in ('front', 'back', 'left', 'right'):
+        for i in range(4):
+            p.px('larm', side, i, 3, red); p.px('larm', side, i, 4, lit(red, -14))   # the armband
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, lit(suit, -6))
+        draw_shoes(p, part, (16, 14, 14))
+    p.save('entity/auditor_general.png')
+    t = Tex(seed=2521)                                        # Falsified Expense Report: a form with a red stamp
+    t.rect(3, 1, 12, 14, (236, 232, 218))
+    for y in (4, 6, 8, 10):
+        t.rect(5, y, 10, y, (150, 150, 160))
+    t.rect(8, 10, 12, 13, (196, 40, 40)); t.rect(9, 11, 11, 12, (236, 232, 218))
+    t.light_from_top_left(10, -16)
+    t.outline(-90)
+    t.save('item/falsified_expense_report.png')
+
+
 def lifeblood_textures():
     veinworm_entity()
     lifeblood_vial()
@@ -6442,6 +6476,7 @@ def lifeblood_textures():
     egg_sac_entity()
     nest_queen_items()
     chairman_entity()
+    auditor_general_entity()
 
 
 def round24():

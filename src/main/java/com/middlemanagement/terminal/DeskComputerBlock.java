@@ -55,6 +55,9 @@ public class DeskComputerBlock extends TerminalBlock implements EntityBlock {
         if (player instanceof ServerPlayer sp && com.middlemanagement.desert.Lifeblood.handIn(sp, com.middlemanagement.desert.Lifeblood.COMPANY)) {
             return net.minecraft.world.ItemInteractionResult.SUCCESS;
         }
+        if (player instanceof ServerPlayer sp && com.middlemanagement.boss.AuditorGeneralEntity.file(sp, pos)) {
+            return net.minecraft.world.ItemInteractionResult.SUCCESS;
+        }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 

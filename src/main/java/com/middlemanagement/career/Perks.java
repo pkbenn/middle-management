@@ -107,7 +107,7 @@ public final class Perks {
 
     private static List<Supplier<EntityType<?>>> bosses() {
         return List.of(() -> EntityType.ENDER_DRAGON, () -> EntityType.WITHER, () -> EntityType.WARDEN,
-                ModEntities.ELDER_WORM::get, ModEntities.BRIAN::get, ModEntities.NEST_QUEEN::get, ModEntities.CHAIRMAN::get);
+                ModEntities.ELDER_WORM::get, ModEntities.BRIAN::get, ModEntities.NEST_QUEEN::get, ModEntities.CHAIRMAN::get, ModEntities.AUDITOR_GENERAL::get);
     }
 
     /** Points earned: one per promotion, one per boss kind ever killed. */

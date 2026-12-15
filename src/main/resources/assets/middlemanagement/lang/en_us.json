@@ -2510,5 +2510,18 @@
   "middlemanagement.goop_portal.endless": "Executive Goop Fusion Battery: endless. Up to %s FE a tick, any side.",
   "middlemanagement.project.elder_worm": "Field Biology: the Elder Worm",
   "middlemanagement.project.elder_worm.reward": "%s CR",
-  "middlemanagement.project.elder_worm.note": "Specimen received. R&D reports that the tissue does not take goop. At all. This has never happened on any branch world, and the Home Office has asked for every sample you can find. Please keep this between you and the company. In particular, there is no need to mention it to Dr. Pike."
+  "middlemanagement.project.elder_worm.note": "Specimen received. R&D reports that the tissue does not take goop. At all. This has never happened on any branch world, and the Home Office has asked for every sample you can find. Please keep this between you and the company. In particular, there is no need to mention it to Dr. Pike.",
+  "entity.middlemanagement.auditor_general": "The Auditor General",
+  "item.middlemanagement.auditor_general_spawn_egg": "Auditor General Spawn Egg",
+  "item.middlemanagement.falsified_expense_report": "Falsified Expense Report",
+  "middlemanagement.tooltip.falsified_expense_report": "File it at your desk computer (Level 6+). Everyone hired nearby goes up to Floor 13 with you.",
+  "middlemanagement.auditor_general.summons": "[Compliance] Discrepancies have been found. Please report to Floor 13.",
+  "middlemanagement.auditor_general.too_junior": "Only staff at Level %s or above can file expense reports.",
+  "middlemanagement.auditor_general.busy": "An audit is already in progress at this desk.",
+  "middlemanagement.auditor_general.frozen": "Asset frozen pending review.",
+  "middlemanagement.auditor_general.red_tape": "Red Tape",
+  "middlemanagement.auditor_general.phase1": "[Compliance] The records have been reorganised.",
+  "middlemanagement.auditor_general.phase2": "[Compliance] The records have been reorganised again. Thank you for your patience.",
+  "middlemanagement.auditor_general.adjourned": "[Compliance] The audit has been adjourned.",
+  "middlemanagement.auditor_general.cleared": "[Compliance] Audit passed. Your keycard now carries Audit Clearance: 5% off the company store."
 }

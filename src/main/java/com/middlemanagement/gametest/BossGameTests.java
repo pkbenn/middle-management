@@ -57,4 +57,34 @@ public final class BossGameTests {
             });
         });
     }
+
+    /** Floor 13 goes up above the desk and comes down when he falls; a frozen slot can't be held; clearance is 5% off. */
+    @GameTest(template = "test_pad", timeoutTicks = 100)
+    public static void theAuditorGeneralFreezesASlotAndClearanceTakesFivePercent(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos desk = helper.absolutePos(new BlockPos(2, 1, 2));
+        var auditor = com.middlemanagement.boss.AuditorGeneralEntity.summon(level, desk);
+        helper.assertTrue(auditor != null, "the Auditor General");
+        BlockPos wall = desk.offset(com.middlemanagement.boss.AuditorGeneralEntity.R, com.middlemanagement.boss.AuditorGeneralEntity.LIFT + 1, 0);
+        helper.assertTrue(level.getBlockState(wall).is(net.minecraft.world.level.block.Blocks.YELLOW_TERRACOTTA), "Floor 13's walls");
+
+        net.minecraft.server.level.ServerPlayer player = TestPlayers.mock(helper);
+        player.getInventory().selected = 0;
+        com.middlemanagement.boss.AuditorGeneralEntity.freeze(player, level.getGameTime());
+        helper.assertValueEqual(player.getInventory().selected, 1, "moved off the frozen slot");
+        player.getInventory().selected = 0;
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));
+        helper.assertValueEqual(player.getInventory().selected, 1, "can't pick the frozen slot back up");
+        player.getPersistentData().remove(com.middlemanagement.boss.AuditorGeneralEntity.FROZEN_UNTIL);
+
+        var data = com.middlemanagement.career.CareerService.get(player);
+        helper.assertValueEqual(com.middlemanagement.boss.AuditorGeneralEntity.cleared(data, 1000), 1000L, "no discount before the audit");
+        data.extras.putBoolean(com.middlemanagement.boss.AuditorGeneralEntity.CLEARANCE, true);
+        helper.assertValueEqual(com.middlemanagement.boss.AuditorGeneralEntity.cleared(data, 1000), 950L, "5% off after");
+
+        auditor.die(level.damageSources().generic());
+        auditor.discard();
+        helper.assertTrue(level.getBlockState(wall).isAir(), "Floor 13 is taken down");
+        helper.succeed();
+    }
 }

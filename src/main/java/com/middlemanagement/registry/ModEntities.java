@@ -222,6 +222,10 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.middlemanagement.boss.ChairmanEntity>of(com.middlemanagement.boss.ChairmanEntity::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(12).build("middlemanagement:chairman"));
 
+    public static final Supplier<EntityType<com.middlemanagement.boss.AuditorGeneralEntity>> AUDITOR_GENERAL = ENTITIES.register("auditor_general",
+            () -> EntityType.Builder.<com.middlemanagement.boss.AuditorGeneralEntity>of(com.middlemanagement.boss.AuditorGeneralEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(12).build("middlemanagement:auditor_general"));
+
     /** Round 24: the desert's little worms and the Elder Worm boss. */
     public static final Supplier<EntityType<com.middlemanagement.desert.SandbiterEntity>> SANDBITER = ENTITIES.register("sandbiter",
             () -> EntityType.Builder.<com.middlemanagement.desert.SandbiterEntity>of(com.middlemanagement.desert.SandbiterEntity::new, MobCategory.MONSTER)
@@ -278,6 +282,7 @@ public final class ModEntities {
         event.put(AUDITOR.get(), com.middlemanagement.office.AuditorEntity.createAttributes().build());
         event.put(SANDBITER.get(), com.middlemanagement.desert.SandbiterEntity.createAttributes().build());
         event.put(CHAIRMAN.get(), com.middlemanagement.boss.ChairmanEntity.createAttributes().build());
+        event.put(AUDITOR_GENERAL.get(), com.middlemanagement.boss.AuditorGeneralEntity.createAttributes().build());
         event.put(NEST_QUEEN.get(), com.middlemanagement.boss.NestQueenEntity.createAttributes().build());
         event.put(EGG_SAC.get(), com.middlemanagement.boss.EggSacEntity.createAttributes().build());
         event.put(COURIER_DRONE.get(), com.middlemanagement.life.CourierDroneEntity.createAttributes().build());
