@@ -544,6 +544,11 @@ public class ElderWormEntity extends Monster {
             swallowed.clear();
             // The kill drops the full loot; every other fighter who landed a hit gets their own charm and teeth.
             Entity killer = source.getEntity();
+            var feat = level.getServer().getAdvancements().get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("middlemanagement", "elder_worm"));
+            for (UUID id : fighters) {
+                // Everyone who hit it gets the achievement (and so the Special Project), not just the killer.
+                if (feat != null && level.getPlayerByUUID(id) instanceof ServerPlayer sp && sp.distanceToSqr(this) < 128 * 128) sp.getAdvancements().award(feat, "killed");
+            }
             for (UUID id : fighters) {
                 if (killer != null && id.equals(killer.getUUID())) continue;
                 if (!(level.getPlayerByUUID(id) instanceof Player p) || p.distanceToSqr(this) > 128 * 128) continue;

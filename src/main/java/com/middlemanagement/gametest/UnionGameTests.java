@@ -325,7 +325,7 @@ public final class UnionGameTests {
                 helper.assertTrue(takeover.stalemate && !takeover.active && takeover.brianDefeats == 1, "beating him stops the takeover for good");
                 helper.assertTrue(Union.step(data) == Union.DONE && Union.mail(data) == Union.MAILS, "the fighter is done, with one last email");
                 helper.assertTrue(ItemMatch.count(player, ModItems.WORLD_SEED.get()) == 1, "and a World Seed");
-                helper.assertTrue(ItemMatch.count(player, ModItems.GOOP_SHARD.get()) == 1, "and a Goop Shard");
+                helper.assertTrue(Round16GameTests.shardsDropped(level, brian) == 1, "and a Goop Shard where he fell");
                 helper.assertTrue(data.credits - creditsBefore == UnionService.herobrinePay(), "and hazard pay: five top-level tasks");
                 helper.assertTrue(Union.board(data), "and the board's memo");
                 helper.assertTrue(brian.coresAlive(level) == 0, "his cores go with him");

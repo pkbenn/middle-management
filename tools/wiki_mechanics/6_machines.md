@@ -67,14 +67,14 @@ doesn't, and a blank means the two have nothing to do with each other.
 | Create | Press and Basin | 9 blobs → 1 Company Goop; 125 mB of either liquid → 1 of the item. |
 | Create | Fan through water, Millstone, Crushing Wheels | Clean up goop grass and Goop Husks, with a small chance of a blob. |
 
-<!-- gate: Endgame power: the Goop Portal -->
+<!-- gate: Endgame power: the Executive Goop Fusion Battery -->
 
-The Goop Portal pushes power into every machine touching it, on all six sides, and any cable can pull from it too. It
-gives up to 48 billion FE each Minecraft day and at most 8 million FE in any one tick.
+The Executive Goop Fusion Battery (three Goop Shards and an Elder Worm Tooth) pushes power into every machine touching
+it, on all six sides, and any cable can pull from it too. It's endless: at most 8 million FE in any one tick, forever.
 
-- **Next to a Synthesizer:** the Synthesizer can take 40,000 FE a tick, so one portal could run 200 of them at once.
+- **Next to a Synthesizer:** the Synthesizer can take 40,000 FE a tick, so one battery could run 200 of them at once.
 - **Next to a Signal Jammer:** the jammer never needs goop again.
 - **Next to a Goop Enricher:** the enricher never runs out of power, but its speed doesn't change, so goop is the limit.
-- **Into a Mekanism or other cable network:** the portal feeds the whole network up to its per-tick limit.
+- **Into a Mekanism or other cable network:** the battery feeds the whole network up to its per-tick limit.
 
 <!-- /gate -->

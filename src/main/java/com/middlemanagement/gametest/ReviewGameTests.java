@@ -207,24 +207,26 @@ public final class ReviewGameTests {
         helper.succeed();
     }
 
-    /** "Three shards make a Goop Portal", as the handbook says: any three, anywhere in the grid (even the 2 by 2 one), and nothing else. */
+    /** Three shards and an Elder Worm Tooth make the Executive Goop Fusion Battery: anywhere in the grid (even the 2 by 2 one), and nothing less. */
     @GameTest(template = "test_pad")
     public static void threeShardsMakeAGoopPortal(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ItemStack shard = new ItemStack(ModItems.GOOP_SHARD.get());
-        int[][] layouts = {{3, 4, 5}, {0, 4, 8}, {1, 2, 6}};
+        ItemStack tooth = new ItemStack(ModItems.ELDER_WORM_TOOTH.get());
+        int[][] layouts = {{3, 4, 5, 0}, {0, 4, 8, 2}, {1, 2, 6, 7}};
         for (int[] at : layouts) {
             List<ItemStack> grid = new java.util.ArrayList<>(java.util.Collections.nCopies(9, ItemStack.EMPTY));
-            for (int slot : at) grid.set(slot, shard.copy());
+            for (int i = 0; i < 3; i++) grid.set(at[i], shard.copy());
+            grid.set(at[3], tooth.copy());
             CraftingInput input = CraftingInput.of(3, 3, grid);
             var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
-            helper.assertTrue(recipe.isPresent(), "three shards in slots " + java.util.Arrays.toString(at) + " make a portal");
-            helper.assertTrue(recipe.get().value().assemble(input, level.registryAccess()).is(ModItems.GOOP_PORTAL.get()), "and it's a Goop Portal");
+            helper.assertTrue(recipe.isPresent(), "three shards and a tooth in slots " + java.util.Arrays.toString(at) + " make the battery");
+            helper.assertTrue(recipe.get().value().assemble(input, level.registryAccess()).is(ModItems.GOOP_PORTAL.get()), "and it's the battery");
         }
-        CraftingInput small = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), shard.copy(), ItemStack.EMPTY));
+        CraftingInput small = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), shard.copy(), tooth.copy()));
         helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, small, level).isPresent(), "the inventory grid works too");
-        CraftingInput two = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), ItemStack.EMPTY, ItemStack.EMPTY));
-        helper.assertFalse(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, two, level).isPresent(), "two shards aren't enough");
+        CraftingInput noTooth = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), shard.copy(), ItemStack.EMPTY));
+        helper.assertFalse(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, noTooth, level).isPresent(), "shards alone aren't enough: it needs the worm");
         helper.succeed();
     }
 

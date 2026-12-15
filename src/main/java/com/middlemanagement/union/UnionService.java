@@ -489,7 +489,8 @@ public final class UnionService {
     }
 
     /**
-     * Herobrine is sent home. Every fighter gets a Goop Shard and {@link #herobrinePay()} credits each time; a fighter's
+     * Herobrine is sent home. One Goop Shard falls where he stood (one per fight, however many fought), and every
+     * fighter gets {@link #herobrinePay()} credits each time; a fighter's
      * first win also brings a World Seed and severance. The first time it happens at all: the takeover stops for good,
      * every rebel is pardoned, liberated villages forgive, and the board's memo reaches every employee. Nothing anyone
      * built is touched.
@@ -510,7 +511,6 @@ public final class UnionService {
             boolean fought = brian.fighters().contains(p.getUUID());
             if (first || fought) p.sendSystemMessage(stopped);
             if (fought) {
-                ItemMatch.giveOrFile(p, new ItemStack(ModItems.GOOP_SHARD.get()), 1);
                 if (career.hired && pay > 0) {
                     career.credits += pay;
                     p.sendSystemMessage(Component.translatable("middlemanagement.brian.paid", String.format("%,d CR", pay))
@@ -526,6 +526,11 @@ public final class UnionService {
             if (first) pardon(p, career);
             CareerService.sync(p);
         }
+        // One shard per fight: it drops where he stood and never despawns, so the team decides who keeps it.
+        net.minecraft.world.entity.item.ItemEntity shard = new net.minecraft.world.entity.item.ItemEntity(level,
+                brian.getX(), brian.getY() + 1, brian.getZ(), new ItemStack(ModItems.GOOP_SHARD.get()));
+        shard.setUnlimitedLifetime();
+        level.addFreshEntity(shard);
         if (first) {
             TerritoryData territory = TerritoryData.get(server);
             for (TerritoryData.Village v : territory.villages) v.hostile.clear();

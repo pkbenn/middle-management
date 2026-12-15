@@ -374,16 +374,16 @@ public final class OfficeConfig {
             .defineInRange("union.uplinkDownDays", 3, 0, 365);
 
     public static final ModConfigSpec.BooleanValue BRIAN_REMATCH = BUILDER
-            .comment("Whether the goop pyramid can summon Herobrine again after he's been sent home (each defeat gives every fighter a Goop Shard).")
+            .comment("Whether the goop pyramid can summon Herobrine again after he's been sent home (each defeat drops one Goop Shard).")
             .define("union.rematch", true);
 
     public static final ModConfigSpec.LongValue GOOP_PORTAL_FE_PER_DAY = BUILDER
-            .comment("FE one Goop Portal hands out per Minecraft day (20 minutes). Default 48 billion: about 2 million FE a tick averaged over the day.")
-            .defineInRange("goopPortal.fePerDay", 48_000_000_000L, 0L, Long.MAX_VALUE);
+            .comment("FE one Executive Goop Fusion Battery hands out per Minecraft day (20 minutes). 0 (the default) means endless.")
+            .defineInRange("fusionBattery.fePerDay", 0L, 0L, Long.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue GOOP_PORTAL_MAX_FE_PER_TICK = BUILDER
-            .comment("Most FE one Goop Portal hands out in a single tick, across all six sides.")
-            .defineInRange("goopPortal.maxFePerTick", 8_000_000, 0, Integer.MAX_VALUE);
+            .comment("Most FE one Executive Goop Fusion Battery hands out in a single tick, across all six sides.")
+            .defineInRange("fusionBattery.maxFePerTick", 8_000_000, 0, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.BooleanValue MAP_WAYPOINTS = BUILDER
             .comment("Whether employees get map waypoints for company towers, transit pads and company villages (needs a supported map mod on the client).")
@@ -480,7 +480,7 @@ public final class OfficeConfig {
     }
 
     public static long goopPortalFePerDay() {
-        return SPEC.isLoaded() ? GOOP_PORTAL_FE_PER_DAY.get() : 48_000_000_000L;
+        return SPEC.isLoaded() ? GOOP_PORTAL_FE_PER_DAY.get() : 0L;
     }
 
     public static int goopPortalMaxFePerTick() {

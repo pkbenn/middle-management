@@ -134,7 +134,7 @@ over whatever is there) or skip it for that tower. Departments, which players pi
 | `takeover.goopifiedMobs` | true | Once the goop is spreading, zombies, husks, skeletons, strays, spiders, creepers and endermen that stand on goop grass for about 16 seconds turn goopified, and the lawn grows where they turn. They leave players alone until hit and never break, take or blow up blocks. Goop *blocks* never turn anything, so goop block mob farms are unaffected. Herobrine's own goopified in the final fight are not affected by this setting. |
 | `takeover.infectionReach` | 24 | How far past the slow expansion front (Levels 8 to 11) the grass can spread from infection: mobs turning, deaths on the lawn, goop animals grazing and drifters seeding. 0 keeps it inside the front, -1 removes the limit. No limit during the takeover either way. |
 
-### Fighting back (spoilers: the Union, Herobrine, the Goop Portal)
+### Fighting back (spoilers: the Union, Herobrine, the Executive Goop Fusion Battery)
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -142,9 +142,9 @@ over whatever is there) or skip it for that tower. Departments, which players pi
 | `union.openLevel` | 12 | Level the Union opens at. Lower opens it earlier (steps that need goop grass still wait for the takeover). |
 | `union.bounties` | true | A rebel caught breaking company property is reported to every employee, with a bonus for taking them down (PvP). Off: guards still hunt them, nobody else is told. |
 | `union.uplinkDownDays` | 3 | Minecraft days a broken Uplink stays down; that tower's goop grass front stops meanwhile. |
-| `union.rematch` | true | After Herobrine is first sent home, Dr. Pike prints a Pink Slip for anyone who hands him an Enriched Goop Block, and the pyramid can call Herobrine again. Every win gives each fighter a Goop Shard and hazard pay (5 Level 12 tasks); three shards make a Goop Portal. |
-| `goopPortal.fePerDay` | 48,000,000,000 | FE one Goop Portal hands out per Minecraft day (about 2 million FE a tick averaged over the day). |
-| `goopPortal.maxFePerTick` | 8,000,000 | Most FE one Goop Portal hands out in one tick, across all six sides. |
+| `union.rematch` | true | After Herobrine is first sent home, Dr. Pike prints a Pink Slip for anyone who hands him an Enriched Goop Block, and the pyramid can call Herobrine again. Every win drops one Goop Shard (one per fight) and gives each fighter hazard pay (5 Level 12 tasks); three shards and an Elder Worm Tooth make an Executive Goop Fusion Battery. |
+| `fusionBattery.fePerDay` | 0 | FE one Executive Goop Fusion Battery hands out per Minecraft day. 0 means endless. (Renamed from `goopPortal.fePerDay` in 0.8.1, so an old daily limit no longer applies.) |
+| `fusionBattery.maxFePerTick` | 8,000,000 | Most FE one Executive Goop Fusion Battery hands out in one tick, across all six sides. |
 
 Herobrine places no blocks and breaks nothing anyone built: like the takeover, he only turns open soil into goop
 grass. His goop cores float in the air and leave with him. Winning the first time stops the takeover for good, pardons every rebel and turns hostile villages friendly

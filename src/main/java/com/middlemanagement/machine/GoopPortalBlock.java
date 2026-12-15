@@ -58,8 +58,10 @@ public class GoopPortalBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof GoopPortalBlockEntity be) {
             NumberFormat f = NumberFormat.getIntegerInstance(Locale.ROOT);
-            sp.displayClientMessage(Component.translatable("middlemanagement.goop_portal.status", f.format(be.left()),
-                    f.format(GoopPortalBlockEntity.quota()), be.ticksToReset() / 1200 + 1).withStyle(ChatFormatting.AQUA), true);
+            sp.displayClientMessage((GoopPortalBlockEntity.quota() <= 0
+                    ? Component.translatable("middlemanagement.goop_portal.endless", f.format(com.middlemanagement.OfficeConfig.goopPortalMaxFePerTick()))
+                    : Component.translatable("middlemanagement.goop_portal.status", f.format(be.left()),
+                            f.format(GoopPortalBlockEntity.quota()), be.ticksToReset() / 1200 + 1)).withStyle(ChatFormatting.AQUA), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

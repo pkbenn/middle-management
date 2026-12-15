@@ -72,7 +72,9 @@ public final class SpecialProjects {
             new Project("sculk", null, "minecraft:adventure/kill_mob_near_sculk_catalyst", 1, List.of(), false),
             new Project("levitate", null, "minecraft:end/levitate", 1, List.of(), false),
             // Round 22: radiation poisoning (Mekanism's advancement); listed only when that mod is installed.
-            new Project("exposure", null, "mekanism:radiation_poisoning", 3, List.of(badge(Badge.DOSIMETER_BADGE)), false));
+            new Project("exposure", null, "mekanism:radiation_poisoning", 3, List.of(badge(Badge.DOSIMETER_BADGE)), false),
+            // 0.8.1: the Elder Worm (every fighter is given the advancement when it dies, so the whole team counts).
+            new Project("elder_worm", null, "middlemanagement:elder_worm", 5, List.of(), false));
 
     /** The projects this pack can complete: an advancement from a mod that isn't installed is left off the desk. */
     public static List<Project> available() {

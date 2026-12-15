@@ -26,7 +26,7 @@ item_ids:
 </Row>
 
 The **SPECIAL** tab on your desk lists Special Projects: bonuses for remarkable things you do out in the world.
-Defeating the largest creatures, defending a village, recovering lost treasure. There are fifteen of them (sixteen where your work involves radiation), open from
+Defeating the largest creatures, defending a village, recovering lost treasure. There are sixteen of them (seventeen where your work involves radiation), open from
 your first day, and the bonuses pay out automatically when you've done the deed.
 
 Some come with a special badge you can't get any other way. The company is always interested in what this world's

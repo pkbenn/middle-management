@@ -138,8 +138,8 @@ arena around the pyramid until he dies or nobody's left standing in it, and goop
 - **Tuning (0.7.1).** After a playtest in top-tier armor, every attack does half what it did in 0.6 and 0.7, and the
   bigger shell, tougher cores and his regeneration make up for it. The aim is a fight well beyond Botania's Gaia Guardian
   and short of Draconic Evolution's Chaos Guardian.
-- **Winning.** Every fighter gets a Goop Shard and 5 Level 12 assignments' pay, every time. A fighter's first win adds a
-  World Seed and 16 Enriched Goop Blocks. The first win on the server ends the takeover for good. Three shards build a
-  Goop Portal.
+- **Winning.** One Goop Shard drops per fight, and every fighter gets 5 Level 12 assignments' pay, every time. A
+  fighter's first win adds a World Seed and 16 Enriched Goop Blocks. The first win on the server ends the takeover for
+  good. Three shards and an Elder Worm Tooth build an Executive Goop Fusion Battery.
 
 <!-- /gate -->
