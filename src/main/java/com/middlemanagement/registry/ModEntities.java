@@ -193,6 +193,19 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.middlemanagement.wildlife.GoopDrifterEntity>of(com.middlemanagement.wildlife.GoopDrifterEntity::new, MobCategory.AMBIENT)
                     .sized(0.5F, 0.5F).eyeHeight(0.3F).clientTrackingRange(8).build("middlemanagement:goop_drifter"));
 
+    /** Round 25: life in the world. */
+    public static final Supplier<EntityType<com.middlemanagement.life.DuneStriderEntity>> DUNE_STRIDER = ENTITIES.register("dune_strider",
+            () -> EntityType.Builder.<com.middlemanagement.life.DuneStriderEntity>of(com.middlemanagement.life.DuneStriderEntity::new, MobCategory.CREATURE)
+                    .sized(1.4F, 2.4F).eyeHeight(2.2F).clientTrackingRange(10).build("middlemanagement:dune_strider"));
+
+    public static final Supplier<EntityType<com.middlemanagement.life.GoopMothEntity>> GOOP_MOTH = ENTITIES.register("goop_moth",
+            () -> EntityType.Builder.<com.middlemanagement.life.GoopMothEntity>of(com.middlemanagement.life.GoopMothEntity::new, MobCategory.AMBIENT)
+                    .sized(0.4F, 0.3F).eyeHeight(0.15F).clientTrackingRange(6).build("middlemanagement:goop_moth"));
+
+    public static final Supplier<EntityType<com.middlemanagement.life.LostInternEntity>> LOST_INTERN = ENTITIES.register("lost_intern",
+            () -> EntityType.Builder.<com.middlemanagement.life.LostInternEntity>of(com.middlemanagement.life.LostInternEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).build("middlemanagement:lost_intern"));
+
     /** Round 24: the desert's little worms and the Elder Worm boss. */
     public static final Supplier<EntityType<com.middlemanagement.desert.SandbiterEntity>> SANDBITER = ENTITIES.register("sandbiter",
             () -> EntityType.Builder.<com.middlemanagement.desert.SandbiterEntity>of(com.middlemanagement.desert.SandbiterEntity::new, MobCategory.MONSTER)
@@ -222,6 +235,13 @@ public final class ModEntities {
     }
 
     @SubscribeEvent
+    static void onSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+        event.register(DUNE_STRIDER.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.middlemanagement.life.DuneStriderEntity::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
+    @SubscribeEvent
     static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(GUARD.get(), GuardEntity.createAttributes().build());
         event.put(RESEARCHER.get(), com.middlemanagement.research.ResearcherEntity.createAttributes().build());
@@ -241,6 +261,9 @@ public final class ModEntities {
         event.put(GOOP_DRIFTER.get(), com.middlemanagement.wildlife.GoopDrifterEntity.createAttributes().build());
         event.put(AUDITOR.get(), com.middlemanagement.office.AuditorEntity.createAttributes().build());
         event.put(SANDBITER.get(), com.middlemanagement.desert.SandbiterEntity.createAttributes().build());
+        event.put(LOST_INTERN.get(), com.middlemanagement.life.LostInternEntity.createAttributes().build());
+        event.put(GOOP_MOTH.get(), com.middlemanagement.life.GoopMothEntity.createAttributes().build());
+        event.put(DUNE_STRIDER.get(), com.middlemanagement.life.DuneStriderEntity.createAttributes().build());
         event.put(VEINWORM.get(), com.middlemanagement.desert.VeinwormEntity.createAttributes().build());
         event.put(ELDER_WORM.get(), com.middlemanagement.desert.ElderWormEntity.createAttributes().build());
         event.put(COWORKER.get(), com.middlemanagement.office.CoworkerEntity.createAttributes().build());

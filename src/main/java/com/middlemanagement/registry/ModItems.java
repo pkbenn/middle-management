@@ -243,6 +243,10 @@ public final class ModItems {
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_CHICKEN, 0xEDEAE0, 0xD24A3A, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SANDBITER_SPAWN_EGG = ITEMS.register("sandbiter_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.SANDBITER, 0xD9C08A, 0x8A5A3C, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DUNE_STRIDER_SPAWN_EGG = ITEMS.register("dune_strider_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.DUNE_STRIDER, 0xD8B878, 0x7A5A3A, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_MOTH_SPAWN_EGG = ITEMS.register("goop_moth_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_MOTH, 0xF4F1EA, 0xB8E0F0, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> VEINWORM_SPAWN_EGG = ITEMS.register("veinworm_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.VEINWORM, 0x96583E, 0xC82824, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ELDER_WORM_SPAWN_EGG = ITEMS.register("elder_worm_spawn_egg",

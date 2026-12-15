@@ -6247,6 +6247,58 @@ def lifeblood_purifier():
     t.save('block/lifeblood_purifier_top.png')
 
 
+def dune_strider_entity():
+    """Sandy hide with darker dune stripes, rust-red plates on the hump, dark hooves and a pale muzzle."""
+    t = Tex(128, 64, seed=2501)
+    hide = (206, 170, 112)
+    def striped(n, x, y, w, h, base=hide):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=6, grad=10, bevel=False)
+        for xx in range(x, x + w):
+            for yy in range(y, y + h):
+                if (xx * 2 + yy * 3) % 11 == 0:
+                    t.adjust(xx, yy, -26)
+    box(t, 0, 0, 10, 9, 20, striped)
+    def plates(n, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, (150, 74, 52), noise=5, grad=10, bevel=False)
+        for yy in range(y, y + h, 3):
+            t.rect(x, yy, x + w - 1, yy, (110, 50, 36))
+    box(t, 32, 32, 6, 3, 12, plates)
+    def leg(n, x, y, w, h):
+        striped(n, x, y, w, h, lit(hide, -10))
+        if n not in ('top', 'bottom'):
+            t.rect(x, y + h - 3, x + w - 1, y + h - 1, (70, 52, 40))
+        elif n == 'bottom':
+            t.rect(x, y, x + w - 1, y + h - 1, (60, 44, 34))
+    box(t, 64, 0, 3, 18, 3, leg)
+    box(t, 80, 0, 4, 14, 4, lambda n, x, y, w, h: striped(n, x, y, w, h, lit(hide, 6)))
+    def head(n, x, y, w, h):
+        striped(n, x, y, w, h, lit(hide, 8))
+        if n == 'front':
+            t.rect(x, y + h - 2, x + w - 1, y + h - 1, (232, 214, 180))
+            t.set(x + 1, y + h - 2, (60, 40, 30)); t.set(x + w - 2, y + h - 2, (60, 40, 30))
+        if n in ('left', 'right'):
+            t.set(x + 1, y + 1, (20, 20, 24)); t.set(x + 2, y + 1, (240, 230, 200))
+    box(t, 0, 32, 5, 5, 8, head)
+    box(t, 72, 32, 2, 2, 6, lambda n, x, y, w, h: striped(n, x, y, w, h, lit(hide, -16)))
+    t.save('entity/dune_strider.png')
+
+
+def goop_moth_entity():
+    """Pale goop-white fuzz, wings dusted blue with two dark eye-spots each."""
+    t = Tex(32, 32, seed=2502)
+    box(t, 0, 0, 2, 2, 4, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, (236, 232, 222), noise=6, grad=6, bevel=False))
+    t.rect(12, 0, 13, 2, (200, 220, 236))                 # feelers
+    for v in (8, 14):
+        for y in range(v, v + 12):
+            for x in range(0, 18):
+                d = abs(x - 9) / 9 + abs(y - (v + 6)) / 8
+                if d < 1.2:
+                    t.set(x, y, lit((214, 230, 244), int(10 - d * 24)))
+        t.set(4, v + 6, (40, 50, 70)); t.set(14, v + 6, (40, 50, 70))
+        t.set(5, v + 5, (150, 190, 230)); t.set(13, v + 5, (150, 190, 230))
+    t.save('entity/goop_moth.png')
+
+
 def lifeblood_textures():
     veinworm_entity()
     lifeblood_vial()

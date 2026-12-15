@@ -92,6 +92,9 @@ public final class MiddleManagementClient {
         event.registerEntityRenderer(ModEntities.CARRIER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.CARRIER, "carrier", 1.4F));
         event.registerEntityRenderer(ModEntities.SANDBITER.get(), WormModels.SandbiterRenderer::new);
         event.registerEntityRenderer(ModEntities.VEINWORM.get(), WormModels.SandbiterRenderer::veinworm);
+        event.registerEntityRenderer(ModEntities.DUNE_STRIDER.get(), LifeModels.DuneStriderRenderer::new);
+        event.registerEntityRenderer(ModEntities.GOOP_MOTH.get(), LifeModels.GoopMothRenderer::new);
+        event.registerEntityRenderer(ModEntities.LOST_INTERN.get(), LostInternRenderer::new);
         event.registerEntityRenderer(ModEntities.ELDER_WORM.get(), WormModels.ElderWormRenderer::new);
         event.registerEntityRenderer(ModEntities.ORNITHOPTER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.ORNITHOPTER, "ornithopter", 1.8F, 1.5F));
         event.registerEntityRenderer(ModEntities.FREIGHTER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.FREIGHTER, "freighter", 1.5F));
@@ -109,6 +112,8 @@ public final class MiddleManagementClient {
         event.registerLayerDefinition(VehicleModels.CARRIER, VehicleModels::carrier);
         event.registerLayerDefinition(VehicleModels.ORNITHOPTER, VehicleModels::ornithopter);
         event.registerLayerDefinition(WormModels.SANDBITER, WormModels::sandbiter);
+        event.registerLayerDefinition(LifeModels.DUNE_STRIDER, LifeModels::duneStrider);
+        event.registerLayerDefinition(LifeModels.GOOP_MOTH, LifeModels::goopMoth);
         event.registerLayerDefinition(WormModels.WORM_HEAD, WormModels::wormHead);
         event.registerLayerDefinition(WormModels.WORM_SEGMENT, WormModels::wormSegment);
         event.registerLayerDefinition(VehicleModels.FREIGHTER, VehicleModels::freighter);

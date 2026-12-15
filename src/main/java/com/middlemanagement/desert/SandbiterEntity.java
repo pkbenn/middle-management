@@ -61,6 +61,8 @@ public class SandbiterEntity extends Monster {
         goalSelector.addGoal(6, new RandomStrollGoal(this, 0.8));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, e -> !(e instanceof Player p && spares(p))));
+        // Worms hunt the desert's grazers too, so they're busy even when nobody is about.
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, com.middlemanagement.life.DuneStriderEntity.class, true));
     }
 
     /** Charm wearers are left alone; the Veinworm overrides this. */
