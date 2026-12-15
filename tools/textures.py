@@ -607,21 +607,6 @@ def synthesizer_front():
     t.save('block/synthesizer_front.png')
 
 
-def synthesizer_top():
-    t = casing(17, DARK_STEEL, brushed=True)
-    copper = (204, 124, 66)
-    for r in (6, 4, 2):
-        for i in range(-r, r + 1):
-            for x, y in ((7 + i, 7 - r), (7 + i, 8 + r), (7 - r, 7 + i), (8 + r, 7 + i)):
-                t.set(x, y, copper)
-        for i in range(-r, r + 1):
-            t.adjust(7 + i, 7 - r, 30)
-            t.adjust(7 + i, 8 + r, -30)
-    t.rect(7, 7, 8, 8, (230, 255, 255))
-    t.glow(7.5, 7.5, 3.5, TEAL, 0.5)
-    t.save('block/synthesizer_top.png')
-
-
 def pad_top(name, ring, icon):
     t = casing(18 if name == 'transit_pad_top' else 19, STEEL, brushed=True)
     cx = cy = 7.5
@@ -967,55 +952,6 @@ def goop_enricher_top():
                 t.set(x, y, lit(DARK_STEEL, int(16 * (cy - y) / 4)))
     t.rect(1, 7, 3, 8, (200, 130, 80))              # power port
     t.save('block/goop_enricher_top.png')
-
-
-def territory_terminal_front():
-    t = casing(48)
-    t.rect(1, 1, 14, 11, lit(BEIGE, -28))
-    t.bevel(1, 1, 14, 11, hi=-18, lo=20, inner=False)
-    # A little amber map on the screen: land masses, a grid and blinking pins.
-    t.vgrad(2, 2, 13, 10, (40, 30, 8), (20, 14, 4))
-    t.inset(2, 2, 13, 10, hi=18, lo=-40)
-    land = (150, 110, 30)
-    for x, y in ((3, 4), (4, 4), (4, 5), (5, 5), (5, 6), (6, 6), (9, 3), (10, 3), (10, 4), (11, 4), (11, 5),
-                 (8, 8), (9, 8), (9, 9), (10, 9), (3, 8), (4, 9)):
-        t.set(x, y, land)
-    for x in range(3, 13, 3):
-        for y in range(3, 10):
-            t.blend(x, y, (255, 200, 80), 0.12)
-    for x, y in ((5, 5), (10, 4), (9, 9)):
-        t.set(x, y, (255, 230, 140))
-        t.glow(x, y, 1.4, (255, 220, 120), 0.3)
-    t.scanlines(2, 2, 13, 10)
-    t.glare(2, 2, 3)
-    t.rect(1, 13, 14, 14, lit(BEIGE, -10))
-    t.rect(2, 13, 6, 13, COMPANY)
-    t.set(12, 13, (255, 200, 80))
-    t.save('block/territory_terminal_front.png')
-
-
-def guard_post_side():
-    t = casing(51, (120, 180, 220))
-    t.rect(0, 0, 15, 1, DARK_STEEL)
-    t.rect(0, 14, 15, 15, DARK_STEEL)
-    # Shield emblem.
-    shield = (236, 240, 246)
-    for y in range(3, 12):
-        half = 4 if y < 8 else 4 - (y - 7)
-        for x in range(8 - half, 8 + half):
-            t.set(x, y, shield)
-    t.rect(7, 4, 8, 10, COMPANY_DARK)
-    t.rect(5, 6, 10, 7, COMPANY_DARK)
-    t.light_from_top_left(14, -20)
-    t.save('block/guard_post_side.png')
-
-
-def guard_post_top():
-    t = casing(52, DARK_STEEL, brushed=True)
-    t.rect(4, 4, 11, 11, (255, 214, 120))
-    t.inset(4, 4, 11, 11, hi=20, lo=-30)
-    t.glow(7.5, 7.5, 5, (255, 220, 140), 0.5)
-    t.save('block/guard_post_top.png')
 
 
 def vending_machine_front():
@@ -1546,37 +1482,6 @@ def maintenance_desk_top():
     t.save('block/maintenance_desk_top.png')
 
 
-def drop_box_front():
-    """A company drop box: a slot, a specimen leaf label and a counter."""
-    t = casing(73, base=lit(COMPANY, -10))
-    t.rect(2, 3, 13, 4, (24, 26, 30))                    # the slot
-    t.inset(2, 3, 13, 4, hi=-10, lo=20)
-    t.rect(4, 7, 11, 12, (236, 236, 228))                # label
-    t.inset(4, 7, 11, 12, hi=10, lo=-20)
-    green = (70, 170, 80)
-    for x, y in ((7, 8), (8, 8), (6, 9), (7, 9), (8, 9), (9, 9), (7, 10), (8, 10), (7, 11)):
-        t.set(x, y, green)
-    t.set(8, 11, lit(green, -40))
-    t.rect(2, 14, 13, 14, COMPANY_DARK)
-    t.set(12, 14, (90, 255, 120))
-    t.save('block/drop_box_front.png')
-
-
-def drop_box_side():
-    t = casing(74, base=lit(COMPANY, -10))
-    t.rect(0, 7, 15, 8, lit(COMPANY, -40))
-    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
-        t.screw(x, y)
-    t.save('block/drop_box_side.png')
-
-
-def drop_box_top():
-    t = casing(75, base=lit(COMPANY, -4))
-    t.rect(3, 6, 12, 9, (30, 32, 36))                    # hopper mouth
-    t.inset(3, 6, 12, 9, hi=-16, lo=18)
-    t.save('block/drop_box_top.png')
-
-
 def employee_handbook():
     t = Tex(seed=70)
     cover, spine, page = COMPANY_DARK, (28, 70, 112), (238, 234, 220)
@@ -2104,34 +2009,6 @@ def liquid_frames(name, base, deep, frames, flow):
         out.write('{\n  "animation": {\n    "frametime": %d,\n    "interpolate": true\n  }\n}\n' % (3 if flow else 4))
 
 
-def bucket(name, liquid):
-    t = Tex(seed=133 + len(name))
-    metal, metal_dark = (178, 182, 190), (104, 108, 118)
-    # Pail: wider at the top, a rim, and a handle arc over it.
-    for y in range(5, 15):
-        half = 5.5 - (y - 5) * 0.22
-        for x in range(16):
-            if abs(x - 7.5) <= half:
-                shade = mix(metal, metal_dark, (x - (7.5 - half)) / (2 * half))
-                t.set(x, y, shade)
-    t.noise(1, 5, 14, 14, 4)
-    for x in range(2, 14):
-        t.set(x, 5, lit(metal, 30))
-    for x in range(3, 13):
-        t.set(x, 6, liquid)
-        t.set(x, 7, lit(liquid, -18))
-    t.set(5, 6, lit(liquid, 24)); t.set(6, 6, lit(liquid, 24))
-    for x in range(3, 13):
-        t.set(x, 4, metal_dark if x in (3, 12) else (0, 0, 0, 0))
-    for x, y in ((2, 4), (3, 3), (4, 2), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1), (10, 1), (11, 2), (12, 3), (13, 4)):
-        t.set(x, y, metal_dark)
-    # A drip of Goop running down the side.
-    t.set(4, 8, liquid); t.set(4, 9, lit(liquid, -10)); t.set(4, 10, lit(liquid, -24))
-    t.light_from_top_left(18, -22)
-    t.outline(-70)
-    t.save('item/%s.png' % name)
-
-
 def round13():
     enriched_goop_block()
     liquid_frames('liquid_goop_still', GOOP, (198, 192, 176), 32, False)
@@ -2171,21 +2048,6 @@ def round14():
 
 ALLOY = (206, 202, 190)
 ALLOY_SHEEN = (150, 205, 228)
-
-
-def company_alloy_block():
-    """Riveted plates of pale alloy with a cool sheen, like a polished office lift door."""
-    t = Tex(seed=1501)
-    shaded_panel(t, 0, 0, 15, 15, ALLOY, noise=4, grad=10, bevel=True, brushed=True)
-    for y in (7, 8):
-        for x in range(16):
-            t.set(x, y, lit(ALLOY, -30 if y == 8 else 18))
-    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13), (2, 5), (13, 10)):
-        t.set(x, y, lit(ALLOY, 34)); t.set(x + 1, y + 1, lit(ALLOY, -44))
-    for x in range(3, 13):
-        t.blend(x, 3, ALLOY_SHEEN, 0.35)
-        t.blend(x, 11, ALLOY_SHEEN, 0.2)
-    t.save('block/company_alloy_block.png')
 
 
 def laser_bolt():
@@ -2241,15 +2103,6 @@ def uplink_side():
     for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
         t.screw(x, y)
     t.save('block/uplink_side.png')
-
-
-def uplink_top():
-    t = Tex(seed=1505)
-    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=4)
-    t.rect(6, 6, 9, 9, PLASTIC)                      # cable grommet
-    t.inset(6, 6, 9, 9)
-    t.set(7, 7, (60, 120, 170)); t.set(8, 8, (200, 180, 60))   # a blue cable and a yellow one
-    t.save('block/uplink_top.png')
 
 
 def living_goop():
@@ -4043,18 +3896,6 @@ def goop_portal_top():
         out.write('{\n  "animation": {\n    "frametime": 3\n  }\n}\n')
 
 
-def goop_portal_bottom():
-    t = Tex(seed=1604)
-    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=6)
-    t.rect(4, 4, 11, 11, lit(DARK_STEEL, -16))
-    t.inset(4, 4, 11, 11, hi=14, lo=-26)
-    for x, y in ((6, 6), (9, 6), (6, 9), (9, 9)):
-        t.set(x, y, COMPANY_DARK)                                           # power ports
-    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
-        t.screw(x, y)
-    t.save('block/goop_portal_bottom.png')
-
-
 def goop_shell():
     """Herobrine's goop shell, drawn as a slow swirl over him (additive: black shows nothing). 64 by 32, tiling."""
     t = Tex(64, 32, seed=1605)
@@ -4654,15 +4495,6 @@ def staff_directory(struck):
     t.save('block/staff_directory_%d.png' % struck)
 
 
-def staff_directory_frame():
-    t = Tex(seed=1972)
-    oak = (150, 108, 64)
-    for y in range(16):
-        for x in range(16):
-            t.set(x, y, lit(oak, (4 if (y % 4) else -8) + t.rng.choice((0, -3, 3, 0))))
-    t.save('block/staff_directory_frame.png')
-
-
 def company_mug():
     """A company mug, block texture: blue glaze with a white band and the logo on the sides (u 0-7), and the rim with
     cold coffee in it on top (u 8-15)."""
@@ -5255,21 +5087,6 @@ def produce_stand_side():
     t.save('block/produce_stand_side.png')
 
 
-def produce_stand_top():
-    t = Tex(seed=2006)
-    shaded_panel(t, 0, 0, 15, 15, (90, 64, 40), noise=3, grad=3)
-    rng = t.rng
-    colors = [(210, 50, 40), (240, 150, 40), (120, 190, 70), (230, 210, 80), (150, 60, 140)]
-    for y in range(1, 15, 2):
-        for x in range(1, 15, 2):
-            c = colors[rng.randrange(len(colors))]
-            t.set(x, y, c)
-            t.set(x + 1, y, lit(c, -30))
-            t.set(x, y + 1, lit(c, -40))
-            t.set(x, y, lit(c, 24))
-    t.save('block/produce_stand_top.png')
-
-
 def ledger_desk_front():
     t = Tex(seed=2007)
     plank_panel(t, 0, 0, 15, 15, base=(120, 84, 56))
@@ -5433,6 +5250,289 @@ def round21():
     for f in (notice_board_front, notice_board_side, notice_board_post, village_guard_entity):
         f()
 
+# ------------------------------------------------------------------ round 22: polish pass before the server launch
+def synthesizer_top():
+    """A sealed fabrication port: a steel iris round a teal glass lens, four power couplings, a copper ring."""
+    t = casing(17, DARK_STEEL, brushed=True)
+    copper = (196, 118, 62)
+    cx = cy = 7.5
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if 5.2 <= d < 6.4:
+                t.set(x, y, lit(copper, round(18 - 36 * ((x + y) / 30))))     # copper ring, lit top left
+            elif 3.2 <= d < 5.2:
+                a = math.atan2(y - cy, x - cx)
+                blade = int((a + math.pi) / (math.pi / 4)) % 2
+                t.set(x, y, lit(STEEL, (8 if blade else -18) + round(10 - 20 * ((x + y) / 30))))
+            elif d < 3.2:
+                t.set(x, y, mix(TEAL, (10, 60, 70), d / 3.2))
+    t.set(6, 6, (230, 255, 255)); t.set(7, 6, (190, 250, 250))
+    t.glow(7.5, 7.5, 4.0, TEAL, 0.35)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.rect(x, y, x, y, (24, 26, 30))
+        t.adjust(x + (1 if x < 8 else -1), y, 26)
+    for x, y in ((7, 0), (8, 0), (7, 15), (8, 15), (0, 7), (0, 8), (15, 7), (15, 8)):
+        t.set(x, y, HAZARD)
+    t.save('block/synthesizer_top.png')
+
+
+def territory_terminal_front():
+    """An amber map screen: a coast, a river, roads joining the claimed villages, and the tower's blip."""
+    t = casing(48)
+    t.rect(1, 1, 14, 11, lit(BEIGE, -28))
+    t.bevel(1, 1, 14, 11, hi=-18, lo=20, inner=False)
+    t.vgrad(2, 2, 13, 10, (36, 26, 8), (18, 12, 4))
+    land, coast, road = (104, 76, 20), (170, 124, 36), (236, 196, 96)
+    sea = {(2, y) for y in range(2, 11)} | {(3, y) for y in range(6, 11)} | {(4, 10), (4, 9)}
+    for y in range(2, 11):
+        for x in range(2, 14):
+            if (x, y) in sea:
+                continue
+            t.set(x, y, land)
+            if (x - 1, y) in sea or (x, y + 1) in sea:
+                t.set(x, y, coast)
+    for x, y in ((8, 2), (8, 3), (9, 4), (9, 5), (10, 6), (10, 7), (11, 8), (11, 9), (12, 10)):
+        t.set(x, y, (60, 50, 20))                                          # river
+    for x, y in ((5, 4), (6, 5), (7, 6), (8, 7), (9, 7), (10, 4), (11, 4), (12, 4), (6, 8), (6, 9)):
+        t.set(x, y, road)
+    for x, y in ((5, 4), (12, 4), (6, 9)):
+        t.set(x, y, (255, 240, 170))
+        t.glow(x, y, 1.3, (255, 210, 120), 0.3)
+    t.set(8, 7, (120, 236, 255))                                           # the tower, in company blue
+    t.glow(8, 7, 1.6, (120, 236, 255), 0.35)
+    t.inset(2, 2, 13, 10, hi=18, lo=-40)
+    t.scanlines(2, 2, 13, 10)
+    t.glare(2, 2, 3)
+    t.rect(1, 13, 14, 14, lit(BEIGE, -10))
+    t.rect(2, 13, 6, 13, COMPANY)
+    t.adjust(2, 13, 30)
+    t.set(12, 13, (255, 200, 80))
+    t.glow(12, 13, 1.4, (255, 200, 80), 0.3)
+    t.save('block/territory_terminal_front.png')
+
+
+def guard_post_side():
+    """A security booth panel: navy with a steel kick plate, a reflective stripe and the company's shield."""
+    navy = (44, 62, 104)
+    t = casing(51, navy)
+    shaded_panel(t, 0, 12, 15, 15, STEEL, noise=3, grad=6, brushed=True)
+    for x in range(0, 16):
+        t.set(x, 11, (230, 232, 236) if x % 4 < 2 else (200, 40, 40))     # reflective stripe
+    shield = (226, 232, 240)
+    for y in range(2, 10):
+        half = 4 if y < 6 else 4 - (y - 5)
+        for x in range(8 - half, 8 + half):
+            t.set(x, y, lit(shield, -10 if x >= 8 else 6))
+    for x, y in ((7, 3), (8, 3), (6, 4), (7, 4), (8, 4), (9, 4), (7, 5), (8, 5), (6, 6), (9, 6)):
+        t.set(x, y, HAZARD)                                                # a gold star
+    t.adjust(7, 3, 30)
+    t.light_from_top_left(14, -20)
+    for x, y in ((1, 1), (14, 1), (1, 13), (14, 13)):
+        t.screw(x, y)
+    t.save('block/guard_post_side.png')
+
+
+def guard_post_top():
+    """The booth's roof: a rotating amber beacon in a hazard collar on ribbed steel."""
+    t = casing(52, DARK_STEEL, brushed=True)
+    for y in range(0, 16, 3):
+        t.rect(0, y, 15, y, lit(DARK_STEEL, -16))
+        t.rect(0, y + 1, 15, y + 1, lit(DARK_STEEL, 10))
+    hazard_ring(t, 3, 3, 12, 12)
+    amber = (255, 176, 40)
+    for y in range(5, 11):
+        for x in range(5, 11):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 3.3:
+                t.set(x, y, lit(amber, round(26 - 16 * d - 8 * ((x + y - 15) / 3))))
+    t.set(6, 6, (255, 246, 210)); t.set(7, 6, (255, 230, 160))
+    t.glow(7.5, 7.5, 6, (255, 200, 90), 0.35)
+    t.save('block/guard_post_top.png')
+
+
+def drop_box_front():
+    """A company drop box: painted steel, a deposit slot with a hinged lip, a specimen label and a tally counter."""
+    body = lit(COMPANY_DARK, 8)
+    t = casing(73, base=body)
+    t.rect(1, 1, 14, 2, lit(body, 22))
+    t.rect(2, 3, 13, 5, lit(body, 14))                    # the lip over the slot
+    t.bevel(2, 3, 13, 5, hi=22, lo=-26, inner=False)
+    t.rect(3, 5, 12, 5, (16, 18, 22))                     # the slot
+    t.rect(4, 7, 11, 12, (236, 234, 222))                 # label card in a frame
+    t.inset(4, 7, 11, 12, hi=10, lo=-24)
+    t.rect(4, 7, 11, 7, COMPANY)
+    green = (70, 170, 80)
+    for x, y in ((8, 8), (7, 9), (8, 9), (9, 9), (6, 10), (7, 10), (8, 10), (7, 11)):
+        t.set(x, y, green)
+    t.set(8, 8, lit(green, 30)); t.set(6, 11, lit(green, -40))
+    t.rect(10, 13, 13, 14, (20, 22, 24))                  # counter
+    t.set(11, 13, (90, 255, 120)); t.set(12, 13, (90, 255, 120))
+    t.glow(11.5, 13, 1.4, (90, 255, 120), 0.25)
+    for x, y in ((1, 13), (1, 1), (14, 1)):
+        t.screw(x, y)
+    t.save('block/drop_box_front.png')
+
+
+def drop_box_side():
+    body = lit(COMPANY_DARK, 8)
+    t = casing(74, base=body)
+    for y in (4, 10):                                     # two pressed ribs
+        t.rect(1, y, 14, y, lit(body, 22))
+        t.rect(1, y + 1, 14, y + 1, lit(body, -26))
+    t.rect(3, 6, 12, 8, (236, 234, 222))                  # stencilled band
+    t.inset(3, 6, 12, 8, hi=8, lo=-18)
+    for x in (4, 5, 7, 9, 10):
+        t.set(x, 7, COMPANY_DARK)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.screw(x, y)
+    t.save('block/drop_box_side.png')
+
+
+def drop_box_top():
+    body = lit(COMPANY_DARK, 12)
+    t = casing(75, base=body)
+    t.rect(2, 4, 13, 11, (22, 24, 28))                    # hopper mouth with a grate
+    t.inset(2, 4, 13, 11, hi=-16, lo=18)
+    for x in range(3, 13, 2):
+        t.rect(x, 5, x, 10, lit(STEEL, -20))
+        t.adjust(x, 5, 30)
+    t.save('block/drop_box_top.png')
+
+
+def company_alloy_block():
+    """Four plates of pale alloy, brushed, with recessed seams, corner rivets and a cool blue sheen across them."""
+    t = Tex(seed=1501)
+    for x0, y0 in ((0, 0), (8, 0), (0, 8), (8, 8)):
+        shaded_panel(t, x0, y0, x0 + 7, y0 + 7, ALLOY, noise=3, grad=10, bevel=True, brushed=True)
+        t.set(x0 + 1, y0 + 1, lit(ALLOY, 40)); t.set(x0 + 6, y0 + 6, lit(ALLOY, -40))
+    for i in range(16):
+        x = i
+        y = 15 - i
+        t.blend(x, y, ALLOY_SHEEN, 0.35)
+        if y - 1 >= 0:
+            t.blend(x, y - 1, ALLOY_SHEEN, 0.18)
+    t.save('block/company_alloy_block.png')
+
+
+def produce_stand_top():
+    """Four open crates seen from above: apples, oranges, greens and lemons, each fruit a little rounded lump."""
+    t = Tex(seed=2006)
+    wood = (120, 84, 50)
+    shaded_panel(t, 0, 0, 15, 15, lit(wood, -20), noise=3, grad=3, bevel=False)
+    produce = [((206, 48, 40), 2), ((236, 146, 40), 2), ((104, 176, 64), 1), ((232, 208, 76), 2)]
+    for (x0, y0), (c, step) in zip(((0, 0), (8, 0), (0, 8), (8, 8)), produce):
+        t.rect(x0, y0, x0 + 7, y0 + 7, wood)
+        t.bevel(x0, y0, x0 + 7, y0 + 7, hi=20, lo=-30, inner=False)
+        t.rect(x0 + 1, y0 + 1, x0 + 6, y0 + 6, lit(c, -60))
+        for j in range(0, 6, 2):
+            for i in range(0, 6, 2):
+                ox = (j // 2) % 2
+                px, py = x0 + 1 + i + ox if i + ox < 6 else x0 + 1 + i, y0 + 1 + j
+                t.set(px, py, lit(c, 26))
+                if px + 1 <= x0 + 6:
+                    t.set(px + 1, py, c)
+                if py + 1 <= y0 + 6:
+                    t.set(px, py + 1, lit(c, -24))
+        if step == 1:                                                     # leafy greens: a frilly top
+            for i in range(1, 7, 2):
+                t.set(x0 + i, y0 + 1, lit(c, 40))
+    t.save('block/produce_stand_top.png')
+
+
+def staff_directory_frame():
+    """Oak trim round the directory board: a moulded edge with a lit top bead and a shadowed groove."""
+    t = Tex(seed=1972)
+    oak = (150, 108, 64)
+    shaded_panel(t, 0, 0, 15, 15, oak, noise=4, grad=6, bevel=False)
+    for y in range(16):
+        for x in range(16):
+            if (x * 3 + y * 7) % 11 == 0:
+                t.adjust(x, y, -10)                                          # grain flecks
+    for y in range(0, 16, 4):
+        t.rect(0, y, 15, y, lit(oak, 16))
+        t.rect(0, y + 2, 15, y + 2, lit(oak, -22))
+    t.save('block/staff_directory_frame.png')
+
+
+def goop_portal_bottom():
+    """The portal's base plate: a heavy power bus with four sockets and a faint goop glow leaking from the seam."""
+    t = Tex(seed=1604)
+    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=6)
+    t.rect(3, 3, 12, 12, lit(DARK_STEEL, -18))
+    t.inset(3, 3, 12, 12, hi=14, lo=-26)
+    for x, y in ((5, 5), (10, 5), (5, 10), (10, 10)):
+        t.rect(x - 1, y - 1, x, y, (20, 22, 26))
+        t.set(x - 1, y - 1, (90, 170, 230))
+        t.glow(x - 0.5, y - 0.5, 1.4, (120, 200, 255), 0.25)
+    for i in range(4, 12):
+        t.blend(i, 7, (200, 230, 255), 0.25)
+        t.blend(7, i, (200, 230, 255), 0.25)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.screw(x, y)
+    t.save('block/goop_portal_bottom.png')
+
+
+def uplink_top():
+    """The uplink's roof: a dish mount with a cable grommet and blinking status lights."""
+    t = Tex(seed=1505)
+    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=4)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if 4.0 <= d < 5.2:
+                t.set(x, y, lit(STEEL, round(16 - 30 * ((x + y) / 30))))
+    t.rect(6, 6, 9, 9, PLASTIC)
+    t.inset(6, 6, 9, 9)
+    t.set(7, 7, (60, 120, 170)); t.set(8, 8, (200, 180, 60))
+    t.set(2, 2, (90, 255, 120)); t.glow(2, 2, 1.3, (90, 255, 120), 0.3)
+    t.set(13, 2, (255, 90, 70))
+    t.save('block/uplink_top.png')
+
+
+def bucket(name, liquid):
+    """A steel pail full to the brim: rolled rim, banded sides, a wire handle, and the goop domed and glossy on top."""
+    t = Tex(seed=133 + len(name))
+    metal, metal_dark = (188, 192, 200), (96, 100, 110)
+    for y in range(6, 15):
+        half = 5.5 - (y - 6) * 0.28
+        for x in range(16):
+            if abs(x - 7.5) <= half:
+                k = (x - (7.5 - half)) / (2 * half)
+                t.set(x, y, mix(lit(metal, 18), metal_dark, k ** 0.8))
+    for y in (9, 12):                                                      # pressed bands
+        for x in range(16):
+            if t.opaque(x, y):
+                t.adjust(x, y, -22)
+                if t.opaque(x, y - 1):
+                    t.adjust(x, y - 1, 14)
+    for x in range(2, 14):                                                  # rolled rim
+        t.set(x, 5, lit(metal, 36) if x < 9 else lit(metal, 6))
+    t.set(2, 6, lit(metal, 10)); t.set(13, 6, metal_dark)
+    for x in range(3, 13):                                                  # the goop, heaped above the rim
+        t.set(x, 4, lit(liquid, -6))
+        t.set(x, 6, lit(liquid, -30))
+    for x in range(4, 12):
+        t.set(x, 3, lit(liquid, 6))
+    for x in range(5, 11):
+        t.set(x, 2, lit(liquid, 12))
+    t.set(6, 2, (255, 255, 255)); t.set(5, 3, lit(liquid, 34)); t.set(4, 4, lit(liquid, 20))
+    for x, y in ((1, 5), (1, 4), (1, 3), (2, 2), (3, 1), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0), (12, 1), (13, 2), (14, 3), (14, 4), (14, 5)):
+        if not t.opaque(x, y):
+            t.set(x, y, metal_dark)                                         # handle
+    t.set(4, 7, liquid); t.set(4, 8, lit(liquid, -12)); t.set(4, 9, lit(liquid, -26))   # a drip
+    t.light_from_top_left(14, -20)
+    t.outline(-70)
+    t.save('item/%s.png' % name)
+
+
+def round22_blocks():
+    for f in (synthesizer_top, territory_terminal_front, guard_post_side, guard_post_top, drop_box_front, drop_box_side,
+              drop_box_top, company_alloy_block, produce_stand_top, staff_directory_frame, goop_portal_bottom, uplink_top):
+        f()
+    bucket('goop_bucket', GOOP)
+    bucket('enriched_goop_bucket', mix(GOOP, ENRICHED, 0.6))
+
 
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
@@ -5472,7 +5572,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks):
         f()
     print('textures written to', os.path.normpath(ROOT))
 
