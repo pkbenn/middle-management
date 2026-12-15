@@ -20,10 +20,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
- * The ornithopter: a two-seat flapping-wing flier between the speeder and the carrier (clearance 4, same fuels).
- * The company also flies them as patrols ({@link #isPatrol()}): a guard in the gunner's seat, circling the tower,
- * diving on any monster within {@link #HUNT_RANGE} blocks and firing until it drops. Patrols can't be boarded or picked
+ * The ornithopter: a four-seat flapping-wing flier between the speeder and the carrier (clearance 4, same fuels): pilot
+ * and co-pilot up front, and a gunner in each side door, facing out, free to shoot with whatever they carry.
+ * The company also flies them as patrols ({@link #isPatrol()}): a crew of four guards circling the tower, diving on any
+ * monster within {@link #HUNT_RANGE} blocks while both door gunners fire until it drops. Patrols can't be boarded or picked
  * up, burn no fuel, and fly home and vanish after {@link #PATROL_TICKS} once nobody is around to see them.
  */
 public class OrnithopterEntity extends SpeederEntity {
@@ -32,7 +35,10 @@ public class OrnithopterEntity extends SpeederEntity {
     public static final int ROAM = 96;
     public static final int PATROL_TICKS = 20 * 60 * 8;
     public static final int FIRE_TICKS = 20;
-    private static final Vec3[] SEATS = {new Vec3(0, 0.45, 0.45), new Vec3(0, 0.45, -0.55)};
+    public static final int CREW = 4;
+    /** Pilot, co-pilot, left door gunner, right door gunner. */
+    private static final Vec3[] SEATS = {new Vec3(-0.25, 0.1, 0.9), new Vec3(0.25, 0.1, 0.9),
+            new Vec3(-0.62, 0.15, -0.1), new Vec3(0.62, 0.15, -0.1)};
 
     private boolean patrol;
     private BlockPos home = BlockPos.ZERO;
@@ -93,17 +99,25 @@ public class OrnithopterEntity extends SpeederEntity {
         return InteractionResult.sidedSuccess(level().isClientSide());
     }
 
-    @Nullable
-    private GuardEntity gunner() {
-        for (Entity e : getPassengers()) if (e instanceof GuardEntity g && g.isAlive()) return g;
-        return null;
+    private boolean crewed() {
+        for (Entity e : getPassengers()) if (e instanceof GuardEntity g && g.isAlive()) return true;
+        return false;
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction move) {
+        super.positionRider(passenger, move);
+        int seat = getPassengers().indexOf(passenger);
+        if (seat >= 2 && passenger instanceof LivingEntity living) {
+            living.yBodyRot = getYRot() + (seat == 2 ? 90 : -90);   // door gunners face out of their door
+            if (!(passenger instanceof Player)) living.setYHeadRot(living.yBodyRot);
+        }
     }
 
     @Override
     protected Vec3 drift(Vec3 velocity, @Nullable LivingEntity rider) {
         if (!patrol || level().isClientSide()) return super.drift(velocity, rider);
-        GuardEntity gunner = gunner();
-        if (gunner == null || (tickCount > PATROL_TICKS && level().getNearestPlayer(this, 64) == null)) {
+        if (!crewed() || (tickCount > PATROL_TICKS && level().getNearestPlayer(this, 64) == null)) {
             getPassengers().forEach(Entity::discard);
             discard();
             return Vec3.ZERO;
@@ -117,7 +131,12 @@ public class OrnithopterEntity extends SpeederEntity {
         if (prey != null) {
             double a = tickCount * 0.04;
             goal = prey.position().add(Math.cos(a) * 7, 8, Math.sin(a) * 7);   // circle above it, gun facing in
-            if (tickCount % FIRE_TICKS == 0 && gunner.hasLineOfSight(prey)) gunner.performRangedAttack(prey, 1.0F);
+            if (tickCount % FIRE_TICKS == 0) {
+                List<Entity> crew = getPassengers();
+                for (int seat = 2; seat < crew.size(); seat++) {
+                    if (crew.get(seat) instanceof GuardEntity g && g.isAlive() && g.hasLineOfSight(prey)) g.performRangedAttack(prey, 1.0F);
+                }
+            }
         } else {
             if (waypoint == null || waypoint.distanceToSqr(position()) < 16) waypoint = pickWaypoint();
             goal = waypoint;

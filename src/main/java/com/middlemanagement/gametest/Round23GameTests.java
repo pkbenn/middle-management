@@ -140,7 +140,8 @@ public final class Round23GameTests {
     public static void ornithopterPatrolHuntsMonsters(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         com.middlemanagement.vehicle.OrnithopterEntity thopter = com.middlemanagement.vehicle.PatrolService.launch(level, helper.absolutePos(new BlockPos(2, 1, 2)));
-        helper.assertTrue(thopter != null && thopter.isPatrol() && thopter.getFirstPassenger() instanceof GuardEntity, "patrol up, guard aboard");
+        helper.assertTrue(thopter != null && thopter.isPatrol() && thopter.getFirstPassenger() instanceof GuardEntity
+                && thopter.getPassengers().size() == com.middlemanagement.vehicle.OrnithopterEntity.CREW, "patrol up, four guards aboard");
         Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
         helper.succeedWhen(() -> {
             helper.assertTrue(thopter.prey() == zombie || !zombie.isAlive(), "the patrol goes after the zombie");

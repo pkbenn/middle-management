@@ -27,7 +27,7 @@ item_ids:
 | Speeder | 3 | 1 | Quick and nimble |
 | Carrier | 5 | 6 | Passengers need no keycard |
 | Freighter | 6 | 2 | A double chest of cargo in the back |
-| Ornithopter | 4 | 2 | Flapping wings. Crafted, not issued |
+| Ornithopter | 4 | 4 | Pilot, co-pilot and two door gunners. Crafted, not issued |
 
 Vehicles run on goop, bio fuel or Enriched Goop: a full tank is fifteen minutes of flight, and fuel only burns while
 you're moving. One goop adds a minute and a half, one Enriched Goop seven and a half. Right-click with fuel to open the
@@ -37,7 +37,8 @@ and all.
 
 The company's own ships fly between branches. Wave at the pilots. They don't wave back.
 
-Security flies ornithopter patrols over every branch. A guard rides in the back and shoots anything hostile it sees.
+Security flies ornithopter patrols over every branch. A crew of four guards flies each one, and both door gunners shoot anything hostile they see.
+In your own, whoever boards first flies it, the next sits beside them, and the last two take the side doors facing out, free to shoot with whatever they carry.
 Patrol aircraft are not for boarding.
 
 <RecipeFor id="middlemanagement:ornithopter" />

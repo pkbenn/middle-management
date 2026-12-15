@@ -38,7 +38,7 @@ public final class PatrolService {
         }
     }
 
-    /** Puts a patrol in the air above {@code home} with a guard aboard. */
+    /** Puts a patrol in the air above {@code home} with a crew of four guards aboard. */
     @Nullable
     public static OrnithopterEntity launch(ServerLevel level, BlockPos home) {
         OrnithopterEntity thopter = ModEntities.ORNITHOPTER.get().create(level);
@@ -47,12 +47,15 @@ public final class PatrolService {
         thopter.moveTo(home.getX() + 0.5, y, home.getZ() + 0.5, level.random.nextFloat() * 360, 0);
         thopter.startPatrol(home);
         level.addFreshEntity(thopter);
-        GuardEntity guard = GuardService.spawnPostGuard(level, thopter.blockPosition(), home, OrnithopterEntity.ROAM, null);
-        if (guard == null) {
-            thopter.discard();
-            return null;
+        for (int seat = 0; seat < OrnithopterEntity.CREW; seat++) {
+            GuardEntity guard = GuardService.spawnPostGuard(level, thopter.blockPosition(), home, OrnithopterEntity.ROAM, null);
+            if (guard == null) {
+                thopter.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+                thopter.discard();
+                return null;
+            }
+            guard.startRiding(thopter, true);
         }
-        guard.startRiding(thopter, true);
         return thopter;
     }
 }
