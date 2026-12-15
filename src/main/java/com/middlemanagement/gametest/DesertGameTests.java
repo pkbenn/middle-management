@@ -112,6 +112,7 @@ public final class DesertGameTests {
         var generic = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(net.minecraft.world.damagesource.DamageTypes.GENERIC);
         worm.hurt(new net.minecraft.world.damagesource.DamageSource(generic, a), 30);
         helper.assertValueEqual(worm.getHealth(), ElderWormEntity.MAX_HEALTH - 30, "one fighter: full damage");
+        a.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 200, 4));   // survive the bite
         worm.bite(a);
         helper.assertTrue(worm.holds(a), "a is swallowed");
         worm.hurt(new net.minecraft.world.damagesource.DamageSource(generic, b), 40);
