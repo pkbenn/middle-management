@@ -70,13 +70,17 @@ hard through any armour, then it holds you in its gullet for two seconds, where 
 - **Phase 1** (full health to two thirds): it hunts from underground and breaches straight up.
 - **Phase 2** (two thirds to one third): long leaping arcs over the sand. It spits sand at anyone in front of its mouth,
   which blinds them, and leaves Sandbiters where it dives.
-- **Phase 3** (the last third): faster, harder bites and a sandstorm that darkens everything nearby. It jumps for
-  fliers and riders too, so an ornithopter isn't safe.
+- **Phase 3** (the last third): faster, harder bites, a sandstorm that darkens everything nearby, and higher leaps
+  after riders.
 
 It has 1,000 health and **never heals**. It can only be hurt while it's out of the sand: digging down to it does
 nothing. No single hit counts for more than 40, and each fighter lands at most one hit every half second (explosives
 all share one turn). Every extra fighter who joins in makes it tougher: with two of you each hit counts for two thirds,
-with four for two fifths. If everyone leaves for a minute it sinks away and the fight starts over.
+with four for two fifths.
+
+Worms are blind. They hunt by sound: footsteps on or near the ground. Sneaking keeps you quiet beyond eight blocks,
+and anyone flying makes no sound at all. If the Elder Worm hears nothing on the ground for fifteen seconds, it loses
+interest and sinks away, and the fight starts over. You can't win it from the air.
 
 When it crosses into a new phase it comes straight up at once and the sand round its prey fills with Sandbiters.
 

@@ -236,4 +236,26 @@ public final class DesertGameTests {
         b.discard();
         helper.succeed();
     }
+
+    /** Worms hunt by sound: footsteps near the ground. Fliers are silent, and sneaking is heard only up close. */
+    @GameTest(template = "test_pad")
+    public static void wormsHearFootstepsNotFliers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer p = TestPlayers.survivor(helper);
+        try {
+            p.moveTo(helper.absoluteVec(new Vec3(2.5, 2, 2.5)));
+            SandbiterEntity worm = helper.spawn(ModEntities.SANDBITER.get(), new BlockPos(2, 2, 2));
+            helper.assertTrue(ElderWormEntity.hears(worm, p, 32), "footsteps are heard");
+            p.getAbilities().flying = true;
+            helper.assertFalse(ElderWormEntity.hears(worm, p, 32), "a flier makes no sound");
+            p.getAbilities().flying = false;
+            p.setShiftKeyDown(true);
+            p.moveTo(p.getX() + 12, p.getY(), p.getZ());
+            helper.assertFalse(ElderWormEntity.hears(worm, p, 32), "sneaking is quiet past 8 blocks");
+            worm.discard();
+        } finally {
+            level.getServer().getPlayerList().remove(p);
+        }
+        helper.succeed();
+    }
 }

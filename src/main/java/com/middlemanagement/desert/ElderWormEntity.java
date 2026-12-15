@@ -61,7 +61,7 @@ import java.util.UUID;
  * It never heals. Only the surfaced worm can be hurt (digging down to it doesn't work), no hit counts for more than
  * {@link #HIT_CAP}, and each attacker lands at most one hit every {@link #HIT_GATE} ticks. A running Thumper draws it:
  * it bursts up through the Thumper, eats it and is stunned with its head out of the sand for {@link #STUN_TICKS}.
- * That is the damage window. If nobody is near it for a minute it sinks away and the fight resets.
+ * That is the damage window. If it hears nobody on the ground for {@link #GIVE_UP_TICKS} it sinks away and the fight resets.
  */
 public class ElderWormEntity extends Monster {
     public static final float MAX_HEALTH = 1000.0F, HIT_CAP = 40.0F;
@@ -71,7 +71,9 @@ public class ElderWormEntity extends Monster {
     public static final float HEAD_SIZE = 8.0F;
     public static final float BITE = 40.0F, FRENZY_BITE = 45.0F, DIGEST = 2.0F, BLAST = 10.0F;
     public static final int SWALLOW_TICKS = 40, WARNING_TICKS = 30, STUN_TICKS = 100, LURE_RANGE = 64, HUNT_RANGE = 96;
-    public static final int GIVE_UP_TICKS = 1200;
+    public static final int GIVE_UP_TICKS = 300;   // 15 s with nothing heard on the ground: it sinks away (no circling overhead)
+    /** Worms are blind: they hear footsteps within 4 blocks of the ground; sneaking is heard only this close. */
+    public static final double SNEAK_HEARING = 8, GROUND_HEARING = 4;
     /** Damage (before the team split) that cuts a swallowed fighter free. */
     public static final float RESCUE = 40.0F;
     /** Each extra fighter nearby makes it take this much less from every hit (two fighters: 1/1.5, four: 1/2.5). */
@@ -275,6 +277,9 @@ public class ElderWormEntity extends Monster {
         if (aim == null) {
             if (++lonelyTicks > GIVE_UP_TICKS) {
                 level.playSound(null, blockPosition(), SoundEvents.WARDEN_DIG, SoundSource.HOSTILE, 6.0F, 0.4F);
+                for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(HUNT_RANGE))) {
+                    p.displayClientMessage(net.minecraft.network.chat.Component.translatable("middlemanagement.elder_worm.leaves"), true);
+                }
                 discard();   // sinks away: the fight resets
                 return;
             }
@@ -365,7 +370,7 @@ public class ElderWormEntity extends Monster {
         Player best = null;
         double bestD = HUNT_RANGE * HUNT_RANGE;
         for (Player p : level.players()) {
-            if (!targetable(p)) continue;
+            if (!hears(this, p, HUNT_RANGE)) continue;
             double d = p.distanceToSqr(this);
             if (d < bestD) {
                 bestD = d;
@@ -382,6 +387,19 @@ public class ElderWormEntity extends Monster {
     @Nullable
     private Vec3 aim() {
         return lureTarget != null ? lureTarget : target != null ? target.position() : null;
+    }
+
+    /**
+     * Worms hunt by sound alone: {@code listener} hears {@code p} if they're targetable, within {@code range}
+     * ({@link #SNEAK_HEARING} if sneaking), and on or near the ground (riders on a grounded mount count; fliers don't).
+     */
+    public static boolean hears(Entity listener, Player p, double range) {
+        if (!targetable(p) || p.getAbilities().flying || p.isFallFlying()) return false;
+        double r = p.isShiftKeyDown() ? Math.min(range, SNEAK_HEARING) : range;
+        if (p.distanceToSqr(listener) > r * r) return false;
+        Entity feet = p.getRootVehicle();
+        int ground = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, feet.getBlockX(), feet.getBlockZ());
+        return feet.onGround() || feet.getY() - ground < GROUND_HEARING;
     }
 
     /** Players it hunts: anyone but spectators and creative players. */

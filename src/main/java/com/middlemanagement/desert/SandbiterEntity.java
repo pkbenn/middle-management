@@ -60,7 +60,8 @@ public class SandbiterEntity extends Monster {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25, false));
         goalSelector.addGoal(6, new RandomStrollGoal(this, 0.8));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, e -> !(e instanceof Player p && spares(p))));
+        // Blind: they go by sound, so mustSee is off and only players they can hear are picked.
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false, e -> e instanceof Player p && !spares(p) && ElderWormEntity.hears(this, p, 16)));
         // Worms hunt the desert's grazers too, so they're busy even when nobody is about.
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, com.middlemanagement.life.DuneStriderEntity.class, true));
     }
@@ -97,7 +98,7 @@ public class SandbiterEntity extends Monster {
             setDeltaMovement(Vec3.ZERO);
             if (tickCount % 5 != 0) return;
             Player prey = level.getNearestPlayer(getX(), getY(), getZ(), AMBUSH_RANGE,
-                    e -> e instanceof Player p && ElderWormEntity.targetable(p) && !spares(p));
+                    e -> e instanceof Player p && ElderWormEntity.hears(this, p, AMBUSH_RANGE) && !spares(p));
             if (prey != null) leap(level, prey);
             return;
         }

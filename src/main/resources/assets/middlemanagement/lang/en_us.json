@@ -2523,5 +2523,6 @@
   "middlemanagement.auditor_general.phase1": "[Compliance] The records have been reorganised.",
   "middlemanagement.auditor_general.phase2": "[Compliance] The records have been reorganised again. Thank you for your patience.",
   "middlemanagement.auditor_general.adjourned": "[Compliance] The audit has been adjourned.",
-  "middlemanagement.auditor_general.cleared": "[Compliance] Audit passed. Your keycard now carries Audit Clearance: 5% off the company store."
+  "middlemanagement.auditor_general.cleared": "[Compliance] Audit passed. Your keycard now carries Audit Clearance: 5% off the company store.",
+  "middlemanagement.elder_worm.leaves": "The Elder Worm hears nothing on the sand and sinks away."
 }
