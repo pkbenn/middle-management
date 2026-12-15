@@ -70,6 +70,14 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
         return true;
     }
 
+    /** For the screenshot QA: opens JEI on an item (its info page among them). False if JEI hasn't started yet. */
+    public static boolean showInfo(ItemStack stack) {
+        if (runtime == null) return false;
+        runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory()
+                .createFocus(RecipeIngredientRole.OUTPUT, mezz.jei.api.constants.VanillaTypes.ITEM_STACK, stack));
+        return true;
+    }
+
     @Override
     public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "jei");
