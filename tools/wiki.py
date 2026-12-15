@@ -759,6 +759,12 @@ GALLERY = {
         ("market-job-sites.png", "The market job sites, drawn from the mod's current textures: the Market Counter (Stallkeeper), "
                                  "the Produce Stand (Grocer) and the Ledger Desk (Broker)."),
     ],
+    "vehicles": [
+        ("vehicles-ingame.jpg", "In game: the freighter and the carrier parked at the dockyard, thruster pods glowing at the back."),
+    ],
+    "desk_computer": [
+        ("terminal-ingame.jpg", "In game: the desk computer's task board, in its company monitor."),
+    ],
     "rnd_annex": [
         ("annex-ingame.jpg", "In game: the R&D Annex west of the tower, joined to floor 3 by the glass sky bridge."),
     ],
