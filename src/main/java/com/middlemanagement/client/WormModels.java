@@ -79,26 +79,27 @@ public final class WormModels {
 
     public static class SandbiterRenderer extends MobRenderer<SandbiterEntity, SandbiterModel> {
         private final ResourceLocation texture;
-        private final float size;
+        private final float size, length;
 
         public SandbiterRenderer(EntityRendererProvider.Context ctx) {
-            this(ctx, id("textures/entity/sandbiter.png"), 1.0F);
+            this(ctx, id("textures/entity/sandbiter.png"), 1.0F, 1.0F);
         }
 
-        private SandbiterRenderer(EntityRendererProvider.Context ctx, ResourceLocation texture, float size) {
+        private SandbiterRenderer(EntityRendererProvider.Context ctx, ResourceLocation texture, float size, float length) {
             super(ctx, new SandbiterModel(ctx.bakeLayer(SANDBITER)), 0.4F * size);
             this.texture = texture;
             this.size = size;
+            this.length = length;
         }
 
         /** The Veinworm: the same worm at twice the size, in its own veined hide. */
         public static SandbiterRenderer veinworm(EntityRendererProvider.Context ctx) {
-            return new SandbiterRenderer(ctx, id("textures/entity/veinworm.png"), 2.0F);
+            return new SandbiterRenderer(ctx, id("textures/entity/veinworm.png"), 2.6F, 3.6F);   // thick and long: about 4 blocks nose to tail
         }
 
         @Override
         protected void scale(SandbiterEntity entity, PoseStack pose, float partialTick) {
-            pose.scale(size, size, size);
+            pose.scale(size, size, length);
         }
 
         @Override

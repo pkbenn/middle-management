@@ -232,7 +232,7 @@ public final class ModEntities {
                     .sized(0.8F, 0.7F).eyeHeight(0.45F).clientTrackingRange(8).build("middlemanagement:sandbiter"));
     public static final Supplier<EntityType<com.middlemanagement.desert.VeinwormEntity>> VEINWORM = ENTITIES.register("veinworm",
             () -> EntityType.Builder.<com.middlemanagement.desert.VeinwormEntity>of(com.middlemanagement.desert.VeinwormEntity::new, MobCategory.MONSTER)
-                    .sized(1.6F, 1.4F).eyeHeight(0.9F).clientTrackingRange(10).build("middlemanagement:veinworm"));
+                    .sized(2.0F, 1.4F).eyeHeight(1.0F).clientTrackingRange(10).build("middlemanagement:veinworm"));
     public static final Supplier<EntityType<com.middlemanagement.desert.ElderWormEntity>> ELDER_WORM = ENTITIES.register("elder_worm",
             () -> EntityType.Builder.<com.middlemanagement.desert.ElderWormEntity>of(com.middlemanagement.desert.ElderWormEntity::new, MobCategory.MONSTER)
                     .sized(com.middlemanagement.desert.ElderWormEntity.HEAD_SIZE, com.middlemanagement.desert.ElderWormEntity.HEAD_SIZE)
