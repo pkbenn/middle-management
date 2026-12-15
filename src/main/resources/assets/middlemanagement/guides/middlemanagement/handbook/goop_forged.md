@@ -13,6 +13,7 @@ item_ids:
   - middlemanagement:severance_pulse
   - middlemanagement:deflector_belt
   - middlemanagement:prescience_goop
+  - middlemanagement:prescience_crystal
 ---
 
 # Goop-Forged Gear
@@ -75,10 +76,20 @@ simply misses you.
 
 **Power:** the Deflector Belt runs on FE from any charger. Nothing else here needs any. The Siphon is charged by what it steals, and the Pulse brings its own.
 
+
+## Prescience Crystal
+
+<ItemImage id="middlemanagement:prescience_crystal" scale="2" />
+
+Prescience Goop grown round an amethyst shard. From Level 5, use it to see everyone online: which dimension they're in
+and which mod that dimension comes from, their company level, health, armour, experience and what they're doing.
+It never shows where they are. Anyone inside a running Signal Jammer's field shows as jammed.
+
 <RecipeFor id="middlemanagement:goop_forged_pickaxe" />
 <RecipeFor id="middlemanagement:energy_siphon" />
 <RecipeFor id="middlemanagement:severance_pulse" />
 <RecipeFor id="middlemanagement:deflector_belt" />
 <RecipeFor id="middlemanagement:prescience_goop" />
+<RecipeFor id="middlemanagement:prescience_crystal" />
 
 </Unlock>

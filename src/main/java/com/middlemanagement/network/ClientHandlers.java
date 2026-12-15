@@ -9,6 +9,12 @@ import net.neoforged.fml.loading.FMLEnvironment;
 final class ClientHandlers {
     private ClientHandlers() {}
 
+    static void prescienceInfo(PrescienceInfoPayload payload) {
+        if (FMLEnvironment.dist.isClient()) {
+            com.middlemanagement.client.screen.PrescienceScreen.open(payload.data());
+        }
+    }
+
     static void shieldFlash(ShieldFlashPayload payload) {
         if (FMLEnvironment.dist.isClient()) {
             com.middlemanagement.client.ShieldEffects.hit(payload.entityId());

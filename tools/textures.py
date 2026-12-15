@@ -6110,7 +6110,27 @@ def thumper_textures():
     t.save('block/thumper_top.png')
 
 
+def prescience_crystal():
+    """A deep-blue crystal shard with a gold eye glinting inside, like the goop it's grown from."""
+    t = Tex(seed=2408)
+    shape = {2: (7, 8), 3: (6, 9), 4: (6, 9), 5: (5, 10), 6: (5, 10), 7: (4, 11), 8: (4, 11), 9: (4, 11), 10: (5, 10),
+             11: (5, 10), 12: (6, 9), 13: (7, 8)}
+    for y, (x0, x1) in shape.items():
+        for x in range(x0, x1 + 1):
+            facet = 18 if x < 7.5 else -14
+            t.set(x, y, lit((60, 90, 200), facet - (y - 2) * 2))
+    for y in range(3, 13):
+        t.set(7, y, lit((120, 150, 245), 10))             # bright ridge
+    t.set(7, 8, (240, 200, 80)); t.set(8, 8, (250, 230, 140))   # the eye
+    t.glow(7.5, 8.0, 3.0, (110, 140, 255), 0.35)
+    t.set(6, 4, (230, 240, 255))
+    t.light_from_top_left(16, -22)
+    t.outline(-80)
+    t.save('item/prescience_crystal.png')
+
+
 def round24():
+    prescience_crystal()
     elder_worm_entity()
     sandbiter_entity()
     elder_worm_tooth()

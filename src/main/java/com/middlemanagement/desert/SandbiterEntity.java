@@ -60,7 +60,7 @@ public class SandbiterEntity extends Monster {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.25, false));
         goalSelector.addGoal(6, new RandomStrollGoal(this, 0.8));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, p -> !SandwalkerCharm.worn(p)));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, e -> !(e instanceof Player p && SandwalkerCharm.worn(p))));
     }
 
     @Override
