@@ -65,7 +65,7 @@ public final class BossGameTests {
         BlockPos desk = helper.absolutePos(new BlockPos(2, 1, 2));
         var auditor = com.middlemanagement.boss.AuditorGeneralEntity.summon(level, desk);
         helper.assertTrue(auditor != null, "the Auditor General");
-        BlockPos wall = desk.offset(com.middlemanagement.boss.AuditorGeneralEntity.R, com.middlemanagement.boss.AuditorGeneralEntity.LIFT + 1, 0);
+        BlockPos wall = new BlockPos(desk.getX() + com.middlemanagement.boss.AuditorGeneralEntity.R, com.middlemanagement.boss.AuditorGeneralEntity.floor13(level) + 1, desk.getZ());
         helper.assertTrue(level.getBlockState(wall).is(net.minecraft.world.level.block.Blocks.YELLOW_TERRACOTTA), "Floor 13's walls");
 
         net.minecraft.server.level.ServerPlayer player = TestPlayers.mock(helper);

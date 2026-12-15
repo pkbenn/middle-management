@@ -41,7 +41,7 @@ import java.util.List;
 
 /**
  * The Auditor General: called by filing a Falsified Expense Report at a desk computer. Everyone hired within
- * {@link #SUMMONS} blocks of the desk is taken up to Floor 13, a yellow room built {@link #LIFT} blocks above the desk,
+ * {@link #SUMMONS} blocks of the desk is taken up to Floor 13, a yellow room built above the desk just under the build limit,
  * with a maze of filing walls that rearranges at two-thirds and one-third health (and brings Red Tape with it).
  * Every {@link #FREEZE_TICKS} he freezes the hotbar slot each player is holding: they can't select it for
  * {@link #FREEZE_LENGTH} ticks. Items are never taken. Win or lose, the room is torn down and everyone is sent back.
@@ -50,7 +50,7 @@ import java.util.List;
 @EventBusSubscriber(modid = MiddleManagement.MODID)
 public class AuditorGeneralEntity extends Monster {
     public static final float MAX_HEALTH = 450;
-    public static final int R = 11, HEIGHT = 5, LIFT = 64, SUMMONS = 12, FREEZE_TICKS = 200, FREEZE_LENGTH = 160, ABANDON_TICKS = 600;
+    public static final int R = 11, HEIGHT = 5, SUMMONS = 12, FREEZE_TICKS = 200, FREEZE_LENGTH = 160, ABANDON_TICKS = 600;
     public static final int REPORT_LEVEL = 6;
     public static final String CLEARANCE = "audit_clearance", FROZEN = "mmFrozenSlot", FROZEN_UNTIL = "mmFrozenUntil";
     private static final BlockState WALL = Blocks.YELLOW_TERRACOTTA.defaultBlockState(), FLOOR = Blocks.BROWN_WOOL.defaultBlockState(),
@@ -89,7 +89,7 @@ public class AuditorGeneralEntity extends Monster {
 
     /** Files the report: builds Floor 13 above {@code desk}, takes the staff within {@link #SUMMONS} there, and the Auditor General with them. */
     public static AuditorGeneralEntity summon(ServerLevel level, BlockPos desk) {
-        BlockPos c = new BlockPos(desk.getX(), Math.min(desk.getY() + LIFT, level.getMaxBuildHeight() - HEIGHT - 3), desk.getZ());
+        BlockPos c = new BlockPos(desk.getX(), floor13(level), desk.getZ());
         AuditorGeneralEntity auditor = ModEntities.AUDITOR_GENERAL.get().create(level);
         if (auditor == null) return null;
         auditor.centre = c;
@@ -113,7 +113,7 @@ public class AuditorGeneralEntity extends Monster {
         ServerLevel level = player.serverLevel();
         CareerData data = CareerService.get(player);
         String refused = !data.hired || data.level < REPORT_LEVEL ? "middlemanagement.auditor_general.too_junior"
-                : !level.getEntitiesOfClass(AuditorGeneralEntity.class, new AABB(desk).inflate(R * 3, LIFT + 16, R * 3)).isEmpty() ? "middlemanagement.auditor_general.busy"
+                : !level.getEntitiesOfClass(AuditorGeneralEntity.class, new AABB(desk.getX(), floor13(level) - 4, desk.getZ(), desk.getX() + 1, floor13(level) + HEIGHT + 4, desk.getZ() + 1).inflate(R * 3, 0, R * 3)).isEmpty() ? "middlemanagement.auditor_general.busy"
                 : null;
         if (refused != null) {
             player.displayClientMessage(Component.translatable(refused, REPORT_LEVEL).withStyle(ChatFormatting.RED), true);
@@ -122,6 +122,11 @@ public class AuditorGeneralEntity extends Monster {
         if (!player.getAbilities().instabuild) player.getMainHandItem().shrink(1);
         summon(level, desk);
         return true;
+    }
+
+    /** Floor 13 sits just under the build limit, so it never cuts into a tower or a player's build (it is cleared afterwards). */
+    public static int floor13(ServerLevel level) {
+        return level.getMaxBuildHeight() - HEIGHT - 8;
     }
 
     static void buildRoom(ServerLevel level, BlockPos c) {
@@ -261,7 +266,7 @@ public class AuditorGeneralEntity extends Monster {
     /** Sends everyone in the room home and takes the room down. */
     void close(ServerLevel level) {
         if (centre == null) return;
-        BlockPos back = home != null ? home : centre.below(LIFT);
+        BlockPos back = home != null ? home : level.getSharedSpawnPos();
         for (ServerPlayer p : inRoom(level)) {
             p.teleportTo(back.getX() + 0.5, back.getY(), back.getZ() + 0.5);
             p.resetFallDistance();
