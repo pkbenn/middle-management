@@ -1197,6 +1197,22 @@ public final class ScreenshotDirector {
                                 var guard = com.middlemanagement.npc.GuardService.spawnPostGuard(level, thopter.blockPosition(), thopter.blockPosition(), 8, null);
                                 if (guard != null) guard.startRiding(thopter, true);
                             }
+                        }, false, SETTLE_TICKS),
+                // Round 24: the Elder Worm reared up out of the ground, jaws open, with a Sandbiter in front of it.
+                new Shot("r24a_elder_worm", Vec3.atLowerCornerOf(vehicles()).add(40.0, 12.0, 26.0), Vec3.atLowerCornerOf(vehicles()).add(14.0, 11.0, -6.0), null, 2,
+                        server -> {
+                            var level = server.overworld();
+                            level.setDayTime(6000);
+                            BlockPos v = vehicles();
+                            var worm = ModEntities.ELDER_WORM.get().create(level);
+                            worm.moveTo(v.getX() + 14.0, v.getY() + 8.0, v.getZ() - 6.0, 0, 0);
+                            worm.pose();
+                            level.addFreshEntity(worm);
+                            var biter = ModEntities.SANDBITER.get().create(level);
+                            biter.moveTo(v.getX() + 26.0, v.getY() + 1.0, v.getZ() + 10.0, 200, 0);
+                            biter.setPersistenceRequired();
+                            biter.setNoAi(true);
+                            level.addFreshEntity(biter);
                         }, false, SETTLE_TICKS));
     }
 

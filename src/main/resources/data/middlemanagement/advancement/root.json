@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:company_goop"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.root.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "middlemanagement:textures/block/goop_block.png"
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:company_goop"
+          }
+        ]
+      }
+    }
+  }
+}

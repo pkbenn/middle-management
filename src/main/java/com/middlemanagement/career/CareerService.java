@@ -57,6 +57,7 @@ public final class CareerService {
         data.level = 1;
         data.points = 0;
         ItemMatch.give(player, new ItemStack(ModItems.COMPANY_PAGER.get()), 1);
+        Achievements.career(player, 1);
         ItemMatch.give(player, new ItemStack(ModItems.EMPLOYEE_HANDBOOK.get()), 1);
         ItemMatch.give(player, new ItemStack(ModItems.COMPANY_GOOP.get()), 8);
         com.middlemanagement.keycard.KeycardService.issue(player, data);
@@ -342,6 +343,7 @@ public final class CareerService {
     public static void promote(ServerPlayer player, CareerData data) {
         data.level = CareerLevels.clamp(data.level + 1);
         int level = data.level;
+        Achievements.career(player, level);
         PromotionPerks.announce(player, level);
         com.middlemanagement.town.NewsService.promoted(player, level);
         if (level == PromotionPerks.BIG_BOARD) {

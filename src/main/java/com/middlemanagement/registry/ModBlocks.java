@@ -237,6 +237,11 @@ public final class ModBlocks {
                     .mapColor(MapColor.METAL).strength(3.5F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(state -> 6)));
 
+    /** Round 24: calls the Elder Worm in the desert, and lures it during the fight. */
+    public static final DeferredBlock<com.middlemanagement.desert.ThumperBlock> THUMPER = BLOCKS.register("thumper",
+            () -> new com.middlemanagement.desert.ThumperBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
+
     /** Hire contracted guards here; they're paid in Goop from its tank. */
     public static final DeferredBlock<com.middlemanagement.gear.SeverancePulseBlock> SEVERANCE_PULSE = BLOCKS.register("severance_pulse",
             () -> new com.middlemanagement.gear.SeverancePulseBlock(BlockBehaviour.Properties.of()

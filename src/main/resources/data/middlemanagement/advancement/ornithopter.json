@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:ornithopter"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.ornithopter.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.ornithopter.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:speeder",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:ornithopter"
+          }
+        ]
+      }
+    }
+  }
+}

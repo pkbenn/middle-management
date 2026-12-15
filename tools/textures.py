@@ -5968,6 +5968,157 @@ def round23b():
     prescience_goop()
 
 
+HIDE = (196, 160, 110)        # the Elder Worm's sun-baked hide
+FLESH = (150, 52, 48)
+
+
+def worm_hide(t, name, x, y, w, h, base=HIDE, ring=4):
+    """Ringed, cracked desert hide: darker bands every few pixels across the length, dry cracks, sand in the folds."""
+    shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=6, grad=8, bevel=False)
+    along_x = name in ('top', 'bottom')
+    if name in ('front', 'back'):
+        return
+    for i in range(0, (h if along_x else w), ring):
+        for j in range(w if along_x else h):
+            xx, yy = (x + j, y + i) if along_x else (x + i, y + j)
+            t.adjust(xx, yy, -30)
+            if along_x and i + 1 < h:
+                t.adjust(xx, yy + 1, 12)
+            elif not along_x and i + 1 < w:
+                t.adjust(xx + 1, yy, 12)
+    for _ in range(w * h // 40):
+        xx, yy = x + t.rng.randrange(w), y + t.rng.randrange(h)
+        t.adjust(xx, yy, -18)
+
+
+def worm_teeth(t, x, y, w, h):
+    """Inside of a jaw petal: wet red flesh with rows of pale crystalline teeth."""
+    t.vgrad(x, y, x + w - 1, y + h - 1, lit(FLESH, 10), lit(FLESH, -30))
+    t.noise(x, y, x + w - 1, y + h - 1, 6)
+    for row in range(y + 1, y + h - 1, 3):
+        for xx in range(x + (row % 2), x + w, 2):
+            t.set(xx, row, (236, 232, 214))
+            t.set(xx, row + 1, (200, 196, 180))
+
+
+def elder_worm_entity():
+    t = Tex(128, 64, seed=2401)
+    box(t, 0, 0, 16, 16, 12, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(HIDE, -6), ring=3))
+    # Throat: a dark gullet ringed with teeth.
+    def throat(n, x, y, w, h):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                d = max(abs(xx - (x + w / 2 - 0.5)), abs(yy - (y + h / 2 - 0.5))) / (w / 2)
+                t.set(xx, yy, lit((40, 10, 12), int(-20 + 40 * d)))
+        if w > 4 and h > 4:
+            for xx in range(x, x + w, 2):
+                t.set(xx, y, (236, 232, 214)); t.set(xx, y + h - 1, (236, 232, 214))
+            for yy in range(y, y + h, 2):
+                t.set(x, yy, (236, 232, 214)); t.set(x + w - 1, yy, (236, 232, 214))
+    box(t, 56, 12, 14, 14, 1, throat)
+    def jaw(n, x, y, w, h):
+        if n == 'bottom':
+            worm_teeth(t, x, y, w, h)
+        else:
+            worm_hide(t, n, x, y, w, h, lit(HIDE, 6), ring=3)
+    box(t, 56, 0, 16, 2, 8, jaw)
+    box(t, 0, 28, 14, 14, 12, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h))
+    t.save('entity/elder_worm.png')
+
+
+def sandbiter_entity():
+    t = Tex(64, 32, seed=2402)
+    base = (214, 184, 128)
+    def head(n, x, y, w, h):
+        worm_hide(t, n, x, y, w, h, base, ring=2)
+        if n == 'front':
+            t.rect(x, y, x + w - 1, y + h - 1, lit(FLESH, -20))
+            t.rect(x + 1, y + 1, x + w - 2, y + h - 2, (40, 10, 12))
+            for xx in range(x, x + w, 2):
+                t.set(xx, y, (236, 232, 214)); t.set(xx, y + h - 1, (236, 232, 214))
+            for yy in range(y + 1, y + h - 1, 2):
+                t.set(x, yy, (236, 232, 214)); t.set(x + w - 1, yy, (236, 232, 214))
+    box(t, 0, 0, 6, 6, 5, head)
+    box(t, 24, 0, 5, 5, 5, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(base, -4), ring=2))
+    box(t, 0, 12, 4, 4, 5, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(base, -8), ring=2))
+    box(t, 20, 12, 3, 3, 4, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(base, -12), ring=2))
+    t.save('entity/sandbiter.png')
+
+
+def elder_worm_tooth():
+    """A long curved crystal-white tooth, milky at the root."""
+    t = Tex(seed=2403)
+    pts = [(4, 13), (5, 12), (5, 11), (6, 10), (6, 9), (7, 8), (8, 7), (8, 6), (9, 5), (10, 4), (11, 3), (12, 2)]
+    for i, (x, y) in enumerate(pts):
+        w = 3 if i < 4 else 2 if i < 9 else 1
+        for k in range(w):
+            t.set(x + k, y, lit((232, 228, 210), 10 - i * 2 - k * 8))
+    t.rect(3, 13, 6, 14, (200, 170, 140))                 # root
+    t.light_from_top_left(18, -24)
+    t.outline(-90)
+    t.save('item/elder_worm_tooth.png')
+
+
+def wormtooth_blade():
+    """A milky-white curved blade on a wrapped grip, diagonal like a sword icon."""
+    t = Tex(seed=2404)
+    for i in range(9):
+        x, y = 5 + i, 10 - i
+        t.set(x, y, lit((236, 232, 216), 12 - i * 2))
+        t.set(x - 1, y, lit((210, 204, 186), 4 - i * 2))
+        if i > 1:
+            t.set(x, y + 1, lit((190, 184, 168), -i * 2))
+    t.set(14, 1, (250, 248, 240))
+    t.rect(3, 11, 5, 11, (120, 90, 60))                   # guard
+    for i in range(3):
+        t.set(2 + i - 0, 13 - i, (90, 62, 40))            # wrapped grip
+        t.set(3 + i - 0, 13 - i, (70, 48, 30))
+    t.light_from_top_left(18, -24)
+    t.outline(-90)
+    t.save('item/wormtooth_blade.png')
+
+
+def sandwalker_charm():
+    """A round sand-coloured disc on a cord, a tiny worm coiled in the centre."""
+    t = Tex(seed=2405)
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 8.5) ** 2) ** 0.5
+            if d < 5.5:
+                t.set(x, y, lit((214, 182, 120), int(10 - d * 3)))
+    for x, y in ((6, 7), (7, 6), (8, 6), (9, 7), (9, 8), (8, 9), (7, 9), (7, 8)):
+        t.set(x, y, (130, 70, 50))
+    t.set(6, 8, (236, 232, 214))
+    for x in range(3, 13):
+        t.set(x, 2 + abs(x - 7) // 3, (90, 62, 40))        # cord
+    t.light_from_top_left(18, -24)
+    t.outline(-90)
+    t.save('item/sandwalker_charm.png')
+
+
+def thumper_textures():
+    t = Tex(seed=2406)
+    shaded_panel(t, 0, 0, 15, 15, (120, 124, 132), noise=5)
+    for y in range(0, 16, 4):
+        t.rect(0, y, 15, y, (80, 84, 92))
+    t.rect(6, 0, 9, 15, (150, 154, 162))
+    t.rect(0, 5, 15, 6, COMPANY)                          # company stripe
+    t.save('block/thumper_side.png')
+    t = Tex(seed=2407)
+    shaded_panel(t, 0, 0, 15, 15, (100, 104, 112), noise=5)
+    t.rect(5, 5, 10, 10, (60, 64, 72))
+    t.save('block/thumper_top.png')
+
+
+def round24():
+    elder_worm_entity()
+    sandbiter_entity()
+    elder_worm_tooth()
+    wormtooth_blade()
+    sandwalker_charm()
+    thumper_textures()
+
+
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
               goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,

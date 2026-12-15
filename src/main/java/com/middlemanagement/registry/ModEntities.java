@@ -193,6 +193,15 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.middlemanagement.wildlife.GoopDrifterEntity>of(com.middlemanagement.wildlife.GoopDrifterEntity::new, MobCategory.AMBIENT)
                     .sized(0.5F, 0.5F).eyeHeight(0.3F).clientTrackingRange(8).build("middlemanagement:goop_drifter"));
 
+    /** Round 24: the desert's little worms and the Elder Worm boss. */
+    public static final Supplier<EntityType<com.middlemanagement.desert.SandbiterEntity>> SANDBITER = ENTITIES.register("sandbiter",
+            () -> EntityType.Builder.<com.middlemanagement.desert.SandbiterEntity>of(com.middlemanagement.desert.SandbiterEntity::new, MobCategory.MONSTER)
+                    .sized(0.8F, 0.7F).eyeHeight(0.45F).clientTrackingRange(8).build("middlemanagement:sandbiter"));
+    public static final Supplier<EntityType<com.middlemanagement.desert.ElderWormEntity>> ELDER_WORM = ENTITIES.register("elder_worm",
+            () -> EntityType.Builder.<com.middlemanagement.desert.ElderWormEntity>of(com.middlemanagement.desert.ElderWormEntity::new, MobCategory.MONSTER)
+                    .sized(com.middlemanagement.desert.ElderWormEntity.HEAD_SIZE, com.middlemanagement.desert.ElderWormEntity.HEAD_SIZE)
+                    .eyeHeight(4.0F).fireImmune().clientTrackingRange(16).updateInterval(1).build("middlemanagement:elder_worm"));
+
     /** Round 18: the surprise audit's auditor, at reception for five minutes. */
     public static final Supplier<EntityType<com.middlemanagement.office.AuditorEntity>> AUDITOR = ENTITIES.register("auditor",
             () -> EntityType.Builder.<com.middlemanagement.office.AuditorEntity>of(com.middlemanagement.office.AuditorEntity::new, MobCategory.MISC)
@@ -228,6 +237,8 @@ public final class ModEntities {
         event.put(GOOP_CHICKEN.get(), com.middlemanagement.wildlife.GoopChickenEntity.createAttributes().build());
         event.put(GOOP_DRIFTER.get(), com.middlemanagement.wildlife.GoopDrifterEntity.createAttributes().build());
         event.put(AUDITOR.get(), com.middlemanagement.office.AuditorEntity.createAttributes().build());
+        event.put(SANDBITER.get(), com.middlemanagement.desert.SandbiterEntity.createAttributes().build());
+        event.put(ELDER_WORM.get(), com.middlemanagement.desert.ElderWormEntity.createAttributes().build());
         event.put(COWORKER.get(), com.middlemanagement.office.CoworkerEntity.createAttributes().build());
     }
 }

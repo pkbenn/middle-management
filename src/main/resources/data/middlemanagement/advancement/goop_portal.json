@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:goop_portal"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.goop_portal.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.goop_portal.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "parent": "middlemanagement:brian",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:goop_portal"
+          }
+        ]
+      }
+    }
+  }
+}

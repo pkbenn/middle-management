@@ -1,0 +1,60 @@
+---
+navigation:
+  title: "Desert Field Notes"
+  icon: middlemanagement:elder_worm_tooth
+  position: 95
+item_ids:
+  - middlemanagement:thumper
+  - middlemanagement:elder_worm_tooth
+  - middlemanagement:wormtooth_blade
+  - middlemanagement:sandwalker_charm
+---
+
+# Desert Field Notes
+
+<Unlock when="hired">
+
+Staff crossing desert or badlands sand are reminded that the sand is occupied. The company is studying the
+occupants. Please do not feed them.
+
+## Sandbiters
+
+Small worms, about a block long, that wait under the sand. Walk within ten blocks of one and it bursts out and jumps
+at you. After a while it burrows again. You can't see or hurt one while it's buried. They turn up anywhere there's
+desert sand, day or night, and the Elder Worm sheds more wherever it dives.
+
+## The Thumper
+
+<BlockImage id="middlemanagement:thumper" scale="3" />
+
+Drive it into desert or badlands sand and it pounds the ground once a second. After thirty seconds, if no Elder Worm
+is already around, one comes. A running Thumper is also bait. The worm goes for it over any player, bursts up through
+it, eats it and is stunned for five seconds with its head out of the sand. **Bring spares.**
+
+<RecipeFor id="middlemanagement:thumper" />
+
+## The Elder Worm
+
+About ninety blocks of worm with a mouth eight blocks across. It swims through the ground without breaking a block.
+Sand ripples and a rising rumble give you a second and a half of warning before it bursts up under you. A bite hits
+hard through any armour, then it holds you in its gullet for two seconds, where armour doesn't help at all.
+
+- **Phase 1** (full health to two thirds): it hunts from underground and breaches straight up.
+- **Phase 2** (two thirds to one third): long leaping arcs over the sand. It spits sand at anyone in front of its mouth,
+  which blinds them, and leaves Sandbiters where it dives.
+- **Phase 3** (the last third): faster, harder bites and a sandstorm that darkens everything nearby. It jumps for
+  fliers and riders too, so an ornithopter isn't safe.
+
+It has 1,000 health and **never heals**. It can only be hurt while it's out of the sand: digging down to it does
+nothing. No single hit counts for more than 40, and each fighter lands at most one hit every half second. If everyone
+leaves for a minute it sinks away and the fight starts over.
+
+## What it leaves
+
+- **Elder Worm Teeth** (3 to 5). Two make a **Wormtooth Blade**: a fast, very sharp sword.
+- The **Sandwalker Charm**: wear it as a charm or just carry it. Sandbiters leave you alone and you move quickly on sand.
+- A pile of **Prescience Goop**.
+
+<RecipeFor id="middlemanagement:wormtooth_blade" />
+
+</Unlock>

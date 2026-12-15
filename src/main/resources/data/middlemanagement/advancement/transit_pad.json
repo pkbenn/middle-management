@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:transit_pad"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.transit_pad.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.transit_pad.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:synthesizer",
+  "criteria": {
+    "placed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "middlemanagement:transit_pad"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:energy_siphon"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.energy_siphon.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.energy_siphon.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:goop_forged",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:energy_siphon"
+          }
+        ]
+      }
+    }
+  }
+}

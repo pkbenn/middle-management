@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:carrier"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.carrier.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.carrier.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:speeder",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:carrier"
+          }
+        ]
+      }
+    }
+  }
+}

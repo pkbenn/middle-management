@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:desk_computer"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.level_8.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.level_8.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:level_4",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

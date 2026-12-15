@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:wormtooth_blade"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.wormtooth_blade.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.wormtooth_blade.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:elder_worm",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:wormtooth_blade"
+          }
+        ]
+      }
+    }
+  }
+}

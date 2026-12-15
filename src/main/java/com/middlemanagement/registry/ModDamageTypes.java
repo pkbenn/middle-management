@@ -24,7 +24,15 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> ABSORBED = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "absorbed"));
 
+    /** Round 24: two seconds in the Elder Worm's gullet. Ignores armor and protection. */
+    public static final ResourceKey<DamageType> WORM_DIGEST = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "worm_digest"));
+
     private ModDamageTypes() {}
+
+    public static DamageSource wormDigest(Level level, net.minecraft.world.entity.Entity worm) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(WORM_DIGEST), worm, worm);
+    }
 
     public static DamageSource absorbed(Level level) {
         return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(ABSORBED));

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "middlemanagement:goop_ruin"
+    "middlemanagement:goop_ruin",
+    "middlemanagement:worm_digest"
   ]
 }
