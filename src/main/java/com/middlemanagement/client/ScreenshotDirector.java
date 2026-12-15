@@ -1199,14 +1199,14 @@ public final class ScreenshotDirector {
                             }
                         }, false, SETTLE_TICKS),
                 // Round 24: the Elder Worm reared up out of the ground, jaws open, with a Sandbiter in front of it.
-                new Shot("r24a_elder_worm", Vec3.atLowerCornerOf(vehicles()).add(40.0, 12.0, 26.0), Vec3.atLowerCornerOf(vehicles()).add(14.0, 11.0, -6.0), null, 2,
+                new Shot("r24a_elder_worm", Vec3.atLowerCornerOf(vehicles()).add(46.0, 16.0, 30.0), Vec3.atLowerCornerOf(vehicles()).add(14.0, 22.0, -6.0), null, 2,
                         server -> {
                             var level = server.overworld();
                             level.setDayTime(6000);
                             server.setDifficulty(Difficulty.EASY, true);   // peaceful deletes monsters; this is the last shot
                             BlockPos v = vehicles();
                             var worm = ModEntities.ELDER_WORM.get().create(level);
-                            worm.moveTo(v.getX() + 14.0, v.getY() + 8.0, v.getZ() - 6.0, 0, 0);
+                            worm.moveTo(v.getX() + 14.0, v.getY() + 30.0, v.getZ() - 6.0, 0, 0);   // reared high: most of the body shows
                             worm.pose();
                             level.addFreshEntity(worm);
                             var biter = ModEntities.SANDBITER.get().create(level);

@@ -5968,7 +5968,7 @@ def round23b():
     prescience_goop()
 
 
-HIDE = (196, 160, 110)        # the Elder Worm's sun-baked hide
+HIDE = (150, 112, 78)         # the Elder Worm's sun-baked hide (darker than sandstone so it reads as skin)
 FLESH = (150, 52, 48)
 
 
@@ -6023,6 +6023,12 @@ def elder_worm_entity():
             worm_hide(t, n, x, y, w, h, lit(HIDE, 6), ring=3)
     box(t, 56, 0, 16, 2, 8, jaw)
     box(t, 0, 28, 14, 14, 12, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h))
+    # Raised armour ring round every segment: darker, scarred plates.
+    box(t, 56, 28, 18, 18, 2, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(HIDE, -34), ring=2))
+    # A tooth: crystal white, darker at the root.
+    def tooth(n, x, y, w, h):
+        t.vgrad(x, y, x + w - 1, y + h - 1, (244, 240, 222), (176, 160, 136))
+    box(t, 104, 0, 1, 3, 1, tooth)
     t.save('entity/elder_worm.png')
 
 

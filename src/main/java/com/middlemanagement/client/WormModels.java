@@ -99,11 +99,16 @@ public final class WormModels {
     public static LayerDefinition wormHead() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition p = mesh.getRoot();
-        p.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(0, 0).addBox(-8, -8, -6, 16, 16, 12), PartPose.ZERO);
+        p.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(0, 0).addBox(-8, -8, -6, 16, 16, 12)
+                .texOffs(56, 28).addBox(-9, -9, -5, 18, 18, 2), PartPose.ZERO);   // collar ring behind the mouth
         p.addOrReplaceChild("throat", CubeListBuilder.create().texOffs(56, 12).addBox(-7, -7, 0, 14, 14, 1), PartPose.offset(0, 0, 5.2F));
         for (int k = 0; k < 4; k++) {
             PartDefinition rim = p.addOrReplaceChild("rim" + k, CubeListBuilder.create(), PartPose.rotation(0, 0, k * Mth.HALF_PI));
-            rim.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(56, 0).addBox(-8, -1, 0, 16, 2, 8), PartPose.offset(0, -7, 6));
+            CubeListBuilder jaw = CubeListBuilder.create().texOffs(56, 0).addBox(-8, -1, 0, 16, 2, 8)
+                    .texOffs(56, 0).addBox(-5, -1, 8, 10, 2, 3);   // narrower tip, so the petal tapers
+            for (int t = 0; t < 5; t++) jaw.texOffs(104, 0).addBox(-6 + t * 3, 1, 1.5F, 1, 3, 1);       // outer row of teeth, pointing in
+            for (int t = 0; t < 4; t++) jaw.texOffs(104, 0).addBox(-4.5F + t * 3, 1, 5.5F, 1, 3, 1);    // inner row
+            rim.addOrReplaceChild("jaw", jaw, PartPose.offset(0, -7, 6));
         }
         return LayerDefinition.create(mesh, 128, 64);
     }
@@ -111,7 +116,8 @@ public final class WormModels {
     /** A body segment, 14 units across (7 blocks at 8x) and 12 long. */
     public static LayerDefinition wormSegment() {
         MeshDefinition mesh = new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 28).addBox(-7, -7, -6, 14, 14, 12), PartPose.ZERO);
+        mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 28).addBox(-7, -7, -6, 14, 14, 12)
+                .texOffs(56, 28).addBox(-8, -8, -1, 16, 16, 2), PartPose.ZERO);   // raised ring: the body reads as segments
         return LayerDefinition.create(mesh, 128, 64);
     }
 
