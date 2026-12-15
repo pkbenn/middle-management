@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "transportation",
+  "pattern": [
+    "W W",
+    "AGA",
+    "ERE"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:phantom_membrane"
+    },
+    "A": {
+      "item": "middlemanagement:company_alloy"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "E": {
+      "item": "middlemanagement:enriched_goop"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:ornithopter",
+    "count": 1
+  }
+}

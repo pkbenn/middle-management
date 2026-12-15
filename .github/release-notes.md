@@ -1,6 +1,6 @@
 ## What's new in 0.8.1: a polish pass before launch
 
-A polish release for server launch, with redrawn art, new Goop-Forged gear, an EMP, a radiation badge and guards that stay at their posts.
+A polish release for server launch, with redrawn art, new Goop-Forged gear, an EMP, Dune-inspired shields and ornithopters, a radiation badge and guards that stay at their posts.
 
 - **Company terminals look like real monitors.** Every terminal screen (desk computer, hiring terminal, vending machine, fuel tank, reassembler, mayor, territory, access terminal, Synthesizer and the Armor Station) now sits in a beige company monitor with a recessed glass screen, a soft vignette and glare, screws, a model plate and a blinking power light.
 - **Vehicles got engines.** The carrier and the freighter carry twin thruster pods with glowing nozzles and tail fins. The speeder has handlebars, a windscreen and a tail thruster. The speeder's texture sheet was also fixed: parts of it used to read past the edge of the image.
@@ -14,6 +14,7 @@ A polish release for server launch, with redrawn art, new Goop-Forged gear, an E
 - **New: Goop-Forged tools**, a tier above netherite, upgraded from netherite tools at a smithing table. The pickaxe and shovel dig 3 x 3, the pickaxe shakes goop out of ores, the axe fells whole trees, and the sword dissolves armor: it wears every piece down and deals goop damage that armor and Protection don't stop.
 - **New: the Energy Siphon.** A pocket vacuum that drains power from other players' gear, suits and batteries, or from any battery or powered block, from 12 blocks away. It only works on players where the server allows PvP.
 - **New: the Severance Pulse.** A one-use EMP block. Five seconds after you trigger it, every battery, powered item and Synergy Suit within 16 blocks goes dark, suits stay offline for 30 seconds, and anyone flying drifts down.
+- **New, inspired by Dune:** the **Deflector Belt**, a rechargeable personal shield for your belt slot that stops every projectile and every rushed blow while a slow, full-strength strike still gets through; **Prescience Goop**, which makes anything hunting you glow and lets one hit in four miss; and the **Ornithopter**, a two-seat flapping-wing flier. Company ornithopters now patrol the sky over towers with a guard aboard and shoot any monster they find (server owners can turn the patrols off with `guards.ornithopterPatrols`).
 - **Every machine page says how it's powered**, in the handbook and on the wiki, with the tiers spelled out where there are any.
 - The wiki and handbook are updated.
 

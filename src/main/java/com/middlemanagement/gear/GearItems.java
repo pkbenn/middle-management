@@ -85,6 +85,9 @@ public final class GearItems {
     public static final DeferredItem<EnergySiphonItem> ENERGY_SIPHON = ModItems.ITEMS.registerItem("energy_siphon",
             p -> new EnergySiphonItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
+    public static final DeferredItem<DeflectorBelt> DEFLECTOR_BELT = ModItems.ITEMS.registerItem("deflector_belt",
+            p -> new DeflectorBelt(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
     private static Item.Properties tool() {
         return new Item.Properties().fireResistant().rarity(Rarity.EPIC);
     }

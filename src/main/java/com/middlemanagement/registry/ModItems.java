@@ -80,6 +80,9 @@ public final class ModItems {
     /** Six-seat people mover. Given at Level 5, sold in the shop. */
     public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> CARRIER = ITEMS.register("carrier",
             () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.CARRIER));
+    /** Two seats, flapping wings, a door gun the company's patrols use. Crafted (no access card). */
+    public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> ORNITHOPTER = ITEMS.register("ornithopter",
+            () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.ORNITHOPTER));
     /** Two seats and a 54-slot cargo hold. Given at Level 6, sold in the shop. */
     public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> FREIGHTER = ITEMS.register("freighter",
             () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.FREIGHTER));
@@ -158,6 +161,10 @@ public final class ModItems {
     public static final DeferredItem<com.middlemanagement.company.SnackItem> GOOP_GUMMIES = ITEMS.registerItem("goop_gummies",
             p -> new com.middlemanagement.company.SnackItem(p, false, false), new Item.Properties().food(food(2, 0.3F).fast().alwaysEdible()
                     .effect(() -> effect(net.minecraft.world.effect.MobEffects.ABSORPTION, 60, 0), 1.0F).build()));
+    /** Concentrated goop: Prescience for 90 seconds. */
+    public static final DeferredItem<Item> PRESCIENCE_GOOP = ITEMS.registerItem("prescience_goop",
+            p -> new Item(p), new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON).food(food(2, 0.4F).alwaysEdible()
+                    .effect(() -> effect(com.middlemanagement.registry.ModEffects.PRESCIENCE, 90, 0), 1.0F).build()));
     public static final DeferredItem<com.middlemanagement.company.SnackItem> MYSTERY_MEAT = ITEMS.registerItem("mystery_meat",
             p -> new com.middlemanagement.company.SnackItem(p, false, false), new Item.Properties().food(food(8, 0.8F)
                     .effect(() -> effect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 60, 0), 0.4F)

@@ -43,6 +43,7 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 |---|---|---|
 | `guards.protectionRadius` | 48 | Blocks around a tower where guards fight and hostile mobs can't spawn. |
 | `guards.boltDamage` | 17.0 | Armor-piercing damage per guard shot. |
+| `guards.ornithopterPatrols` | true | Company ornithopters with a guard aboard patrol the sky around towers and shoot monsters. |
 | `guards.ticksBetweenShots` | 10 | Time between guard shots (20 ticks = 1 second). |
 | `guards.defendAgainstPlayers` | true | Guards attack players who hurt an employee near the tower. Turn off for PvP servers that want towers open. |
 | `tower.blocksPerTick` | 48 | Blocks placed per tick while a tower builds a new floor. Lower it if floors going up cause lag. |

@@ -257,8 +257,7 @@ public class SpeederEntity extends Entity {
                 // Snappy like creative flight: speeds up quickly and stops almost at once when you let go.
                 velocity = velocity.lerp(want, want.lengthSqr() > 0 ? 0.3 : 0.5);
             } else {
-                velocity = velocity.scale(0.85);
-                if (rider != null && fuel() <= 0) velocity = velocity.add(0, -0.04, 0);
+                velocity = drift(velocity, rider);
             }
             setDeltaMovement(velocity);
             move(MoverType.SELF, velocity);
@@ -275,6 +274,12 @@ public class SpeederEntity extends Entity {
                 }
             }
         }
+    }
+
+    /** Movement with nobody steering: slows to a hover, or sinks when out of fuel. The ornithopter's patrols fly here. */
+    protected Vec3 drift(Vec3 velocity, @Nullable LivingEntity rider) {
+        velocity = velocity.scale(0.85);
+        return rider != null && fuel() <= 0 ? velocity.add(0, -0.04, 0) : velocity;
     }
 
     @Override

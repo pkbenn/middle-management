@@ -59,6 +59,12 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("middlemanagement:carrier"));
 
+    public static final Supplier<EntityType<com.middlemanagement.vehicle.OrnithopterEntity>> ORNITHOPTER = ENTITIES.register("ornithopter",
+            () -> EntityType.Builder.of(com.middlemanagement.vehicle.OrnithopterEntity::new, MobCategory.MISC)
+                    .sized(2.0F, 1.2F)
+                    .clientTrackingRange(12)
+                    .build("middlemanagement:ornithopter"));
+
     public static final Supplier<EntityType<com.middlemanagement.vehicle.FreighterEntity>> FREIGHTER = ENTITIES.register("freighter",
             () -> EntityType.Builder.of(com.middlemanagement.vehicle.FreighterEntity::new, MobCategory.MISC)
                     .sized(2.8F, 1.6F)

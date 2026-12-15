@@ -55,6 +55,33 @@ public final class VehicleModels {
         return LayerDefinition.create(mesh, 256, 192);
     }
 
+    public static final ModelLayerLocation ORNITHOPTER =
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "ornithopter"), "main");
+
+    /** Round 23: a cabin with a glass canopy, a tail boom and fin, landing skids, a nose gun and two pairs of flapping wings. */
+    public static LayerDefinition ornithopter() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition p = mesh.getRoot();
+        p.addOrReplaceChild("cabin", CubeListBuilder.create().texOffs(0, 0).addBox(-6, -10, -12, 12, 10, 20), PartPose.offset(0, 21, 0));
+        p.addOrReplaceChild("canopy", CubeListBuilder.create().texOffs(0, 32).addBox(-5, -6, -12, 10, 6, 10), PartPose.offset(0, 11, 0));
+        p.addOrReplaceChild("boom", CubeListBuilder.create().texOffs(64, 0).addBox(-2, -2, 0, 4, 4, 22), PartPose.offset(0, 15, 8));
+        p.addOrReplaceChild("fin", CubeListBuilder.create().texOffs(64, 28).addBox(-0.5F, -7, 0, 1, 7, 5), PartPose.offset(0, 13, 25));
+        p.addOrReplaceChild("gun", CubeListBuilder.create().texOffs(40, 32).addBox(-1, -1, -6, 2, 2, 6), PartPose.offset(0, 19, -12));
+        for (int side = -1; side <= 1; side += 2) {
+            String s = side < 0 ? "r" : "l";
+            p.addOrReplaceChild("skid_" + s, CubeListBuilder.create().texOffs(76, 28).addBox(-0.5F, 0, -10, 1, 1, 20), PartPose.offset(side * 5, 23, 0));
+            p.addOrReplaceChild("strut_" + s, CubeListBuilder.create().texOffs(40, 42).addBox(-0.5F, 0, -0.5F, 1, 2, 1), PartPose.offset(side * 5, 21, 0));
+            for (int pair = 1; pair <= 2; pair++) {
+                int len = pair == 1 ? 30 : 24;
+                CubeListBuilder wing = CubeListBuilder.create().texOffs(0, 50);
+                if (side < 0) wing.mirror().addBox(-len, -0.5F, -3, len, 1, 6);
+                else wing.addBox(0, -0.5F, -3, len, 1, 6);
+                p.addOrReplaceChild("wing_" + s + pair, wing, PartPose.offset(side * 6, 12, pair == 1 ? -4 : 5));
+            }
+        }
+        return LayerDefinition.create(mesh, 128, 64);
+    }
+
     public static LayerDefinition freighter() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition p = mesh.getRoot();
@@ -79,6 +106,15 @@ public final class VehicleModels {
         @Override
         public void setupAnim(SpeederEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
             root.y = (float) Math.sin(ageInTicks * 0.08F) * 0.4F;
+            if (root.hasChild("wing_l1")) {
+                // Ornithopter wings: a fast beat, the rear pair half a beat behind, slower when parked.
+                float speed = entity.isVehicle() || entity.getDeltaMovement().lengthSqr() > 0.001 ? 0.9F : 0.15F;
+                for (int pair = 1; pair <= 2; pair++) {
+                    float flap = (float) Math.sin(ageInTicks * speed + (pair == 2 ? Math.PI : 0)) * 0.45F;
+                    root.getChild("wing_l" + pair).zRot = flap;
+                    root.getChild("wing_r" + pair).zRot = -flap;
+                }
+            }
         }
 
         @Override

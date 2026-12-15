@@ -33,6 +33,8 @@ public class MiddleManagement {
         }
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
+        com.middlemanagement.registry.ModEffects.register(modEventBus);
+        modEventBus.addListener(com.middlemanagement.gear.DeflectorBelt::registerCapabilities);
         com.middlemanagement.registry.ModDataComponents.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         com.middlemanagement.registry.ModMenus.register(modEventBus);

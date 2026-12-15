@@ -5810,6 +5810,107 @@ def round23():
     severance_pulse()
 
 
+# ------------------------------------------------------------------ round 23b: ornithopter, Deflector Belt, Prescience Goop
+def wing_box(t, name, x, y, w, h):
+    """Ornithopter wing: a pale, slightly see-through membrane stretched over dark ribs."""
+    membrane = (214, 222, 214)
+    t.vgrad(x, y, x + w - 1, y + h - 1, lit(membrane, 10), lit(membrane, -18))
+    t.noise(x, y, x + w - 1, y + h - 1, 5)
+    if h >= 3:
+        for xx in range(x, x + w, 5):
+            for yy in range(y, y + h):
+                t.set(xx, yy, (60, 64, 72))
+        t.rect(x, y, x + w - 1, y, (60, 64, 72))
+
+
+def ornithopter_entity():
+    t = Tex(128, 64, seed=2330)
+    hull = (196, 170, 120)     # sand-coloured company livery
+    box(t, 0, 0, 12, 10, 20, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, hull))
+    box(t, 0, 32, 10, 6, 10, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
+    box(t, 64, 0, 4, 4, 22, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(hull, -20), noise=4))
+    box(t, 64, 28, 1, 7, 5, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, COMPANY, noise=3, bevel=False))
+    box(t, 76, 28, 1, 1, 20, lambda n, x, y, w, h: t.rect(x, y, x + w - 1, y + h - 1, (50, 54, 62)))
+    box(t, 40, 42, 1, 2, 1, lambda n, x, y, w, h: t.rect(x, y, x + w - 1, y + h - 1, (50, 54, 62)))
+    box(t, 40, 32, 2, 2, 6, lambda n, x, y, w, h: t.rect(x, y, x + w - 1, y + h - 1, (34, 36, 42)))
+    box(t, 0, 50, 30, 1, 6, lambda n, x, y, w, h: wing_box(t, n, x, y, w, h))
+    t.save('entity/ornithopter.png')
+
+
+def ornithopter_item():
+    t = Tex(seed=2331)
+    hull = (196, 170, 120)
+    t.rect(5, 8, 10, 11, hull)                          # cabin
+    t.rect(6, 6, 9, 7, (120, 190, 225))                 # canopy
+    t.rect(11, 9, 15, 10, lit(hull, -20))               # tail boom
+    t.rect(14, 7, 14, 8, COMPANY)                       # fin
+    for x in range(0, 16):
+        if x < 5 or x > 10:
+            y = 6 - min(abs(x - 4), abs(x - 11)) // 2
+            t.set(x, y, (60, 64, 72) if x % 2 == 0 else (226, 232, 224))   # wings: membrane over ribs
+            t.set(x, y + 1, (200, 208, 198))
+    t.rect(4, 12, 11, 12, (50, 54, 62))                 # skids
+    t.light_from_top_left(20, -28)
+    t.outline(-80)
+    t.save('item/ornithopter.png')
+
+
+def deflector_belt():
+    """A broad belt with a glowing shield emitter for a buckle and charge cells along it."""
+    t = Tex(seed=2332)
+    leather = (78, 62, 48)
+    for x in range(1, 15):
+        for y in range(6, 11):
+            t.set(x, y, lit(leather, 8 - (y - 6) * 5))
+    for x in (2, 4, 11, 13):
+        t.rect(x, 7, x, 9, lit(ALLOY_SHEEN, -10))          # charge cells
+        t.set(x, 7, lit(ALLOY_SHEEN, 30))
+    t.rect(6, 5, 9, 11, (190, 196, 204))                 # buckle housing
+    t.rect(7, 7, 8, 9, (120, 210, 250))                  # emitter
+    t.set(7, 7, (230, 250, 255))
+    t.glow(7.5, 8.0, 3.5, (120, 210, 250), 0.35)
+    t.light_from_top_left(18, -24)
+    t.outline(-80)
+    t.save('item/deflector_belt.png')
+
+
+def prescience_goop():
+    """A small glass vial of deep-blue goop with a gold eye glinting in it."""
+    t = Tex(seed=2333)
+    glass = (200, 220, 230)
+    for y in range(3, 14):
+        for x in range(5, 11):
+            if y < 6 and x in (5, 10):
+                continue
+            t.set(x, y, glass)
+    t.rect(6, 1, 9, 2, (120, 90, 60))                     # cork
+    for y in range(6, 13):
+        for x in range(6, 10):
+            t.set(x, y, lit((40, 60, 170), 10 - (y - 6) * 4))
+    t.set(7, 9, (240, 200, 80)); t.set(8, 9, (250, 230, 140))   # the eye
+    t.glow(7.5, 9.0, 2.5, (110, 140, 255), 0.4)
+    t.set(6, 7, (230, 240, 255))
+    t.light_from_top_left(16, -22)
+    t.outline(-80)
+    t.save('item/prescience_goop.png')
+    e = Tex(18, 18, seed=2334)
+    for y in range(18):
+        for x in range(18):
+            dx, dy = (x - 8.5) / 8.0, (y - 8.5) / 4.5
+            if dx * dx + dy * dy <= 1.0:
+                e.set(x, y, (40, 60, 170) if dx * dx + dy * dy > 0.35 else (240, 200, 80))
+    e.rect(8, 7, 9, 10, (20, 20, 30))
+    e.outline(-70)
+    e.save('mob_effect/prescience.png')
+
+
+def round23b():
+    ornithopter_entity()
+    ornithopter_item()
+    deflector_belt()
+    prescience_goop()
+
+
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
               goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,
@@ -5848,7 +5949,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks, round22_models, round23):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks, round22_models, round23, round23b):
         f()
     print('textures written to', os.path.normpath(ROOT))
 

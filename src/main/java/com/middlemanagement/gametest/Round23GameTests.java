@@ -115,4 +115,38 @@ public final class Round23GameTests {
         zombie.discard();
         helper.succeed();
     }
+
+    @GameTest(template = "test_pad")
+    public static void deflectorBeltRunsOnCharge(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        ItemStack belt = new ItemStack(GearItems.DEFLECTOR_BELT.get());
+        var storage = belt.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM);
+        helper.assertTrue(storage != null && storage.receiveEnergy(com.middlemanagement.gear.DeflectorBelt.MAX_IO, false)
+                == com.middlemanagement.gear.DeflectorBelt.MAX_IO, "any FE charger can fill it");
+        player.getInventory().add(belt);
+        int before = com.middlemanagement.gear.DeflectorBelt.energy(com.middlemanagement.gear.DeflectorBelt.worn(player));
+        helper.assertTrue(com.middlemanagement.gear.DeflectorBelt.spend(player, com.middlemanagement.gear.DeflectorBelt.PER_SHOT), "a charged belt stops a shot");
+        helper.assertValueEqual(com.middlemanagement.gear.DeflectorBelt.energy(com.middlemanagement.gear.DeflectorBelt.worn(player)),
+                before - com.middlemanagement.gear.DeflectorBelt.PER_SHOT, "the shot costs charge");
+        com.middlemanagement.gear.DeflectorBelt.setEnergy(com.middlemanagement.gear.DeflectorBelt.worn(player), 0);
+        helper.assertTrue(!com.middlemanagement.gear.DeflectorBelt.spend(player, com.middlemanagement.gear.DeflectorBelt.PER_SHOT), "a flat belt stops nothing");
+        ItemStack goop = new ItemStack(com.middlemanagement.registry.ModItems.PRESCIENCE_GOOP.get());
+        goop.finishUsingItem(helper.getLevel(), player);
+        helper.assertTrue(player.hasEffect(com.middlemanagement.registry.ModEffects.PRESCIENCE), "Prescience Goop gives Prescience");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", timeoutTicks = 200)
+    public static void ornithopterPatrolHuntsMonsters(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        com.middlemanagement.vehicle.OrnithopterEntity thopter = com.middlemanagement.vehicle.PatrolService.launch(level, helper.absolutePos(new BlockPos(2, 1, 2)));
+        helper.assertTrue(thopter != null && thopter.isPatrol() && thopter.getFirstPassenger() instanceof GuardEntity, "patrol up, guard aboard");
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(thopter.prey() == zombie || !zombie.isAlive(), "the patrol goes after the zombie");
+            thopter.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+            thopter.discard();
+            zombie.discard();
+        });
+    }
 }

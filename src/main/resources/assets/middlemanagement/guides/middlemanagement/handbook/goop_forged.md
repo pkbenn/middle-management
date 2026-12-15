@@ -11,6 +11,8 @@ item_ids:
   - middlemanagement:goop_forged_sword
   - middlemanagement:energy_siphon
   - middlemanagement:severance_pulse
+  - middlemanagement:deflector_belt
+  - middlemanagement:prescience_goop
 ---
 
 # Goop-Forged Gear
@@ -54,10 +56,27 @@ blocks loses its power: batteries and machines that let power out, everything an
 Synergy Suit, which stays offline for 30 seconds even on credit billing. Anyone flying comes down, gently. It doesn't
 check whose side you're on.
 
-**Power:** none of these need any. The Siphon is charged by what it steals, and the Pulse brings its own.
+## Deflector Belt
+
+<ItemImage id="middlemanagement:deflector_belt" scale="2" />
+
+A personal shield for a belt slot. While it holds charge it stops every projectile aimed at you (arrows, bolts,
+lasers, fireballs, anything thrown) and every rushed blow. A slow, deliberate, full-strength strike gets through. It
+holds 2 million FE, about 400 shots, and charges in any FE charger. An Energy Siphon or a Severance Pulse will empty it.
+
+## Prescience Goop
+
+<ItemImage id="middlemanagement:prescience_goop" scale="2" />
+
+Concentrated goop. For 90 seconds after you drink it, anything hunting you glows through walls, and one blow in four
+simply misses you.
+
+**Power:** the Deflector Belt runs on FE from any charger. Nothing else here needs any. The Siphon is charged by what it steals, and the Pulse brings its own.
 
 <RecipeFor id="middlemanagement:goop_forged_pickaxe" />
 <RecipeFor id="middlemanagement:energy_siphon" />
 <RecipeFor id="middlemanagement:severance_pulse" />
+<RecipeFor id="middlemanagement:deflector_belt" />
+<RecipeFor id="middlemanagement:prescience_goop" />
 
 </Unlock>

@@ -29,6 +29,11 @@ public final class ModDataComponents {
                     b -> b.persistent(com.middlemanagement.gear.Infusion.CODEC).networkSynchronized(com.middlemanagement.gear.Infusion.STREAM_CODEC));
 
     /** A Synergy piece's charge, in sixtieths of a module-minute (see SuitPower). */
+    /** FE stored in a Deflector Belt. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BELT_ENERGY =
+            COMPONENTS.registerComponentType("belt_energy",
+                    b -> b.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SUIT_CHARGE =
             COMPONENTS.registerComponentType("suit_charge",
                     b -> b.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
