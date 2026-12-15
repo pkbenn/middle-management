@@ -740,6 +740,8 @@ GALLERY = {
                                  "and enderman that died on goop grass and got back up. They leave you alone until you hit one."),
         ("goopified-ingame.jpg", "In game: goopified monsters on a goop lawn."),
         ("goopified-night.jpg", "The same lawn at night. The faint blue light in their eyes shows in the dark."),
+        ("creatures-ingame.jpg", "In game, left to right: a Dune Strider, a Veinworm, a Lost Intern, a Goop Moth and a Courier Drone carrying its parcel."),
+        ("nest-queen-ingame.jpg", "In game: the Nest Queen with her egg sacs. She can't be hurt while a sac lives."),
     ],
     "incidents": [
         ("auditor.png", "The Auditor, drawn from the mod's current texture. The Auditor turns up for surprise audits with three questions from this handbook."),
