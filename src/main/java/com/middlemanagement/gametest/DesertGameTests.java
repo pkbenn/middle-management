@@ -97,4 +97,29 @@ public final class DesertGameTests {
             player.discard();
         });
     }
+
+    @GameTest(template = "test_pad", timeoutTicks = 60)
+    public static void elderWormToughensPerFighterAndCanBeMadeToSpitYouOut(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer a = TestPlayers.survivor(helper), b = TestPlayers.survivor(helper);
+        a.moveTo(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
+        b.moveTo(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
+        ElderWormEntity worm = ModEntities.ELDER_WORM.get().create(level);
+        worm.moveTo(helper.absoluteVec(new Vec3(2.5, 2, 2.5)));
+        worm.pose();
+        level.addFreshEntity(worm);
+        // Generic damage skips the worm's armour, so the numbers are exact.
+        var generic = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(net.minecraft.world.damagesource.DamageTypes.GENERIC);
+        worm.hurt(new net.minecraft.world.damagesource.DamageSource(generic, a), 30);
+        helper.assertValueEqual(worm.getHealth(), ElderWormEntity.MAX_HEALTH - 30, "one fighter: full damage");
+        worm.bite(a);
+        helper.assertTrue(worm.holds(a), "a is swallowed");
+        worm.hurt(new net.minecraft.world.damagesource.DamageSource(generic, b), 40);
+        helper.assertTrue(Math.abs(worm.getHealth() - (ElderWormEntity.MAX_HEALTH - 30 - 40 / 1.5F)) < 0.01F, "two fighters: each hit counts for 1/1.5 (health " + worm.getHealth() + ")");
+        helper.assertTrue(!worm.holds(a), "b's big hit makes it spit a out");
+        worm.discard();
+        a.discard();
+        b.discard();
+        helper.succeed();
+    }
 }

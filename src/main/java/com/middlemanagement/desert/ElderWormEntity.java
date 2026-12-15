@@ -2,6 +2,7 @@ package com.middlemanagement.desert;
 
 import com.middlemanagement.registry.ModDamageTypes;
 import com.middlemanagement.registry.ModEntities;
+import com.middlemanagement.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -70,6 +72,11 @@ public class ElderWormEntity extends Monster {
     public static final float BITE = 40.0F, FRENZY_BITE = 45.0F, DIGEST = 2.0F, BLAST = 10.0F;
     public static final int SWALLOW_TICKS = 40, WARNING_TICKS = 30, STUN_TICKS = 100, LURE_RANGE = 64, HUNT_RANGE = 96;
     public static final int GIVE_UP_TICKS = 1200;
+    /** Damage (before the team split) that cuts a swallowed fighter free. */
+    public static final float RESCUE = 40.0F;
+    /** Each extra fighter nearby makes it take this much less from every hit (two fighters: 1/1.5, four: 1/2.5). */
+    public static final float TEAM_TOUGHNESS = 0.5F;
+    private static final UUID NO_ATTACKER = new UUID(0, 0);
     static final double GRAVITY = 0.08;
 
     public enum State { UNDER, RISING, BREACH, STUNNED }
@@ -85,6 +92,8 @@ public class ElderWormEntity extends Monster {
     private final Map<UUID, Integer> lastHitBy = new HashMap<>();
     private final Map<Integer, Integer> swallowed = new HashMap<>();
     private final Set<Integer> bitten = new HashSet<>();
+    private final Set<UUID> fighters = new HashSet<>();
+    private float rescueDamage;
     private int stateTicks, lonelyTicks, cooldown;
     @Nullable
     private Entity target;
@@ -255,6 +264,7 @@ public class ElderWormEntity extends Monster {
             entityData.set(PHASE, phase);
             boss.setColor(phase == 2 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
             level.playSound(null, blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 8.0F, 0.4F);
+            if (phase > 1) enrage(level);
         }
         stateTicks++;
         if (cooldown > 0) cooldown--;
@@ -321,6 +331,13 @@ public class ElderWormEntity extends Monster {
         }
         Vec3 v = getDeltaMovement();
         if (v.horizontalDistanceSqr() > 0.0004) setYRot((float) Math.toDegrees(Math.atan2(-v.x, v.z)));
+    }
+
+    /** A new phase: it comes straight up at once (after the usual warning) and the sand around its prey boils with Sandbiters. */
+    private void enrage(ServerLevel level) {
+        cooldown = 0;
+        if (state() == State.UNDER) setState(State.RISING);
+        if (target != null) ThumperBlock.shedSandbiters(level, target.blockPosition(), 4);
     }
 
     private void breach(ServerLevel level, int ground) {
@@ -410,8 +427,7 @@ public class ElderWormEntity extends Monster {
             }
             if (left <= 0) {
                 it.remove();
-                living.setDeltaMovement(random.nextGaussian() * 0.4, 1.3, random.nextGaussian() * 0.4);
-                living.hurtMarked = true;
+                spitOut(living);
                 continue;
             }
             e.setValue(left);
@@ -423,6 +439,20 @@ public class ElderWormEntity extends Monster {
                 living.hurt(ModDamageTypes.wormDigest(level, this), DIGEST);
             }
         }
+    }
+
+    /** Throws a swallowed victim out on top of the sand, never buried in it (it may have dived with them inside). */
+    private void spitOut(LivingEntity victim) {
+        double x = getX(), z = getZ(), y = Math.max(surface(x, z), getY() + HEAD_SIZE) + 1;
+        if (victim instanceof ServerPlayer sp) sp.teleportTo(x, y, z);
+        else victim.setPos(x, y, z);
+        victim.setDeltaMovement(random.nextGaussian() * 0.4, 1.3, random.nextGaussian() * 0.4);
+        victim.hurtMarked = true;
+    }
+
+    /** True while {@code victim} is in its gullet. For the game tests. */
+    public boolean holds(LivingEntity victim) {
+        return swallowed.containsKey(victim.getId());
     }
 
     /** Spits sand at everyone in front of its mouth: damage and a few seconds of blindness. */
@@ -477,14 +507,30 @@ public class ElderWormEntity extends Monster {
         // Buried: digging down to it doesn't work. Only the surfaced worm (or a blast) can be hurt.
         if (state() == State.UNDER && !source.is(DamageTypeTags.IS_EXPLOSION)) return false;
         Entity attacker = source.getEntity();
-        if (attacker != null) {
-            Integer last = lastHitBy.get(attacker.getUUID());
-            if (last != null && tickCount - last < HIT_GATE) return false;
-            lastHitBy.put(attacker.getUUID(), tickCount);
-        }
-        boolean hit = super.hurt(source, Math.min(amount, HIT_CAP));
+        // Hits with no attacker (TNT, cannons) share one gate, so a stack of explosives can't skip it.
+        UUID key = attacker != null ? attacker.getUUID() : NO_ATTACKER;
+        Integer last = lastHitBy.get(key);
+        if (last != null && tickCount - last < HIT_GATE) return false;
+        lastHitBy.put(key, tickCount);
+        if (attacker instanceof Player p) fighters.add(p.getUUID());
+        float capped = Math.min(amount, HIT_CAP);
+        boolean hit = super.hurt(source, capped / (1 + TEAM_TOUGHNESS * Math.max(0, nearbyFighters() - 1)));
         invulnerableTime = 0;   // a whole team can hit it at once; the gate above stops spam
+        if (hit && !swallowed.isEmpty() && (rescueDamage += capped) >= RESCUE) {
+            // Hit it hard enough and it gags: everyone in the gullet is thrown free.
+            rescueDamage = 0;
+            for (Integer id : swallowed.keySet()) if (level().getEntity(id) instanceof LivingEntity v) spitOut(v);
+            swallowed.clear();
+            level().playSound(null, blockPosition(), SoundEvents.RAVAGER_STUNNED, SoundSource.HOSTILE, 6.0F, 0.5F);
+        }
         return hit;
+    }
+
+    /** Players who have hit it and are still in the fight (alive, within 64): each one past the first makes it tougher. */
+    private int nearbyFighters() {
+        int n = 0;
+        for (UUID id : fighters) if (level().getPlayerByUUID(id) instanceof Player p && targetable(p) && p.distanceToSqr(this) < 64 * 64) n++;
+        return n;
     }
 
     @Override
@@ -494,6 +540,16 @@ public class ElderWormEntity extends Monster {
         if (level() instanceof ServerLevel level) {
             for (int i = 0; i < SEGMENTS; i += 2) ripple(level, segment(i).x, surface(segment(i).x, segment(i).z), segment(i).z, 4, 60);
             level.playSound(null, blockPosition(), SoundEvents.ENDER_DRAGON_DEATH, SoundSource.HOSTILE, 6.0F, 0.5F);
+            for (Integer id : swallowed.keySet()) if (level.getEntity(id) instanceof LivingEntity v) spitOut(v);
+            swallowed.clear();
+            // The kill drops the full loot; every other fighter who landed a hit gets their own charm and teeth.
+            Entity killer = source.getEntity();
+            for (UUID id : fighters) {
+                if (killer != null && id.equals(killer.getUUID())) continue;
+                if (!(level.getPlayerByUUID(id) instanceof Player p) || p.distanceToSqr(this) > 128 * 128) continue;
+                p.getInventory().placeItemBackInInventory(new ItemStack(ModItems.SANDWALKER_CHARM.get()));
+                p.getInventory().placeItemBackInInventory(new ItemStack(ModItems.ELDER_WORM_TOOTH.get(), 2));
+            }
         }
         super.die(source);
     }
