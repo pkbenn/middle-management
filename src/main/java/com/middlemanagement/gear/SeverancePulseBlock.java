@@ -90,7 +90,7 @@ public class SeverancePulseBlock extends Block {
         AABB area = new AABB(pos).inflate(RADIUS);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive)) {
             gone += EnergyDrain.drainEntity(e, Integer.MAX_VALUE);
-            if (e instanceof ServerPlayer p && !p.isCreative() && !p.isSpectator()) {
+            if (e instanceof ServerPlayer p && !p.getAbilities().instabuild && !p.isSpectator()) {
                 p.getPersistentData().putLong(LOCKOUT_KEY, level.getGameTime() + LOCKOUT_TICKS);
                 if (p.getAbilities().flying) {
                     p.getAbilities().flying = false;
