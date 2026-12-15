@@ -586,6 +586,9 @@ INSPIRATIONS = [
     ("Botania", "mod", "The Gaia Guardian calling in reinforcements: Herobrine raises goopified monsters during the final fight. The Gaia Guardian is also the floor for its difficulty: Herobrine should be clearly harder.", True),
     ("Draconic Evolution", "mod", "The Chaos Guardian is the ceiling for the final fight's difficulty: Herobrine should be a step short of it.", True),
     ("Mekanism's creative energy cube", "mod", "The Goop Portal as an endgame power source, but with a daily limit.", True),
+    ("Tinkers' Construct", "mod", "Hammers and excavators that dig 3 x 3, and the lumber axe that brings a whole tree down: the Goop-Forged pickaxe, shovel and axe.", False),
+    ("Science fiction EMPs", "genre", "The Severance Pulse: a countdown, a flash, and every battery and suit nearby goes dark.", False),
+    ("Mekanism", "mod", "The Dosimeter Badge works through Mekanism's own radiation shielding, the same way its hazmat suit does.", False),
 ]
 
 # Mods the company works with when they're installed. None is required.

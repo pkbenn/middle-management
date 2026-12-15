@@ -1,6 +1,6 @@
 ## What's new in 0.8.1: a polish pass before launch
 
-A look-and-feel release for server launch, plus a radiation badge and power for the Signal Jammer.
+A polish release for server launch, with redrawn art, new Goop-Forged gear, an EMP, a radiation badge and guards that stay at their posts.
 
 - **Company terminals look like real monitors.** Every terminal screen (desk computer, hiring terminal, vending machine, fuel tank, reassembler, mayor, territory, access terminal, Synthesizer and the Armor Station) now sits in a beige company monitor with a recessed glass screen, a soft vignette and glare, screws, a model plate and a blinking power light.
 - **Vehicles got engines.** The carrier and the freighter carry twin thruster pods with glowing nozzles and tail fins. The speeder has handlebars, a windscreen and a tail thruster. The speeder's texture sheet was also fixed: parts of it used to read past the edge of the image.
@@ -10,9 +10,13 @@ A look-and-feel release for server launch, plus a radiation badge and power for 
 - **Armor, redrawn.** All five armor lines (Security, Riot, Asset Protection, Synergy, Company Alloy) have new inventory icons and worn textures: full-face helmets with visors that wrap round the sides, a proper hazard band on the riot gear, knee and toe plates, back details, and darker panel lines so the alloy armor no longer looks washed out.
 - **New: the Dosimeter Badge.** A Special Project for packs with Mekanism: take radiation poisoning, report it at your desk, and the company sends a badge for your charm, belt or necklace slot that makes you immune to radiation and clears any dose you already carry. Without Mekanism the project doesn't appear. It's also in the quest book chapter.
 - **The Signal Jammer takes power.** It still burns goop, but any cable can now run it too: 20 FE a tick keeps it on for good.
+- **Guards heal instead of charging upkeep.** Hired guards never leave their post any more. Goop in the Guard Post is now their medicine: each goop heals 2 hearts. A guard who falls is replaced within a minute, but at a quarter health.
+- **New: Goop-Forged tools**, a tier above netherite, upgraded from netherite tools at a smithing table. The pickaxe and shovel dig 3 x 3, the pickaxe shakes goop out of ores, the axe fells whole trees, and the sword dissolves armor: it wears every piece down and deals goop damage that armor and Protection don't stop.
+- **New: the Energy Siphon.** A pocket vacuum that drains power from other players' gear, suits and batteries, or from any battery or powered block, from 12 blocks away. It only works on players where the server allows PvP.
+- **New: the Severance Pulse.** A one-use EMP block. Five seconds after you trigger it, every battery, powered item and Synergy Suit within 16 blocks goes dark, suits stay offline for 30 seconds, and anyone flying drifts down.
 - **Every machine page says how it's powered**, in the handbook and on the wiki, with the tiers spelled out where there are any.
 - The wiki and handbook are updated.
 
 ## Is it safe on an existing world?
 
-Yes. Back up first, as always. One item (the Dosimeter Badge) and one Special Project were added and the Signal Jammer gained a power input; nothing was removed or renamed, and saved data is read the same way as before. If you use the quest book chapter, copy the new chapter files over the old ones.
+Yes. Back up first, as always. New items and blocks were added; nothing was removed or renamed. Guard Posts keep their guards and their goop: the goop now heals guards, and nobody is charged for days that passed. If you use the quest book chapter, copy the new chapter files over the old ones.
