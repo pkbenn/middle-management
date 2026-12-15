@@ -238,6 +238,11 @@ public final class ModBlocks {
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(state -> 6)));
 
     /** Hire contracted guards here; they're paid in Goop from its tank. */
+    public static final DeferredBlock<com.middlemanagement.gear.SeverancePulseBlock> SEVERANCE_PULSE = BLOCKS.register("severance_pulse",
+            () -> new com.middlemanagement.gear.SeverancePulseBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(com.middlemanagement.gear.SeverancePulseBlock.COUNT) > 0 ? 12 : 4)));
+
     public static final DeferredBlock<com.middlemanagement.company.GuardPostBlock> GUARD_POST = BLOCKS.register("guard_post",
             () -> new com.middlemanagement.company.GuardPostBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(3.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)

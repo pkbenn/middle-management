@@ -1,0 +1,118 @@
+package com.middlemanagement.gametest;
+
+import com.middlemanagement.MiddleManagement;
+import com.middlemanagement.company.GuardPostBlockEntity;
+import com.middlemanagement.gear.EnergyDrain;
+import com.middlemanagement.gear.EnergySiphonItem;
+import com.middlemanagement.gear.GearItems;
+import com.middlemanagement.gear.GoopTools;
+import com.middlemanagement.gear.SeverancePulseBlock;
+import com.middlemanagement.gear.SuitPower;
+import com.middlemanagement.npc.GuardEntity;
+import com.middlemanagement.npc.GuardService;
+import com.middlemanagement.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Round 23: guard posts heal instead of charging upkeep, Goop-Forged tools, the Energy Siphon and the Severance Pulse. */
+@GameTestHolder(MiddleManagement.MODID)
+@PrefixGameTestTemplate(false)
+public final class Round23GameTests {
+    private Round23GameTests() {}
+
+    @GameTest(template = "test_pad")
+    public static void guardPostGoopHealsGuards(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(at, ModBlocks.GUARD_POST.get().defaultBlockState(), Block.UPDATE_ALL);
+        GuardPostBlockEntity post = (GuardPostBlockEntity) level.getBlockEntity(at);
+        GuardEntity guard = GuardService.spawnPostGuard(level, at.above(), at, GuardPostBlockEntity.RADIUS, null);
+        helper.assertTrue(post != null && guard != null, "post and guard exist");
+        guard.setHealth(guard.getMaxHealth() - 8);
+        post.heal(guard);
+        helper.assertTrue(guard.getHealth() < guard.getMaxHealth(), "no goop, no healing");
+        post.add(5);
+        post.heal(guard);
+        helper.assertValueEqual(guard.getHealth(), guard.getMaxHealth(), "8 health healed");
+        helper.assertValueEqual(post.goop(), 3, "8 health costs 2 goop");
+        guard.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void goopSwordDissolvesArmor(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+        ItemStack chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
+        zombie.setItemSlot(EquipmentSlot.CHEST, chest);
+        float before = zombie.getHealth();
+        GoopTools.dissolve(player, zombie, 10.0F);
+        helper.assertValueEqual(zombie.getItemBySlot(EquipmentSlot.CHEST).getDamageValue(), GoopTools.CORRODE, "armor corroded");
+        helper.assertTrue(zombie.getHealth() <= before - 5.0F, "goop damage goes through netherite (" + zombie.getHealth() + ")");
+        zombie.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void goopToolsDigAndFell(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = TestPlayers.mock(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos c = helper.absolutePos(new BlockPos(2, 3, 2));
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-1, -1, -1), c.offset(1, 1, 1))) level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        player.moveTo(c.getX() + 0.5, c.getY() - 0.6, c.getZ() + 4.5, 180, 0);
+        ItemStack pick = new ItemStack(GearItems.GOOP_PICKAXE.get());
+        helper.assertValueEqual(GoopTools.area(player, c, level.getBlockState(c), pick).size(), 8, "3 x 3 around the aimed block");
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-1, -1, -1), c.offset(1, 1, 1))) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        BlockPos base = helper.absolutePos(new BlockPos(4, 2, 4));
+        for (int y = 0; y < 5; y++) level.setBlock(base.above(y), Blocks.OAK_LOG.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(base.offset(1, 5, 0), Blocks.OAK_LOG.defaultBlockState(), Block.UPDATE_ALL);
+        helper.assertValueEqual(GoopTools.tree(level, base).size(), 5, "the rest of the tree, diagonal branch included");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void siphonAndPulseDrainPower(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
+        ItemStack suit = new ItemStack(GearItems.SYNERGY_CHESTPLATE.get());
+        SuitPower.setCharge(suit, SuitPower.UNITS * 10);
+        zombie.setItemSlot(EquipmentSlot.CHEST, suit);
+        int got = EnergyDrain.drainEntity(zombie, 1_000 * EnergyDrain.FE_PER_SUIT_UNIT);
+        helper.assertValueEqual(got, SuitPower.UNITS * 10 * EnergyDrain.FE_PER_SUIT_UNIT, "suit charge comes out as FE");
+        helper.assertValueEqual(SuitPower.charge(zombie.getItemBySlot(EquipmentSlot.CHEST)), 0, "suit is dry");
+        ItemStack siphon = new ItemStack(GearItems.ENERGY_SIPHON.get());
+        EnergySiphonItem.setStored(siphon, got);
+        helper.assertValueEqual(EnergySiphonItem.stored(siphon), got, "the siphon keeps what it took");
+
+        ServerPlayer player = TestPlayers.mock(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack boots = new ItemStack(GearItems.SYNERGY_BOOTS.get());
+        SuitPower.setCharge(boots, SuitPower.UNITS * 5);
+        player.setItemSlot(EquipmentSlot.FEET, boots);
+        BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(at, ModBlocks.SEVERANCE_PULSE.get().defaultBlockState(), Block.UPDATE_ALL);
+        player.moveTo(at.getX() + 3.5, at.getY(), at.getZ() + 0.5);
+        level.removeBlock(at, false);
+        long gone = SeverancePulseBlock.pulse(level, at);
+        helper.assertTrue(gone > 0, "the pulse destroyed power");
+        helper.assertValueEqual(SuitPower.charge(player.getItemBySlot(EquipmentSlot.FEET)), 0, "boots drained");
+        helper.assertTrue(SeverancePulseBlock.severed(player) && !SuitPower.canRun(player, player.getItemBySlot(EquipmentSlot.FEET)),
+                "the suit stays offline, credits or not");
+        zombie.discard();
+        helper.succeed();
+    }
+}

@@ -74,6 +74,23 @@ public final class Wearables {
         }
     }
 
+    /** Everything worn in curio slots (charms, belts, rings...), or nothing without Curios. */
+    public static java.util.List<ItemStack> curios(LivingEntity entity) {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>();
+        if (!curios()) return out;
+        try {
+            Object inv = ((Optional<?>) getInventory.invoke(null, entity)).orElse(null);
+            if (inv == null) return out;
+            Object items = inv.getClass().getMethod("getEquippedCurios").invoke(inv);
+            if (items instanceof net.neoforged.neoforge.items.IItemHandler h) {
+                for (int i = 0; i < h.getSlots(); i++) out.add(h.getStackInSlot(i));
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            MiddleManagement.LOGGER.debug("Curios slots unreadable", e);
+        }
+        return out;
+    }
+
     private static boolean curios() {
         if (!resolved) {
             resolved = true;

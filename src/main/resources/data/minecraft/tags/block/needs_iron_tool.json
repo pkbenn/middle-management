@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "middlemanagement:company_alloy_block"
+    "middlemanagement:company_alloy_block",
+    "middlemanagement:severance_pulse"
   ]
 }

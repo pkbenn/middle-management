@@ -5703,6 +5703,113 @@ def round22_blocks():
     dosimeter_badge()
 
 
+# ------------------------------------------------------------------ round 23: Goop-Forged tools, Energy Siphon, Severance Pulse
+GOOP_PEARL = (226, 232, 238)
+GOOP_SHAFT = (44, 48, 58)
+
+GOOP_TOOL_MASKS = {
+    'pickaxe': ["...hhhhhhhhh....", ".hheeeeeeeeehh..", "hhevvvhhhhvvvehh", "hev..hhhshh..veh", "hv....hsgh....vh",
+                "hh....sg.h....hh", "h....sg........h", "....sg..........", "...sg...........", "..sg............",
+                ".sg.............", "sc..............", "cc..............", "................", "................",
+                "................"],
+    'axe': [".....hhhh.......", "....heeeehh.....", "...hevvvvehh....", "...hevccvvhh....", "...hevvvvhshh...",
+            "....heehhsghh...", ".....hhhsg.hh...", ".......sg.......", "......sg........", ".....sg.........",
+            "....sg..........", "...sg...........", "..sg............", ".sc.............", "cc..............",
+            "................"],
+    'shovel': ["..........hhh...", ".........heeeh..", "........hevvveh.", "........hvcvvh..", ".........hvvh...",
+               "........sghh....", ".......sg.......", "......sg........", ".....sg.........", "....sg..........",
+               "...sg...........", "..sg............", ".sc.............", "sc..............", "................",
+               "................"],
+    'sword': [".............eh.", "............ehh.", "...........ehv..", "..........ehv...", ".........ehv....",
+              "........ehv.....", ".......ehv......", "......ehv.......", "..g..ehv........", "...gehv.........",
+              "....gs..........", "...sgg..........", "..sc..g.........", ".sc.............", "cc..............",
+              "................"],
+}
+
+
+def goop_tool(name):
+    """Goop-Forged tools: pearly goop-alloy heads with glowing teal veins, graphite shafts with teal grip bands and a
+    glowing goop pommel, so they read as alien-high-tech next to netherite."""
+    t = Tex(seed=2300 + len(name))
+    rows = GOOP_TOOL_MASKS[name]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == '.':
+                continue
+            c = {'h': lit(GOOP_PEARL, 6 - y * 3 + t.rng.choice((0, 2, -2))), 'e': lit(ALLOY_SHEEN, 34 - y * 2),
+                 'v': lit(TEAL, 8 - y), 's': lit(GOOP_SHAFT, 10 - (x + y) // 3), 'g': lit(TEAL, -40),
+                 'c': (200, 255, 250)}[ch]
+            t.set(x, y, c)
+    t.light_from_top_left(18, -22)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in 'vc':
+                t.glow(x + 0.5, y + 0.5, 1.6, TEAL, 0.18)
+    t.outline(-80)
+    t.save('item/goop_forged_%s.png' % name)
+
+
+def energy_siphon():
+    """A pocket vacuum: graphite body, a flared intake nozzle at the top right, a glass charge tube full of glowing
+    goop-teal power, and a grip."""
+    t = Tex(seed=2311)
+    mask = ["...........nnn..", "..........nNNNn.", ".........nNooNn.", "........bnNooNn.", ".......bbbnNNn..",
+            "......bttttbn...", ".....bttttttb...", "....bttttttb....", "...bbttttbb.....", "...bbbbbbb......",
+            "...gg.b.........", "..ggg...........", ".ggg............", ".gg.............", "................",
+            "................"]
+    for y, row in enumerate(mask):
+        for x, ch in enumerate(row):
+            if ch == '.':
+                continue
+            t.set(x, y, {'n': lit(GOOP_PEARL, -10), 'N': lit(ALLOY_SHEEN, 10), 'o': (20, 24, 30), 'b': lit(GOOP_SHAFT, 8),
+                         't': lit(TEAL, 10 - (x - y)), 'g': lit(GOOP_SHAFT, -6)}[ch])
+    t.light_from_top_left(20, -24)
+    t.glow(8.0, 6.5, 2.4, (200, 255, 250), 0.35)
+    for x, y in ((6, 5), (7, 6)):
+        t.set(x, y, (230, 255, 252))                                     # glare on the tube
+    t.outline(-80)
+    t.save('item/energy_siphon.png')
+
+
+def severance_pulse():
+    """The EMP block: a heavy graphite drum banded with hazard stripes, an emitter dish on top (teal idle, red while
+    counting down) and a warning label on the sides."""
+    side = casing(2320, GOOP_SHAFT, brushed=True)
+    for x in range(16):
+        for y in (1, 14):
+            side.set(x, y, HAZARD if (x + y) % 4 < 2 else (26, 26, 30))
+    side.rect(4, 4, 11, 11, (236, 230, 200))                             # label
+    side.inset(4, 4, 11, 11, hi=14, lo=-20)
+    for x, y in ((8, 5), (7, 6), (8, 6), (6, 7), (7, 7), (8, 7), (9, 7), (7, 8), (8, 8), (7, 9), (6, 10)):
+        side.set(x, y, (40, 40, 44))                                     # lightning bolt
+    for x in (2, 13):
+        for y in range(4, 12):
+            side.set(x, y, lit(TEAL, -30 - y * 2))                       # coolant lines
+    side.save('block/severance_pulse_side.png')
+    bottom = casing(2321, GOOP_SHAFT, brushed=True)
+    bottom.save('block/severance_pulse_bottom.png')
+    for name, core in (('severance_pulse_top', TEAL), ('severance_pulse_top_armed', (240, 60, 50))):
+        t = casing(2322, GOOP_SHAFT, brushed=True)
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if d < 6.5:
+                    t.set(x, y, lit(GOOP_PEARL, -int(d * 9)))            # the dish
+                if d < 3.0:
+                    t.set(x, y, lit(core, 30 - int(d * 18)))             # the emitter
+        t.glow(7.5, 7.5, 5.0, core, 0.4)
+        for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+            t.screw(x, y)
+        t.save('block/%s.png' % name)
+
+
+def round23():
+    for name in GOOP_TOOL_MASKS:
+        goop_tool(name)
+    energy_siphon()
+    severance_pulse()
+
+
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
               goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,
@@ -5741,7 +5848,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks, round22_models):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks, round22_models, round23):
         f()
     print('textures written to', os.path.normpath(ROOT))
 

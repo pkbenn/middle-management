@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "middlemanagement:item/goop_forged_pickaxe"
+  }
+}

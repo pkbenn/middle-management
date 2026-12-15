@@ -22,6 +22,7 @@
     "middlemanagement:drop_box",
     "middlemanagement:armor_station",
     "middlemanagement:company_alloy_block",
-    "middlemanagement:goop_portal"
+    "middlemanagement:goop_portal",
+    "middlemanagement:severance_pulse"
   ]
 }

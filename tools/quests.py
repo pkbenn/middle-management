@@ -184,7 +184,7 @@ quest('benefits', 6, 6, 'Benefits Package',
        '', 'It also lists company services: guard contracts, a branch office and a field drone.'],
       icon='keycard', check=True, deps=['desk'], subtitle='Perks')
 quest('guard_post', 8, 5.5, 'Guard Post',
-      ['Hire up to three company guards with Guard Contracts. They guard the post and defend you. Upkeep is one goop per guard per day.'],
+      ['Hire up to three company guards with Guard Contracts. They guard the post and defend you. Keep goop in the post: it heals them, 2 hearts a goop.'],
       item='guard_post', deps=['benefits'], subtitle='Private security')
 quest('drone', 8, 7, 'Field Drone',
       ['Follows you, collects dropped items, and scans creatures for your Field Scan tasks. Runs on goop. Sneak and right-click to park it, then watch it from your desk.'],

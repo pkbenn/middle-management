@@ -36,7 +36,7 @@ doesn't, and a blank means the two have nothing to do with each other.
 | Goop Blobs → Company Goop | Hopper into a Crafter set to 9 blobs, then a hopper out. | Company Goop, ready for every machine. | No machine takes blobs directly. With Create, a Mechanical Press over a Basin does the same. |
 | Reclamation Unit → anything below it | Put the machine, or a chest, directly underneath. Hoppers feed the unit's 9 input slots from any side. | Company Goop at 10% of each item's value, one item a second. | It only pushes down. Without a container underneath it holds up to 576 Goop for a hopper or for you. It refuses goop, blobs and keycards. |
 | Reclamation Unit → Goop Canister | Canister directly under the unit, Transit Pad touching the canister. | Junk in, free trips out. | The canister holds 576 Goop and a trip costs 1. |
-| Reclamation Unit → Guard Post or Signal Jammer | The post or jammer directly under the unit. | Upkeep that pays itself. | A guard costs 1 Goop a Minecraft day; the jammer burns 1 Goop every 10 minutes. |
+| Reclamation Unit → Guard Post or Signal Jammer | The post or jammer directly under the unit. | Healing and fuel that pay for themselves. | Each goop heals a guard 2 hearts; the jammer burns 1 Goop every 10 minutes. |
 | Goop Enricher → Armor Station | A hopper or item pipe for Enriched Goop, or a fluid pipe for Liquid Enriched Goop. | The best suit fuel. | Enriched Goop is 40 suit charges, Company Goop 5 and a Goop Block 45, so one Enriched Goop (4 Goop in) is worth twice what the Goop would have been. |
 | Goop Enricher → Guard Post or Signal Jammer | Hopper or item pipe. | Fuel that lasts longer. | Enriched Goop counts as 6 Goop here, from 4 Goop in. |
 | Goop Canister → Armor Station | A fluid pipe drawing Liquid Goop out of the canister. | Suit fuel from your canister stock. | Enriched is still the better fuel. |
@@ -52,7 +52,7 @@ doesn't, and a blank means the two have nothing to do with each other.
 2. **Junk to travel.** Reclamation Unit on top of a Goop Canister, with a crafted Transit Pad touching the canister. Throw
    your junk in the top; the pad keeps working.
 3. **A base that guards itself.** Reclamation Unit on top of a Guard Post, fed by a hopper from your storage overflow.
-   The guards never go off duty.
+   Your junk keeps the guards patched up.
 4. **Speeder fuel.** Enriched Goop gives a speeder 7.5 minutes of flight against 1.5 minutes for Company Goop, so keep the
    Enricher's output chest by the dockyard.
 

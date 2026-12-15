@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/** Guard Post. Right-click with a Guard Contract to hire a guard (3 max), with Goop to pay their upkeep. */
+/** Guard Post. Right-click with a Guard Contract to hire a guard (3 max), with goop to stock the medicine that heals them. */
 public class GuardPostBlock extends Block implements EntityBlock {
     public GuardPostBlock(Properties properties) {
         super(properties);
@@ -100,12 +100,12 @@ public class GuardPostBlock extends Block implements EntityBlock {
     }
 
     private static void status(ServerPlayer player, GuardPostBlockEntity post) {
-        int days = post.contracts() == 0 ? 0 : post.goop() / post.contracts();
+        int hearts = post.goop() * GuardPostBlockEntity.HP_PER_GOOP / 2;
         Component msg = post.contracts() == 0
                 ? Component.translatable("middlemanagement.guardpost.none")
                 : post.goop() == 0
                 ? Component.translatable("middlemanagement.guardpost.off_duty", post.contracts())
-                : Component.translatable("middlemanagement.guardpost.status", post.contracts(), GuardPostBlockEntity.MAX_GUARDS, post.goop(), days);
+                : Component.translatable("middlemanagement.guardpost.status", post.contracts(), GuardPostBlockEntity.MAX_GUARDS, post.goop(), hearts);
         player.displayClientMessage(msg.copy().withStyle(post.goop() > 0 && post.contracts() > 0 ? ChatFormatting.AQUA : ChatFormatting.YELLOW), true);
     }
 }

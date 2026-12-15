@@ -68,6 +68,27 @@ public final class GearItems {
     public static final DeferredItem<AlloyRifleItem> ALLOY_RIFLE = ModItems.ITEMS.registerItem("company_alloy_rifle",
             p -> new AlloyRifleItem(new Item.Properties().durability(AlloyRifleItem.DURABILITY).rarity(Rarity.UNCOMMON)));
 
+    // ---------------------------------------------------------------- Goop-Forged tools, the Siphon (round 23)
+
+    public static final DeferredItem<net.minecraft.world.item.PickaxeItem> GOOP_PICKAXE = ModItems.ITEMS.registerItem("goop_forged_pickaxe",
+            p -> new net.minecraft.world.item.PickaxeItem(GoopTools.TIER, tool().attributes(
+                    net.minecraft.world.item.PickaxeItem.createAttributes(GoopTools.TIER, 1.0F, -2.8F))));
+    public static final DeferredItem<net.minecraft.world.item.AxeItem> GOOP_AXE = ModItems.ITEMS.registerItem("goop_forged_axe",
+            p -> new net.minecraft.world.item.AxeItem(GoopTools.TIER, tool().attributes(
+                    net.minecraft.world.item.AxeItem.createAttributes(GoopTools.TIER, 5.0F, -3.0F))));
+    public static final DeferredItem<net.minecraft.world.item.ShovelItem> GOOP_SHOVEL = ModItems.ITEMS.registerItem("goop_forged_shovel",
+            p -> new net.minecraft.world.item.ShovelItem(GoopTools.TIER, tool().attributes(
+                    net.minecraft.world.item.ShovelItem.createAttributes(GoopTools.TIER, 1.5F, -3.0F))));
+    public static final DeferredItem<net.minecraft.world.item.SwordItem> GOOP_SWORD = ModItems.ITEMS.registerItem("goop_forged_sword",
+            p -> new net.minecraft.world.item.SwordItem(GoopTools.TIER, tool().attributes(
+                    net.minecraft.world.item.SwordItem.createAttributes(GoopTools.TIER, 3, -2.4F))));
+    public static final DeferredItem<EnergySiphonItem> ENERGY_SIPHON = ModItems.ITEMS.registerItem("energy_siphon",
+            p -> new EnergySiphonItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
+    private static Item.Properties tool() {
+        return new Item.Properties().fireResistant().rarity(Rarity.EPIC);
+    }
+
     private static DeferredItem<ArmorItem> armor(String name, Holder<ArmorMaterial> material, ArmorItem.Type type, int durability) {
         Item.Properties props = new Item.Properties().durability(type.getDurability(durability));
         if (material == CompanyArmor.ASSET) props = props.fireResistant();

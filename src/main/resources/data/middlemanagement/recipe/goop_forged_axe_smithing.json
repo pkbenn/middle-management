@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "middlemanagement:enriched_goop_block"
+  },
+  "base": {
+    "item": "minecraft:netherite_axe"
+  },
+  "addition": {
+    "item": "middlemanagement:company_alloy_block"
+  },
+  "result": {
+    "id": "middlemanagement:goop_forged_axe",
+    "count": 1
+  }
+}

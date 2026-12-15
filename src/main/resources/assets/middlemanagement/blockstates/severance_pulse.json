@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "count=0": {
+      "model": "middlemanagement:block/severance_pulse"
+    },
+    "count=1": {
+      "model": "middlemanagement:block/severance_pulse_armed"
+    },
+    "count=2": {
+      "model": "middlemanagement:block/severance_pulse_armed"
+    },
+    "count=3": {
+      "model": "middlemanagement:block/severance_pulse_armed"
+    },
+    "count=4": {
+      "model": "middlemanagement:block/severance_pulse_armed"
+    },
+    "count=5": {
+      "model": "middlemanagement:block/severance_pulse_armed"
+    }
+  }
+}

@@ -131,6 +131,7 @@ public final class ModItems {
     public static final DeferredItem<Item> EOTM_PLAQUE = ITEMS.registerSimpleItem("eotm_plaque",
             new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC));
     public static final DeferredItem<BlockItem> GUARD_POST = ITEMS.registerSimpleBlockItem("guard_post", ModBlocks.GUARD_POST);
+    public static final DeferredItem<BlockItem> SEVERANCE_PULSE = ITEMS.registerSimpleBlockItem("severance_pulse", ModBlocks.SEVERANCE_PULSE);
     public static final DeferredItem<BlockItem> MARKET_COUNTER = ITEMS.registerSimpleBlockItem("market_counter", ModBlocks.MARKET_COUNTER);
     public static final DeferredItem<BlockItem> PRODUCE_STAND = ITEMS.registerSimpleBlockItem("produce_stand", ModBlocks.PRODUCE_STAND);
     public static final DeferredItem<BlockItem> LEDGER_DESK = ITEMS.registerSimpleBlockItem("ledger_desk", ModBlocks.LEDGER_DESK);

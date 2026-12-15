@@ -54,6 +54,7 @@ public final class ModCreativeTabs {
         if (item instanceof net.minecraft.world.item.BlockItem) {
             return id.contains("goop") || id.equals("company_alloy_block") ? 7 : 6;
         }
+        if (item instanceof net.minecraft.world.item.TieredItem || id.equals("energy_siphon")) return 4;
         if (id.contains("goop") || item.getDefaultInstance().has(net.minecraft.core.component.DataComponents.FOOD)) return 1;
         if (id.equals("speeder") || id.equals("carrier") || id.equals("freighter") || id.equals("field_drone")) return 5;
         if (item instanceof net.minecraft.world.item.ArmorItem || item instanceof net.minecraft.world.item.ShieldItem
