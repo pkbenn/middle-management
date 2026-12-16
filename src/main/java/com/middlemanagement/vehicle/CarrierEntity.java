@@ -7,15 +7,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The company carrier: a six-seat people mover. Slower than the speeder, same tank and fuels. Driving needs clearance
+ * The company carrier: an eight-seat people mover. Slower than the speeder, same tank and fuels. Driving needs clearance
  * 5; anyone can ride along in the other five seats.
  */
 public class CarrierEntity extends SpeederEntity {
     public static final int CLEARANCE = 5;
     private static final Vec3[] SEATS = {
-            new Vec3(0.55, 0.55, 1.05), new Vec3(-0.55, 0.55, 1.05),
-            new Vec3(0.55, 0.55, 0.0), new Vec3(-0.55, 0.55, 0.0),
-            new Vec3(0.55, 0.55, -1.05), new Vec3(-0.55, 0.55, -1.05)};
+            new Vec3(0.55, 0.55, 1.69), new Vec3(-0.55, 0.55, 1.69),
+            new Vec3(0.55, 0.55, 0.56), new Vec3(-0.55, 0.55, 0.56),
+            new Vec3(0.55, 0.55, -0.56), new Vec3(-0.55, 0.55, -0.56),
+            new Vec3(0.55, 0.55, -1.69), new Vec3(-0.55, 0.55, -1.69)};
 
     public CarrierEntity(EntityType<? extends CarrierEntity> type, Level level) {
         super(type, level);

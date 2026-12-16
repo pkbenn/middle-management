@@ -20,7 +20,7 @@ item and fluid connections. There's nothing to configure: put the cable where it
 | Goop Canister |  | goop in | in and out |
 | Armor Station |  | in and out | in (fills the suit tank) |
 | Reclamation Unit |  | in |  |
-| Signal Jammer |  | goop in |  |
+| Signal Jammer | in (20 FE a tick runs it) | goop in |  |
 | Guard Post |  | in |  |
 | Drop Box |  | in |  |
 

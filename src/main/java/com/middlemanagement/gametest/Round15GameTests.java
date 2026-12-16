@@ -250,7 +250,7 @@ public final class Round15GameTests {
             "Goop Smoothies", "Goop Smoothie", "Goop Pies", "Goop Pie",
             "Goop Portals", "Goop Portal", "Goop Shards", "Goop Shard", "Goop Cores", "Goop Core", "Goop Shell",
             "Goop Nests", "Goop Nest", "Goop Drifters", "Goop Drifter", "Goop Specimens", "Goop Specimen", "Goop Cows", "Goop Cow",
-            "Goop Pigs", "Goop Pig", "Goop Sheep", "Goop Chickens", "Goop Chicken", "Goop Husks", "Goop Husk", "Goop Residue"};
+            "Goop Pigs", "Goop Pig", "Goop Sheep", "Prescience Goop", "Goop-Forged", "Executive Goop Fusion Battery", "Goop Chickens", "Goop Chicken", "Goop Husks", "Goop Husk", "Goop Residue"};
     private static final Pattern NAME_KEY = Pattern.compile("^(item|block|chemical|fluid|entity|fluid_type)\\.middlemanagement\\.[a-z_]+$");
     private static final Pattern SENTENCE_START = Pattern.compile("(?:^|[.!?][\"')\\]]*\\s+|\\n[ \\t]*(?:[-*#>|]+[ \\t]*|\\d+\\.[ \\t]*)?|^(?:§.)+)$");
 

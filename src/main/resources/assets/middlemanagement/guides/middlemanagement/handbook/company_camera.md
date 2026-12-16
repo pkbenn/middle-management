@@ -19,6 +19,8 @@ desk. Some outreach assignments ask you to place cameras in a village.
 
 A Signal Jammer nearby turns the feed to static.
 
+**Power:** none. A camera runs forever; only a Signal Jammer nearby blinds it.
+
 <RecipeFor id="middlemanagement:company_camera" />
 
 </Unlock>

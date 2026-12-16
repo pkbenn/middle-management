@@ -179,6 +179,18 @@ def laser_shot():
     return normalize((zap * decay(len(tt), 0.07) + crackle) * env(len(tt), 0.002, 0.04), 0.6)
 
 
+def shield_buzz():
+    """A personal shield taking a hit: a low electric buzz that warbles and sags, with a bright shimmer on top."""
+    tt = t(0.5)
+    f = 140 * np.exp(-tt * 1.2)
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    saw = 2 * ((phase / (2 * np.pi)) % 1.0) - 1
+    buzz = lowpass(saw, 1800) * (0.6 + 0.4 * np.sin(2 * np.pi * 32 * tt))
+    shimmer = np.sin(2 * np.pi * (900 + 120 * np.sin(2 * np.pi * 9 * tt)) * tt) * 0.25 * decay(len(tt), 0.15)
+    crackle = highpass(rng.standard_normal(len(tt)), 2500) * 0.12 * decay(len(tt), 0.05)
+    return normalize((buzz + shimmer + crackle) * env(len(tt), 0.004, 0.18), 0.6)
+
+
 SOUNDS = {
     "terminal_click": (terminal_click, "Terminal key clacks"),
     "terminal_boot": (terminal_boot, "Terminal starts up"),
@@ -192,6 +204,7 @@ SOUNDS = {
     "synthesizer_run": (synthesizer_run, "Synthesizer hums"),
     "office_hum": (office_hum, "Office computers hum"),
     "laser_shot": (laser_shot, "Laser fires"),
+    "shield_buzz": (shield_buzz, "Shield buzzes"),
 }
 
 

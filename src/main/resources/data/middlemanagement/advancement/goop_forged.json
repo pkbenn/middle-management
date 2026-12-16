@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:goop_forged_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.goop_forged.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.goop_forged.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:company_alloy",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "middlemanagement:goop_forged_pickaxe",
+              "middlemanagement:goop_forged_axe",
+              "middlemanagement:goop_forged_shovel",
+              "middlemanagement:goop_forged_sword"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

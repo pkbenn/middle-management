@@ -59,16 +59,65 @@ public abstract class TerminalScreen extends net.minecraft.client.gui.screens.Sc
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0xC0000000);
-        // Bezel, screen, and scan lines.
-        g.fill(left - 6, top - 6, left + PANEL_W + 6, top + PANEL_H + 6, 0xFF2B2B26);
-        g.fill(left - 2, top - 2, left + PANEL_W + 2, top + PANEL_H + 2, 0xFF0E3A1C);
-        g.fill(left, top, left + PANEL_W, top + PANEL_H, BG);
-        for (int y = top; y < top + PANEL_H; y += 2) {
-            g.fill(left, y, left + PANEL_W, y + 1, 0x18000000);
+        drawMonitor(g, left, top, PANEL_W, PANEL_H, ticks + partialTick);
+    }
+
+    /**
+     * The company monitor round a screen area: a beige plastic case lit from the top left like the terminal blocks,
+     * a recessed glass well, screws, a model plate and a power light, then the phosphor screen itself with a vignette,
+     * scan lines, a soft glare and the bright band that rolls down it.
+     */
+    public static void drawMonitor(GuiGraphics g, int left, int top, int w, int h, float time) {
+        final int b = 10;
+        int x0 = left - b, y0 = top - b, x1 = left + w + b, y1 = top + h + b + 4;
+        g.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, 0xFF141412);
+        g.fill(x0, y0, x1, y1, 0xFFC6BC9E);
+        g.fillGradient(x0, y0, x1, y1, 0x14FFFFFF, 0x22000000);
+        g.fill(x0, y0, x1, y0 + 1, 0xFFE8E0C8);
+        g.fill(x0, y0, x0 + 1, y1, 0xFFE8E0C8);
+        g.fill(x0, y1 - 1, x1, y1, 0xFF7E7560);
+        g.fill(x1 - 1, y0, x1, y1, 0xFF7E7560);
+        for (int[] s : new int[][] {{x0 + 3, y0 + 3}, {x1 - 6, y0 + 3}, {x0 + 3, y1 - 6}, {x1 - 6, y1 - 6}}) {
+            g.fill(s[0], s[1], s[0] + 3, s[1] + 3, 0xFF8E856C);
+            g.fill(s[0] + 1, s[1], s[0] + 2, s[1] + 3, 0xFF5C5544);
+            g.fill(s[0], s[1], s[0] + 1, s[1] + 1, 0xFFE8E0C8);
         }
+        // Recessed well: shadow on the top and left, catch-light on the bottom and right, then black glass edge.
+        g.fill(left - 3, top - 3, left + w + 3, top + h + 3, 0xFFE2DAC0);
+        g.fill(left - 3, top - 3, left + w + 2, top + h + 2, 0xFF6A624E);
+        g.fill(left - 2, top - 2, left + w + 2, top + h + 2, 0xFF0A0E0B);
+        g.fill(left, top, left + w, top + h, BG);
+        // Phosphor glow from the middle, darker corners (vignette).
+        g.fillGradient(left, top, left + w, top + h / 2, 0x00000000, 0x1033FF66);
+        g.fillGradient(left, top + h / 2, left + w, top + h, 0x1033FF66, 0x00000000);
+        for (int i = 0; i < 6; i++) {
+            int a = (6 - i) * 7 << 24;
+            g.fill(left + i, top + i, left + w - i, top + i + 1, a);
+            g.fill(left + i, top + h - i - 1, left + w - i, top + h - i, a);
+            g.fill(left + i, top + i + 1, left + i + 1, top + h - i - 1, a);
+            g.fill(left + w - i - 1, top + i + 1, left + w - i, top + h - i - 1, a);
+        }
+        for (int y = top; y < top + h; y += 2) {
+            g.fill(left, y, left + w, y + 1, 0x18000000);
+        }
+        // A soft glare across the top third of the glass.
+        g.fillGradient(left + 2, top + 2, left + w * 2 / 3, top + h / 4, 0x0EFFFFFF, 0x00FFFFFF);
         // A faint bright band that rolls down the screen, like an old monitor.
-        int band = top + (ticks * 2 % (PANEL_H + 20)) - 10;
-        g.fill(left, Math.max(top, band), left + PANEL_W, Math.min(top + PANEL_H, band + 6), 0x0A33FF66);
+        int band = top + ((int) (time * 2) % (h + 20)) - 10;
+        g.fill(left, Math.max(top, band), left + w, Math.min(top + h, band + 6), 0x0A33FF66);
+        // Model plate on the chin, embossed, and the power light.
+        var font = Minecraft.getInstance().font;
+        g.pose().pushPose();
+        g.pose().translate(left + 2, top + h + 6, 0);
+        g.pose().scale(0.5F, 0.5F, 1.0F);
+        g.drawString(font, "COMPANY TERMINAL  MODEL 12", 0, 1, 0xFFE8E0C8, false);
+        g.drawString(font, "COMPANY TERMINAL  MODEL 12", 0, 0, 0xFF6A624E, false);
+        g.pose().popPose();
+        int pulse = 150 + (int) (60 * Math.sin(time * 0.15F));
+        int lx = left + w - 6, ly = top + h + 6;
+        g.fill(lx - 1, ly - 1, lx + 5, ly + 3, 0xFF5C5544);
+        g.fill(lx, ly, lx + 4, ly + 2, 0xFF000000 | (pulse / 3) << 16 | pulse << 8 | (pulse / 2));
+        g.fill(lx, ly, lx + 2, ly + 1, 0x80FFFFFF);
     }
 
     protected void text(GuiGraphics g, Component text, int x, int y, int color) {

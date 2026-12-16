@@ -24,6 +24,8 @@ blocks around the terminal. Only its owner can break it, and it shrugs off explo
 
 You get one free when you accept your first outreach assignment.
 
+**Power:** none. It works as soon as it's placed, and no cable, fuel or pipe connects to it.
+
 <RecipeFor id="middlemanagement:access_terminal" />
 
 </Unlock>

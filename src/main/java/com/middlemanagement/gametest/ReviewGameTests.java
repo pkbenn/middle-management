@@ -207,24 +207,26 @@ public final class ReviewGameTests {
         helper.succeed();
     }
 
-    /** "Three shards make a Goop Portal", as the handbook says: any three, anywhere in the grid (even the 2 by 2 one), and nothing else. */
+    /** Three shards and an Elder Worm Tooth make the Executive Goop Fusion Battery: anywhere in the grid (even the 2 by 2 one), and nothing less. */
     @GameTest(template = "test_pad")
     public static void threeShardsMakeAGoopPortal(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ItemStack shard = new ItemStack(ModItems.GOOP_SHARD.get());
-        int[][] layouts = {{3, 4, 5}, {0, 4, 8}, {1, 2, 6}};
+        ItemStack tooth = new ItemStack(ModItems.ELDER_WORM_TOOTH.get());
+        int[][] layouts = {{3, 4, 5, 0}, {0, 4, 8, 2}, {1, 2, 6, 7}};
         for (int[] at : layouts) {
             List<ItemStack> grid = new java.util.ArrayList<>(java.util.Collections.nCopies(9, ItemStack.EMPTY));
-            for (int slot : at) grid.set(slot, shard.copy());
+            for (int i = 0; i < 3; i++) grid.set(at[i], shard.copy());
+            grid.set(at[3], tooth.copy());
             CraftingInput input = CraftingInput.of(3, 3, grid);
             var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
-            helper.assertTrue(recipe.isPresent(), "three shards in slots " + java.util.Arrays.toString(at) + " make a portal");
-            helper.assertTrue(recipe.get().value().assemble(input, level.registryAccess()).is(ModItems.GOOP_PORTAL.get()), "and it's a Goop Portal");
+            helper.assertTrue(recipe.isPresent(), "three shards and a tooth in slots " + java.util.Arrays.toString(at) + " make the battery");
+            helper.assertTrue(recipe.get().value().assemble(input, level.registryAccess()).is(ModItems.GOOP_PORTAL.get()), "and it's the battery");
         }
-        CraftingInput small = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), shard.copy(), ItemStack.EMPTY));
+        CraftingInput small = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), shard.copy(), tooth.copy()));
         helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, small, level).isPresent(), "the inventory grid works too");
-        CraftingInput two = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), ItemStack.EMPTY, ItemStack.EMPTY));
-        helper.assertFalse(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, two, level).isPresent(), "two shards aren't enough");
+        CraftingInput noTooth = CraftingInput.of(2, 2, List.of(shard.copy(), shard.copy(), shard.copy(), ItemStack.EMPTY));
+        helper.assertFalse(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, noTooth, level).isPresent(), "shards alone aren't enough: it needs the worm");
         helper.succeed();
     }
 
@@ -239,9 +241,13 @@ public final class ReviewGameTests {
             "keycard", "partnership_charter", "key_to_the_village",         // hiring, a village acquisition task, a grateful mayor
             "eotm_plaque", "tenure_goop",                                   // Employee of the Month, shares and special projects
             "guard_contract", "branch_charter", "field_drone",              // benefits bought at the terminal
+            "elder_worm_tooth", "sandwalker_charm",                         // the Elder Worm's loot
+            "partial_lifeblood_vial", "lifeblood_serum",                    // Veinworms; Dr. Pike, for Lifeblood
+            "company_parcel",                                               // a downed Courier Drone
+            "queens_jelly", "chairmans_signet",                             // the Nest Queen; the Chairman
             "coffee", "decaf", "energy_bar", "goop_gummies", "mystery_meat", // the vending machine and employee trades
             "synergy_helmet", "synergy_chestplate", "synergy_leggings", "synergy_boots", // Dr. Pike's prototype program (and reissues)
-            "hazmat_badge", "noise_cancelling_headphones", "community_liaison_pin", "frequent_flyer_card"); // special projects
+            "hazmat_badge", "noise_cancelling_headphones", "community_liaison_pin", "frequent_flyer_card", "dosimeter_badge"); // special projects
 
     /** Every suit module comes from Dr. Pike: his program's steps, special projects, or his spare-module table. */
     private static boolean fromPike(String id) {

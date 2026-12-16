@@ -28,4 +28,9 @@ department task you file adds a point to your department's budget at your branch
 
 Department budget requests are under review. Your branch's points are kept on file in the meantime.
 
+**Reallocating budget.** Type `/company department` and press **Reallocate budget** to move your department's whole
+budget at your branch into your own credit account: half an assignment's pay at your level for every point. The budget
+is shared with everyone in your department at your branch, so whoever reallocates first gets all of it. Accounting is
+informed. Accounting is grateful for your initiative.
+
 </Unlock>

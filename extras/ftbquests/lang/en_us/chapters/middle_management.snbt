@@ -164,7 +164,10 @@
 	quest.4D4D4D00000001A3.quest_desc: ["The Warden project's reward. Wear them in a head curio slot to ignore Darkness."]
 	quest.4D4D4D00000001A3.quest_subtitle: "The Warden"
 	quest.4D4D4D00000001A3.title: "Noise-Cancelling Headphones"
-	quest.4D4D4D00000001A6.quest_desc: ["The Ender Dragon project's reward: a Synergy Boots module that steps up full blocks and moves freely through water."]
-	quest.4D4D4D00000001A6.quest_subtitle: "The Ender Dragon"
-	quest.4D4D4D00000001A6.title: "Upward Mobility"
+	quest.4D4D4D00000001A6.quest_desc: ["The radiation exposure project's reward, for anyone who has suffered radiation poisoning. Wear it in a charm, belt or necklace curio slot and radiation can't touch you; any dose you already carry clears while you wear it."]
+	quest.4D4D4D00000001A6.quest_subtitle: "Radiation exposure"
+	quest.4D4D4D00000001A6.title: "Dosimeter Badge"
+	quest.4D4D4D00000001A9.quest_desc: ["The Ender Dragon project's reward: a Synergy Boots module that steps up full blocks and moves freely through water."]
+	quest.4D4D4D00000001A9.quest_subtitle: "The Ender Dragon"
+	quest.4D4D4D00000001A9.title: "Upward Mobility"
 }

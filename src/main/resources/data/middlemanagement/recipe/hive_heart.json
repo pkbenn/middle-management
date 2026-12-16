@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "middlemanagement:queens_jelly"
+    },
+    {
+      "item": "middlemanagement:queens_jelly"
+    },
+    {
+      "item": "middlemanagement:queens_jelly"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "middlemanagement:hive_heart"
+  }
+}

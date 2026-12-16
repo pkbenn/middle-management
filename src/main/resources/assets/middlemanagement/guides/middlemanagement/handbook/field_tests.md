@@ -4,6 +4,11 @@ navigation:
   icon: middlemanagement:synergy_boots
   parent: rnd.md
   position: 0
+item_ids:
+  - middlemanagement:synergy_helmet
+  - middlemanagement:synergy_chestplate
+  - middlemanagement:synergy_leggings
+  - middlemanagement:synergy_boots
 ---
 
 # The Field Tests

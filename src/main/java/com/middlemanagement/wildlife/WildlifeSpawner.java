@@ -27,7 +27,7 @@ public final class WildlifeSpawner {
 
     static final int INTERVAL = 200, HERD_ODDS = 8, FLOCK_ODDS = 4, ATTEMPTS = 6;
     static final int MIN_DISTANCE = 24, MAX_DISTANCE = 48, COUNT_RADIUS = 64;
-    public static final int MAX_ANIMALS = 6, MAX_DRIFTERS = 8;
+    public static final int MAX_ANIMALS = 6, MAX_DRIFTERS = 8, MAX_MOTHS = 12;
 
     @SubscribeEvent
     static void onTick(ServerTickEvent.Post event) {
@@ -47,6 +47,19 @@ public final class WildlifeSpawner {
                     && level.getEntitiesOfClass(GoopDrifterEntity.class, player.getBoundingBox().inflate(COUNT_RADIUS)).size() < MAX_DRIFTERS) {
                 BlockPos feet = goopSpot(level, player, random);
                 if (feet != null) spawnFlock(level, feet, 3 + random.nextInt(3), random);
+            }
+            // Goop Moths: harmless, glowing, drawn to lights.
+            if (GoopNestBlock.night(level) && random.nextInt(FLOCK_ODDS) == 0
+                    && level.getEntitiesOfClass(com.middlemanagement.life.GoopMothEntity.class, player.getBoundingBox().inflate(COUNT_RADIUS)).size() < MAX_MOTHS) {
+                BlockPos feet = goopSpot(level, player, random);
+                if (feet != null) {
+                    for (int i = 0; i < 4 + random.nextInt(3); i++) {
+                        var moth = ModEntities.GOOP_MOTH.get().create(level);
+                        if (moth == null) break;
+                        moth.moveTo(feet.getX() + random.nextDouble() * 4 - 2, feet.getY() + 1.5 + random.nextDouble() * 2, feet.getZ() + random.nextDouble() * 4 - 2, 0, 0);
+                        level.addFreshEntity(moth);
+                    }
+                }
             }
         }
     }

@@ -41,6 +41,7 @@ public final class GuardService {
      */
     public static boolean boltMayHit(GuardEntity guard, Entity target) {
         if (target instanceof GuardEntity) return false;
+        if (target instanceof com.middlemanagement.vehicle.SpeederEntity) return false;   // their own ornithopter, any company vehicle
         if (target instanceof net.minecraft.world.entity.npc.AbstractVillager || target instanceof net.minecraft.world.entity.animal.IronGolem) return false;
         if (target instanceof Player player && guard.protects(player)) return false;
         return true;

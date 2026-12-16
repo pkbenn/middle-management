@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:sandwalker_charm"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.sandwalker.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.sandwalker.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:elder_worm",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:sandwalker_charm"
+          }
+        ]
+      }
+    }
+  }
+}

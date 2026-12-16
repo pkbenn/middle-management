@@ -16,9 +16,15 @@ import net.minecraft.util.Mth;
 public class VehicleRenderer<T extends SpeederEntity> extends EntityRenderer<T> {
     private final ResourceLocation texture;
     private final VehicleModels.Model model;
+    private final float scale;
 
     public VehicleRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, String texture, float shadow) {
+        this(context, layer, texture, shadow, 1.0F);
+    }
+
+    public VehicleRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, String texture, float shadow, float scale) {
         super(context);
+        this.scale = scale;
         this.model = new VehicleModels.Model(context.bakeLayer(layer));
         this.texture = ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "textures/entity/" + texture + ".png");
         this.shadowRadius = shadow;
@@ -27,9 +33,9 @@ public class VehicleRenderer<T extends SpeederEntity> extends EntityRenderer<T> 
     @Override
     public void render(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
-        pose.translate(0.0, 1.5, 0.0);
+        pose.translate(0.0, 1.5 * scale, 0.0);
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot())));
-        pose.scale(-1.0F, -1.0F, 1.0F);
+        pose.scale(-scale, -scale, scale);
         model.setupAnim(entity, 0, 0, entity.tickCount + partialTick, 0, 0);
         model.renderToBuffer(pose, buffers.getBuffer(model.renderType(texture)), light, OverlayTexture.NO_OVERLAY, -1);
         pose.popPose();

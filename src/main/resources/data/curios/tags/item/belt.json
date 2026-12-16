@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "middlemanagement:pedometer"
+    "middlemanagement:pedometer",
+    "middlemanagement:dosimeter_badge",
+    "middlemanagement:deflector_belt"
   ]
 }

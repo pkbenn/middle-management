@@ -149,7 +149,7 @@ public final class VillageGameTests {
     @GameTest(template = "test_pad")
     public static void carrierAndFreighter(GameTestHelper helper) {
         CarrierEntity carrier = helper.spawn(ModEntities.CARRIER.get(), new BlockPos(2, 3, 2));
-        helper.assertValueEqual(carrier.seats(), 6, "the carrier seats six");
+        helper.assertValueEqual(carrier.seats(), 8, "the carrier seats eight");
         helper.assertValueEqual(carrier.driveClearance(), 5, "clearance 5 to drive it");
         FreighterEntity freighter = helper.spawn(ModEntities.FREIGHTER.get(), new BlockPos(2, 3, 2));
         helper.assertValueEqual(freighter.seats(), 2, "the freighter seats two");

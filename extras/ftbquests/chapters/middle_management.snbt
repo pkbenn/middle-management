@@ -1289,6 +1289,29 @@
 					id: "4D4D4D00000001A7"
 					item: {
 						count: 1
+						id: "middlemanagement:dosimeter_badge"
+					}
+					type: "item"
+				}
+			]
+			x: 18.0d
+			y: 3.5d
+		}
+		{
+			dependencies: ["4D4D4D000000019D"]
+			id: "4D4D4D00000001A9"
+			rewards: [
+				{
+					id: "4D4D4D00000001AB"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "4D4D4D00000001AA"
+					item: {
+						count: 1
 						id: "middlemanagement:module_upward_mobility"
 					}
 					type: "item"

@@ -66,6 +66,9 @@ public final class GearService {
     private static final ResourceLocation MOD_WATER = id("module.upward_mobility_water");
     private static final ResourceLocation MOD_FLIGHT = id("module.executive_flight");
 
+    /** Mekanism is the only source of player radiation in the pack; without it the Dosimeter Badge has nothing to do. */
+    private static final boolean RADIATION = net.neoforged.fml.ModList.get().isLoaded("mekanism");
+
     /** The worn badges and active modules as of the last refresh. Empty for players not seen yet. */
     public static EnumSet<Badge> badges(LivingEntity entity) {
         State s = STATE.get(entity.getUUID());
@@ -119,6 +122,9 @@ public final class GearService {
         if (s.badges.contains(Badge.HAZMAT_BADGE)) {
             if (player.hasEffect(MobEffects.WITHER)) player.removeEffect(MobEffects.WITHER);
             if (player.hasEffect(MobEffects.POISON)) player.removeEffect(MobEffects.POISON);
+        }
+        if (s.badges.contains(Badge.DOSIMETER_BADGE) && RADIATION) {
+            com.middlemanagement.compat.mekanism.MekanismRadiation.clear(player);
         }
         if (s.badges.contains(Badge.NOISE_CANCELLING_HEADPHONES) && player.hasEffect(MobEffects.DARKNESS)) {
             player.removeEffect(MobEffects.DARKNESS);

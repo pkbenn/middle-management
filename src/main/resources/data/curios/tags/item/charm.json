@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "middlemanagement:pocket_protector",
-    "middlemanagement:frequent_flyer_card"
+    "middlemanagement:frequent_flyer_card",
+    "middlemanagement:dosimeter_badge",
+    "middlemanagement:sandwalker_charm",
+    "middlemanagement:hive_heart"
   ]
 }

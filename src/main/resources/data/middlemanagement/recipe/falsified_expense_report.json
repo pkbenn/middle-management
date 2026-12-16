@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"item": "minecraft:paper"},
+    {"item": "minecraft:paper"},
+    {"item": "minecraft:paper"},
+    {"item": "minecraft:ink_sac"},
+    {"item": "minecraft:gold_block"},
+    {"item": "middlemanagement:company_goop"}
+  ],
+  "result": {
+    "count": 1,
+    "id": "middlemanagement:falsified_expense_report"
+  }
+}

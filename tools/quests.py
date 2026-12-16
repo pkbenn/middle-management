@@ -149,7 +149,7 @@ quest('speeder', 2, 3, 'Company Speeder',
        '', 'A full tank is 15 minutes of flight. Right-click it holding fuel to open the tank: goop, Bio Fuel or Enriched Goop.'],
       item='speeder', deps=['desk'], subtitle='15 minutes per tank')
 quest('carrier', -1.5, 1.5, 'Company Carrier',
-      ['Six seats, issued at level 5. The driver needs a level 5 keycard; anyone can ride along.',
+      ['Eight seats, issued at level 5. The driver needs a level 5 keycard; anyone can ride along.',
        '', 'Slower than the speeder, same tank and fuels.'],
       item='carrier', deps=['speeder'], subtitle='Room for the team')
 quest('freighter', -1.5, 3, 'Company Freighter',
@@ -184,7 +184,7 @@ quest('benefits', 6, 6, 'Benefits Package',
        '', 'It also lists company services: guard contracts, a branch office and a field drone.'],
       icon='keycard', check=True, deps=['desk'], subtitle='Perks')
 quest('guard_post', 8, 5.5, 'Guard Post',
-      ['Hire up to three company guards with Guard Contracts. They guard the post and defend you. Upkeep is one goop per guard per day.'],
+      ['Hire up to three company guards with Guard Contracts. They guard the post and defend you. Keep goop in the post: it heals them, 2 hearts a goop.'],
       item='guard_post', deps=['benefits'], subtitle='Private security')
 quest('drone', 8, 7, 'Field Drone',
       ['Follows you, collects dropped items, and scans creatures for your Field Scan tasks. Runs on goop. Sneak and right-click to park it, then watch it from your desk.'],
@@ -287,6 +287,9 @@ quest('hazmat', 13.5, 3.5, 'Hazmat Badge',
 quest('headphones', 15, 3.5, 'Noise-Cancelling Headphones',
       ['The Warden project\'s reward. Wear them in a head curio slot to ignore Darkness.'],
       item='noise_cancelling_headphones', deps=['projects'], subtitle='The Warden')
+quest('dosimeter', 18, 3.5, 'Dosimeter Badge',
+      ['The radiation exposure project\'s reward, for anyone who has suffered radiation poisoning. Wear it in a charm, belt or necklace curio slot and radiation can\'t touch you; any dose you already carry clears while you wear it.'],
+      item='dosimeter_badge', deps=['projects'], subtitle='Radiation exposure')
 quest('upward', 16.5, 3.5, 'Upward Mobility',
       ['The Ender Dragon project\'s reward: a Synergy Boots module that steps up full blocks and moves freely through water.'],
       item='module_upward_mobility', deps=['projects'], subtitle='The Ender Dragon')

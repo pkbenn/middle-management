@@ -30,6 +30,8 @@ Pipes can pull finished Enriched Goop out as a liquid, and an empty bucket takes
 Got an infusing machine that works with carbon? Three goop and one coal's worth of carbon make an Enriched Goop there:
 a quarter less goop than the Enricher, if you've built the factory for it.
 
+**Power:** FE from any cable, on any side: 80 FE a tick while it works (8,000 FE per Enriched Goop), up to 2,000 FE a tick in and 100,000 FE stored. Extra power doesn't make it faster; goop is the limit.
+
 <RecipeFor id="middlemanagement:goop_enricher" />
 
 </Unlock>

@@ -131,6 +131,13 @@ public final class DepartmentService {
         if (tower != null) {
             player.sendSystemMessage(Component.translatable("middlemanagement.department.budget", dept.title(), budget(tower, dept))
                     .withStyle(ChatFormatting.GRAY));
+            if (budget(tower, dept) > 0 && d.level >= EMBEZZLE_LEVEL) {
+                player.sendSystemMessage(Component.literal("[").append(Component.translatable("middlemanagement.department.embezzle.button")).append("]")
+                        .setStyle(Style.EMPTY.withColor(ChatFormatting.DARK_RED)
+                                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/company department embezzle"))
+                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("middlemanagement.department.embezzle.hover",
+                                        String.format("%,d CR", embezzlePay(d.level)))))));
+            }
         }
         long wait = daysUntilSwitch(player.serverLevel(), d);
         if (wait > 0) {
@@ -224,6 +231,37 @@ public final class DepartmentService {
         TowerData.get(TowerService.towerLevel(player, d)).setDirty();
         player.sendSystemMessage(Component.translatable("middlemanagement.department.budget_up", dept.title(), budget(tower, dept))
                 .withStyle(ChatFormatting.GRAY));
+    }
+
+    /** Credits start at Level 4, and so does skimming. */
+    public static final int EMBEZZLE_LEVEL = 4;
+
+    /** What one budget point is worth to a creative accountant: half an assignment at your level. */
+    public static long embezzlePay(int level) {
+        return CareerLevels.taskPay(level) / 2;
+    }
+
+    /**
+     * Moves the whole of your department's budget at your branch into your own credit account. The budget is shared,
+     * so whoever gets there first gets all of it. Nobody is fired. The company simply notices.
+     */
+    public static int embezzle(ServerPlayer player) {
+        CareerData d = CareerService.get(player);
+        Department dept = of(d);
+        TowerData.Tower tower = TowerService.towerOf(player, d);
+        int points = dept == null || tower == null ? 0 : budget(tower, dept);
+        if (!d.hired || d.level < EMBEZZLE_LEVEL || points <= 0) {
+            player.sendSystemMessage(Component.translatable("middlemanagement.department.embezzle.nothing").withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        long pay = points * embezzlePay(d.level);
+        tower.budgets.remove(dept.id);
+        TowerData.get(TowerService.towerLevel(player, d)).setDirty();
+        d.credits += pay;
+        player.sendSystemMessage(Component.translatable("middlemanagement.department.embezzle.done", points, dept.title(), String.format("%,d CR", pay))
+                .withStyle(ChatFormatting.DARK_RED));
+        CareerService.sync(player);
+        return 1;
     }
 
     public static int budget(TowerData.Tower tower, Department dept) {

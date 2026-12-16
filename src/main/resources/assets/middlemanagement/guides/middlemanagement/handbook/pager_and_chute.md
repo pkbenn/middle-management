@@ -24,6 +24,8 @@ in items needs your desk, an Inbox Chute or a Pocket Computer, which takes hand-
 The **Inbox Chute** is a company mail slot for your base. It opens your task list like the pager, and hand-ins work
 through it.
 
+**Power:** none. It works as soon as it's placed, and no cable, fuel or pipe connects to it.
+
 <RecipeFor id="middlemanagement:company_pager" />
 <RecipeFor id="middlemanagement:inbox_chute" />
 

@@ -66,6 +66,8 @@ it personally. A caravan that arrives counts as trade for both villages, and bri
 the following days. Residents will happily tell you all about it, names included. They won't tell you your own news.
 That would be strange.
 
+**Power:** none. Market blocks are village fixtures.
+
 <RecipeFor id="middlemanagement:market_counter" />
 <RecipeFor id="middlemanagement:produce_stand" />
 <RecipeFor id="middlemanagement:ledger_desk" />

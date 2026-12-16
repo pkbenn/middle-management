@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:dosimeter_badge"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.dosimeter.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.dosimeter.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:company_alloy",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:dosimeter_badge"
+          }
+        ]
+      }
+    }
+  }
+}

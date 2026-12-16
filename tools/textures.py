@@ -11,6 +11,7 @@ vertical gradient so nothing reads as a flat fill.
 import math
 import os
 import random
+import zlib
 
 from PIL import Image
 
@@ -607,21 +608,6 @@ def synthesizer_front():
     t.save('block/synthesizer_front.png')
 
 
-def synthesizer_top():
-    t = casing(17, DARK_STEEL, brushed=True)
-    copper = (204, 124, 66)
-    for r in (6, 4, 2):
-        for i in range(-r, r + 1):
-            for x, y in ((7 + i, 7 - r), (7 + i, 8 + r), (7 - r, 7 + i), (8 + r, 7 + i)):
-                t.set(x, y, copper)
-        for i in range(-r, r + 1):
-            t.adjust(7 + i, 7 - r, 30)
-            t.adjust(7 + i, 8 + r, -30)
-    t.rect(7, 7, 8, 8, (230, 255, 255))
-    t.glow(7.5, 7.5, 3.5, TEAL, 0.5)
-    t.save('block/synthesizer_top.png')
-
-
 def pad_top(name, ring, icon):
     t = casing(18 if name == 'transit_pad_top' else 19, STEEL, brushed=True)
     cx = cy = 7.5
@@ -969,55 +955,6 @@ def goop_enricher_top():
     t.save('block/goop_enricher_top.png')
 
 
-def territory_terminal_front():
-    t = casing(48)
-    t.rect(1, 1, 14, 11, lit(BEIGE, -28))
-    t.bevel(1, 1, 14, 11, hi=-18, lo=20, inner=False)
-    # A little amber map on the screen: land masses, a grid and blinking pins.
-    t.vgrad(2, 2, 13, 10, (40, 30, 8), (20, 14, 4))
-    t.inset(2, 2, 13, 10, hi=18, lo=-40)
-    land = (150, 110, 30)
-    for x, y in ((3, 4), (4, 4), (4, 5), (5, 5), (5, 6), (6, 6), (9, 3), (10, 3), (10, 4), (11, 4), (11, 5),
-                 (8, 8), (9, 8), (9, 9), (10, 9), (3, 8), (4, 9)):
-        t.set(x, y, land)
-    for x in range(3, 13, 3):
-        for y in range(3, 10):
-            t.blend(x, y, (255, 200, 80), 0.12)
-    for x, y in ((5, 5), (10, 4), (9, 9)):
-        t.set(x, y, (255, 230, 140))
-        t.glow(x, y, 1.4, (255, 220, 120), 0.3)
-    t.scanlines(2, 2, 13, 10)
-    t.glare(2, 2, 3)
-    t.rect(1, 13, 14, 14, lit(BEIGE, -10))
-    t.rect(2, 13, 6, 13, COMPANY)
-    t.set(12, 13, (255, 200, 80))
-    t.save('block/territory_terminal_front.png')
-
-
-def guard_post_side():
-    t = casing(51, (120, 180, 220))
-    t.rect(0, 0, 15, 1, DARK_STEEL)
-    t.rect(0, 14, 15, 15, DARK_STEEL)
-    # Shield emblem.
-    shield = (236, 240, 246)
-    for y in range(3, 12):
-        half = 4 if y < 8 else 4 - (y - 7)
-        for x in range(8 - half, 8 + half):
-            t.set(x, y, shield)
-    t.rect(7, 4, 8, 10, COMPANY_DARK)
-    t.rect(5, 6, 10, 7, COMPANY_DARK)
-    t.light_from_top_left(14, -20)
-    t.save('block/guard_post_side.png')
-
-
-def guard_post_top():
-    t = casing(52, DARK_STEEL, brushed=True)
-    t.rect(4, 4, 11, 11, (255, 214, 120))
-    t.inset(4, 4, 11, 11, hi=20, lo=-30)
-    t.glow(7.5, 7.5, 5, (255, 220, 140), 0.5)
-    t.save('block/guard_post_top.png')
-
-
 def vending_machine_front():
     t = casing(53, (60, 130, 190))
     t.rect(2, 1, 10, 13, (24, 30, 40))                # glass front
@@ -1109,7 +1046,7 @@ def hull_plating(t, x, y, w, h, pw=9, ph=7, grime=True):
 
 
 def speeder_entity():
-    t = Tex(64, 64, seed=40)
+    t = Tex(128, 64, seed=40)
     hull, stripe, dark = (232, 236, 242), COMPANY, (52, 56, 64)
 
     def body(name, x, y, w, h):
@@ -1149,6 +1086,12 @@ def speeder_entity():
         t.rect(x, y, x + w - 1, y + h - 1, (90, 250, 240))
         t.noise(x, y, x + w - 1, y + h - 1, 10)
     box(t, 40, 40, 10, 1, 20, glow_part)
+    # Round 22: handlebars, stem, windscreen, tail thruster and nozzle.
+    box(t, 72, 0, 12, 1, 1, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, dark, noise=3, bevel=False))
+    box(t, 100, 0, 2, 3, 2, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(dark, 20), noise=3, bevel=False))
+    box(t, 72, 20, 8, 4, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
+    box(t, 72, 4, 6, 4, 4, lambda n, x, y, w, h: thruster_box(t, n, x, y, w, h, hull))
+    box(t, 72, 14, 4, 2, 1, lambda n, x, y, w, h: nozzle_box(t, n, x, y, w, h))
     t.save('entity/speeder.png')
 
 
@@ -1421,15 +1364,16 @@ def nose_box(t, name, x, y, w, h):
 
 
 def carrier_entity():
-    t = Tex(256, 192, seed=62)
+    t = Tex(256, 256, seed=62)
     hull = (226, 232, 240)
-    box(t, 0, 0, 36, 6, 52, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, hull))
-    box(t, 0, 60, 2, 8, 52, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, lit(hull, -8), lights=False))
-    box(t, 110, 60, 28, 3, 8, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
-    box(t, 110, 74, 28, 6, 2, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
-    box(t, 110, 84, 32, 8, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
-    box(t, 180, 0, 32, 5, 6, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
-    box(t, 0, 122, 30, 1, 46, lambda n, x, y, w, h: glow_box(t, n, x, y, w, h))
+    box(t, 0, 0, 36, 6, 76, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, hull))
+    box(t, 0, 84, 2, 8, 76, lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, lit(hull, -8), lights=False))
+    box(t, 160, 84, 28, 3, 8, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
+    box(t, 160, 96, 28, 6, 2, lambda n, x, y, w, h: bench_box(t, n, x, y, w, h))
+    box(t, 160, 106, 32, 8, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
+    box(t, 160, 116, 32, 5, 6, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
+    box(t, 0, 170, 30, 1, 70, lambda n, x, y, w, h: glow_box(t, n, x, y, w, h))
+    vehicle_thrusters(t, hull, 200, 172)
     t.save('entity/carrier.png')
 
 
@@ -1461,6 +1405,7 @@ def freighter_entity():
     box(t, 130, 78, 32, 8, 1, lambda n, x, y, w, h: windshield_box(t, n, x, y, w, h))
     box(t, 130, 90, 32, 5, 6, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
     box(t, 0, 114, 30, 1, 50, lambda n, x, y, w, h: glow_box(t, n, x, y, w, h))
+    vehicle_thrusters(t, hull)
     t.save('entity/freighter.png')
 
 
@@ -1546,37 +1491,6 @@ def maintenance_desk_top():
     t.save('block/maintenance_desk_top.png')
 
 
-def drop_box_front():
-    """A company drop box: a slot, a specimen leaf label and a counter."""
-    t = casing(73, base=lit(COMPANY, -10))
-    t.rect(2, 3, 13, 4, (24, 26, 30))                    # the slot
-    t.inset(2, 3, 13, 4, hi=-10, lo=20)
-    t.rect(4, 7, 11, 12, (236, 236, 228))                # label
-    t.inset(4, 7, 11, 12, hi=10, lo=-20)
-    green = (70, 170, 80)
-    for x, y in ((7, 8), (8, 8), (6, 9), (7, 9), (8, 9), (9, 9), (7, 10), (8, 10), (7, 11)):
-        t.set(x, y, green)
-    t.set(8, 11, lit(green, -40))
-    t.rect(2, 14, 13, 14, COMPANY_DARK)
-    t.set(12, 14, (90, 255, 120))
-    t.save('block/drop_box_front.png')
-
-
-def drop_box_side():
-    t = casing(74, base=lit(COMPANY, -10))
-    t.rect(0, 7, 15, 8, lit(COMPANY, -40))
-    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
-        t.screw(x, y)
-    t.save('block/drop_box_side.png')
-
-
-def drop_box_top():
-    t = casing(75, base=lit(COMPANY, -4))
-    t.rect(3, 6, 12, 9, (30, 32, 36))                    # hopper mouth
-    t.inset(3, 6, 12, 9, hi=-16, lo=18)
-    t.save('block/drop_box_top.png')
-
-
 def employee_handbook():
     t = Tex(seed=70)
     cover, spine, page = COMPANY_DARK, (28, 70, 112), (238, 234, 220)
@@ -1620,8 +1534,14 @@ CHEST = ["..###......###..", ".#####....#####.", ".##############.", ".#########
          "...##########...", "....########...."]
 LEGS = ["", "", "...##########...", "...##########...", "...####..####...", "...####..####...", "...###....###...",
         "...###....###...", "...###....###...", "...###....###...", "...###....###...", "...###....###..."]
-BOOTS = ["", "", "", "", "", "", "", "...###....###...", "...###....###...", "...###....###...", "..####....####..",
-         ".#####....#####.", ".#####....#####."]
+BOOTS = ["", "", "", "", "", "...###....###...", "...###....###...", "...###....###...", "...###....###...",
+         "...###....###...", "..####....####..", ".#####....#####.", ".#####....#####."]
+
+VISOR_HELMET = ["", "", ".....######.....", "....########....", "...##########...", "..############..",
+                "..############..", "..############..", "..############..", "..############..", "..####....####..",
+                "...###....###..."]
+ARMOR_VISOR = {'riot': (92, 128, 170), 'asset_protection': (210, 44, 54), 'synergy': (60, 210, 200),
+               'company_alloy': (120, 190, 226)}
 
 ARMOR_LINES = {
     # name: (base, trim, accent)
@@ -2104,34 +2024,6 @@ def liquid_frames(name, base, deep, frames, flow):
         out.write('{\n  "animation": {\n    "frametime": %d,\n    "interpolate": true\n  }\n}\n' % (3 if flow else 4))
 
 
-def bucket(name, liquid):
-    t = Tex(seed=133 + len(name))
-    metal, metal_dark = (178, 182, 190), (104, 108, 118)
-    # Pail: wider at the top, a rim, and a handle arc over it.
-    for y in range(5, 15):
-        half = 5.5 - (y - 5) * 0.22
-        for x in range(16):
-            if abs(x - 7.5) <= half:
-                shade = mix(metal, metal_dark, (x - (7.5 - half)) / (2 * half))
-                t.set(x, y, shade)
-    t.noise(1, 5, 14, 14, 4)
-    for x in range(2, 14):
-        t.set(x, 5, lit(metal, 30))
-    for x in range(3, 13):
-        t.set(x, 6, liquid)
-        t.set(x, 7, lit(liquid, -18))
-    t.set(5, 6, lit(liquid, 24)); t.set(6, 6, lit(liquid, 24))
-    for x in range(3, 13):
-        t.set(x, 4, metal_dark if x in (3, 12) else (0, 0, 0, 0))
-    for x, y in ((2, 4), (3, 3), (4, 2), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1), (10, 1), (11, 2), (12, 3), (13, 4)):
-        t.set(x, y, metal_dark)
-    # A drip of Goop running down the side.
-    t.set(4, 8, liquid); t.set(4, 9, lit(liquid, -10)); t.set(4, 10, lit(liquid, -24))
-    t.light_from_top_left(18, -22)
-    t.outline(-70)
-    t.save('item/%s.png' % name)
-
-
 def round13():
     enriched_goop_block()
     liquid_frames('liquid_goop_still', GOOP, (198, 192, 176), 32, False)
@@ -2171,21 +2063,6 @@ def round14():
 
 ALLOY = (206, 202, 190)
 ALLOY_SHEEN = (150, 205, 228)
-
-
-def company_alloy_block():
-    """Riveted plates of pale alloy with a cool sheen, like a polished office lift door."""
-    t = Tex(seed=1501)
-    shaded_panel(t, 0, 0, 15, 15, ALLOY, noise=4, grad=10, bevel=True, brushed=True)
-    for y in (7, 8):
-        for x in range(16):
-            t.set(x, y, lit(ALLOY, -30 if y == 8 else 18))
-    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13), (2, 5), (13, 10)):
-        t.set(x, y, lit(ALLOY, 34)); t.set(x + 1, y + 1, lit(ALLOY, -44))
-    for x in range(3, 13):
-        t.blend(x, 3, ALLOY_SHEEN, 0.35)
-        t.blend(x, 11, ALLOY_SHEEN, 0.2)
-    t.save('block/company_alloy_block.png')
 
 
 def laser_bolt():
@@ -2241,15 +2118,6 @@ def uplink_side():
     for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
         t.screw(x, y)
     t.save('block/uplink_side.png')
-
-
-def uplink_top():
-    t = Tex(seed=1505)
-    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=4)
-    t.rect(6, 6, 9, 9, PLASTIC)                      # cable grommet
-    t.inset(6, 6, 9, 9)
-    t.set(7, 7, (60, 120, 170)); t.set(8, 8, (200, 180, 60))   # a blue cable and a yellow one
-    t.save('block/uplink_top.png')
 
 
 def living_goop():
@@ -3038,11 +2906,13 @@ def armor_icon(line, piece):
     trims and each line's own details (cap and vest, riot visor and hazard band, gold-trimmed black plate, glowing
     synergy lines, pale alloy plates)."""
     base, trim, accent = ARMOR_LINES[line]
-    t = Tex(seed=hash((line, piece)) % 1000)
+    t = Tex(seed=zlib.crc32(('%s/%s' % (line, piece)).encode()) % 1000)   # stable, unlike hash()
     rows = {'helmet': HELMET, 'chestplate': CHEST, 'leggings': LEGS, 'boots': BOOTS}[piece]
     cells = [(x, y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == '#']
     if line == 'security' and piece == 'helmet':
         cells = [(x, y) for x, y in cells if y <= 6] + [(x, 7) for x in range(1, 15)]   # a cap with a brim
+    elif piece == 'helmet':
+        cells = [(x, y) for y, row in enumerate(VISOR_HELMET) for x, ch in enumerate(row) if ch == '#']
     x0, x1 = min(c[0] for c in cells), max(c[0] for c in cells)
     y0, y1 = min(c[1] for c in cells), max(c[1] for c in cells)
     mat = 'cotton' if line == 'security' and piece in ('chestplate', 'leggings') else ('plastic' if line == 'synergy' else 'metal')
@@ -3064,20 +2934,27 @@ def armor_icon(line, piece):
                 put(x, 6, lit(trim, -10))                                         # band
             put(7, 4, lit(accent, 30)); put(8, 4, accent); put(7, 5, lit(accent, -20)); put(8, 5, lit(accent, -36))
         else:
-            visor = {'riot': (40, 46, 60), 'asset_protection': (200, 40, 50), 'synergy': lit(TEAL, -10),
-                     'company_alloy': (120, 190, 226)}[line]
-            for x in range(4, 12):
-                put(x, 7, lit(visor, 10 - (x - 4) * 3))
-                put(x, 6, lit(base, -18))
-            put(5, 7, lit(visor, 60)); put(6, 7, lit(visor, 36))                  # glare
-            for x in range(5, 11):
-                put(x, 3, lit(trim if line != 'riot' else base, 22))             # the crest
+            visor = ARMOR_VISOR[line]
+            for x in range(5, 11):                                                # visor glass, wraps to the cheeks
+                put(x, 8, lit(visor, 16 - (x - 5) * 4)); put(x, 9, lit(visor, -10 - (x - 5) * 4))
+            put(5, 8, lit(visor, 70)); put(6, 8, lit(visor, 44)); put(5, 9, lit(visor, 24))   # glare
+            for x in range(3, 13):
+                put(x, 7, lit(base, -22))                                         # brow ridge
+            for x in range(6, 10):
+                put(x, 2, lit(trim if line != 'riot' else base, 30)); put(x, 3, lit(trim if line != 'riot' else base, 12))  # crest
+            for y in (10, 11):
+                put(4, y, lit(base, -14)); put(11, y, lit(base, -24))             # cheek guards
             if line == 'riot':
-                put(3, 6, (30, 30, 34)); put(12, 6, (30, 30, 34))
+                for x in (6, 8):
+                    put(x, 10, (30, 30, 34)); put(x + 1, 10, (30, 30, 34))        # breathing grille
+                put(7, 10, (30, 30, 34)); put(8, 10, lit(base, -10))
             if line == 'synergy':
-                t.glow(7.5, 7, 3.2, TEAL, 0.35)
-            for x, y in ((3, 5), (12, 5)):
-                put(x, y, lit(base, 36)); put(x, y + 1, lit(base, -36))           # rivets
+                t.glow(7.5, 8.5, 3.2, TEAL, 0.35)
+            if line == 'asset_protection':
+                for x in range(3, 13):
+                    put(x, 6, lit(trim, 14 - (x - 3) * 3))                        # gold band
+            for x, y in ((3, 6), (12, 6)):
+                put(x, y, lit(base, 40)); put(x, y + 1, lit(base, -40))           # rivets
     elif piece == 'chestplate':
         for y in range(2, 12):
             put(7, y, lit(base, -16)); put(8, y, lit(base, 6))                    # center seam
@@ -3091,8 +2968,9 @@ def armor_icon(line, piece):
                 put(x, y, lit(base, 12))                                          # vest pockets
             put(10, 3, lit(accent, 30)); put(11, 3, accent); put(10, 4, lit(accent, -20)); put(11, 4, lit(accent, -36))
         if line == 'riot':
-            for x in range(3, 13):
-                put(x, 7, HAZARD if (x // 2) % 2 == 0 else (30, 30, 34))
+            for y in (7, 8):
+                for x in range(3, 13):
+                    put(x, y, lit(HAZARD, 8 - y) if (x + y) % 4 < 2 else (30, 30, 34))   # diagonal hazard band
         if line == 'asset_protection':
             for x in range(3, 13):
                 put(x, 3, lit(trim, 10 if x < 8 else -10))
@@ -3104,7 +2982,10 @@ def armor_icon(line, piece):
             t.glow(7.5, 4.5, 2.6, TEAL, 0.35)
         if line == 'company_alloy':
             for x in range(4, 12):
-                t.blend(x, 3, ALLOY_SHEEN, 0.5)
+                t.blend(x, 3, ALLOY_SHEEN, 0.6)
+            for y in range(2, 11):
+                put(5, y, lit(base, -34)); put(10, y, lit(base, -34))             # panel lines
+            put(7, 7, ALLOY_SHEEN); put(8, 7, lit(ALLOY_SHEEN, -30))              # core light
             put(4, 10, lit(base, 30)); put(11, 10, lit(base, 30))
     elif piece == 'leggings':
         for x in range(3, 13):
@@ -3122,15 +3003,21 @@ def armor_icon(line, piece):
                 put(4, y, lit(TEAL, -y)); put(11, y, lit(TEAL, -y))
         if line == 'asset_protection':
             put(4, 8, trim); put(11, 8, trim)
+        if line == 'company_alloy':
+            for y in range(4, 12):
+                put(5, y, lit(base, -30)); put(10, y, lit(base, -30))
+        if line != 'riot':
+            for x in (4, 5, 10, 11):
+                put(x, 7, lit(base, 22)); put(x, 8, lit(base, -26))               # knee plates
     else:
         for x in range(16):
-            put(x, 12, lit(base, -40)); put(x, 11, lit(base, -6))                 # soles
-            put(x, 7, lit(trim, 6))                                               # cuffs
-        put(2, 11, lit(base, 30)); put(11, 11, lit(base, 30))                    # toe caps
-        if line == 'synergy':
-            put(4, 9, TEAL); put(11, 9, TEAL)
-        else:
-            put(4, 9, trim); put(12, 9, trim)
+            put(x, 12, lit(base, -44)); put(x, 11, lit(base, -6))                 # soles
+            put(x, 5, lit(trim, 10)); put(x, 6, lit(trim, -14))                   # cuffs
+        put(2, 11, lit(base, 34)); put(1, 11, lit(base, 20)); put(11, 11, lit(base, 34)); put(10, 11, lit(base, 20))   # toe caps
+        detail = TEAL if line == 'synergy' else (HAZARD if line == 'riot' else trim)
+        for y in (8, 9):
+            put(4, y, lit(detail, -6 * (y - 8))); put(12, y, lit(detail, -6 * (y - 8)))
+
     edge_outline(t, lit(base, -96) if sum(base) > 200 else (14, 14, 18))
     t.save('item/%s_%s.png' % ('riot' if line == 'riot' else line, piece))
 
@@ -3142,8 +3029,7 @@ def armor_layers(line):
     tex_name = {'security': 'security', 'riot': 'riot_gear', 'asset_protection': 'asset_protection', 'synergy': 'synergy',
                 'company_alloy': 'company_alloy'}[line]
     mat = 'plastic' if line == 'synergy' else ('cotton' if line == 'security' else 'metal')
-    visor = {'riot': (40, 46, 60), 'asset_protection': (200, 40, 50), 'synergy': lit(TEAL, -10),
-             'company_alloy': (120, 190, 226), 'security': None}[line]
+    visor = ARMOR_VISOR.get(line)
     for layer in (1, 2):
         p = Person(300 + layer + len(line), 64, 32)
         if layer == 1:
@@ -3160,9 +3046,22 @@ def armor_layers(line):
                 for i in range(1, 7):
                     p.px('head', 'front', i, 3, lit(visor, 12 - i * 3)); p.px('head', 'front', i, 4, lit(visor, -i * 3))
                 p.px('head', 'front', 1, 3, lit(visor, 60)); p.px('head', 'front', 2, 3, lit(visor, 40))
-                p.adj('head', 'front', 1, 2, -14); p.adj('head', 'front', 6, 2, -14)
+                for f, cols in (('right', (6, 7)), ('left', (0, 1))):                                   # visor wraps round
+                    for i in cols:
+                        p.px('head', f, i, 3, lit(visor, -4)); p.px('head', f, i, 4, lit(visor, -22))
+                    p.px('head', f, cols[0] if f == 'right' else cols[1], 2, lit(base, -26))
                 for i in range(8):
-                    p.adj('head', 'front', i, 5, -10)
+                    p.adj('head', 'front', i, 2, -18)                                                   # brow ridge
+                    p.adj('head', 'front', i, 5, -12)
+                for i in (0, 7):
+                    for j in (5, 6, 7):
+                        p.adj('head', 'front', i, j, -14)                                               # cheek guards
+                if line == 'riot':
+                    for i in (2, 3, 4, 5):
+                        p.px('head', 'front', i, 6, (28, 28, 32) if i % 2 == 0 else lit(base, -24))   # breathing grille
+                if line == 'asset_protection':
+                    for f in SIDES:
+                        p.row('head', 1, c=trim, faces=(f,))                                           # gold band
                 for i in range(3, 5):
                     for j in range(8):
                         p.px('head', 'top', i, j, lit(trim if line != 'riot' else base, 18 - j * 2))   # crest
@@ -3192,9 +3091,14 @@ def armor_layers(line):
                 for i in range(1, 7):
                     p.px('body', 'back', i, 2, lit((214, 220, 230), 6 if i % 2 else -6))
                     p.px('body', 'back', i, 3, lit((214, 220, 230), -18 if i % 3 == 0 else -6))
+            for j in range(1, 11):
+                p.adj('body', 'back', 3, j, -14); p.adj('body', 'back', 4, j, 8)                        # spine plate
             if line == 'riot':
-                for i in range(8):
-                    p.px('body', 'front', i, 6, HAZARD if (i // 2) % 2 == 0 else (30, 30, 34))
+                for f in SIDES:
+                    x0, y0, w, h = p.rect('body', f)
+                    for i in range(w):
+                        for j in (6, 7):
+                            p.px('body', f, i, j, lit(HAZARD, 4 - 6 * (j - 6)) if (x0 + i + j) % 4 < 2 else (30, 30, 34))
             if line == 'asset_protection':
                 for i in range(8):
                     p.px('body', 'front', i, 1, lit(trim, 10 - i * 2))
@@ -3206,7 +3110,17 @@ def armor_layers(line):
                 p.px('body', 'front', 3, 3, (240, 255, 255)); p.px('body', 'front', 4, 3, (200, 250, 250))
             if line == 'company_alloy':
                 for i in range(1, 7):
-                    p.t.blend(20 + i, 20 + 2, ALLOY_SHEEN, 0.5)
+                    p.t.blend(20 + i, 20 + 2, ALLOY_SHEEN, 0.6)
+                for f in ('front', 'back'):
+                    for j in range(1, 11):
+                        p.adj('body', f, 1, j, -44); p.adj('body', f, 6, j, -44)                        # panel lines
+                for j in (5, 8):
+                    p.row('body', j, d=-22)                                                             # graphite undersuit at the joints
+                p.row('rarm', 6, d=-30)
+                p.px('body', 'front', 3, 6, ALLOY_SHEEN); p.px('body', 'front', 4, 6, lit(ALLOY_SHEEN, -30))   # core light
+            if line == 'synergy':
+                for j in range(2, 8):
+                    p.px('body', 'back', 2, j, lit(TEAL, -6 - j)); p.px('body', 'back', 5, j, lit(TEAL, -6 - j))   # power pack
             # Arms: shoulder pads, forearm guards.
             p.fill('rarm', base, mat)
             p.fill('rarm', lit(trim, -6), mat, rows=(0, 2), ends=False)
@@ -3230,6 +3144,9 @@ def armor_layers(line):
             p.row('rleg', 7, c=lit(trim, -4))
             p.row('rleg', 11, d=-20)
             p.adj('rleg', 'front', 1, 9, 22); p.adj('rleg', 'front', 2, 9, 12)
+            for i in range(4):
+                p.adj('rleg', 'front', i, 10, 10)                                                       # toe cap
+            p.row('rleg', 8, c=TEAL if line == 'synergy' else (HAZARD if line == 'riot' else trim), d=-10, faces=('left', 'right'))
             if line == 'synergy':
                 p.px('rleg', 'front', 1, 8, TEAL); p.px('rleg', 'front', 2, 8, TEAL)
         else:
@@ -3247,6 +3164,13 @@ def armor_layers(line):
             for j in range(8):
                 p.adj('rleg', 'front', 1, j, 6); p.adj('rleg', 'right', 2, j, -8)
             p.row('rleg', 0, d=-10)
+            if line != 'riot':
+                for i in range(4):
+                    p.adj('rleg', 'front', i, 4, 18); p.adj('rleg', 'front', i, 5, -20)                # knee plate
+            if line == 'company_alloy':
+                for j in range(1, 8):
+                    p.adj('rleg', 'right', 1, j, -40)
+                p.row('rleg', 6, d=-26)
             if line == 'riot':
                 p.fill('rleg', (34, 34, 40), 'leather', rows=(4, 6), ends=False)
                 p.row('rleg', 4, d=14)
@@ -4043,18 +3967,6 @@ def goop_portal_top():
         out.write('{\n  "animation": {\n    "frametime": 3\n  }\n}\n')
 
 
-def goop_portal_bottom():
-    t = Tex(seed=1604)
-    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=6)
-    t.rect(4, 4, 11, 11, lit(DARK_STEEL, -16))
-    t.inset(4, 4, 11, 11, hi=14, lo=-26)
-    for x, y in ((6, 6), (9, 6), (6, 9), (9, 9)):
-        t.set(x, y, COMPANY_DARK)                                           # power ports
-    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
-        t.screw(x, y)
-    t.save('block/goop_portal_bottom.png')
-
-
 def goop_shell():
     """Herobrine's goop shell, drawn as a slow swirl over him (additive: black shows nothing). 64 by 32, tiling."""
     t = Tex(64, 32, seed=1605)
@@ -4654,15 +4566,6 @@ def staff_directory(struck):
     t.save('block/staff_directory_%d.png' % struck)
 
 
-def staff_directory_frame():
-    t = Tex(seed=1972)
-    oak = (150, 108, 64)
-    for y in range(16):
-        for x in range(16):
-            t.set(x, y, lit(oak, (4 if (y % 4) else -8) + t.rng.choice((0, -3, 3, 0))))
-    t.save('block/staff_directory_frame.png')
-
-
 def company_mug():
     """A company mug, block texture: blue glaze with a white band and the logo on the sides (u 0-7), and the rim with
     cold coffee in it on top (u 8-15)."""
@@ -5255,21 +5158,6 @@ def produce_stand_side():
     t.save('block/produce_stand_side.png')
 
 
-def produce_stand_top():
-    t = Tex(seed=2006)
-    shaded_panel(t, 0, 0, 15, 15, (90, 64, 40), noise=3, grad=3)
-    rng = t.rng
-    colors = [(210, 50, 40), (240, 150, 40), (120, 190, 70), (230, 210, 80), (150, 60, 140)]
-    for y in range(1, 15, 2):
-        for x in range(1, 15, 2):
-            c = colors[rng.randrange(len(colors))]
-            t.set(x, y, c)
-            t.set(x + 1, y, lit(c, -30))
-            t.set(x, y + 1, lit(c, -40))
-            t.set(x, y, lit(c, 24))
-    t.save('block/produce_stand_top.png')
-
-
 def ledger_desk_front():
     t = Tex(seed=2007)
     plank_panel(t, 0, 0, 15, 15, base=(120, 84, 56))
@@ -5433,6 +5321,1174 @@ def round21():
     for f in (notice_board_front, notice_board_side, notice_board_post, village_guard_entity):
         f()
 
+# ------------------------------------------------------------------ round 22: polish pass before the server launch
+def synthesizer_top():
+    """A sealed fabrication port: a steel iris round a teal glass lens, four power couplings, a copper ring."""
+    t = casing(17, DARK_STEEL, brushed=True)
+    copper = (196, 118, 62)
+    cx = cy = 7.5
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if 5.2 <= d < 6.4:
+                t.set(x, y, lit(copper, round(18 - 36 * ((x + y) / 30))))     # copper ring, lit top left
+            elif 3.2 <= d < 5.2:
+                a = math.atan2(y - cy, x - cx)
+                blade = int((a + math.pi) / (math.pi / 4)) % 2
+                t.set(x, y, lit(STEEL, (8 if blade else -18) + round(10 - 20 * ((x + y) / 30))))
+            elif d < 3.2:
+                t.set(x, y, mix(TEAL, (10, 60, 70), d / 3.2))
+    t.set(6, 6, (230, 255, 255)); t.set(7, 6, (190, 250, 250))
+    t.glow(7.5, 7.5, 4.0, TEAL, 0.35)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.rect(x, y, x, y, (24, 26, 30))
+        t.adjust(x + (1 if x < 8 else -1), y, 26)
+    for x, y in ((7, 0), (8, 0), (7, 15), (8, 15), (0, 7), (0, 8), (15, 7), (15, 8)):
+        t.set(x, y, HAZARD)
+    t.save('block/synthesizer_top.png')
+
+
+def territory_terminal_front():
+    """An amber map screen: a coast, a river, roads joining the claimed villages, and the tower's blip."""
+    t = casing(48)
+    t.rect(1, 1, 14, 11, lit(BEIGE, -28))
+    t.bevel(1, 1, 14, 11, hi=-18, lo=20, inner=False)
+    t.vgrad(2, 2, 13, 10, (36, 26, 8), (18, 12, 4))
+    land, coast, road = (104, 76, 20), (170, 124, 36), (236, 196, 96)
+    sea = {(2, y) for y in range(2, 11)} | {(3, y) for y in range(6, 11)} | {(4, 10), (4, 9)}
+    for y in range(2, 11):
+        for x in range(2, 14):
+            if (x, y) in sea:
+                continue
+            t.set(x, y, land)
+            if (x - 1, y) in sea or (x, y + 1) in sea:
+                t.set(x, y, coast)
+    for x, y in ((8, 2), (8, 3), (9, 4), (9, 5), (10, 6), (10, 7), (11, 8), (11, 9), (12, 10)):
+        t.set(x, y, (60, 50, 20))                                          # river
+    for x, y in ((5, 4), (6, 5), (7, 6), (8, 7), (9, 7), (10, 4), (11, 4), (12, 4), (6, 8), (6, 9)):
+        t.set(x, y, road)
+    for x, y in ((5, 4), (12, 4), (6, 9)):
+        t.set(x, y, (255, 240, 170))
+        t.glow(x, y, 1.3, (255, 210, 120), 0.3)
+    t.set(8, 7, (120, 236, 255))                                           # the tower, in company blue
+    t.glow(8, 7, 1.6, (120, 236, 255), 0.35)
+    t.inset(2, 2, 13, 10, hi=18, lo=-40)
+    t.scanlines(2, 2, 13, 10)
+    t.glare(2, 2, 3)
+    t.rect(1, 13, 14, 14, lit(BEIGE, -10))
+    t.rect(2, 13, 6, 13, COMPANY)
+    t.adjust(2, 13, 30)
+    t.set(12, 13, (255, 200, 80))
+    t.glow(12, 13, 1.4, (255, 200, 80), 0.3)
+    t.save('block/territory_terminal_front.png')
+
+
+def guard_post_side():
+    """A security booth panel: navy with a steel kick plate, a reflective stripe and the company's shield."""
+    navy = (44, 62, 104)
+    t = casing(51, navy)
+    shaded_panel(t, 0, 12, 15, 15, STEEL, noise=3, grad=6, brushed=True)
+    for x in range(0, 16):
+        t.set(x, 11, (230, 232, 236) if x % 4 < 2 else (200, 40, 40))     # reflective stripe
+    shield = (226, 232, 240)
+    for y in range(2, 10):
+        half = 4 if y < 6 else 4 - (y - 5)
+        for x in range(8 - half, 8 + half):
+            t.set(x, y, lit(shield, -10 if x >= 8 else 6))
+    for x, y in ((7, 3), (8, 3), (6, 4), (7, 4), (8, 4), (9, 4), (7, 5), (8, 5), (6, 6), (9, 6)):
+        t.set(x, y, HAZARD)                                                # a gold star
+    t.adjust(7, 3, 30)
+    t.light_from_top_left(14, -20)
+    for x, y in ((1, 1), (14, 1), (1, 13), (14, 13)):
+        t.screw(x, y)
+    t.save('block/guard_post_side.png')
+
+
+def guard_post_top():
+    """The booth's roof: a rotating amber beacon in a hazard collar on ribbed steel."""
+    t = casing(52, DARK_STEEL, brushed=True)
+    for y in range(0, 16, 3):
+        t.rect(0, y, 15, y, lit(DARK_STEEL, -16))
+        t.rect(0, y + 1, 15, y + 1, lit(DARK_STEEL, 10))
+    hazard_ring(t, 3, 3, 12, 12)
+    amber = (255, 176, 40)
+    for y in range(5, 11):
+        for x in range(5, 11):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 3.3:
+                t.set(x, y, lit(amber, round(26 - 16 * d - 8 * ((x + y - 15) / 3))))
+    t.set(6, 6, (255, 246, 210)); t.set(7, 6, (255, 230, 160))
+    t.glow(7.5, 7.5, 6, (255, 200, 90), 0.35)
+    t.save('block/guard_post_top.png')
+
+
+def drop_box_front():
+    """A company drop box: painted steel, a deposit slot with a hinged lip, a specimen label and a tally counter."""
+    body = lit(COMPANY_DARK, 8)
+    t = casing(73, base=body)
+    t.rect(1, 1, 14, 2, lit(body, 22))
+    t.rect(2, 3, 13, 5, lit(body, 14))                    # the lip over the slot
+    t.bevel(2, 3, 13, 5, hi=22, lo=-26, inner=False)
+    t.rect(3, 5, 12, 5, (16, 18, 22))                     # the slot
+    t.rect(4, 7, 11, 12, (236, 234, 222))                 # label card in a frame
+    t.inset(4, 7, 11, 12, hi=10, lo=-24)
+    t.rect(4, 7, 11, 7, COMPANY)
+    green = (70, 170, 80)
+    for x, y in ((8, 8), (7, 9), (8, 9), (9, 9), (6, 10), (7, 10), (8, 10), (7, 11)):
+        t.set(x, y, green)
+    t.set(8, 8, lit(green, 30)); t.set(6, 11, lit(green, -40))
+    t.rect(10, 13, 13, 14, (20, 22, 24))                  # counter
+    t.set(11, 13, (90, 255, 120)); t.set(12, 13, (90, 255, 120))
+    t.glow(11.5, 13, 1.4, (90, 255, 120), 0.25)
+    for x, y in ((1, 13), (1, 1), (14, 1)):
+        t.screw(x, y)
+    t.save('block/drop_box_front.png')
+
+
+def drop_box_side():
+    body = lit(COMPANY_DARK, 8)
+    t = casing(74, base=body)
+    for y in (4, 10):                                     # two pressed ribs
+        t.rect(1, y, 14, y, lit(body, 22))
+        t.rect(1, y + 1, 14, y + 1, lit(body, -26))
+    t.rect(3, 6, 12, 8, (236, 234, 222))                  # stencilled band
+    t.inset(3, 6, 12, 8, hi=8, lo=-18)
+    for x in (4, 5, 7, 9, 10):
+        t.set(x, 7, COMPANY_DARK)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.screw(x, y)
+    t.save('block/drop_box_side.png')
+
+
+def drop_box_top():
+    body = lit(COMPANY_DARK, 12)
+    t = casing(75, base=body)
+    t.rect(2, 4, 13, 11, (22, 24, 28))                    # hopper mouth with a grate
+    t.inset(2, 4, 13, 11, hi=-16, lo=18)
+    for x in range(3, 13, 2):
+        t.rect(x, 5, x, 10, lit(STEEL, -20))
+        t.adjust(x, 5, 30)
+    t.save('block/drop_box_top.png')
+
+
+def company_alloy_block():
+    """Four plates of pale alloy, brushed, with recessed seams, corner rivets and a cool blue sheen across them."""
+    t = Tex(seed=1501)
+    for x0, y0 in ((0, 0), (8, 0), (0, 8), (8, 8)):
+        shaded_panel(t, x0, y0, x0 + 7, y0 + 7, ALLOY, noise=3, grad=10, bevel=True, brushed=True)
+        t.set(x0 + 1, y0 + 1, lit(ALLOY, 40)); t.set(x0 + 6, y0 + 6, lit(ALLOY, -40))
+    for i in range(16):
+        x = i
+        y = 15 - i
+        t.blend(x, y, ALLOY_SHEEN, 0.35)
+        if y - 1 >= 0:
+            t.blend(x, y - 1, ALLOY_SHEEN, 0.18)
+    t.save('block/company_alloy_block.png')
+
+
+def produce_stand_top():
+    """Four open crates seen from above: apples, oranges, greens and lemons, each fruit a little rounded lump."""
+    t = Tex(seed=2006)
+    wood = (120, 84, 50)
+    shaded_panel(t, 0, 0, 15, 15, lit(wood, -20), noise=3, grad=3, bevel=False)
+    produce = [((206, 48, 40), 2), ((236, 146, 40), 2), ((104, 176, 64), 1), ((232, 208, 76), 2)]
+    for (x0, y0), (c, step) in zip(((0, 0), (8, 0), (0, 8), (8, 8)), produce):
+        t.rect(x0, y0, x0 + 7, y0 + 7, wood)
+        t.bevel(x0, y0, x0 + 7, y0 + 7, hi=20, lo=-30, inner=False)
+        t.rect(x0 + 1, y0 + 1, x0 + 6, y0 + 6, lit(c, -60))
+        for j in range(0, 6, 2):
+            for i in range(0, 6, 2):
+                ox = (j // 2) % 2
+                px, py = x0 + 1 + i + ox if i + ox < 6 else x0 + 1 + i, y0 + 1 + j
+                t.set(px, py, lit(c, 26))
+                if px + 1 <= x0 + 6:
+                    t.set(px + 1, py, c)
+                if py + 1 <= y0 + 6:
+                    t.set(px, py + 1, lit(c, -24))
+        if step == 1:                                                     # leafy greens: a frilly top
+            for i in range(1, 7, 2):
+                t.set(x0 + i, y0 + 1, lit(c, 40))
+    t.save('block/produce_stand_top.png')
+
+
+def staff_directory_frame():
+    """Oak trim round the directory board: a moulded edge with a lit top bead and a shadowed groove."""
+    t = Tex(seed=1972)
+    oak = (150, 108, 64)
+    shaded_panel(t, 0, 0, 15, 15, oak, noise=4, grad=6, bevel=False)
+    for y in range(16):
+        for x in range(16):
+            if (x * 3 + y * 7) % 11 == 0:
+                t.adjust(x, y, -10)                                          # grain flecks
+    for y in range(0, 16, 4):
+        t.rect(0, y, 15, y, lit(oak, 16))
+        t.rect(0, y + 2, 15, y + 2, lit(oak, -22))
+    t.save('block/staff_directory_frame.png')
+
+
+def goop_portal_bottom():
+    """The portal's base plate: a heavy power bus with four sockets and a faint goop glow leaking from the seam."""
+    t = Tex(seed=1604)
+    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=6)
+    t.rect(3, 3, 12, 12, lit(DARK_STEEL, -18))
+    t.inset(3, 3, 12, 12, hi=14, lo=-26)
+    for x, y in ((5, 5), (10, 5), (5, 10), (10, 10)):
+        t.rect(x - 1, y - 1, x, y, (20, 22, 26))
+        t.set(x - 1, y - 1, (90, 170, 230))
+        t.glow(x - 0.5, y - 0.5, 1.4, (120, 200, 255), 0.25)
+    for i in range(4, 12):
+        t.blend(i, 7, (200, 230, 255), 0.25)
+        t.blend(7, i, (200, 230, 255), 0.25)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.screw(x, y)
+    t.save('block/goop_portal_bottom.png')
+
+
+def uplink_top():
+    """The uplink's roof: a dish mount with a cable grommet and blinking status lights."""
+    t = Tex(seed=1505)
+    shaded_panel(t, 0, 0, 15, 15, DARK_STEEL, noise=3, grad=4)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if 4.0 <= d < 5.2:
+                t.set(x, y, lit(STEEL, round(16 - 30 * ((x + y) / 30))))
+    t.rect(6, 6, 9, 9, PLASTIC)
+    t.inset(6, 6, 9, 9)
+    t.set(7, 7, (60, 120, 170)); t.set(8, 8, (200, 180, 60))
+    t.set(2, 2, (90, 255, 120)); t.glow(2, 2, 1.3, (90, 255, 120), 0.3)
+    t.set(13, 2, (255, 90, 70))
+    t.save('block/uplink_top.png')
+
+
+def bucket(name, liquid):
+    """A steel pail full to the brim: rolled rim, banded sides, a wire handle, and the goop domed and glossy on top."""
+    t = Tex(seed=133 + len(name))
+    metal, metal_dark = (188, 192, 200), (96, 100, 110)
+    for y in range(6, 15):
+        half = 5.5 - (y - 6) * 0.28
+        for x in range(16):
+            if abs(x - 7.5) <= half:
+                k = (x - (7.5 - half)) / (2 * half)
+                t.set(x, y, mix(lit(metal, 18), metal_dark, k ** 0.8))
+    for y in (9, 12):                                                      # pressed bands
+        for x in range(16):
+            if t.opaque(x, y):
+                t.adjust(x, y, -22)
+                if t.opaque(x, y - 1):
+                    t.adjust(x, y - 1, 14)
+    for x in range(2, 14):                                                  # rolled rim
+        t.set(x, 5, lit(metal, 36) if x < 9 else lit(metal, 6))
+    t.set(2, 6, lit(metal, 10)); t.set(13, 6, metal_dark)
+    for x in range(3, 13):                                                  # the goop, heaped above the rim
+        t.set(x, 4, lit(liquid, -6))
+        t.set(x, 6, lit(liquid, -30))
+    for x in range(4, 12):
+        t.set(x, 3, lit(liquid, 6))
+    for x in range(5, 11):
+        t.set(x, 2, lit(liquid, 12))
+    t.set(6, 2, (255, 255, 255)); t.set(5, 3, lit(liquid, 34)); t.set(4, 4, lit(liquid, 20))
+    for x, y in ((1, 5), (1, 4), (1, 3), (2, 2), (3, 1), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0), (12, 1), (13, 2), (14, 3), (14, 4), (14, 5)):
+        if not t.opaque(x, y):
+            t.set(x, y, metal_dark)                                         # handle
+    t.set(4, 7, liquid); t.set(4, 8, lit(liquid, -12)); t.set(4, 9, lit(liquid, -26))   # a drip
+    t.light_from_top_left(14, -20)
+    t.outline(-70)
+    t.save('item/%s.png' % name)
+
+
+def thruster_box(t, name, x, y, w, h, hull):
+    """A thruster pod: company-blue cowling with a steel intake ring at the front and cooling slots along the sides."""
+    base = COMPANY_DARK if name not in ('front', 'back') else lit(STEEL, -20)
+    shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=4)
+    if name in ('left', 'right', 'top', 'bottom'):
+        for xx in range(x + 2, x + w - 2, 3):
+            t.rect(xx, y + 1, xx, y + h - 2, lit(base, -34))
+            if xx + 1 < x + w:
+                t.rect(xx + 1, y + 1, xx + 1, y + h - 2, lit(base, 16))
+        if name in ('left', 'right'):
+            t.rect(x, y + h - 1, x + w - 1, y + h - 1, HAZARD)
+    if name == 'front' and w >= 4 and h >= 4:
+        t.rect(x + 1, y + 1, x + w - 2, y + h - 2, (26, 28, 32))
+        t.inset(x + 1, y + 1, x + w - 2, y + h - 2, hi=-16, lo=20)
+
+
+def nozzle_box(t, name, x, y, w, h):
+    """The thruster's exhaust: white-hot in the middle fading to the company's teal at the rim."""
+    for yy in range(y, y + h):
+        for xx in range(x, x + w):
+            k = max(abs(xx - (x + (w - 1) / 2)) / max(1, w / 2), abs(yy - (y + (h - 1) / 2)) / max(1, h / 2))
+            t.set(xx, yy, mix((235, 255, 255), (60, 220, 230), min(1, k)))
+
+
+def vehicle_thrusters(t, hull, u=186, v=14):
+    """The twin pods VehicleModels.thrusters() adds to the carrier and the freighter: pod at (u, v), nozzle at
+    (u, v + 20), fin at (u + 38, v)."""
+    box(t, u, v, 6, 6, 12, lambda n, x, y, w, h: thruster_box(t, n, x, y, w, h, hull))
+    box(t, u, v + 20, 4, 4, 1, lambda n, x, y, w, h: nozzle_box(t, n, x, y, w, h))
+    box(t, u + 38, v, 1, 7, 8, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(hull, -10), noise=3, bevel=w > 2)
+        or (t.rect(x, y + h - 3, x + w - 1, y + h - 2, COMPANY) if n in ('left', 'right') else None))
+
+
+def round22_models():
+    speeder_entity()
+    carrier_entity()
+    freighter_entity()
+
+
+def creative_tab():
+    """Round 22: the creative tab's background, same layout as the vanilla item tab (195 x 136: a 9 x 5 grid, the
+    hotbar row, the scroll track) but drawn as a company terminal: beige casing, slots as little green screens."""
+    t = Tex(256, 256, seed=2201)
+    for y in range(256):
+        for x in range(256):
+            t.set(x, y, (0, 0, 0), 0)
+    shaded_panel(t, 0, 0, 194, 135, BEIGE, noise=4, grad=8)
+    t.outline(-90)
+    for x in range(1, 194):
+        t.set(x, 1, lit(BEIGE, 30))
+    t.rect(1, 2, 193, 3, COMPANY)                        # company stripe under the top edge
+    t.rect(1, 4, 193, 4, COMPANY_DARK)
+    for x0, y0 in ((3, 7), (189, 7), (3, 130), (189, 130)):
+        t.screw(x0, y0)
+
+    def well(x0, y0, x1, y1):
+        t.rect(x0, y0, x1, y1, lit(BEIGE, -70))           # shadowed top/left lip
+        t.rect(x0 + 1, y0 + 1, x1, y1, lit(BEIGE, 34))    # lit bottom/right lip
+        t.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, (12, 18, 14))
+
+    def slot(x0, y0):
+        well(x0, y0, x0 + 17, y0 + 17)
+        t.vgrad(x0 + 1, y0 + 1, x0 + 16, y0 + 16, (18, 46, 26), (8, 26, 14))
+        t.scanlines(x0 + 1, y0 + 1, x0 + 16, y0 + 16, d=-6)
+        t.adjust(x0 + 1, y0 + 1, 18); t.adjust(x0 + 2, y0 + 1, 10)
+    for row in range(5):
+        for col in range(9):
+            slot(8 + col * 18, 17 + row * 18)
+    t.rect(8, 108, 169, 108, lit(BEIGE, -30))             # divider above the hotbar
+    t.rect(8, 109, 169, 109, lit(BEIGE, 20))
+    for col in range(9):
+        slot(8 + col * 18, 111)
+    well(174, 17, 187, 128)                               # scroll track
+    t.vgrad(175, 18, 186, 127, (40, 44, 50), (24, 26, 30))
+    t.save('gui/creative_tab.png')
+
+
+def dosimeter_badge():
+    """A film-badge dosimeter: a steel clip, a cream plastic holder, the filter window's strip of coloured bands, and a
+    small radiation trefoil on a yellow label."""
+    t = Tex(seed=2210)
+    t.rect(6, 0, 9, 2, STEEL)                                   # clip
+    t.rect(7, 1, 8, 1, lit(STEEL, 40))
+    shaded_panel(t, 3, 2, 12, 15, (226, 222, 206), noise=3, grad=8)
+    t.rect(4, 4, 11, 7, (40, 44, 52))                           # filter window
+    for i, c in enumerate(((200, 90, 60), (90, 160, 210), (210, 200, 120), (130, 130, 140))):
+        t.rect(4 + 2 * i, 5, 5 + 2 * i, 6, c)
+    t.inset(4, 4, 11, 7, hi=-14, lo=20)
+    t.rect(4, 8, 11, 14, HAZARD)                                # label
+    for x, y in ((6, 9), (7, 9), (8, 9), (9, 9), (7, 10), (8, 10), (7, 11), (8, 11),
+                 (6, 12), (5, 12), (4, 13), (5, 13), (9, 12), (10, 12), (10, 13), (11, 13)):
+        t.set(x, y, BLACK)                                      # trefoil
+    t.light_from_top_left(20, -26)
+    t.outline(-75)
+    t.save('item/dosimeter_badge.png')
+
+
+def round22_blocks():
+    for f in (synthesizer_top, territory_terminal_front, guard_post_side, guard_post_top, drop_box_front, drop_box_side,
+              drop_box_top, company_alloy_block, produce_stand_top, staff_directory_frame, goop_portal_bottom, uplink_top):
+        f()
+    bucket('goop_bucket', GOOP)
+    bucket('enriched_goop_bucket', mix(GOOP, ENRICHED, 0.6))
+    creative_tab()
+    dosimeter_badge()
+
+
+# ------------------------------------------------------------------ round 23: Goop-Forged tools, Energy Siphon, Severance Pulse
+GOOP_PEARL = (226, 232, 238)
+GOOP_SHAFT = (44, 48, 58)
+
+GOOP_TOOL_MASKS = {
+    'pickaxe': ["...hhhhhhhhh....", ".hheeeeeeeeehh..", "hhevvvhhhhvvvehh", "hev..hhhshh..veh", "hv....hsgh....vh",
+                "hh....sg.h....hh", "h....sg........h", "....sg..........", "...sg...........", "..sg............",
+                ".sg.............", "sc..............", "cc..............", "................", "................",
+                "................"],
+    'axe': [".....hhhh.......", "....heeeehh.....", "...hevvvvehh....", "...hevccvvhh....", "...hevvvvhshh...",
+            "....heehhsghh...", ".....hhhsg.hh...", ".......sg.......", "......sg........", ".....sg.........",
+            "....sg..........", "...sg...........", "..sg............", ".sc.............", "cc..............",
+            "................"],
+    'shovel': ["..........hhh...", ".........heeeh..", "........hevvveh.", "........hvcvvh..", ".........hvvh...",
+               "........sghh....", ".......sg.......", "......sg........", ".....sg.........", "....sg..........",
+               "...sg...........", "..sg............", ".sc.............", "sc..............", "................",
+               "................"],
+    'sword': [".............eh.", "............ehh.", "...........ehv..", "..........ehv...", ".........ehv....",
+              "........ehv.....", ".......ehv......", "......ehv.......", "..g..ehv........", "...gehv.........",
+              "....gs..........", "...sgg..........", "..sc..g.........", ".sc.............", "cc..............",
+              "................"],
+}
+
+
+def goop_tool(name):
+    """Goop-Forged tools: pearly goop-alloy heads with glowing teal veins, graphite shafts with teal grip bands and a
+    glowing goop pommel, so they read as alien-high-tech next to netherite."""
+    t = Tex(seed=2300 + len(name))
+    rows = GOOP_TOOL_MASKS[name]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == '.':
+                continue
+            c = {'h': lit(GOOP_PEARL, 6 - y * 3 + t.rng.choice((0, 2, -2))), 'e': lit(ALLOY_SHEEN, 34 - y * 2),
+                 'v': lit(TEAL, 8 - y), 's': lit(GOOP_SHAFT, 10 - (x + y) // 3), 'g': lit(TEAL, -40),
+                 'c': (200, 255, 250)}[ch]
+            t.set(x, y, c)
+    t.light_from_top_left(18, -22)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in 'vc':
+                t.glow(x + 0.5, y + 0.5, 1.6, TEAL, 0.18)
+    t.outline(-80)
+    t.save('item/goop_forged_%s.png' % name)
+
+
+def energy_siphon():
+    """A pocket vacuum: graphite body, a flared intake nozzle at the top right, a glass charge tube full of glowing
+    goop-teal power, and a grip."""
+    t = Tex(seed=2311)
+    mask = ["...........nnn..", "..........nNNNn.", ".........nNooNn.", "........bnNooNn.", ".......bbbnNNn..",
+            "......bttttbn...", ".....bttttttb...", "....bttttttb....", "...bbttttbb.....", "...bbbbbbb......",
+            "...gg.b.........", "..ggg...........", ".ggg............", ".gg.............", "................",
+            "................"]
+    for y, row in enumerate(mask):
+        for x, ch in enumerate(row):
+            if ch == '.':
+                continue
+            t.set(x, y, {'n': lit(GOOP_PEARL, -10), 'N': lit(ALLOY_SHEEN, 10), 'o': (20, 24, 30), 'b': lit(GOOP_SHAFT, 8),
+                         't': lit(TEAL, 10 - (x - y)), 'g': lit(GOOP_SHAFT, -6)}[ch])
+    t.light_from_top_left(20, -24)
+    t.glow(8.0, 6.5, 2.4, (200, 255, 250), 0.35)
+    for x, y in ((6, 5), (7, 6)):
+        t.set(x, y, (230, 255, 252))                                     # glare on the tube
+    t.outline(-80)
+    t.save('item/energy_siphon.png')
+
+
+def severance_pulse():
+    """The EMP block: a heavy graphite drum banded with hazard stripes, an emitter dish on top (teal idle, red while
+    counting down) and a warning label on the sides."""
+    side = casing(2320, GOOP_SHAFT, brushed=True)
+    for x in range(16):
+        for y in (1, 14):
+            side.set(x, y, HAZARD if (x + y) % 4 < 2 else (26, 26, 30))
+    side.rect(4, 4, 11, 11, (236, 230, 200))                             # label
+    side.inset(4, 4, 11, 11, hi=14, lo=-20)
+    for x, y in ((8, 5), (7, 6), (8, 6), (6, 7), (7, 7), (8, 7), (9, 7), (7, 8), (8, 8), (7, 9), (6, 10)):
+        side.set(x, y, (40, 40, 44))                                     # lightning bolt
+    for x in (2, 13):
+        for y in range(4, 12):
+            side.set(x, y, lit(TEAL, -30 - y * 2))                       # coolant lines
+    side.save('block/severance_pulse_side.png')
+    bottom = casing(2321, GOOP_SHAFT, brushed=True)
+    bottom.save('block/severance_pulse_bottom.png')
+    for name, core in (('severance_pulse_top', TEAL), ('severance_pulse_top_armed', (240, 60, 50))):
+        t = casing(2322, GOOP_SHAFT, brushed=True)
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if d < 6.5:
+                    t.set(x, y, lit(GOOP_PEARL, -int(d * 9)))            # the dish
+                if d < 3.0:
+                    t.set(x, y, lit(core, 30 - int(d * 18)))             # the emitter
+        t.glow(7.5, 7.5, 5.0, core, 0.4)
+        for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+            t.screw(x, y)
+        t.save('block/%s.png' % name)
+
+
+def round23():
+    for name in GOOP_TOOL_MASKS:
+        goop_tool(name)
+    energy_siphon()
+    severance_pulse()
+
+
+# ------------------------------------------------------------------ round 23b: ornithopter, Deflector Belt, Prescience Goop
+def wing_box(t, name, x, y, w, h):
+    """Ornithopter wing: a pale, slightly see-through membrane stretched over dark ribs."""
+    membrane = (214, 222, 214)
+    t.vgrad(x, y, x + w - 1, y + h - 1, lit(membrane, 10), lit(membrane, -18))
+    t.noise(x, y, x + w - 1, y + h - 1, 5)
+    if h >= 3:
+        for xx in range(x, x + w, 5):
+            for yy in range(y, y + h):
+                t.set(xx, yy, (60, 64, 72))
+        t.rect(x, y, x + w - 1, y, (60, 64, 72))
+
+
+def thopter_canopy(t, name, x, y, w, h, frame=COMPANY_DARK):
+    """Ribbed cockpit glass: only the frame is drawn, so the crew shows through the panes. The back face opens into
+    the cabin and the floor sits on the hull, so both stay clear."""
+    if name in ('back', 'bottom'):
+        return
+    for xx in range(x, x + w):
+        t.set(xx, y, frame); t.set(xx, y + h - 1, lit(frame, 10))
+    for yy in range(y, y + h):
+        t.set(x, yy, frame); t.set(x + w - 1, yy, lit(frame, 10))
+    step = 4 if name != 'top' else 5
+    for xx in range(x + step, x + w - 1, step):
+        for yy in range(y, y + h):
+            t.set(xx, yy, lit(frame, 6))
+    if name in ('front', 'right', 'left'):
+        for xx in range(x, x + w):
+            t.set(xx, y + h // 2, lit(frame, 4))
+
+
+def thopter_cabin(t, name, x, y, w, h, hull):
+    """The closed crew compartment: carrier plating, a framed gun window in each side, open to the cockpit in front."""
+    if name == 'front':
+        return
+    vehicle_hull(t, name, x, y, w, h, hull, lights=False)
+    if name in ('left', 'right'):
+        x0, x1, y0, y1 = x + 4, x + w - 5, y + 2, y + 7
+        for yy in range(y0, y1 + 1):
+            for xx in range(x0, x1 + 1):
+                t.set(xx, yy, (0, 0, 0), 0)
+        for xx in range(x0 - 1, x1 + 2):
+            t.set(xx, y0 - 1, COMPANY_DARK); t.set(xx, y1 + 1, lit(COMPANY_DARK, 12))
+        for yy in range(y0 - 1, y1 + 2):
+            t.set(x0 - 1, yy, COMPANY_DARK); t.set(x1 + 1, yy, COMPANY_DARK)
+
+
+def ornithopter_entity():
+    t = Tex(256, 128, seed=2330)
+    hull = (226, 232, 240)      # the carrier's white and company blue
+    plain = lambda base, lights=False: (lambda n, x, y, w, h: vehicle_hull(t, n, x, y, w, h, base, lights=lights))
+    small = lambda base: (lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=3, bevel=w > 2 and h > 2))
+    box(t, 0, 0, 20, 8, 30, plain(hull, True))                                 # hull
+    box(t, 100, 0, 20, 12, 22, lambda n, x, y, w, h: thopter_cabin(t, n, x, y, w, h, hull))
+    box(t, 184, 0, 16, 12, 18, lambda n, x, y, w, h: thopter_canopy(t, n, x, y, w, h))
+    box(t, 0, 40, 16, 8, 10, plain(lit(hull, -6)))                             # chin
+    box(t, 56, 40, 10, 6, 4, lambda n, x, y, w, h: nose_box(t, n, x, y, w, h))
+    box(t, 88, 40, 8, 7, 18, plain(hull))                                      # tail
+    box(t, 144, 40, 5, 5, 18, plain(lit(hull, -8)))
+    box(t, 192, 40, 1, 8, 6, small(COMPANY))                                   # fin
+    box(t, 0, 60, 6, 4, 22, plain(lit(hull, -10)))                             # wing spine
+    def engine(n, x, y, w, h):
+        thruster_box(t, n, x, y, w, h, hull)
+        if n == 'back':
+            t.rect(x, y, x + w - 1, y + h - 1, (90, 250, 240)); t.set(x + 1, y + 1, (220, 255, 250))
+    box(t, 60, 60, 4, 4, 10, engine)
+    def gun(n, x, y, w, h):
+        t.rect(x, y, x + w - 1, y + h - 1, (60, 64, 72))
+        t.rect(x, y, x + w - 1, y, (96, 100, 110))
+    box(t, 60, 76, 8, 2, 2, gun)
+    box(t, 84, 76, 1, 3, 1, small((60, 64, 72)))                               # legs
+    box(t, 90, 76, 3, 1, 5, small((60, 64, 72)))                               # feet
+    box(t, 0, 90, 44, 1, 8, lambda n, x, y, w, h: wing_box(t, n, x, y, w, h))
+    t.save('entity/ornithopter.png')
+
+
+def ornithopter_item():
+    """Side-on: long white body with the company stripe, ribbed glass nose, segmented tail, a fan of wings above."""
+    t = Tex(seed=2331)
+    hull = (226, 232, 240)
+    t.rect(4, 7, 10, 11, hull)                           # cabin
+    t.rect(4, 9, 10, 9, COMPANY)                         # stripe
+    t.rect(7, 8, 8, 8, (60, 64, 72))                     # gun window
+    t.rect(1, 7, 4, 11, COMPANY_DARK)                    # cockpit frame
+    t.rect(2, 8, 3, 10, (140, 200, 235))                 # glass
+    t.set(0, 10, lit(hull, -10))                         # nose
+    t.rect(11, 8, 15, 10, lit(hull, -10))                # tail
+    t.set(15, 7, COMPANY)                                # fin
+    for i, (x0, y0) in enumerate(((7, 6), (6, 5), (8, 5), (7, 4))):
+        for k in range(8):
+            xx, yy = (x0 - k, y0 - k // 3) if i % 2 == 0 else (x0 + k, y0 - k // 3)
+            if 0 <= xx < 16 and 0 <= yy < 16:
+                t.set(xx, yy, (60, 64, 72) if k % 3 == 0 else (214, 222, 214))
+    t.rect(4, 12, 4, 13, (60, 64, 72)); t.rect(9, 12, 9, 13, (60, 64, 72))   # legs
+    t.set(12, 11, (90, 250, 240))                        # engine glow
+    t.light_from_top_left(20, -28)
+    t.outline(-80)
+    t.save('item/ornithopter.png')
+
+
+def deflector_belt():
+    """A broad belt with a glowing shield emitter for a buckle and charge cells along it."""
+    t = Tex(seed=2332)
+    leather = (78, 62, 48)
+    for x in range(1, 15):
+        for y in range(6, 11):
+            t.set(x, y, lit(leather, 8 - (y - 6) * 5))
+    for x in (2, 4, 11, 13):
+        t.rect(x, 7, x, 9, lit(ALLOY_SHEEN, -10))          # charge cells
+        t.set(x, 7, lit(ALLOY_SHEEN, 30))
+    t.rect(6, 5, 9, 11, (190, 196, 204))                 # buckle housing
+    t.rect(7, 7, 8, 9, (120, 210, 250))                  # emitter
+    t.set(7, 7, (230, 250, 255))
+    t.glow(7.5, 8.0, 3.5, (120, 210, 250), 0.35)
+    t.light_from_top_left(18, -24)
+    t.outline(-80)
+    t.save('item/deflector_belt.png')
+
+
+def prescience_goop():
+    """A small glass vial of deep-blue goop with a gold eye glinting in it."""
+    t = Tex(seed=2333)
+    glass = (200, 220, 230)
+    for y in range(3, 14):
+        for x in range(5, 11):
+            if y < 6 and x in (5, 10):
+                continue
+            t.set(x, y, glass)
+    t.rect(6, 1, 9, 2, (120, 90, 60))                     # cork
+    for y in range(6, 13):
+        for x in range(6, 10):
+            t.set(x, y, lit((40, 60, 170), 10 - (y - 6) * 4))
+    t.set(7, 9, (240, 200, 80)); t.set(8, 9, (250, 230, 140))   # the eye
+    t.glow(7.5, 9.0, 2.5, (110, 140, 255), 0.4)
+    t.set(6, 7, (230, 240, 255))
+    t.light_from_top_left(16, -22)
+    t.outline(-80)
+    t.save('item/prescience_goop.png')
+    e = Tex(18, 18, seed=2334)
+    for y in range(18):
+        for x in range(18):
+            dx, dy = (x - 8.5) / 8.0, (y - 8.5) / 4.5
+            if dx * dx + dy * dy <= 1.0:
+                e.set(x, y, (40, 60, 170) if dx * dx + dy * dy > 0.35 else (240, 200, 80))
+    e.rect(8, 7, 9, 10, (20, 20, 30))
+    e.outline(-70)
+    e.save('mob_effect/prescience.png')
+
+
+def round23b():
+    carrier_entity()
+    ornithopter_entity()
+    ornithopter_item()
+    deflector_belt()
+    prescience_goop()
+
+
+HIDE = (150, 112, 78)         # the Elder Worm's sun-baked hide (darker than sandstone so it reads as skin)
+FLESH = (150, 52, 48)
+
+
+def worm_hide(t, name, x, y, w, h, base=HIDE, ring=4):
+    """Ringed, cracked desert hide: darker bands every few pixels across the length, dry cracks, sand in the folds."""
+    shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=6, grad=8, bevel=False)
+    along_x = name in ('top', 'bottom')
+    if name in ('front', 'back'):
+        return
+    for i in range(0, (h if along_x else w), ring):
+        for j in range(w if along_x else h):
+            xx, yy = (x + j, y + i) if along_x else (x + i, y + j)
+            t.adjust(xx, yy, -30)
+            if along_x and i + 1 < h:
+                t.adjust(xx, yy + 1, 12)
+            elif not along_x and i + 1 < w:
+                t.adjust(xx + 1, yy, 12)
+    for _ in range(w * h // 40):
+        xx, yy = x + t.rng.randrange(w), y + t.rng.randrange(h)
+        t.adjust(xx, yy, -18)
+
+
+def worm_teeth(t, x, y, w, h):
+    """Inside of a jaw petal: wet red flesh with rows of pale crystalline teeth."""
+    t.vgrad(x, y, x + w - 1, y + h - 1, lit(FLESH, 10), lit(FLESH, -30))
+    t.noise(x, y, x + w - 1, y + h - 1, 6)
+    for row in range(y + 1, y + h - 1, 3):
+        for xx in range(x + (row % 2), x + w, 2):
+            t.set(xx, row, (236, 232, 214))
+            t.set(xx, row + 1, (200, 196, 180))
+
+
+def elder_worm_entity():
+    t = Tex(128, 64, seed=2401)
+    box(t, 0, 0, 16, 16, 12, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(HIDE, -6), ring=3))
+    # Throat: a dark gullet ringed with teeth.
+    def throat(n, x, y, w, h):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                d = max(abs(xx - (x + w / 2 - 0.5)), abs(yy - (y + h / 2 - 0.5))) / (w / 2)
+                t.set(xx, yy, lit((40, 10, 12), int(-20 + 40 * d)))
+        if w > 4 and h > 4:
+            for xx in range(x, x + w, 2):
+                t.set(xx, y, (236, 232, 214)); t.set(xx, y + h - 1, (236, 232, 214))
+            for yy in range(y, y + h, 2):
+                t.set(x, yy, (236, 232, 214)); t.set(x + w - 1, yy, (236, 232, 214))
+    box(t, 56, 12, 14, 14, 1, throat)
+    def jaw(n, x, y, w, h):
+        if n == 'bottom':
+            worm_teeth(t, x, y, w, h)
+        else:
+            worm_hide(t, n, x, y, w, h, lit(HIDE, 6), ring=3)
+    box(t, 56, 0, 16, 2, 8, jaw)
+    box(t, 0, 28, 14, 14, 12, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h))
+    # Raised armour ring round every segment: darker, scarred plates.
+    box(t, 56, 28, 18, 18, 2, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(HIDE, -34), ring=2))
+    # A tooth: crystal white, darker at the root.
+    def tooth(n, x, y, w, h):
+        t.vgrad(x, y, x + w - 1, y + h - 1, (244, 240, 222), (176, 160, 136))
+    box(t, 104, 0, 1, 3, 1, tooth)
+    t.save('entity/elder_worm.png')
+
+
+def sandbiter_entity():
+    t = Tex(64, 32, seed=2402)
+    base = (214, 184, 128)
+    def head(n, x, y, w, h):
+        worm_hide(t, n, x, y, w, h, base, ring=2)
+        if n == 'front':
+            t.rect(x, y, x + w - 1, y + h - 1, lit(FLESH, -20))
+            t.rect(x + 1, y + 1, x + w - 2, y + h - 2, (40, 10, 12))
+            for xx in range(x, x + w, 2):
+                t.set(xx, y, (236, 232, 214)); t.set(xx, y + h - 1, (236, 232, 214))
+            for yy in range(y + 1, y + h - 1, 2):
+                t.set(x, yy, (236, 232, 214)); t.set(x + w - 1, yy, (236, 232, 214))
+    box(t, 0, 0, 6, 6, 5, head)
+    box(t, 24, 0, 5, 5, 5, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(base, -4), ring=2))
+    box(t, 0, 12, 4, 4, 5, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(base, -8), ring=2))
+    box(t, 20, 12, 3, 3, 4, lambda n, x, y, w, h: worm_hide(t, n, x, y, w, h, lit(base, -12), ring=2))
+    t.save('entity/sandbiter.png')
+
+
+def elder_worm_tooth():
+    """A long curved crystal-white tooth, milky at the root."""
+    t = Tex(seed=2403)
+    pts = [(4, 13), (5, 12), (5, 11), (6, 10), (6, 9), (7, 8), (8, 7), (8, 6), (9, 5), (10, 4), (11, 3), (12, 2)]
+    for i, (x, y) in enumerate(pts):
+        w = 3 if i < 4 else 2 if i < 9 else 1
+        for k in range(w):
+            t.set(x + k, y, lit((232, 228, 210), 10 - i * 2 - k * 8))
+    t.rect(3, 13, 6, 14, (200, 170, 140))                 # root
+    t.light_from_top_left(18, -24)
+    t.outline(-90)
+    t.save('item/elder_worm_tooth.png')
+
+
+def wormtooth_blade():
+    """A milky-white curved blade on a wrapped grip, diagonal like a sword icon."""
+    t = Tex(seed=2404)
+    for i in range(9):
+        x, y = 5 + i, 10 - i
+        t.set(x, y, lit((236, 232, 216), 12 - i * 2))
+        t.set(x - 1, y, lit((210, 204, 186), 4 - i * 2))
+        if i > 1:
+            t.set(x, y + 1, lit((190, 184, 168), -i * 2))
+    t.set(14, 1, (250, 248, 240))
+    t.rect(3, 11, 5, 11, (120, 90, 60))                   # guard
+    for i in range(3):
+        t.set(2 + i - 0, 13 - i, (90, 62, 40))            # wrapped grip
+        t.set(3 + i - 0, 13 - i, (70, 48, 30))
+    t.light_from_top_left(18, -24)
+    t.outline(-90)
+    t.save('item/wormtooth_blade.png')
+
+
+def sandwalker_charm():
+    """A round sand-coloured disc on a cord, a tiny worm coiled in the centre."""
+    t = Tex(seed=2405)
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 8.5) ** 2) ** 0.5
+            if d < 5.5:
+                t.set(x, y, lit((214, 182, 120), int(10 - d * 3)))
+    for x, y in ((6, 7), (7, 6), (8, 6), (9, 7), (9, 8), (8, 9), (7, 9), (7, 8)):
+        t.set(x, y, (130, 70, 50))
+    t.set(6, 8, (236, 232, 214))
+    for x in range(3, 13):
+        t.set(x, 2 + abs(x - 7) // 3, (90, 62, 40))        # cord
+    t.light_from_top_left(18, -24)
+    t.outline(-90)
+    t.save('item/sandwalker_charm.png')
+
+
+def thumper_textures():
+    t = Tex(seed=2406)
+    shaded_panel(t, 0, 0, 15, 15, (120, 124, 132), noise=5)
+    for y in range(0, 16, 4):
+        t.rect(0, y, 15, y, (80, 84, 92))
+    t.rect(6, 0, 9, 15, (150, 154, 162))
+    t.rect(0, 5, 15, 6, COMPANY)                          # company stripe
+    t.save('block/thumper_side.png')
+    t = Tex(seed=2407)
+    shaded_panel(t, 0, 0, 15, 15, (100, 104, 112), noise=5)
+    t.rect(5, 5, 10, 10, (60, 64, 72))
+    t.save('block/thumper_top.png')
+
+
+def prescience_crystal():
+    """A crystal ball: a glass orb full of swirling blue prescience goop, a gold eye at its heart, on a brass stand."""
+    t = Tex(seed=2408)
+    cx, cy, r = 7.5, 6.5, 5.6
+    for y in range(16):
+        for x in range(16):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d <= r:
+                swirl = (x * 3 + y * 5 + int(d * 4)) % 7
+                base = (40, 70, 190) if swirl < 4 else (80, 120, 235)
+                t.set(x, y, lit(base, int(16 - d * 4)))
+    for x, y in ((4, 3), (5, 2), (4, 4)):
+        t.set(x, y, (235, 245, 255))                      # glare on the glass
+    t.set(7, 6, (240, 200, 80)); t.set(8, 6, (250, 230, 140)); t.set(7, 7, (200, 150, 60))   # the eye
+    t.glow(7.5, 6.5, 4.0, (110, 140, 255), 0.3)
+    brass = (196, 150, 70)
+    t.rect(5, 12, 10, 12, lit(brass, 14))                 # stand: collar, neck, foot
+    t.rect(6, 13, 9, 13, brass)
+    t.rect(3, 14, 12, 14, lit(brass, -10))
+    t.rect(4, 15, 11, 15, lit(brass, -30))
+    t.light_from_top_left(16, -22)
+    t.outline(-80)
+    t.save('item/prescience_crystal.png')
+
+
+def crystal_ball_block():
+    """The placed ball: swirling blue glass with a glint, and brass for the stand."""
+    t = Tex(seed=2409)
+    for y in range(16):
+        for x in range(16):
+            swirl = (x * 3 + y * 5 + (x * y) % 5) % 7
+            t.set(x, y, lit((40, 70, 190) if swirl < 4 else (80, 120, 235), 10 - (y // 2)))
+    t.rect(6, 6, 9, 9, (240, 200, 80)); t.rect(7, 7, 8, 8, (250, 230, 140))   # the eye
+    t.set(3, 3, (235, 245, 255)); t.set(4, 2, (235, 245, 255))
+    t.save('block/crystal_ball_glass.png')
+    t = Tex(seed=2410)
+    shaded_panel(t, 0, 0, 15, 15, (196, 150, 70), noise=5)
+    t.save('block/crystal_ball_brass.png')
+
+
+def veinworm_entity():
+    """The Veinworm: the Sandbiter's shape, rust-dark, with red Lifeblood veins showing through the hide."""
+    t = Tex(64, 32, seed=2411)
+    base = (150, 92, 66)
+    vein = (200, 40, 36)
+    def veins(n, x, y, w, h, shade):
+        worm_hide(t, n, x, y, w, h, lit(base, shade), ring=2)
+        for xx in range(x, x + w):
+            yy = y + (xx * 3 + shade) % max(1, h)
+            t.set(xx, yy, lit(vein, -(xx % 3) * 12))
+    def head(n, x, y, w, h):
+        veins(n, x, y, w, h, 0)
+        if n == 'front':
+            t.rect(x, y, x + w - 1, y + h - 1, lit(vein, -40))
+            t.rect(x + 1, y + 1, x + w - 2, y + h - 2, (30, 6, 8))
+            for xx in range(x, x + w, 2):
+                t.set(xx, y, (236, 232, 214)); t.set(xx, y + h - 1, (236, 232, 214))
+            for yy in range(y + 1, y + h - 1, 2):
+                t.set(x, yy, (236, 232, 214)); t.set(x + w - 1, yy, (236, 232, 214))
+    box(t, 0, 0, 6, 6, 5, head)
+    box(t, 24, 0, 5, 5, 5, lambda n, x, y, w, h: veins(n, x, y, w, h, -6))
+    box(t, 0, 12, 4, 4, 5, lambda n, x, y, w, h: veins(n, x, y, w, h, -12))
+    box(t, 20, 12, 3, 3, 4, lambda n, x, y, w, h: veins(n, x, y, w, h, -18))
+    t.save('entity/veinworm.png')
+
+
+def lifeblood_vial(path='item/lifeblood_vial.png', fill=9, seed=2412):
+    """A stoppered glass vial; the Lifeblood is a deep glowing red with a gold shimmer. fill = rows of liquid."""
+    t = Tex(seed=seed)
+    glass = (200, 220, 230)
+    for y in range(4, 15):
+        for x in range(5, 11):
+            t.set(x, y, lit(glass, 10 - x), 150)
+    for y in range(15 - fill, 15):
+        for x in range(6, 10):
+            gold = (x * 2 + y) % 9 == 0
+            t.set(x, y, (240, 190, 80) if gold else lit((190, 24, 30), 12 - (y - (15 - fill)) * 3))
+    t.rect(6, 2, 9, 3, (130, 90, 60))                     # cork
+    t.rect(5, 4, 10, 4, lit(glass, 20))                   # lip
+    t.set(6, 6, (245, 250, 255)); t.set(6, 7, (245, 250, 255))   # glare
+    if fill >= 6:
+        t.glow(7.5, 11, 3.5, (255, 80, 60), 0.25)
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save(path)
+
+
+def lifeblood_serum():
+    """A round flask: Lifeblood thinned with something clear and bright, a red-gold glow, wax seal."""
+    t = Tex(seed=2414)
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 10) ** 2) ** 0.5
+            if d < 4.8:
+                t.set(x, y, lit((220, 60, 50) if y > 8 else (235, 120, 90), int(14 - d * 3)))
+    t.rect(6, 3, 9, 5, (200, 220, 230))                   # neck
+    t.rect(6, 2, 9, 2, (150, 30, 30))                     # wax seal
+    t.set(5, 8, (250, 250, 255)); t.set(5, 9, (250, 250, 255))
+    t.glow(7.5, 10, 4.0, (255, 210, 120), 0.3)
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/lifeblood_serum.png')
+    e = Tex(18, 18, seed=2415)
+    for y in range(18):
+        for x in range(18):
+            d = ((x - 8.5) ** 2 + (y - 10) ** 2) ** 0.5
+            if d < 5.5 or (abs(x - 8.5) < 2 and 2 <= y < 8):
+                e.set(x, y, lit((200, 40, 36), int(10 - d * 3)))
+    e.set(8, 9, (250, 210, 120)); e.set(9, 9, (250, 210, 120)); e.set(8, 10, (250, 210, 120))
+    e.outline(-70)
+    e.save('mob_effect/lifeblood.png')
+
+
+def lifeblood_purifier():
+    """A brass-framed glass tank of Lifeblood: red core with gold veins, a vent grille on top."""
+    t = Tex(seed=2416)
+    shaded_panel(t, 0, 0, 15, 15, (196, 150, 70), noise=4)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            t.set(x, y, lit((180, 26, 30), 10 - (y - 3) * 2 + (6 if (x + y * 2) % 9 == 0 else 0)))
+    t.rect(3, 3, 12, 3, (210, 230, 240))                 # liquid line under the glass
+    t.set(4, 5, (245, 250, 255)); t.set(4, 6, (245, 250, 255))
+    t.save('block/lifeblood_purifier_side.png')
+    t = Tex(seed=2417)
+    shaded_panel(t, 0, 0, 15, 15, (196, 150, 70), noise=4)
+    for y in range(4, 12, 2):
+        t.rect(4, y, 11, y, (60, 30, 24))
+    t.rect(7, 7, 8, 8, (220, 50, 40))
+    t.save('block/lifeblood_purifier_top.png')
+
+
+def dune_strider_entity():
+    """Sandy hide with darker dune stripes, rust-red plates on the hump, dark hooves and a pale muzzle."""
+    t = Tex(128, 64, seed=2501)
+    hide = (206, 170, 112)
+    def striped(n, x, y, w, h, base=hide):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, base, noise=6, grad=10, bevel=False)
+        for xx in range(x, x + w):
+            for yy in range(y, y + h):
+                if (xx * 2 + yy * 3) % 11 == 0:
+                    t.adjust(xx, yy, -26)
+    box(t, 0, 0, 10, 9, 20, striped)
+    def plates(n, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, (150, 74, 52), noise=5, grad=10, bevel=False)
+        for yy in range(y, y + h, 3):
+            t.rect(x, yy, x + w - 1, yy, (110, 50, 36))
+    box(t, 32, 32, 6, 3, 12, plates)
+    def leg(n, x, y, w, h):
+        striped(n, x, y, w, h, lit(hide, -10))
+        if n not in ('top', 'bottom'):
+            t.rect(x, y + h - 3, x + w - 1, y + h - 1, (70, 52, 40))
+        elif n == 'bottom':
+            t.rect(x, y, x + w - 1, y + h - 1, (60, 44, 34))
+    box(t, 64, 0, 3, 18, 3, leg)
+    box(t, 80, 0, 4, 14, 4, lambda n, x, y, w, h: striped(n, x, y, w, h, lit(hide, 6)))
+    def head(n, x, y, w, h):
+        striped(n, x, y, w, h, lit(hide, 8))
+        if n == 'front':
+            t.rect(x, y + h - 2, x + w - 1, y + h - 1, (232, 214, 180))
+            t.set(x + 1, y + h - 2, (60, 40, 30)); t.set(x + w - 2, y + h - 2, (60, 40, 30))
+        if n in ('left', 'right'):
+            t.set(x + 1, y + 1, (20, 20, 24)); t.set(x + 2, y + 1, (240, 230, 200))
+    box(t, 0, 32, 5, 5, 8, head)
+    box(t, 72, 32, 2, 2, 6, lambda n, x, y, w, h: striped(n, x, y, w, h, lit(hide, -16)))
+    t.save('entity/dune_strider.png')
+
+
+def goop_moth_entity():
+    """Pale goop-white fuzz, wings dusted blue with two dark eye-spots each."""
+    t = Tex(32, 32, seed=2502)
+    box(t, 0, 0, 2, 2, 4, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, (236, 232, 222), noise=6, grad=6, bevel=False))
+    t.rect(12, 0, 13, 2, (200, 220, 236))                 # feelers
+    for v in (8, 14):
+        for y in range(v, v + 12):
+            for x in range(0, 18):
+                d = abs(x - 9) / 9 + abs(y - (v + 6)) / 8
+                if d < 1.2:
+                    t.set(x, y, lit((214, 230, 244), int(10 - d * 24)))
+        t.set(4, v + 6, (40, 50, 70)); t.set(14, v + 6, (40, 50, 70))
+        t.set(5, v + 5, (150, 190, 230)); t.set(13, v + 5, (150, 190, 230))
+    t.save('entity/goop_moth.png')
+
+
+def company_parcel():
+    """A cardboard box with company-blue tape and a white address label."""
+    t = Tex(seed=2503)
+    shaded_panel(t, 2, 4, 13, 13, (184, 140, 92), noise=5, grad=8)
+    t.rect(2, 4, 13, 6, (204, 160, 108))                  # lid
+    t.rect(7, 4, 8, 13, COMPANY)                          # tape
+    t.rect(3, 8, 6, 10, (240, 236, 226))                  # label
+    t.rect(4, 9, 5, 9, (90, 90, 100))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/company_parcel.png')
+
+
+GOOP_WHITE = (236, 232, 222)
+
+
+def nest_queen_entity():
+    """Bloated goop-white abdomen veined lilac, a darker chitin thorax and head, black mandibles."""
+    t = Tex(128, 64, seed=2504)
+    def abdomen(n, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, GOOP_WHITE, noise=7, grad=12, bevel=False)
+        for xx in range(x, x + w):
+            yy = y + (xx * 5 + (xx // 3)) % max(1, h)
+            t.set(xx, yy, (190, 160, 214))
+        for xx in range(x + 2, x + w - 2, 5):
+            for yy in range(y + 2, y + h - 2, 6):
+                t.set(xx, yy, (250, 248, 240)); t.set(xx + 1, yy, (214, 200, 230))
+    box(t, 0, 0, 18, 14, 20, abdomen)
+    box(t, 76, 0, 10, 3, 12, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, (210, 190, 226), noise=6, grad=6, bevel=False))
+    chitin = (120, 104, 132)
+    box(t, 0, 34, 12, 9, 10, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, chitin, noise=6, grad=10, bevel=False))
+    def head(n, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(chitin, -10), noise=6, grad=10, bevel=False)
+        if n == 'front':
+            for ex in (x + 1, x + w - 3):
+                t.rect(ex, y + 2, ex + 1, y + 3, (240, 220, 120))
+    box(t, 44, 34, 9, 8, 7, head)
+    box(t, 76, 16, 2, 2, 6, lambda n, x, y, w, h: t.rect(x, y, x + w - 1, y + h - 1, (40, 34, 44)))
+    box(t, 96, 16, 8, 2, 2, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, lit(chitin, -20), noise=4, grad=4, bevel=False))
+    t.save('entity/nest_queen.png')
+
+
+def egg_sac_entity():
+    """A translucent-looking goop lump with a dark shape curled inside."""
+    t = Tex(64, 64, seed=2505)
+    def sac(n, x, y, w, h):
+        shaded_panel(t, x, y, x + w - 1, y + h - 1, (226, 220, 236), noise=8, grad=10, bevel=False)
+        if n in ('front', 'back', 'left', 'right'):
+            cx, cy = x + w // 2, y + h // 2
+            for yy in range(cy - 2, cy + 2):
+                for xx in range(cx - 3, cx + 2):
+                    t.set(xx, yy, (150, 130, 170))
+    box(t, 0, 0, 12, 11, 12, sac)
+    box(t, 0, 24, 8, 3, 8, lambda n, x, y, w, h: shaded_panel(t, x, y, x + w - 1, y + h - 1, (240, 236, 246), noise=6, grad=6, bevel=False))
+    t.save('entity/egg_sac.png')
+
+
+def nest_queen_items():
+    t = Tex(seed=2506)                                    # Nest Bait: a goop ball with an egg pressed in
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 8.5) ** 2) ** 0.5
+            if d < 5.5:
+                t.set(x, y, lit(GOOP_WHITE, int(10 - d * 3)))
+    t.rect(6, 6, 9, 10, (226, 206, 160)); t.rect(7, 5, 8, 5, (226, 206, 160))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/nest_bait.png')
+    t = Tex(seed=2507)                                    # Queen's Jelly: a lilac jelly blob, glossy
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) / 6) ** 2 + ((y - 9.5) / 4.5) ** 2
+            if d < 1:
+                t.set(x, y, lit((200, 160, 230), int(16 - d * 30)))
+    t.set(5, 7, (250, 245, 255)); t.set(6, 7, (250, 245, 255))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/queens_jelly.png')
+    t = Tex(seed=2508)                                    # Hive Heart: a gold-set lilac heart
+    heart = ["..XX..XX..", ".XXXXXXXX.", "XXXXXXXXXX", "XXXXXXXXXX", ".XXXXXXXX.", "..XXXXXX..", "...XXXX...", "....XX...."]
+    for j, row in enumerate(heart):
+        for i, c in enumerate(row):
+            if c == 'X':
+                t.set(3 + i, 4 + j, lit((200, 150, 230), 12 - j * 3))
+    t.rect(7, 1, 8, 3, (220, 180, 70))
+    t.set(6, 6, (250, 245, 255))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/hive_heart.png')
+
+
+def chairman_entity():
+    """The Chairman: navy pinstripe three-piece, gold tie and signet, silver hair swept back, a red pocket square."""
+    p = Person(2509)
+    skin, hair, suit, shirt, tie = (214, 172, 140), (196, 196, 204), (30, 38, 64), (244, 244, 240), (212, 170, 60)
+    draw_head(p, skin, hair, 'slick', eyes='normal', iris=(60, 70, 90), mouth='thin')
+    F = 'front'
+    p.fill('body', suit, 'wool')
+    for j in range(0, 12):
+        for i in (1, 6):
+            p.adj('body', F, i, j, 14)                       # pinstripes
+    for j in range(0, 6):
+        for i in (3, 4):
+            p.px('body', F, i, j, lit(shirt, -j * 2))
+    for j in range(1, 9):
+        p.px('body', F, 3, j, lit(tie, 6 - j)); p.px('body', F, 4, j, lit(tie, -j))
+    for j in range(0, 12):
+        p.adj('body', F, 2, j, 10 if j < 6 else -4); p.adj('body', F, 5, j, 6 if j < 6 else -8)
+    p.px('body', F, 6, 2, (200, 40, 40)); p.px('body', F, 6, 3, (170, 30, 30))   # pocket square
+    for part in ('rarm', 'larm'):
+        p.fill(part, suit, 'wool')
+        draw_hands(p, part, skin, cuff=lit(shirt, -4), cuff_row=9)
+    p.px('rarm', 'front', 1, 10, (230, 190, 70))             # the signet
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, lit(suit, -4))
+        draw_shoes(p, part, (20, 18, 18))
+    p.save('entity/chairman.png')
+    t = Tex(seed=2510)                                        # the signet ring icon
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 9.5) ** 2) ** 0.5
+            if 3.0 <= d < 5.0:
+                t.set(x, y, lit((220, 178, 64), int(14 - (y - 4) * 3)))
+    t.rect(5, 3, 10, 6, (220, 178, 64)); t.rect(6, 4, 9, 5, (30, 38, 64))     # the seal
+    t.set(7, 4, (220, 178, 64))
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/chairmans_signet.png')
+
+
+def auditor_general_entity():
+    """The Auditor General: charcoal suit, red armband, grey hair in a severe part, half-moon glasses."""
+    p = Person(2520)
+    skin, hair, suit, shirt, red = (200, 160, 130), (120, 120, 126), (46, 46, 50), (236, 236, 230), (190, 30, 30)
+    draw_head(p, skin, hair, 'slick', eyes='normal', iris=(50, 50, 50), mouth='thin')
+    F = 'front'
+    for i in (1, 2, 5, 6):
+        p.px('head', F, i, 4, (30, 30, 30))                 # glasses rims
+    p.fill('body', suit, 'wool')
+    for j in range(0, 6):
+        for i in (3, 4):
+            p.px('body', F, i, j, lit(shirt, -j * 2))
+    for j in range(1, 8):
+        p.px('body', F, 3, j, (24, 24, 28)); p.px('body', F, 4, j, (18, 18, 22))   # black tie
+    for part in ('rarm', 'larm'):
+        p.fill(part, suit, 'wool')
+        draw_hands(p, part, skin, cuff=lit(shirt, -4), cuff_row=9)
+    for side in ('front', 'back', 'left', 'right'):
+        for i in range(4):
+            p.px('larm', side, i, 3, red); p.px('larm', side, i, 4, lit(red, -14))   # the armband
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, lit(suit, -6))
+        draw_shoes(p, part, (16, 14, 14))
+    p.save('entity/auditor_general.png')
+    t = Tex(seed=2521)                                        # Falsified Expense Report: a form with a red stamp
+    t.rect(3, 1, 12, 14, (236, 232, 218))
+    for y in (4, 6, 8, 10):
+        t.rect(5, y, 10, y, (150, 150, 160))
+    t.rect(8, 10, 12, 13, (196, 40, 40)); t.rect(9, 11, 11, 12, (236, 232, 218))
+    t.light_from_top_left(10, -16)
+    t.outline(-90)
+    t.save('item/falsified_expense_report.png')
+
+
+def lifeblood_textures():
+    veinworm_entity()
+    lifeblood_vial()
+    lifeblood_vial('item/partial_lifeblood_vial.png', 3, 2413)
+    lifeblood_serum()
+    lifeblood_purifier()
+    dune_strider_entity()
+    goop_moth_entity()
+    company_parcel()
+    nest_queen_entity()
+    egg_sac_entity()
+    nest_queen_items()
+    chairman_entity()
+    auditor_general_entity()
+
+
+def round24():
+    crystal_ball_block()
+    prescience_crystal()
+    elder_worm_entity()
+    sandbiter_entity()
+    elder_worm_tooth()
+    wormtooth_blade()
+    sandwalker_charm()
+    thumper_textures()
+
 
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
@@ -5472,7 +6528,7 @@ def main():
     for f in (maintenance_desk_front, maintenance_desk_side, maintenance_desk_top, drop_box_front, drop_box_side,
               drop_box_top, tenure_goop):
         f()
-    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21):
+    for f in (employee_handbook, round10, round11, round12, round12b, round13, round14, round15, round15_union, round16, round17, round18, round19, round20, round21, round22_blocks, round22_models, round23, round23b, round24, lifeblood_textures):
         f()
     print('textures written to', os.path.normpath(ROOT))
 

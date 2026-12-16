@@ -25,6 +25,8 @@ item_ids:
 * **Keycard Readers** give a short redstone pulse when you swipe a card with enough clearance. Sneak-use with your card
   to set the clearance it asks for, up to your own. Readers inside a company tower keep their settings.
 
+**Power:** none. Elevators and Keycard Readers need no fuel or cables. A reader sends out a 3-second redstone pulse, so it can drive doors and redstone builds.
+
 <RecipeFor id="middlemanagement:elevator" />
 <RecipeFor id="middlemanagement:keycard_reader" />
 

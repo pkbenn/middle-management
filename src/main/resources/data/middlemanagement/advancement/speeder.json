@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:speeder"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.speeder.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.speeder.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:hired",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:speeder"
+          }
+        ]
+      }
+    }
+  }
+}

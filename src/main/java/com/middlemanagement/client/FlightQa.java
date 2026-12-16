@@ -80,6 +80,7 @@ final class FlightQa {
         perkFlight(list);
         screens(list);
         round14(list);
+        round22(list);
         steps = list;
         index = 0;
         wait = 0;
@@ -508,6 +509,31 @@ final class FlightQa {
                 : "screen is " + mc().screen, "91_qa_armor_station"));
         list.add(new Step("Armor Station closes", server -> viewer.apply(server).closeContainer(), () -> mc().setScreen(null), 10,
                 server -> null, null));
+    }
+
+    /** Round 22: the creative tab's company background and grouping, and a JEI info page. */
+    private static void round22(List<Step> list) {
+        list.add(new Step("Creative mode for the tab", server -> viewer.apply(server).setGameMode(GameType.CREATIVE), null, 10,
+                server -> null, null));
+        list.add(new Step("Creative tab: the company tab opens with its own background", null,
+                () -> {
+                    net.neoforged.fml.util.ObfuscationReflectionHelper.setPrivateValue(
+                            net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class, null,
+                            com.middlemanagement.registry.ModCreativeTabs.MAIN.get(), "selectedTab");
+                    mc().setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(
+                            mc().player, mc().player.connection.enabledFeatures(), true));
+                }, 30,
+                server -> mc().screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen ? null
+                        : "screen is " + mc().screen, "r22b_creative_tab"));
+        list.add(new Step("Creative tab closes", null, () -> mc().setScreen(null), 5, server -> null, null));
+        if (net.neoforged.fml.ModList.get().isLoaded("jei")) {
+            list.add(new Step("Recipe viewer: the keycard's info page", null,
+                    () -> com.middlemanagement.compat.jei.MiddleManagementJeiPlugin.showInfo(new net.minecraft.world.item.ItemStack(com.middlemanagement.registry.ModItems.KEYCARD.get())), 30,
+                    server -> mc().screen != null && mc().screen.getClass().getName().contains("jei") ? null
+                            : "screen is " + mc().screen, "r22c_jei_info"));
+            list.add(new Step("Recipe viewer closes", null, () -> mc().setScreen(null), 5, server -> null, null));
+        }
+        list.add(new Step("Back to spectating", server -> viewer.apply(server).setGameMode(GameType.SPECTATOR), null, 5, server -> null, null));
     }
 
     /** Round 14: the Shift tooltip, recipe viewer pages, the machine overlay, map waypoints and the team directive. */

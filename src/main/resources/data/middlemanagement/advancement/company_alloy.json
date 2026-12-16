@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:company_alloy"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.company_alloy.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.company_alloy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:synthesizer",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middlemanagement:company_alloy"
+          }
+        ]
+      }
+    }
+  }
+}

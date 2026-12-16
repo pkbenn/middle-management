@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:prescience_goop"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.prescience.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.prescience.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:sandbiter",
+  "criteria": {
+    "ate": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "middlemanagement:prescience_goop"
+        }
+      }
+    }
+  }
+}

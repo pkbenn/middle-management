@@ -585,7 +585,11 @@ INSPIRATIONS = [
     ("The Hunger Games", "books and films", "The Peacekeepers and the reaping: the village guards' noon assembly once the takeover starts.", True),
     ("Botania", "mod", "The Gaia Guardian calling in reinforcements: Herobrine raises goopified monsters during the final fight. The Gaia Guardian is also the floor for its difficulty: Herobrine should be clearly harder.", True),
     ("Draconic Evolution", "mod", "The Chaos Guardian is the ceiling for the final fight's difficulty: Herobrine should be a step short of it.", True),
-    ("Mekanism's creative energy cube", "mod", "The Goop Portal as an endgame power source, but with a daily limit.", True),
+    ("Mekanism's creative energy cube", "mod", "The Executive Goop Fusion Battery as an endgame power source.", True),
+    ("Tinkers' Construct", "mod", "Hammers and excavators that dig 3 x 3, and the lumber axe that brings a whole tree down: the Goop-Forged pickaxe, shovel and axe.", False),
+    ("Dune", "books and films", "The Deflector Belt (a personal shield that stops anything fast while a slow blade gets through), Prescience Goop (a spice that lets you see what's coming) the ornithopter, flapping wings and all, and the desert's worms: little Sandbiters, the huge Elder Worm and the Thumper that calls it (our own names and designs).", False),
+    ("Science fiction EMPs", "genre", "The Severance Pulse: a countdown, a flash, and every battery and suit nearby goes dark.", False),
+    ("Mekanism", "mod", "The Dosimeter Badge works through Mekanism's own radiation shielding, the same way its hazmat suit does.", False),
 ]
 
 # Mods the company works with when they're installed. None is required.
@@ -736,6 +740,8 @@ GALLERY = {
                                  "and enderman that died on goop grass and got back up. They leave you alone until you hit one."),
         ("goopified-ingame.jpg", "In game: goopified monsters on a goop lawn."),
         ("goopified-night.jpg", "The same lawn at night. The faint blue light in their eyes shows in the dark."),
+        ("creatures-ingame.jpg", "In game, left to right: a Dune Strider, a Veinworm, a Lost Intern, a Goop Moth and a Courier Drone carrying its parcel."),
+        ("nest-queen-ingame.jpg", "In game: the Nest Queen with her egg sacs. She can't be hurt while a sac lives."),
     ],
     "incidents": [
         ("auditor.png", "The Auditor, drawn from the mod's current texture. The Auditor turns up for surprise audits with three questions from this handbook."),
@@ -758,6 +764,12 @@ GALLERY = {
     "markets": [
         ("market-job-sites.png", "The market job sites, drawn from the mod's current textures: the Market Counter (Stallkeeper), "
                                  "the Produce Stand (Grocer) and the Ledger Desk (Broker)."),
+    ],
+    "vehicles": [
+        ("vehicles-ingame.jpg", "In game: the freighter and the carrier parked at the dockyard, thruster pods glowing at the back."),
+    ],
+    "desk_computer": [
+        ("terminal-ingame.jpg", "In game: the desk computer's task board, in its company monitor."),
     ],
     "rnd_annex": [
         ("annex-ingame.jpg", "In game: the R&D Annex west of the tower, joined to floor 3 by the glass sky bridge."),

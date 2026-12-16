@@ -1171,7 +1171,92 @@ public final class ScreenshotDirector {
                             }
                         }, true, SETTLE_TICKS),
                 new Shot("r21f_festival_night", sq(6.5, 3.2, -6.5), sq(6.5, 6.5, 5.5), null, 2,
-                        server -> festivalScene(server), false, 30));   // short: catch the rockets as they burst
+                        server -> festivalScene(server), false, 30),   // short: catch the rockets as they burst
+                // Round 22: the vehicles' new thrusters from behind in daylight, and the speeder up close.
+                new Shot("r22a_vehicles_thrusters", Vec3.atLowerCornerOf(vehicles()).add(11.0, 3.2, 7.5), Vec3.atLowerCornerOf(vehicles()).add(4.0, 1.4, 0.5), null, 2,
+                        server -> server.overworld().setDayTime(6000), false, SETTLE_TICKS),
+                new Shot("r22d_speeder_close", Vec3.atLowerCornerOf(vehicles()).add(7.0, 2.6, 11.5), Vec3.atLowerCornerOf(vehicles()).add(3.5, 1.3, 7.5), null, 2,
+                        server -> {
+                            var speeder = ModEntities.SPEEDER.get().create(server.overworld());
+                            BlockPos v = vehicles();
+                            speeder.moveTo(v.getX() + 3.5, v.getY() + 1.2, v.getZ() + 7.5, 120, 0);
+                            speeder.setFuel(com.middlemanagement.vehicle.SpeederEntity.MAX_FUEL);
+                            server.overworld().addFreshEntity(speeder);
+                        }, false, SETTLE_TICKS),
+                // Round 23: an ornithopter hovering in the open with a full crew of four guards.
+                new Shot("r23a_ornithopter", Vec3.atLowerCornerOf(vehicles()).add(15.0, 7.0, 13.0), Vec3.atLowerCornerOf(vehicles()).add(10.0, 5.0, 8.0), null, 2,
+                        server -> {
+                            var level = server.overworld();
+                            level.setDayTime(6000);
+                            BlockPos v = vehicles();
+                            var thopter = ModEntities.ORNITHOPTER.get().create(level);
+                            thopter.moveTo(v.getX() + 10.0, v.getY() + 4.0, v.getZ() + 8.0, 150, 0);
+                            thopter.setFuel(com.middlemanagement.vehicle.SpeederEntity.MAX_FUEL);
+                            level.addFreshEntity(thopter);
+                            for (int seat = 0; seat < com.middlemanagement.vehicle.OrnithopterEntity.CREW; seat++) {
+                                var guard = com.middlemanagement.npc.GuardService.spawnPostGuard(level, thopter.blockPosition(), thopter.blockPosition(), 8, null);
+                                if (guard != null) guard.startRiding(thopter, true);
+                            }
+                        }, false, SETTLE_TICKS),
+                // Round 24: the Elder Worm reared up out of the ground, jaws open, with a Sandbiter in front of it.
+                new Shot("r24a_elder_worm", Vec3.atLowerCornerOf(vehicles()).add(46.0, 16.0, 30.0), Vec3.atLowerCornerOf(vehicles()).add(14.0, 22.0, -6.0), null, 2,
+                        server -> {
+                            var level = server.overworld();
+                            level.setDayTime(6000);
+                            server.setDifficulty(Difficulty.EASY, true);   // peaceful deletes monsters; this is the last shot
+                            BlockPos v = vehicles();
+                            var worm = ModEntities.ELDER_WORM.get().create(level);
+                            worm.moveTo(v.getX() + 14.0, v.getY() + 30.0, v.getZ() - 6.0, 0, 0);   // reared high: most of the body shows
+                            worm.pose();
+                            level.addFreshEntity(worm);
+                            var biter = ModEntities.SANDBITER.get().create(level);
+                            biter.moveTo(v.getX() + 26.0, v.getY() + 1.0, v.getZ() + 10.0, 200, 0);
+                            biter.setPersistenceRequired();
+                            biter.setNoAi(true);
+                            level.addFreshEntity(biter);
+                        }, false, SETTLE_TICKS),
+                // Round 25: the new creatures side by side, and the Nest Queen with her sacs.
+                new Shot("r25a_creatures", Vec3.atLowerCornerOf(vehicles()).add(160.0, 3.5, 10.0), Vec3.atLowerCornerOf(vehicles()).add(160.0, 1.5, 0.0), null, 2,
+                        server -> {
+                            var level = server.overworld();
+                            level.setDayTime(6000);
+                            server.setDifficulty(Difficulty.EASY, true);   // peaceful deletes monsters
+                            BlockPos v = vehicles().offset(160, 0, 0);   // away from the village guards
+                            java.util.List<net.minecraft.world.entity.Mob> mobs = new java.util.ArrayList<>();
+                            mobs.add(ModEntities.DUNE_STRIDER.get().create(level));
+                            mobs.add(ModEntities.VEINWORM.get().create(level));
+                            mobs.add(ModEntities.LOST_INTERN.get().create(level));
+                            mobs.add(ModEntities.COURIER_DRONE.get().create(level));
+                            mobs.add(ModEntities.GOOP_MOTH.get().create(level));
+                            double[][] at = {{-5, 1, 0}, {-1, 1, 1}, {2.5, 1, 0}, {5, 4, 0}, {1, 3.5, 3}};
+                            for (int i = 0; i < mobs.size(); i++) {
+                                var m = mobs.get(i);
+                                float yaw = i == 1 ? 60 : 0;      // the Veinworm side-on so its length shows
+                                m.moveTo(v.getX() + at[i][0], v.getY() + at[i][1], v.getZ() + at[i][2], yaw, 0);
+                                m.setYBodyRot(yaw);
+                                m.setYHeadRot(yaw);
+                                m.setNoAi(true);
+                                m.setInvulnerable(true);
+                                m.setPersistenceRequired();
+                                level.addFreshEntity(m);
+                            }
+                        }, false, SETTLE_TICKS),
+                new Shot("r25b_nest_queen", Vec3.atLowerCornerOf(vehicles()).add(120.0, 7.0, 16.0), Vec3.atLowerCornerOf(vehicles()).add(120.0, 2.0, 0.0), null, 2,
+                        server -> {
+                            var level = server.overworld();
+                            server.setDifficulty(Difficulty.EASY, true);
+                            BlockPos v = vehicles().offset(120, 1, 0);
+                            var queen = ModEntities.NEST_QUEEN.get().create(level);
+                            queen.moveTo(v.getX() + 0.5, v.getY(), v.getZ() + 0.5, 180, 0);
+                            queen.setNoAi(true);
+                            level.addFreshEntity(queen);
+                            for (int i = 0; i < 3; i++) {
+                                var sac = ModEntities.EGG_SAC.get().create(level);
+                                sac.moveTo(v.getX() - 5 + i * 5, v.getY(), v.getZ() + 5, 0, 0);
+                                sac.setNoAi(true);
+                                level.addFreshEntity(sac);
+                            }
+                        }, false, SETTLE_TICKS));
     }
 
     // ---------------------------------------------------------------- round 21 scenes

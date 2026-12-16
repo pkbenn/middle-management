@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "middlemanagement:block/severance_pulse_top",
+    "side": "middlemanagement:block/severance_pulse_side",
+    "bottom": "middlemanagement:block/severance_pulse_bottom"
+  }
+}

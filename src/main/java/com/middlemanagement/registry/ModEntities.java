@@ -59,6 +59,12 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("middlemanagement:carrier"));
 
+    public static final Supplier<EntityType<com.middlemanagement.vehicle.OrnithopterEntity>> ORNITHOPTER = ENTITIES.register("ornithopter",
+            () -> EntityType.Builder.of(com.middlemanagement.vehicle.OrnithopterEntity::new, MobCategory.MISC)
+                    .sized(3.5F, 2.2F)
+                    .clientTrackingRange(12)
+                    .build("middlemanagement:ornithopter"));
+
     public static final Supplier<EntityType<com.middlemanagement.vehicle.FreighterEntity>> FREIGHTER = ENTITIES.register("freighter",
             () -> EntityType.Builder.of(com.middlemanagement.vehicle.FreighterEntity::new, MobCategory.MISC)
                     .sized(2.8F, 1.6F)
@@ -187,6 +193,51 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.middlemanagement.wildlife.GoopDrifterEntity>of(com.middlemanagement.wildlife.GoopDrifterEntity::new, MobCategory.AMBIENT)
                     .sized(0.5F, 0.5F).eyeHeight(0.3F).clientTrackingRange(8).build("middlemanagement:goop_drifter"));
 
+    /** Round 25: life in the world. */
+    public static final Supplier<EntityType<com.middlemanagement.life.DuneStriderEntity>> DUNE_STRIDER = ENTITIES.register("dune_strider",
+            () -> EntityType.Builder.<com.middlemanagement.life.DuneStriderEntity>of(com.middlemanagement.life.DuneStriderEntity::new, MobCategory.CREATURE)
+                    .sized(1.4F, 2.4F).eyeHeight(2.2F).clientTrackingRange(10).build("middlemanagement:dune_strider"));
+
+    public static final Supplier<EntityType<com.middlemanagement.life.GoopMothEntity>> GOOP_MOTH = ENTITIES.register("goop_moth",
+            () -> EntityType.Builder.<com.middlemanagement.life.GoopMothEntity>of(com.middlemanagement.life.GoopMothEntity::new, MobCategory.AMBIENT)
+                    .sized(0.4F, 0.3F).eyeHeight(0.15F).clientTrackingRange(6).build("middlemanagement:goop_moth"));
+
+    public static final Supplier<EntityType<com.middlemanagement.life.LostInternEntity>> LOST_INTERN = ENTITIES.register("lost_intern",
+            () -> EntityType.Builder.<com.middlemanagement.life.LostInternEntity>of(com.middlemanagement.life.LostInternEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).build("middlemanagement:lost_intern"));
+
+    public static final Supplier<EntityType<com.middlemanagement.life.CourierDroneEntity>> COURIER_DRONE = ENTITIES.register("courier_drone",
+            () -> EntityType.Builder.<com.middlemanagement.life.CourierDroneEntity>of(com.middlemanagement.life.CourierDroneEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 0.9F).eyeHeight(0.5F).clientTrackingRange(16).build("middlemanagement:courier_drone"));
+
+    /** Round 25: the Nest Queen and her egg sacs. */
+    public static final Supplier<EntityType<com.middlemanagement.boss.NestQueenEntity>> NEST_QUEEN = ENTITIES.register("nest_queen",
+            () -> EntityType.Builder.<com.middlemanagement.boss.NestQueenEntity>of(com.middlemanagement.boss.NestQueenEntity::new, MobCategory.MONSTER)
+                    .sized(2.6F, 2.0F).eyeHeight(1.4F).clientTrackingRange(12).build("middlemanagement:nest_queen"));
+    public static final Supplier<EntityType<com.middlemanagement.boss.EggSacEntity>> EGG_SAC = ENTITIES.register("egg_sac",
+            () -> EntityType.Builder.<com.middlemanagement.boss.EggSacEntity>of(com.middlemanagement.boss.EggSacEntity::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.9F).eyeHeight(0.5F).clientTrackingRange(10).build("middlemanagement:egg_sac"));
+
+    public static final Supplier<EntityType<com.middlemanagement.boss.ChairmanEntity>> CHAIRMAN = ENTITIES.register("chairman",
+            () -> EntityType.Builder.<com.middlemanagement.boss.ChairmanEntity>of(com.middlemanagement.boss.ChairmanEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(12).build("middlemanagement:chairman"));
+
+    public static final Supplier<EntityType<com.middlemanagement.boss.AuditorGeneralEntity>> AUDITOR_GENERAL = ENTITIES.register("auditor_general",
+            () -> EntityType.Builder.<com.middlemanagement.boss.AuditorGeneralEntity>of(com.middlemanagement.boss.AuditorGeneralEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(12).build("middlemanagement:auditor_general"));
+
+    /** Round 24: the desert's little worms and the Elder Worm boss. */
+    public static final Supplier<EntityType<com.middlemanagement.desert.SandbiterEntity>> SANDBITER = ENTITIES.register("sandbiter",
+            () -> EntityType.Builder.<com.middlemanagement.desert.SandbiterEntity>of(com.middlemanagement.desert.SandbiterEntity::new, MobCategory.MONSTER)
+                    .sized(0.8F, 0.7F).eyeHeight(0.45F).clientTrackingRange(8).build("middlemanagement:sandbiter"));
+    public static final Supplier<EntityType<com.middlemanagement.desert.VeinwormEntity>> VEINWORM = ENTITIES.register("veinworm",
+            () -> EntityType.Builder.<com.middlemanagement.desert.VeinwormEntity>of(com.middlemanagement.desert.VeinwormEntity::new, MobCategory.MONSTER)
+                    .sized(2.0F, 1.4F).eyeHeight(1.0F).clientTrackingRange(10).build("middlemanagement:veinworm"));
+    public static final Supplier<EntityType<com.middlemanagement.desert.ElderWormEntity>> ELDER_WORM = ENTITIES.register("elder_worm",
+            () -> EntityType.Builder.<com.middlemanagement.desert.ElderWormEntity>of(com.middlemanagement.desert.ElderWormEntity::new, MobCategory.MONSTER)
+                    .sized(com.middlemanagement.desert.ElderWormEntity.HEAD_SIZE, com.middlemanagement.desert.ElderWormEntity.HEAD_SIZE)
+                    .eyeHeight(4.0F).fireImmune().clientTrackingRange(16).updateInterval(1).build("middlemanagement:elder_worm"));
+
     /** Round 18: the surprise audit's auditor, at reception for five minutes. */
     public static final Supplier<EntityType<com.middlemanagement.office.AuditorEntity>> AUDITOR = ENTITIES.register("auditor",
             () -> EntityType.Builder.<com.middlemanagement.office.AuditorEntity>of(com.middlemanagement.office.AuditorEntity::new, MobCategory.MISC)
@@ -201,6 +252,13 @@ public final class ModEntities {
 
     public static void register(IEventBus modEventBus) {
         ENTITIES.register(modEventBus);
+    }
+
+    @SubscribeEvent
+    static void onSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
+        event.register(DUNE_STRIDER.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.middlemanagement.life.DuneStriderEntity::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     @SubscribeEvent
@@ -222,6 +280,17 @@ public final class ModEntities {
         event.put(GOOP_CHICKEN.get(), com.middlemanagement.wildlife.GoopChickenEntity.createAttributes().build());
         event.put(GOOP_DRIFTER.get(), com.middlemanagement.wildlife.GoopDrifterEntity.createAttributes().build());
         event.put(AUDITOR.get(), com.middlemanagement.office.AuditorEntity.createAttributes().build());
+        event.put(SANDBITER.get(), com.middlemanagement.desert.SandbiterEntity.createAttributes().build());
+        event.put(CHAIRMAN.get(), com.middlemanagement.boss.ChairmanEntity.createAttributes().build());
+        event.put(AUDITOR_GENERAL.get(), com.middlemanagement.boss.AuditorGeneralEntity.createAttributes().build());
+        event.put(NEST_QUEEN.get(), com.middlemanagement.boss.NestQueenEntity.createAttributes().build());
+        event.put(EGG_SAC.get(), com.middlemanagement.boss.EggSacEntity.createAttributes().build());
+        event.put(COURIER_DRONE.get(), com.middlemanagement.life.CourierDroneEntity.createAttributes().build());
+        event.put(LOST_INTERN.get(), com.middlemanagement.life.LostInternEntity.createAttributes().build());
+        event.put(GOOP_MOTH.get(), com.middlemanagement.life.GoopMothEntity.createAttributes().build());
+        event.put(DUNE_STRIDER.get(), com.middlemanagement.life.DuneStriderEntity.createAttributes().build());
+        event.put(VEINWORM.get(), com.middlemanagement.desert.VeinwormEntity.createAttributes().build());
+        event.put(ELDER_WORM.get(), com.middlemanagement.desert.ElderWormEntity.createAttributes().build());
         event.put(COWORKER.get(), com.middlemanagement.office.CoworkerEntity.createAttributes().build());
     }
 }

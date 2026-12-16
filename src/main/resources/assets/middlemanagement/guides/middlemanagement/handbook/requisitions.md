@@ -28,4 +28,6 @@ company stocks them for you as **requisitions**. They need no scan.
 
 Requisition prices only apply to buying. Selling, reclaiming and farm payouts use real company values.
 
+**Power:** none. It works as soon as it's placed, and no cable, fuel or pipe connects to it.
+
 </Unlock>

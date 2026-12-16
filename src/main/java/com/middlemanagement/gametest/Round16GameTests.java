@@ -332,9 +332,9 @@ public final class Round16GameTests {
         be.serverTick();
         helper.assertTrue(machine.getEnergyStored() > had, "and pushes power into a machine beside it");
 
-        be.markUsed(GoopPortalBlockEntity.quota());
-        helper.assertTrue(be.left() == 0 && up.extractEnergy(1000, false) == 0, "once today's quota is out, nothing until tomorrow");
-        helper.assertTrue(GoopPortalBlockEntity.quota() >= 1_000_000_000L, "the daily quota is end-game sized: " + GoopPortalBlockEntity.quota());
+        be.markUsed(1_000_000_000_000L);
+        helper.assertTrue(GoopPortalBlockEntity.quota() == 0 && be.left() == Long.MAX_VALUE && up.extractEnergy(1000, false) == 1000,
+                "by default it's endless: a trillion FE out and it still gives");
         level.setBlock(synth, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(portal, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         helper.succeed();
@@ -464,11 +464,11 @@ public final class Round16GameTests {
             long credits = r.credits;
             first.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
             helper.assertTrue(takeover.stalemate && !takeover.active, "the takeover stops");
-            helper.assertTrue(ItemMatch.count(rebel, ModItems.GOOP_SHARD.get()) == 1 && ItemMatch.count(rebel, ModItems.WORLD_SEED.get()) == 1
+            helper.assertTrue(shardsDropped(level, first) == 1, "one shard drops for the fight");
+            helper.assertTrue(ItemMatch.count(rebel, ModItems.WORLD_SEED.get()) == 1
                     && ItemMatch.count(rebel, ModItems.ENRICHED_GOOP_BLOCK.get()) == UnionService.SEVERANCE_ENRICHED_BLOCKS,
-                    "the fighter gets a shard, a World Seed and severance");
+                    "the fighter gets a World Seed and severance");
             helper.assertTrue(r.credits - credits == UnionService.herobrinePay(), "and five top-level tasks of hazard pay");
-            helper.assertTrue(ItemMatch.count(clerk, ModItems.GOOP_SHARD.get()) == 0, "nobody who stayed home gets a shard");
             helper.assertTrue(Union.board(r) && Union.board(k), "everyone on staff gets the board's memo");
             helper.assertFalse(Union.wanted(r, 0), "the rebel is pardoned");
             helper.assertTrue(v.hostile.isEmpty(), "and the village forgives");
@@ -493,7 +493,7 @@ public final class Round16GameTests {
             second.fighters().add(rebel.getUUID());
             credits = r.credits;
             second.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
-            helper.assertTrue(ItemMatch.count(rebel, ModItems.GOOP_SHARD.get()) == 2, "a second shard");
+            helper.assertTrue(shardsDropped(level, second) == 1, "a second shard, one per fight");
             helper.assertTrue(ItemMatch.count(rebel, ModItems.WORLD_SEED.get()) == 1
                     && ItemMatch.count(rebel, ModItems.ENRICHED_GOOP_BLOCK.get()) == UnionService.SEVERANCE_ENRICHED_BLOCKS, "no second severance");
             helper.assertTrue(r.credits - credits == UnionService.herobrinePay() && Union.wins(r) == 2, "but the pay again");
@@ -510,5 +510,16 @@ public final class Round16GameTests {
             takeover.setDirty();
         }
         helper.succeed();
+    }
+
+    /** Goop Shards lying where Herobrine fell (one per fight); picks them up so the next count starts clean. */
+    static int shardsDropped(ServerLevel level, net.minecraft.world.entity.Entity where) {
+        int n = 0;
+        for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, where.getBoundingBox().inflate(6),
+                e -> e.getItem().is(ModItems.GOOP_SHARD.get()))) {
+            n += item.getItem().getCount();
+            item.discard();
+        }
+        return n;
     }
 }

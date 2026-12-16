@@ -175,6 +175,7 @@ public final class Round17GameTests {
             for (LivingGoopEntity g : goop) {
                 helper.assertFalse(g.angryAt(hitter) || g.angryAt(bystander), "nobody is a target until they hit one");
             }
+            goop.get(0).invulnerableTime = 0;   // a neighbouring pad's hazard may have just hit it, which would swallow this hit
             goop.get(0).hurt(level.damageSources().playerAttack(hitter), 1.0F);
             helper.assertTrue(goop.get(0).angryAt(hitter) && goop.get(1).angryAt(hitter), "the one hit and its neighbours turn on the hitter");
             helper.assertFalse(goop.get(2).angryAt(hitter), "goop farther than 16 blocks away doesn't hear about it");

@@ -125,9 +125,18 @@ public final class OfficeCommands {
         d.register(Commands.literal("company")
                 .then(Commands.literal("waypoints").executes(c ->
                         com.middlemanagement.company.WaypointService.list(c.getSource().getPlayerOrException())))
+                // Performance Points (the chat menu runs these).
+                .then(Commands.literal("perks")
+                        .executes(c -> com.middlemanagement.career.Perks.menu(c.getSource().getPlayerOrException()))
+                        .then(Commands.literal("respec").executes(c -> com.middlemanagement.career.Perks.respec(c.getSource().getPlayerOrException())))
+                        .then(Commands.literal("buy").then(Commands.argument("perk", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .executes(c -> com.middlemanagement.career.Perks.buy(c.getSource().getPlayerOrException(),
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(c, "perk"))))))
                 // Round 18: departments (the chat choices run this).
                 .then(Commands.literal("department")
                         .executes(c -> com.middlemanagement.department.DepartmentService.status(c.getSource().getPlayerOrException()))
+                        .then(Commands.literal("embezzle")
+                                .executes(c -> com.middlemanagement.department.DepartmentService.embezzle(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         java.util.Arrays.stream(com.middlemanagement.department.Department.values()).map(dd -> dd.id), b))

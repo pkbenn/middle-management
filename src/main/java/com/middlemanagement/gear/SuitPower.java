@@ -115,6 +115,7 @@ public final class SuitPower {
     /** Whether a worn piece's modules can run: it has charge, or the account can pay for some. */
     public static boolean canRun(Player player, ItemStack piece) {
         if (player.getAbilities().instabuild) return true;
+        if (SeverancePulseBlock.severed(player)) return false;
         if (charge(piece) > 0) return true;
         if (!(player instanceof ServerPlayer sp)) return false;
         CareerData data = CareerService.get(sp);

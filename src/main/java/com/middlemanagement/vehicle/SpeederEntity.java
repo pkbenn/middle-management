@@ -164,7 +164,11 @@ public class SpeederEntity extends Entity {
             return InteractionResult.sidedSuccess(client);
         }
         if (player.isSecondaryUseActive() && stack.isEmpty()) {
-            if (!client && !isVehicle()) pickUp(player);
+            if (!client && !isVehicle()) {
+                // Only whoever put it down (or an operator) can pocket it: friends can still ride and drive it.
+                if (owner == null || owner.equals(player.getUUID()) || player.hasPermissions(2) || player.getAbilities().instabuild) pickUp(player);
+                else player.displayClientMessage(Component.translatable("middlemanagement.speeder.not_yours").withStyle(ChatFormatting.RED), true);
+            }
             return InteractionResult.sidedSuccess(client);
         }
         if (isVehicle()) {
@@ -184,6 +188,14 @@ public class SpeederEntity extends Entity {
             }
         }
         return InteractionResult.sidedSuccess(client);
+    }
+
+    /** Who put it down; null for vehicles placed before owners were recorded (anyone may pick those up). */
+    @Nullable
+    private java.util.UUID owner;
+
+    public void setOwner(@Nullable java.util.UUID owner) {
+        this.owner = owner;
     }
 
     protected void pickUp(Player player) {
@@ -257,8 +269,7 @@ public class SpeederEntity extends Entity {
                 // Snappy like creative flight: speeds up quickly and stops almost at once when you let go.
                 velocity = velocity.lerp(want, want.lengthSqr() > 0 ? 0.3 : 0.5);
             } else {
-                velocity = velocity.scale(0.85);
-                if (rider != null && fuel() <= 0) velocity = velocity.add(0, -0.04, 0);
+                velocity = drift(velocity, rider);
             }
             setDeltaMovement(velocity);
             move(MoverType.SELF, velocity);
@@ -270,11 +281,24 @@ public class SpeederEntity extends Entity {
             lastZ = getZ();
             if (rider != null && fuel() > 0 && moved > 0.0025) {
                 if (!com.middlemanagement.department.DepartmentService.freeFuelTick(rider, tickCount)) setFuel(fuel() - 1);
+                if (fuel() == 20 * 60 && rider instanceof Player p) {
+                    p.displayClientMessage(Component.translatable("middlemanagement.speeder.low").withStyle(ChatFormatting.GOLD), true);
+                }
                 if (fuel() == 0 && rider instanceof Player p) {
-                    p.displayClientMessage(Component.translatable("middlemanagement.speeder.empty").withStyle(ChatFormatting.RED), true);
+                    // Tops itself up from the driver's pockets, cheapest fuel first, so nobody drops out of the sky.
+                    boolean topped = false;
+                    for (String kind : new String[] {"bio", "goop", "enriched"}) if (!topped) topped = refuel(p, kind, false) > 0;
+                    p.displayClientMessage(topped ? fuelText()
+                            : Component.translatable("middlemanagement.speeder.empty").withStyle(ChatFormatting.RED), true);
                 }
             }
         }
+    }
+
+    /** Movement with nobody steering: slows to a hover, or sinks when out of fuel. The ornithopter's patrols fly here. */
+    protected Vec3 drift(Vec3 velocity, @Nullable LivingEntity rider) {
+        velocity = velocity.scale(0.85);
+        return rider != null && fuel() <= 0 ? velocity.add(0, -0.04, 0) : velocity;
     }
 
     @Override
@@ -300,10 +324,12 @@ public class SpeederEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         setFuel(tag.getInt("fuel"));
+        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("fuel", fuel());
+        if (owner != null) tag.putUUID("owner", owner);
     }
 }

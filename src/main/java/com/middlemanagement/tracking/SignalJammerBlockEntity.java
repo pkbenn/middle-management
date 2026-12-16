@@ -27,8 +27,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A Signal Jammer's fuel tank (Goop only) and its optional Detector Module.
+ * A Signal Jammer's fuel tank (Goop, or FE from any cable) and its optional Detector Module.
  * One Goop runs it for jammer.ticksPerGoop (10 minutes by default); the tank holds 64 Goop's worth.
+ * FE fills the same tank at {@link #FE_PER_TICK} per tick of running time, so 20 FE/t keeps it on forever.
  */
 public class SignalJammerBlockEntity extends BlockEntity {
     public static final int TANK_GOOP = 64;
@@ -55,6 +56,47 @@ public class SignalJammerBlockEntity extends BlockEntity {
             setChanged();
         }
     });
+
+    public static final int FE_PER_TICK = 20;
+
+    /** Power from cables, turned straight into running time; it never gives power back. */
+    public final net.neoforged.neoforge.energy.IEnergyStorage energy = new net.neoforged.neoforge.energy.IEnergyStorage() {
+        @Override
+        public int receiveEnergy(int amount, boolean simulate) {
+            int ticks = Math.min(Math.min(amount, 2_000) / FE_PER_TICK, capacity() - fuel);
+            if (ticks <= 0) return 0;
+            if (!simulate) {
+                fuel += ticks;
+                setChanged();
+            }
+            return ticks * FE_PER_TICK;
+        }
+
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return (int) Math.min(Integer.MAX_VALUE, (long) fuel * FE_PER_TICK);
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return (int) Math.min(Integer.MAX_VALUE, (long) capacity() * FE_PER_TICK);
+        }
+
+        @Override
+        public boolean canExtract() {
+            return false;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return true;
+        }
+    };
 
     public SignalJammerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SIGNAL_JAMMER.get(), pos, state);

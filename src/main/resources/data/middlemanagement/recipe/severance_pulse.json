@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "ARA",
+    "RBR",
+    "ARA"
+  ],
+  "key": {
+    "A": {
+      "item": "middlemanagement:company_alloy"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "B": {
+      "item": "middlemanagement:enriched_goop_block"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:severance_pulse",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#c:is_desert",
+  "spawners": {
+    "type": "middlemanagement:dune_strider",
+    "weight": 8,
+    "minCount": 2,
+    "maxCount": 5
+  }
+}

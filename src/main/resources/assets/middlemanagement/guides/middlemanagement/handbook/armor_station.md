@@ -31,6 +31,8 @@ Hoppers can feed the fuel slot. Breaking the station drops what's inside, but th
 
 You get one from Dr. Pike with the boots. You can also build more.
 
+**Power:** no FE. It burns suit fuel into a 2,000-charge tank, best first: Enriched Goop (40 charge), Goop Block (45), Company Goop (5) and bio fuel (0.5), by hand or hopper, or Liquid Goop and Liquid Enriched Goop through a pipe.
+
 <RecipeFor id="middlemanagement:armor_station" />
 
 </Unlock>

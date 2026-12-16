@@ -70,5 +70,11 @@
       "middlemanagement:laser_shot"
     ],
     "subtitle": "middlemanagement.subtitle.laser_shot"
+  },
+  "shield_buzz": {
+    "sounds": [
+      "middlemanagement:shield_buzz"
+    ],
+    "subtitle": "middlemanagement.subtitle.shield_buzz"
   }
 }

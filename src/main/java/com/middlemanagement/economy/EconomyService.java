@@ -37,7 +37,7 @@ public final class EconomyService {
         var registry = player.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
         var holder = registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, rl)).orElse(null);
         if (holder == null || !ShopRules.catalogued(holder, enchLevel, data.shopLevel())) return;
-        long total = ShopRules.bookPrice(holder, enchLevel, data.shopLevel()) * count;
+        long total = com.middlemanagement.boss.AuditorGeneralEntity.cleared(data, ShopRules.bookPrice(holder, enchLevel, data.shopLevel()) * count);
         if (data.credits < total) {
             player.sendSystemMessage(Component.translatable("middlemanagement.shop.too_poor").withStyle(ChatFormatting.RED));
             return;
@@ -83,7 +83,7 @@ public final class EconomyService {
             player.sendSystemMessage(why.copy().withStyle(ChatFormatting.RED));
             return;
         }
-        long total = ShopRules.unitPrice(item, data.shopLevel(), value, samples) * count;
+        long total = com.middlemanagement.boss.AuditorGeneralEntity.cleared(data, ShopRules.unitPrice(item, data.shopLevel(), value, samples) * count);
         if (data.credits < total) {
             player.sendSystemMessage(Component.translatable("middlemanagement.shop.too_poor").withStyle(ChatFormatting.RED));
             return;

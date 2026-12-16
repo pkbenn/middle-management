@@ -80,6 +80,9 @@ public final class ModItems {
     /** Six-seat people mover. Given at Level 5, sold in the shop. */
     public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> CARRIER = ITEMS.register("carrier",
             () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.CARRIER));
+    /** Two seats, flapping wings, a door gun the company's patrols use. Crafted (no access card). */
+    public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> ORNITHOPTER = ITEMS.register("ornithopter",
+            () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.ORNITHOPTER));
     /** Two seats and a 54-slot cargo hold. Given at Level 6, sold in the shop. */
     public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> FREIGHTER = ITEMS.register("freighter",
             () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.FREIGHTER));
@@ -131,6 +134,47 @@ public final class ModItems {
     public static final DeferredItem<Item> EOTM_PLAQUE = ITEMS.registerSimpleItem("eotm_plaque",
             new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC));
     public static final DeferredItem<BlockItem> GUARD_POST = ITEMS.registerSimpleBlockItem("guard_post", ModBlocks.GUARD_POST);
+    public static final DeferredItem<BlockItem> SEVERANCE_PULSE = ITEMS.registerSimpleBlockItem("severance_pulse", ModBlocks.SEVERANCE_PULSE);
+
+    public static final DeferredItem<com.middlemanagement.goop.PrescienceCrystalItem> PRESCIENCE_CRYSTAL = ITEMS.registerItem("prescience_crystal",
+            p -> new com.middlemanagement.goop.PrescienceCrystalItem(ModBlocks.PRESCIENCE_CRYSTAL.get(), p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+
+    // Round 24: the desert.
+    public static final DeferredItem<BlockItem> THUMPER = ITEMS.registerSimpleBlockItem("thumper", ModBlocks.THUMPER);
+    public static final DeferredItem<Item> ELDER_WORM_TOOTH = ITEMS.registerItem("elder_worm_tooth",
+            p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<net.minecraft.world.item.SwordItem> WORMTOOTH_BLADE = ITEMS.registerItem("wormtooth_blade",
+            p -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.NETHERITE, p.fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)
+                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.NETHERITE, 5, -2.0F))));
+    public static final DeferredItem<com.middlemanagement.desert.SandwalkerCharm> SANDWALKER_CHARM = ITEMS.registerItem("sandwalker_charm",
+            p -> new com.middlemanagement.desert.SandwalkerCharm(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    // Lifeblood: Veinworms drop partial vials (nine make one), the Elder Worm drops full ones.
+    public static final DeferredItem<Item> LIFEBLOOD_VIAL = ITEMS.registerItem("lifeblood_vial",
+            p -> new Item(p.rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<Item> PARTIAL_LIFEBLOOD_VIAL = ITEMS.registerItem("partial_lifeblood_vial",
+            p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<com.middlemanagement.desert.LifebloodSerumItem> LIFEBLOOD_SERUM = ITEMS.registerItem("lifeblood_serum",
+            p -> new com.middlemanagement.desert.LifebloodSerumItem(p.stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<BlockItem> LIFEBLOOD_PURIFIER = ITEMS.registerSimpleBlockItem("lifeblood_purifier", ModBlocks.LIFEBLOOD_PURIFIER);
+    public static final DeferredItem<com.middlemanagement.life.CompanyParcelItem> COMPANY_PARCEL = ITEMS.registerItem("company_parcel",
+            p -> new com.middlemanagement.life.CompanyParcelItem(p.stacksTo(16)));
+    // The Nest Queen: bait to call her, jelly she drops, the Hive Heart charm made from it.
+    public static final DeferredItem<com.middlemanagement.boss.NestBaitItem> NEST_BAIT = ITEMS.registerItem("nest_bait",
+            p -> new com.middlemanagement.boss.NestBaitItem(p.stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> QUEENS_JELLY = ITEMS.registerItem("queens_jelly",
+            p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final DeferredItem<Item> HIVE_HEART = ITEMS.registerItem("hive_heart",
+            p -> new Item(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> NEST_QUEEN_SPAWN_EGG = ITEMS.register("nest_queen_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.NEST_QUEEN, 0xEDEAE0, 0xC8A8D8, new Item.Properties()));
+    public static final DeferredItem<Item> CHAIRMANS_SIGNET = ITEMS.registerItem("chairmans_signet",
+            p -> new Item(p.stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> CHAIRMAN_SPAWN_EGG = ITEMS.register("chairman_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.CHAIRMAN, 0x1E2640, 0xD4AF37, new Item.Properties()));
+    public static final DeferredItem<Item> FALSIFIED_EXPENSE_REPORT = ITEMS.registerItem("falsified_expense_report",
+            p -> new Item(p.stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> AUDITOR_GENERAL_SPAWN_EGG = ITEMS.register("auditor_general_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.AUDITOR_GENERAL, 0x3A3A3A, 0xC82020, new Item.Properties()));
     public static final DeferredItem<BlockItem> MARKET_COUNTER = ITEMS.registerSimpleBlockItem("market_counter", ModBlocks.MARKET_COUNTER);
     public static final DeferredItem<BlockItem> PRODUCE_STAND = ITEMS.registerSimpleBlockItem("produce_stand", ModBlocks.PRODUCE_STAND);
     public static final DeferredItem<BlockItem> LEDGER_DESK = ITEMS.registerSimpleBlockItem("ledger_desk", ModBlocks.LEDGER_DESK);
@@ -157,6 +201,10 @@ public final class ModItems {
     public static final DeferredItem<com.middlemanagement.company.SnackItem> GOOP_GUMMIES = ITEMS.registerItem("goop_gummies",
             p -> new com.middlemanagement.company.SnackItem(p, false, false), new Item.Properties().food(food(2, 0.3F).fast().alwaysEdible()
                     .effect(() -> effect(net.minecraft.world.effect.MobEffects.ABSORPTION, 60, 0), 1.0F).build()));
+    /** Concentrated goop: Prescience for 90 seconds. */
+    public static final DeferredItem<Item> PRESCIENCE_GOOP = ITEMS.registerItem("prescience_goop",
+            p -> new Item(p), new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON).food(food(2, 0.4F).alwaysEdible()
+                    .effect(() -> effect(com.middlemanagement.registry.ModEffects.PRESCIENCE, 90, 0), 1.0F).build()));
     public static final DeferredItem<com.middlemanagement.company.SnackItem> MYSTERY_MEAT = ITEMS.registerItem("mystery_meat",
             p -> new com.middlemanagement.company.SnackItem(p, false, false), new Item.Properties().food(food(8, 0.8F)
                     .effect(() -> effect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 60, 0), 0.4F)
@@ -212,6 +260,16 @@ public final class ModItems {
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_SHEEP, 0xEDEAE0, 0xD8D2C0, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_CHICKEN_SPAWN_EGG = ITEMS.register("goop_chicken_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_CHICKEN, 0xEDEAE0, 0xD24A3A, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SANDBITER_SPAWN_EGG = ITEMS.register("sandbiter_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.SANDBITER, 0xD9C08A, 0x8A5A3C, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DUNE_STRIDER_SPAWN_EGG = ITEMS.register("dune_strider_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.DUNE_STRIDER, 0xD8B878, 0x7A5A3A, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_MOTH_SPAWN_EGG = ITEMS.register("goop_moth_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_MOTH, 0xF4F1EA, 0xB8E0F0, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> VEINWORM_SPAWN_EGG = ITEMS.register("veinworm_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.VEINWORM, 0x96583E, 0xC82824, new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ELDER_WORM_SPAWN_EGG = ITEMS.register("elder_worm_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.ELDER_WORM, 0xC9A66B, 0x5A2E22, new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOOP_DRIFTER_SPAWN_EGG = ITEMS.register("goop_drifter_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GOOP_DRIFTER, 0xF4F1EA, 0x8FB6DC, new Item.Properties()));
 

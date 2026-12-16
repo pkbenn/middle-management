@@ -50,6 +50,10 @@ public final class ModBlockEntities {
 
     private ModBlockEntities() {}
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<com.middlemanagement.desert.ThumperBlockEntity>> THUMPER = BLOCK_ENTITIES.register("thumper",
+            () -> BlockEntityType.Builder.of(com.middlemanagement.desert.ThumperBlockEntity::new, ModBlocks.THUMPER.get()).build(null));
+
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITIES.register(modEventBus);
     }

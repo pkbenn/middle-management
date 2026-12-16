@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LAL",
+    "RER",
+    "LAL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "A": {
+      "item": "middlemanagement:company_alloy"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "E": {
+      "item": "middlemanagement:enriched_goop_block"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:deflector_belt",
+    "count": 1
+  }
+}

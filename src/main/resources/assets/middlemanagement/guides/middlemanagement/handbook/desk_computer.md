@@ -26,4 +26,6 @@ Every employee is assigned a desk. Your Desk Computer is where the job happens. 
 
 Your desk is yours alone. Other employees' desks won't respond to you. Please don't take that personally.
 
+**Power:** none. It works as soon as it's placed, and no cable, fuel or pipe connects to it.
+
 </Unlock>

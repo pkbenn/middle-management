@@ -70,6 +70,14 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
         return true;
     }
 
+    /** For the screenshot QA: opens JEI on an item (its info page among them). False if JEI hasn't started yet. */
+    public static boolean showInfo(ItemStack stack) {
+        if (runtime == null) return false;
+        runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory()
+                .createFocus(RecipeIngredientRole.OUTPUT, mezz.jei.api.constants.VanillaTypes.ITEM_STACK, stack));
+        return true;
+    }
+
     @Override
     public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "jei");
@@ -93,22 +101,66 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
         registration.addRecipes(ENRICHING, List.of(new EnrichRecipe(GoopEnricherBlockEntity.GOOP_PER_ITEM,
                 GoopEnricherBlockEntity.FE_PER_TICK * GoopEnricherBlockEntity.TICKS_PER_ITEM)));
 
-        info(registration, ModItems.RECLAMATION_UNIT.get(), "reclamation_unit");
-        info(registration, ModItems.SYNTHESIZER.get(), "synthesizer");
-        info(registration, ModItems.GOOP_ENRICHER.get(), "goop_enricher");
-        info(registration, ModItems.GOOP_CANISTER.get(), "goop_canister");
-        info(registration, ModItems.COMPANY_GOOP.get(), "company_goop");
-        info(registration, ModItems.ENRICHED_GOOP.get(), "enriched_goop");
+        // Round 22: an info page for every item: its JEI blurb or tooltip lines, and the handbook chapter that covers it.
+        java.util.Set<Item> hidden = java.util.Set.of(ModItems.UNION_CARD.get(), ModItems.PINK_SLIP.get(), ModItems.WORLD_SEED.get(),
+                ModItems.GOOP_SHARD.get(), ModItems.GOOP_PORTAL.get());
+        for (var entry : ModItems.ITEMS.getEntries()) {
+            Item item = entry.get();
+            if (hidden.contains(item)) continue;
+            List<Component> lines = infoLines(entry.getId().getPath());
+            if (!lines.isEmpty()) registration.addItemStackInfo(new ItemStack(item), lines.toArray(Component[]::new));
+        }
     }
 
-    private static void info(IRecipeRegistration registration, Item item, String key) {
-        registration.addItemStackInfo(new ItemStack(item), Component.translatable("middlemanagement.jei.info." + key));
+    private static List<Component> infoLines(String id) {
+        List<Component> lines = new ArrayList<>();
+        String info = "middlemanagement.jei.info." + id;
+        if (net.minecraft.client.resources.language.I18n.exists(info)) {
+            lines.add(Component.translatable(info));
+        } else {
+            for (String key : new String[] {"middlemanagement.tooltip." + id, "middlemanagement.tooltip." + id + "1", "middlemanagement.tooltip." + id + "2"}) {
+                if (net.minecraft.client.resources.language.I18n.exists(key)) lines.add(Component.translatable(key));
+            }
+        }
+        String chapter = "middlemanagement.jei.handbook." + id;
+        if (net.minecraft.client.resources.language.I18n.exists(chapter)) {
+            if (!lines.isEmpty()) lines.add(Component.empty());
+            lines.add(Component.translatable("middlemanagement.jei.handbook", Component.translatable(chapter)));
+        }
+        return lines;
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalysts(SYNTHESIS, ModItems.SYNTHESIZER.get());
         registration.addRecipeCatalysts(ENRICHING, ModItems.GOOP_ENRICHER.get());
+    }
+
+    /** Round 22: our recipe pages drawn as a little company terminal: dark green glass, a dim rim, green text. */
+    static final class Panel implements IDrawable {
+        @Override
+        public int getWidth() {
+            return 162;
+        }
+
+        @Override
+        public int getHeight() {
+            return 42;
+        }
+
+        @Override
+        public void draw(GuiGraphics g, int x, int y) {
+            g.fill(x, y, x + 162, y + 42, 0xFF0E3A1C);
+            g.fill(x + 1, y + 1, x + 161, y + 41, com.middlemanagement.client.screen.TerminalScreen.BG);
+            for (int yy = y + 1; yy < y + 41; yy += 2) g.fill(x + 1, yy, x + 161, yy + 1, 0x18000000);
+        }
+    }
+
+    /** A pixel arrow in phosphor green, pointing right, 16 x 7, at (x, y). */
+    static void arrow(GuiGraphics g, int x, int y) {
+        int c = com.middlemanagement.client.screen.TerminalScreen.GREEN;
+        g.fill(x, y + 3, x + 12, y + 4, c);
+        for (int i = 0; i < 4; i++) g.fill(x + 12 + i, y + i, x + 13 + i, y + 7 - i, c);
     }
 
     private static String n(long value) {
@@ -140,8 +192,14 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
         }
 
         @Override
+        @SuppressWarnings("removal")
+        public IDrawable getBackground() {
+            return new Panel();
+        }
+
+        @Override
         public int getWidth() {
-            return 150;
+            return 162;
         }
 
         @Override
@@ -160,13 +218,13 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
         @Override
         public void draw(SynthRecipe recipe, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
             var font = Minecraft.getInstance().font;
-            g.drawString(font, "→", 33, 9, 0xFF404040, false);
-            g.drawString(font, Component.translatable("middlemanagement.jei.level", recipe.level()), 78, 9, 0xFF404040, false);
+            arrow(g, 30, 9);
+            g.drawString(font, Component.translatable("middlemanagement.jei.level", recipe.level()), 78, 9, com.middlemanagement.client.screen.TerminalScreen.AMBER, false);
             Long value = ClientValues.values().get(recipe.item());
             Component cost = value == null || value <= 0
                     ? Component.translatable("middlemanagement.jei.cost_unknown")
                     : Component.translatable("middlemanagement.jei.goop_each", n(SynthesisService.goopCost(value)));
-            g.drawString(font, cost, 5, 28, 0xFF404040, false);
+            g.drawString(font, cost, 5, 28, com.middlemanagement.client.screen.TerminalScreen.GREEN, false);
         }
     }
 
@@ -195,8 +253,14 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
         }
 
         @Override
+        @SuppressWarnings("removal")
+        public IDrawable getBackground() {
+            return new Panel();
+        }
+
+        @Override
         public int getWidth() {
-            return 150;
+            return 162;
         }
 
         @Override
@@ -215,9 +279,9 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
         @Override
         public void draw(EnrichRecipe recipe, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
             var font = Minecraft.getInstance().font;
-            g.drawString(font, "→", 33, 9, 0xFF404040, false);
-            g.drawString(font, Component.translatable("middlemanagement.jei.fe", n(recipe.fe())), 5, 28, 0xFF404040, false);
-            g.drawString(font, Component.translatable("middlemanagement.jei.seconds", GoopEnricherBlockEntity.TICKS_PER_ITEM / 20), 78, 9, 0xFF404040, false);
+            arrow(g, 30, 9);
+            g.drawString(font, Component.translatable("middlemanagement.jei.fe", n(recipe.fe())), 5, 28, com.middlemanagement.client.screen.TerminalScreen.GREEN, false);
+            g.drawString(font, Component.translatable("middlemanagement.jei.seconds", GoopEnricherBlockEntity.TICKS_PER_ITEM / 20), 78, 9, com.middlemanagement.client.screen.TerminalScreen.AMBER, false);
         }
     }
 }

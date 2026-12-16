@@ -41,10 +41,10 @@ public class GoopPortalBlockEntity extends BlockEntity {
         }
     }
 
-    /** FE still to come through today. */
+    /** FE still to come through today: endless unless a server owner set a daily limit (fePerDay above 0). */
     public long left() {
         roll();
-        return Math.max(0, quota() - used);
+        return quota() <= 0 ? Long.MAX_VALUE : Math.max(0, quota() - used);
     }
 
     public long used() {
@@ -103,7 +103,7 @@ public class GoopPortalBlockEntity extends BlockEntity {
 
         @Override
         public int getMaxEnergyStored() {
-            return (int) Math.min(Integer.MAX_VALUE, quota());
+            return quota() <= 0 ? Integer.MAX_VALUE : (int) Math.min(Integer.MAX_VALUE, quota());
         }
 
         @Override

@@ -237,7 +237,27 @@ public final class ModBlocks {
                     .mapColor(MapColor.METAL).strength(3.5F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(state -> 6)));
 
+    /** Round 24: the Prescience Crystal Ball, placed. */
+    public static final DeferredBlock<com.middlemanagement.goop.PrescienceCrystalBlock> PRESCIENCE_CRYSTAL = BLOCKS.register("prescience_crystal",
+            () -> new com.middlemanagement.goop.PrescienceCrystalBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE).strength(1.0F, 3.0F).sound(SoundType.AMETHYST).noOcclusion().lightLevel(state -> 9)));
+
+    /** Round 24: calls the Elder Worm in the desert, and lures it during the fight. */
+    public static final DeferredBlock<com.middlemanagement.desert.ThumperBlock> THUMPER = BLOCKS.register("thumper",
+            () -> new com.middlemanagement.desert.ThumperBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
+
+    /** Lifeblood: turns goop grass back to grass round it. */
+    public static final DeferredBlock<com.middlemanagement.desert.LifebloodPurifierBlock> LIFEBLOOD_PURIFIER = BLOCKS.register("lifeblood_purifier",
+            () -> new com.middlemanagement.desert.LifebloodPurifierBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED).strength(3.0F, 6.0F).sound(SoundType.AMETHYST).lightLevel(state -> 7)));
+
     /** Hire contracted guards here; they're paid in Goop from its tank. */
+    public static final DeferredBlock<com.middlemanagement.gear.SeverancePulseBlock> SEVERANCE_PULSE = BLOCKS.register("severance_pulse",
+            () -> new com.middlemanagement.gear.SeverancePulseBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(com.middlemanagement.gear.SeverancePulseBlock.COUNT) > 0 ? 12 : 4)));
+
     public static final DeferredBlock<com.middlemanagement.company.GuardPostBlock> GUARD_POST = BLOCKS.register("guard_post",
             () -> new com.middlemanagement.company.GuardPostBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(3.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)

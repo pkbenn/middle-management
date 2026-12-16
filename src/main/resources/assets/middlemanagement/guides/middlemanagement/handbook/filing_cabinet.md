@@ -19,6 +19,8 @@ any cabinet you build at home. You need your keycard on you to open it.
 
 From **Level 3**, use your keycard in the air to open the drawer from anywhere.
 
+**Power:** none. It works as soon as it's placed, and no cable, fuel or pipe connects to it.
+
 <RecipeFor id="middlemanagement:filing_cabinet" />
 
 </Unlock>

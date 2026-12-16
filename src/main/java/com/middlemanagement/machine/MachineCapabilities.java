@@ -17,6 +17,7 @@ public final class MachineCapabilities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.RECLAMATION.get(), (be, side) -> be.automation);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.SYNTHESIZER.get(), (be, side) -> be.energy);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SIGNAL_JAMMER.get(), (be, side) -> be.input);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.SIGNAL_JAMMER.get(), (be, side) -> be.energy);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.GOOP_ENRICHER.get(), (be, side) -> be.automation);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.GOOP_ENRICHER.get(), (be, side) -> be.energy);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.GUARD_POST.get(), (be, side) -> be.input);
