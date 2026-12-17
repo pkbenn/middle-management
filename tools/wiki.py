@@ -971,8 +971,11 @@ def main():
     for ch in chapters:
         kids = sorted([c for c in pages.values() if c["parent"] == ch["stem"]], key=lambda c: c["pos"])
         add(ch, ch["title"], ch["id"], extra_html=gallery_html(ch["stem"], out))
-        for k in kids:
-            add(k, ch["title"], ch["id"], extra_html=gallery_html(k["stem"], out))
+        def walk(ps):  # grandchildren too (e.g. grounds -> overtime)
+            for k in ps:
+                add(k, ch["title"], ch["id"], extra_html=gallery_html(k["stem"], out))
+                walk(sorted([c for c in pages.values() if c["parent"] == k["stem"]], key=lambda c: c["pos"]))
+        walk(kids)
         toc.append((ch, kids))
     for p in endgame:
         add(p, "Endgame (spoilers)", "endgame", spoil=True)
