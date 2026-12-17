@@ -67,6 +67,15 @@ public final class MiddleManagementClient {
     }
 
     @SubscribeEvent
+    static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
+            if (event.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer renderer) {
+                renderer.addLayer(new WornGearLayer(renderer, event.getEntityModels().bakeLayer(WornGearLayer.LAYER)));
+            }
+        }
+    }
+
+    @SubscribeEvent
     static void onAdditionalModels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
         event.register(CameraRenderer.HEAD);
     }
@@ -122,6 +131,7 @@ public final class MiddleManagementClient {
         event.registerLayerDefinition(SpeederModel.LAYER, SpeederModel::createLayer);
         event.registerLayerDefinition(VehicleModels.CARRIER, VehicleModels::carrier);
         event.registerLayerDefinition(VehicleModels.ORNITHOPTER, VehicleModels::ornithopter);
+        event.registerLayerDefinition(WornGearLayer.LAYER, WornGearLayer::create);
         event.registerLayerDefinition(WormModels.SANDBITER, WormModels::sandbiter);
         event.registerLayerDefinition(LifeModels.DUNE_STRIDER, LifeModels::duneStrider);
         event.registerLayerDefinition(LifeModels.GOOP_MOTH, LifeModels::goopMoth);

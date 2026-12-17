@@ -6715,6 +6715,35 @@ def hostile_takeover():
     t.save('item/hostile_takeover.png')
 
 
+
+def worn_gear():
+    """Worn-on-body layer: Deflector Belt (graphite with a teal emitter line), its glowing buckle, the Pedometer, and
+    the chest pins (ID Badge, Community Liaison Pin, Dosimeter, Hazmat)."""
+    t = Tex(32, 32, seed=2650)
+    for y in range(0, 6):
+        for x in range(0, 24):
+            t.set(x, y, lit(GOOP_SHAFT, 10 - y * 3 + t.rng.choice((0, 2, -2))))
+    for x in range(0, 24):
+        t.set(x, 4 if x < 12 else 3, lit(TEAL, -10))                     # emitter line round the waist
+    for y in range(8, 12):
+        for x in range(0, 8):
+            t.set(x, y, lit(TEAL, 30 - (y - 8) * 10))
+    t.set(2, 9, (230, 255, 252)); t.set(3, 9, (230, 255, 252))
+    for y in range(8, 12):
+        for x in range(10, 16):
+            t.set(x, y, (60, 64, 72))
+    t.set(12, 9, (120, 230, 140)); t.set(13, 9, (120, 230, 140))
+    for y in range(12, 16):
+        for x in range(0, 5):
+            t.set(x, y, (236, 238, 242) if y > 12 else COMPANY)
+        for x in range(6, 10):
+            t.set(x, y, lit((220, 184, 74), 10 - (y - 12) * 6))
+        for x in range(12, 17):
+            t.set(x, y, HAZARD if (x + y) % 3 else (26, 26, 30))
+        for x in range(18, 22):
+            t.set(x, y, lit((90, 200, 80), 10 - (y - 12) * 6))
+    t.save('entity/worn_gear.png')
+
 def round26():
     enriched_alloy_block()
     alloy_glass('company_alloy_glass', ALLOY, (190, 220, 235))
@@ -6726,6 +6755,7 @@ def round26():
     override_tablet()
     alloy_solvent()
     hostile_takeover()
+    worn_gear()
 
 if __name__ == '__main__':
     import sys

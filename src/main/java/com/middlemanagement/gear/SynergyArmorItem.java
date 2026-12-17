@@ -46,7 +46,7 @@ public class SynergyArmorItem extends ArmorItem {
         tooltip.add(Component.translatable("middlemanagement.synergy.charge", SuitPower.charge(stack) / SuitPower.UNITS,
                 SuitPower.capacity(stack) / SuitPower.UNITS).withStyle(ChatFormatting.GREEN));
         if (SuitPower.hasBattery(stack)) {
-            tooltip.add(Component.translatable("middlemanagement.synergy.battery").withStyle(ChatFormatting.DARK_AQUA));
+            tooltip.add(Component.translatable("middlemanagement.synergy.battery", SuitPower.batteries(stack)).withStyle(ChatFormatting.DARK_AQUA));
         }
         if (minutes >= 0) {
             tooltip.add(Component.translatable("middlemanagement.synergy.runtime", minutes, SuitPower.maxDraw(stack)).withStyle(ChatFormatting.DARK_GREEN));

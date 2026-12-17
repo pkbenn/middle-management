@@ -38,7 +38,8 @@ modules simply go offline until you refuel.
 Enriched Goop at home is the cheap option. Credits are the convenient one.
 
 **Synergy Battery Pack:** put one in the Armor Station's module slot with a Synergy piece and press Install. That piece
-now holds **480 charge**. One per piece, it doesn't use a module slot, and it stays put. Made from Company Alloy.
+holds another **240 charge** for every pack: two packs 720, ten packs 2,640. There is no limit, packs don't use a
+module slot, and they stay put. Made from Company Alloy.
 
 <RecipeFor id="middlemanagement:synergy_battery" />
 

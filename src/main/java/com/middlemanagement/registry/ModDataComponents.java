@@ -44,6 +44,10 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("rifle_cell",
                     b -> b.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    /** Synergy Battery Packs installed past the first (the first is {@link #SUIT_BATTERY}, kept for old saves). No cap. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SUIT_BATTERIES =
+            COMPONENTS.registerComponentType("suit_batteries",
+                    b -> b.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SUIT_BATTERY =
             COMPONENTS.registerComponentType("suit_battery",
                     b -> b.persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL));

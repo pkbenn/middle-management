@@ -134,7 +134,7 @@ public final class Round26GameTests {
         helper.setBlock(rel, Security.HARMONY_PROJECTOR.get());
         HarmonyProjectorBlockEntity be = (HarmonyProjectorBlockEntity) level.getBlockEntity(pos);
         helper.assertTrue(be != null, "a projector");
-        be.energy.receiveEnergy(HarmonyProjectorBlockEntity.CAPACITY, false);
+        while (be.energy.receiveEnergy(HarmonyProjectorBlockEntity.CAPACITY, false) > 0) {}
         Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
         helper.runAfterDelay(HarmonyProjectorBlockEntity.WARMUP + 5, () -> {
             helper.assertTrue(be.running(), "warmed up");

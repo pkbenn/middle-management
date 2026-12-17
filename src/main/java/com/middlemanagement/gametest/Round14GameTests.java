@@ -172,7 +172,8 @@ public final class Round14GameTests {
                 "the station fills it to 480 charge");
         be.items.setStackInSlot(ArmorStationBlockEntity.MODULE, new ItemStack(ModItems.SYNERGY_BATTERY.get()));
         menu.clickMenuButton(player, ArmorStationMenu.BUTTON_INSTALL);
-        helper.assertFalse(be.items.getStackInSlot(ArmorStationBlockEntity.MODULE).isEmpty(), "a second pack is refused");
+        helper.assertTrue(be.items.getStackInSlot(ArmorStationBlockEntity.MODULE).isEmpty(), "a second pack fits too (no cap)");
+        helper.assertValueEqual(SuitPower.capacity(be.items.getStackInSlot(ArmorStationBlockEntity.SUIT)), SuitPower.PIECE_CAPACITY * 3, "triple capacity");
         helper.succeed();
     }
 
