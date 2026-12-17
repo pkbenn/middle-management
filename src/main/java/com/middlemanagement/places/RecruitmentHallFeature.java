@@ -35,6 +35,9 @@ public class RecruitmentHallFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos o = ctx.origin();
         int y = HomeLandmarks.height(level, true, o.getX() + WIDTH / 2, o.getZ() + LENGTH / 2);
         if (y <= level.getSeaLevel() || !level.getFluidState(new BlockPos(o.getX() + WIDTH / 2, y, o.getZ() + LENGTH / 2)).isEmpty()) return false;
+        for (int[] c : new int[][] {{0, 0}, {WIDTH - 1, 0}, {0, LENGTH - 1}, {WIDTH - 1, LENGTH - 1}}) {   // only on fairly level ground
+            if (Math.abs(HomeLandmarks.height(level, true, o.getX() + c[0], o.getZ() + c[1]) - y) > 3) return false;
+        }
         build(level, new BlockPos(o.getX(), y, o.getZ()), ctx.random());
         return true;
     }

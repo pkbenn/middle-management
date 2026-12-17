@@ -47,7 +47,8 @@ left in the ground. What's left is the company's old branches, standing empty.
   manner of speaking. They're harmless, and they'll trade records, bonds and Overtime Slips for Company Goop.
 - **Recruitment Halls:** long concrete halls with rows of desks and an old terminal at the far end. It still holds
   interviews. How you answer decides what you get, and it only interviews you once.
-- **Mother Pools:** wide lakes of Enriched Goop in the goop wilds. A bucket or two is fine. Don't get greedy.
+- **The Mother Pool:** at the very bottom of the Breach, where the goop first came through, there's a lake of Enriched
+  Goop that never runs dry. A bucket or two is fine. Don't get greedy.
 - **Pale Wheat:** all that grows here now. White stalks, soft bulbs where the grain should be. It's filling and tastes
   of nothing. Ripe wheat also gives up a few goop blobs, so a field in the Pale pays. The seeds only take in the
   Pale; anywhere else they sit in the ground and wait.

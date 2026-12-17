@@ -63,8 +63,6 @@ public final class Places {
             () -> new HomeLandmarks(NoneFeatureConfiguration.CODEC));
     public static final Supplier<RecruitmentHallFeature> RECRUITMENT_HALL = FEATURES.register("recruitment_hall",
             () -> new RecruitmentHallFeature(NoneFeatureConfiguration.CODEC));
-    public static final Supplier<MotherPoolFeature> MOTHER_POOL = FEATURES.register("mother_pool",
-            () -> new MotherPoolFeature(NoneFeatureConfiguration.CODEC));
     public static final Supplier<GoopHamletFeature> GOOP_HAMLET = FEATURES.register("goop_hamlet",
             () -> new GoopHamletFeature(NoneFeatureConfiguration.CODEC));
 

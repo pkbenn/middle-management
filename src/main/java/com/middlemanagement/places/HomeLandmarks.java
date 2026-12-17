@@ -40,6 +40,8 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
     public static final int CABIN_MIN = 600, CABIN_SPREAD = 300;
     public static final int FRONT_X = 850, TRENCH = 1, POST_EVERY = 64;
     public static final int BREACH_X = 1450, BREACH_SPREAD = 200, BREACH_R = 44, BREACH_DEPTH = 26, RIM = 6;
+    /** How much of the Breach's floor (as a share of its radius) is the Mother Pool. */
+    public static final double POOL = 0.3;
 
     public HomeLandmarks(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -283,13 +285,17 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 double t = d / BREACH_R;
-                int floor = (int) Math.round(Math.min(top, rimY) - BREACH_DEPTH * (1 - t * t));
-                for (int y = floor + 1; y <= Math.max(top, rimY) + 2; y++) set(level, new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
+                // A bowl that eases out of the land around it: flat at the bottom, meeting the ground at the rim.
+                double s = Math.max(0, (t - POOL) / (1 - POOL));
+                int floor = (int) Math.round(rimY - BREACH_DEPTH + (top - 1 - (rimY - BREACH_DEPTH)) * s * s * (3 - 2 * s));
+                for (int y = floor + 1; y <= Math.max(top, floor) + 2; y++) set(level, new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
+                for (int y = top; y < floor; y++) set(level, new BlockPos(x, y, z), Blocks.TUFF.defaultBlockState());
                 set(level, new BlockPos(x, floor, z), t < 0.6 ? ModBlocks.GOOP_GRASS.get().defaultBlockState() : ModBlocks.GOOP_HUSK.get().defaultBlockState());
-                for (int y = floor - 1; y > floor - 4; y--) set(level, new BlockPos(x, y, z), Blocks.TUFF.defaultBlockState());
-                if (t < 0.22) {       // the pool the goop still wells up from
-                    int depth = (int) Math.round(3 * (1 - t / 0.22));
-                    for (int y = 0; y < depth; y++) set(level, new BlockPos(x, floor - y, z), ModBlocks.LIQUID_GOOP.get().defaultBlockState());
+                for (int y = floor - 1; y > floor - 5; y--) set(level, new BlockPos(x, y, z), Blocks.TUFF.defaultBlockState());
+                if (t < POOL) {       // the Mother Pool, where the goop first came through and still wells up
+                    int depth = 1 + (int) Math.round(2 * (1 - t / POOL));
+                    for (int y = 0; y < depth; y++) set(level, new BlockPos(x, floor - y, z), ModBlocks.LIQUID_ENRICHED_GOOP.get().defaultBlockState());
+                    set(level, new BlockPos(x, floor - depth, z), ModBlocks.GOOP_HUSK.get().defaultBlockState());
                 }
             }
         }
@@ -316,6 +322,16 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
         set(level, chest.below(), Blocks.OBSIDIAN.defaultBlockState());
         set(level, chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
         RandomizableContainer.setBlockEntityLootTable(level, r, chest, Places.HOME_BREACH);
+        for (int n = 0; n < 4; n++) {        // living goop wallowing in the pool
+            net.minecraft.world.entity.Mob m = com.middlemanagement.registry.ModEntities.LIVING_GOOP.get().create(level.getLevel());
+            if (m == null) continue;
+            double a = n * Math.PI / 2 + 0.4;
+            BlockPos at = new BlockPos(c.getX() + (int) Math.round(Math.cos(a) * 6), rimY - BREACH_DEPTH + 1, c.getZ() + (int) Math.round(Math.sin(a) * 6));
+            if (!level.getBlockState(at.above()).isAir()) continue;   // that part of the bowl isn't dug out yet
+            m.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, r.nextFloat() * 360, 0);
+            m.setPersistenceRequired();
+            level.addFreshEntity(m);
+        }
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------------------

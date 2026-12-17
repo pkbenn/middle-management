@@ -1347,10 +1347,6 @@ public final class ScreenshotDirector {
                     BlockPos b = homeBuilt(l, 30, -60, (lv, at) -> com.middlemanagement.places.RecruitmentHallFeature.build(lv, at, lv.getRandom()));
                     return new Vec3[] {Vec3.atCenterOf(b).add(7, 1.6, 9), Vec3.atCenterOf(b).add(7, 1.2, 1)};
                 }),
-                placeShot("r28h_mother_pool", Places.HOME, l -> {
-                    BlockPos c = homeBuilt(l, 70, 50, (lv, at) -> com.middlemanagement.places.MotherPoolFeature.build(lv, at, lv.getRandom(), true));
-                    return new Vec3[] {Vec3.atCenterOf(c).add(18, 10, 18), Vec3.atCenterOf(c)};
-                }),
                 placeShot("r28i_breach", Places.HOME, l -> {
                     BlockPos b = com.middlemanagement.places.HomeLandmarks.breach(l.getSeed());
                     BlockPos c = landmark(l, b, 4);

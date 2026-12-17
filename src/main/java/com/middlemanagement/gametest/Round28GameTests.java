@@ -6,7 +6,6 @@ import com.middlemanagement.places.GoopHamletFeature;
 import com.middlemanagement.places.HomeLandmarks;
 import com.middlemanagement.places.HomeRecordItem;
 import com.middlemanagement.places.MotherPool;
-import com.middlemanagement.places.MotherPoolFeature;
 import com.middlemanagement.places.RecruitmentHallFeature;
 import net.minecraft.server.level.ServerPlayer;
 import com.middlemanagement.places.GoopVillagerEntity;
@@ -127,17 +126,6 @@ public class Round28GameTests {
             level.getServer().getPlayerList().remove(p);
         }
         helper.succeed();
-    }
-
-    @GameTest(template = "test_pad", batch = "platform_aMotherPoolHoldsItsGoop")
-    public static void aMotherPoolHoldsItsGoop(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos at = TestPlatforms.platform(helper, 190, 20);
-        for (int dx = -16; dx <= 16; dx += 16) for (int dz = -16; dz <= 16; dz += 16) level.getChunk(at.offset(dx, 0, dz));
-        BlockPos centre = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
-        MotherPoolFeature.build(level, centre, level.getRandom(), false);
-        helper.assertTrue(level.getFluidState(centre.below()).is(com.middlemanagement.goop.GoopFluids.ENRICHED.get()), "enriched goop in the middle");
-        TestPlatforms.succeed(helper, 190, 20);
     }
 
     @GameTest(template = "test_pad", batch = "platform_aGuardPostHasItsChest")
