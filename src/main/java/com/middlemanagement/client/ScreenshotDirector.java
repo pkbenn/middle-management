@@ -1303,6 +1303,12 @@ public final class ScreenshotDirector {
                     BlockPos c = homeBuilt(l, -40, 30, (lv, at) -> com.middlemanagement.places.GoopHamletFeature.build(lv, at, lv.getRandom(), true));
                     return new Vec3[] {Vec3.atCenterOf(c).add(13, 7, 13), Vec3.atCenterOf(c).add(0, -1, 0)};
                 }),
+                placeShot("r28k_pale_field", Places.HOME, l -> {
+                    BlockPos c = homeBuilt(l, -40, 30, (lv, at) -> com.middlemanagement.places.GoopHamletFeature.build(lv, at, lv.getRandom(), true));
+                    BlockPos crop = BlockPos.betweenClosedStream(new net.minecraft.world.phys.AABB(c).inflate(16))
+                            .filter(p -> l.getBlockState(p).is(Places.PALE_CROP.get())).findFirst().map(BlockPos::immutable).orElse(c);
+                    return new Vec3[] {Vec3.atCenterOf(crop).add(-4, 3, -4), Vec3.atCenterOf(crop).add(2, -0.5, 2)};
+                }),
                 placeShot("r28b_goop_villager", Places.HOME, l -> {
                     BlockPos c = homeBuilt(l, -40, 30, (lv, at) -> com.middlemanagement.places.GoopHamletFeature.build(lv, at, lv.getRandom(), true));
                     var folk = l.getEntitiesOfClass(com.middlemanagement.places.GoopVillagerEntity.class, new net.minecraft.world.phys.AABB(c).inflate(20));
