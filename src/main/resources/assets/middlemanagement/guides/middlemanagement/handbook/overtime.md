@@ -35,6 +35,8 @@ Look for an **Exit Door**: a grey door under a lit sign, standing in a room on i
 Go through it and you're back where you came in. A **Floor Plan** (found down there) or the **Custodian's Keyring**
 tells you which way the nearest one is.
 
+Company travel does not reach down here. The Personal Temporal Reassembler and Transit Pads get no signal, and no pad will send you in.
+
 Exit Doors can be broken and carried. One fitted in your own base down there is a door home.
 
 ## What's down there

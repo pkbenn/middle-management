@@ -240,13 +240,17 @@ public final class PadService {
     /** GO: arg is the destination id the screen showed ("lobby", "return", or dim|pos). */
     public static void go(ServerPlayer player, BlockPos from, String id) {
         ServerLevel here = player.serverLevel();
+        if (com.middlemanagement.places.Places.OVERTIME.equals(here.dimension())) {
+            player.displayClientMessage(Component.translatable("middlemanagement.overtime.no_signal").withStyle(ChatFormatting.RED), true);
+            return;
+        }
         Kind kind = kind(here, from);
         if (denied(player, kind, TerritoryData.get(player.server).padAt(here.dimension(), from))) {
             player.displayClientMessage(Component.translatable("middlemanagement.transit.denied").withStyle(ChatFormatting.RED), true);
             return;
         }
         Dest dest = null;
-        for (Dest d : destinations(player, here, from)) if (d.id().equals(id)) dest = d;
+        for (Dest d : destinations(player, here, from)) if (d.id().equals(id) && !com.middlemanagement.places.Places.OVERTIME.equals(d.dim())) dest = d;
         if (dest == null) {
             player.displayClientMessage(Component.translatable("middlemanagement.territory.pad_gone").withStyle(ChatFormatting.RED), true);
             CareerService.sync(player);

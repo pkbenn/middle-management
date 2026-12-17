@@ -2524,6 +2524,7 @@
   "advancements.middlemanagement.home.description": "Transfer to where the company came from",
   "advancements.middlemanagement.last_shareholder.title": "Hostile Buyout",
   "advancements.middlemanagement.last_shareholder.description": "Defeat the Last Shareholder in a ruined branch's vault",
+  "middlemanagement.overtime.no_signal": "No signal. The company can't find you here. Find an Exit.",
   "middlemanagement.jei.handbook.access_card": "Base Security",
   "middlemanagement.jei.handbook.access_terminal": "Company Access Terminal",
   "middlemanagement.jei.handbook.acoustic_ceiling_tile": "Working Late",
