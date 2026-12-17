@@ -142,10 +142,6 @@ public final class ReassemblerService {
     }
 
     private static boolean allowed(ServerPlayer player, CareerData data) {
-        if (com.middlemanagement.places.Places.OVERTIME.equals(player.level().dimension())) {
-            player.displayClientMessage(Component.translatable("middlemanagement.overtime.no_signal").withStyle(ChatFormatting.RED), true);
-            return false;
-        }
         if (!data.hired) {
             player.displayClientMessage(Component.translatable("middlemanagement.reassembler.not_employee").withStyle(ChatFormatting.RED), true);
             return false;
@@ -227,7 +223,7 @@ public final class ReassemblerService {
         if (!allowed(player, data) || TRIPS.containsKey(player.getUUID())) return;
         Spot spot = tripSpot(player, data, index);
         if (spot == null) return;
-        if (com.middlemanagement.places.Places.OVERTIME.equals(spot.dim)) { // e.g. a last-death spot: the way in is through a wall
+        if (com.middlemanagement.places.Places.OVERTIME.equals(player.level().dimension())) { // going in is free; out is through an Exit Door
             player.displayClientMessage(Component.translatable("middlemanagement.overtime.no_signal").withStyle(ChatFormatting.RED), true);
             return;
         }

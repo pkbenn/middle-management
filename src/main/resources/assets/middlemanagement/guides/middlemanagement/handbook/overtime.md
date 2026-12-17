@@ -32,10 +32,10 @@ hum. If this happens to you, stay calm and keep walking. The company calls it th
 ## Getting out
 
 Look for an **Exit Door**: a grey door under a lit sign, standing in a room on its own, roughly one every ninety blocks.
-Go through it and you're back where you came in. A **Floor Plan** (found down there) or the **Custodian's Keyring**
+Go through it and you're out. A **Floor Plan** (found down there) or the **Custodian's Keyring**
 tells you which way the nearest one is.
 
-Company travel does not reach down here. The Personal Temporal Reassembler and Transit Pads get no signal, and no pad will send you in.
+Company travel only works one way. A Personal Temporal Reassembler or Transit Pad will happily send you down here, but neither gets a signal to bring you back. An Exit Door takes you to your bed, or your desk if you have no bed, or the world spawn if you have neither.
 
 Exit Doors can be broken and carried. One fitted in your own base down there is a door home.
 

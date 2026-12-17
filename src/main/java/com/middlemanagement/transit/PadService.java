@@ -250,7 +250,7 @@ public final class PadService {
             return;
         }
         Dest dest = null;
-        for (Dest d : destinations(player, here, from)) if (d.id().equals(id) && !com.middlemanagement.places.Places.OVERTIME.equals(d.dim())) dest = d;
+        for (Dest d : destinations(player, here, from)) if (d.id().equals(id)) dest = d;
         if (dest == null) {
             player.displayClientMessage(Component.translatable("middlemanagement.territory.pad_gone").withStyle(ChatFormatting.RED), true);
             CareerService.sync(player);

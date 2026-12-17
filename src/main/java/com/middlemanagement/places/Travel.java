@@ -1,5 +1,11 @@
 package com.middlemanagement.places;
 
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import com.middlemanagement.career.CareerData;
+import com.middlemanagement.career.CareerService;
+import org.jetbrains.annotations.Nullable;
 import com.middlemanagement.MiddleManagement;
 import com.middlemanagement.life.LostInternEntity;
 import com.middlemanagement.registry.ModBlocks;
@@ -132,7 +138,49 @@ public final class Travel {
         for (LostInternEntity intern : level.getEntitiesOfClass(LostInternEntity.class, player.getBoundingBox().inflate(32), i -> i.following(player))) {
             intern.arrive(level, player);
         }
-        leave(player);
+        player.getPersistentData().remove(RETURN);
+        ServerLevel to = player.server.overworld();
+        BlockPos at = null;
+        // 1. their bed or anchor (not one down here)
+        ServerLevel bedLevel = player.server.getLevel(player.getRespawnDimension());
+        BlockPos bed = player.getRespawnPosition();
+        if (bed != null && bedLevel != null && !Places.isPlace(bedLevel.dimension())) {
+            bedLevel.getChunk(bed);
+            BlockState st = bedLevel.getBlockState(bed);
+            if (player.isRespawnForced() || st.getBlock() instanceof BedBlock || st.getBlock() instanceof RespawnAnchorBlock) {
+                at = near(bedLevel, bed);
+                if (at != null) to = bedLevel;
+            }
+        }
+        // 2. their desk at their home tower
+        CareerData data = CareerService.get(player);
+        ServerLevel deskLevel = player.server.getLevel(data.towerDim);
+        if (at == null && data.desk != null && deskLevel != null) {
+            deskLevel.getChunk(data.desk);
+            at = near(deskLevel, data.desk);
+            if (at != null) to = deskLevel;
+        }
+        // 3. world spawn
+        if (at == null) {
+            BlockPos spawn = to.getSharedSpawnPos();
+            to.getChunk(spawn);
+            at = spawn.atY(to.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()));
+        }
+        player.teleportTo(to, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, player.getYRot(), player.getXRot());
+        player.resetFallDistance();
+        to.playSound(null, at, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.8F);
+    }
+
+    /** A spot to stand within two blocks of a bed or desk, or null. */
+    @Nullable
+    static BlockPos near(ServerLevel level, BlockPos c) {
+        for (int dy = 0; dy <= 2; dy++) for (int r = 0; r <= 2; r++)
+            for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                BlockPos p = c.offset(dx, dy, dz);
+                if (standable(level, p)) return p;
+            }
+        return null;
     }
 
     /** Get stuck in a wall for long enough and you may slip through it. */

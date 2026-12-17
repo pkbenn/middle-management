@@ -100,7 +100,7 @@ public final class Round27GameTests {
                     && !overtime.getBlockState(at.below()).getCollisionShape(overtime, at.below()).isEmpty(), "you land standing in a room, not in a wall: " + at);
             helper.assertTrue(p.getMainHandItem().getCount() == 1, "it uses one slip");
             Travel.exit(p);
-            helper.assertTrue(p.level().dimension() == Level.OVERWORLD && p.blockPosition().closerThan(start, 2), "the exit puts you back where you were");
+            helper.assertTrue(p.level().dimension() == Level.OVERWORLD, "the exit puts you back in the overworld");
         } finally {
             level.getServer().getPlayerList().remove(p);
         }
@@ -181,6 +181,32 @@ public final class Round27GameTests {
             helper.assertValueEqual(p.getMainHandItem().getCount(), 2, "the ninth stays in your hand");
         } finally {
             p.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad", timeoutTicks = 100)
+    public static void anExitTakesYouToYourBedThenYourDesk(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = TestPlayers.survivor(helper);
+        CareerData data = CareerService.get(p);
+        BlockPos bed = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos desk = helper.absolutePos(new BlockPos(3, 2, 3));
+        try {
+            level.setBlockAndUpdate(bed, Blocks.RED_BED.defaultBlockState());
+            p.setRespawnPosition(Level.OVERWORLD, bed, 0, false, false);
+            data.desk = desk;
+            data.towerDim = Level.OVERWORLD;
+            p.teleportTo(level, bed.getX() + 40.5, bed.getY() + 5, bed.getZ() + 0.5, 0, 0);
+            Travel.exit(p);
+            helper.assertTrue(p.blockPosition().closerThan(bed, 4), "with a bed you come out by your bed: " + p.blockPosition());
+            level.setBlockAndUpdate(bed, Blocks.AIR.defaultBlockState());
+            p.teleportTo(level, bed.getX() + 40.5, bed.getY() + 5, bed.getZ() + 0.5, 0, 0);
+            Travel.exit(p);
+            helper.assertTrue(p.blockPosition().closerThan(desk, 4), "with no bed you come out at your desk: " + p.blockPosition());
+        } finally {
+            data.desk = null;
+            level.getServer().getPlayerList().remove(p);
         }
         helper.succeed();
     }
