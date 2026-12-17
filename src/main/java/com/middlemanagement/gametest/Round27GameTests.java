@@ -61,8 +61,22 @@ public final class Round27GameTests {
     private static boolean canTravel(GameTestHelper helper, net.minecraft.resources.ResourceKey<Level> dim) {
         var server = helper.getLevel().getServer();
         if (server.getLevel(dim) != null) return true;
-        var stems = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.LEVEL_STEM);
-        helper.assertTrue(stems.containsKey(dim.location()), "the dimension file for " + dim.location() + " is loaded");
+        // No level to go to: at least prove the dimension file decodes against the real registries, so a world loads it.
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dim.location().getNamespace(), "dimension/" + dim.location().getPath() + ".json");
+        var resource = server.getResourceManager().getResource(id);
+        helper.assertTrue(resource.isPresent(), "the dimension file " + id + " is in the mod");
+        try (var reader = resource.get().openAsReader()) {
+            var json = com.google.gson.JsonParser.parseReader(reader);
+            var ops = net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, server.registryAccess());
+            var stem = net.minecraft.world.level.dimension.LevelStem.CODEC.parse(ops, json).getOrThrow(msg -> new IllegalStateException(id + ": " + msg));
+            helper.assertTrue(stem.type().is(dim.location()), "it uses its own dimension type");
+            if (stem.generator() instanceof com.middlemanagement.places.OvertimeChunkGenerator gen) {
+                var column = gen.getBaseColumn(4, 4, helper.getLevel(), null);
+                helper.assertTrue(column.getBlock(Overtime.FLOOR).isSolid() || !column.getBlock(Overtime.FLOOR).getFluidState().isEmpty(), "the generator lays a floor");
+            }
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
         helper.succeed();
         return false;
     }
