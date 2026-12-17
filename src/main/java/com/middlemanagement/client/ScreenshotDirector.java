@@ -1349,12 +1349,13 @@ public final class ScreenshotDirector {
                 }),
                 placeShot("r28i_breach", Places.HOME, l -> {
                     BlockPos b = com.middlemanagement.places.HomeLandmarks.breach(l.getSeed());
-                    BlockPos c = landmark(l, b, 5);
+                    BlockPos c = landmark(l, b, 4);
                     return new Vec3[] {Vec3.atCenterOf(c).add(-62, 34, -20), Vec3.atCenterOf(c)};
                 }),
                 placeShot("r28j_breach_heart", Places.HOME, l -> {
-                    BlockPos c = landmark(l, com.middlemanagement.places.HomeLandmarks.breach(l.getSeed()), 1);
-                    return new Vec3[] {Vec3.atCenterOf(c).add(0, 5, 12), Vec3.atCenterOf(c).add(0, 4, 0)};
+                    BlockPos b = landmark(l, com.middlemanagement.places.HomeLandmarks.breach(l.getSeed()), 2);
+                    Vec3 pool = new Vec3(b.getX() + 0.5, l.getSeaLevel() + 18 - com.middlemanagement.places.HomeLandmarks.BREACH_DEPTH + 1, b.getZ() + 0.5);
+                    return new Vec3[] {pool.add(13, 9, 13), pool.add(0, 2, 0)};
                 }),
                 new Shot("r27z_back", null, Vec3.ZERO, null, 2, server -> viewer(server).teleportTo(server.overworld(),
                         origin.getX() + 0.5, origin.getY() + 30, origin.getZ() + 0.5, 0, 0), false, 20));
