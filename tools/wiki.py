@@ -751,11 +751,10 @@ GALLERY = {
         ("home-pale-field-ingame.jpg", "A hamlet's field of Pale Wheat, with goop where the hay bales should be. It's all they eat now."),
         ("home-goop-villagers-ingame.jpg", "The people who still live there. They're friendly. They'll trade, if you have goop."),
         ("home-hall-ingame.jpg", "Inside a Recruitment Hall. The terminal at the far end still holds interviews."),
-        ("home-mother-pool-ingame.jpg", "A Mother Pool in the goop wilds. Take a bucket or two. Not three."),
         ("home-front-ingame.jpg", "The front line: a trench, alloy barricades, the odd guard post with supplies left in it."),
         ("home-cabin-ingame.jpg", "Out west, the only place on Home where it snows."),
         ("home-shrine-ingame.jpg", "Something out by the cabin that everyone has heard stories about."),
-        ("home-breach-ingame.jpg", "Far to the east, past the trenches, the ground falls away."),
+        ("home-mother-pool-ingame.jpg", "Far to the east, past the trenches, the ground falls away. At the bottom: the Mother Pool. Take a bucket or two. Not three."),
     ],
     "grounds": [
         ("goop-grass-lawn.png", "Goop grass, drawn from the mod's current textures: one living tissue with veins that run on "
