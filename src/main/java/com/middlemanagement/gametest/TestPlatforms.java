@@ -21,7 +21,7 @@ final class TestPlatforms {
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
                 level.setBlock(mid.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 2);
-                for (int h = 0; h < 24; h++) level.setBlock(mid.offset(dx, h, dz), Blocks.AIR.defaultBlockState(), 2);
+                for (int h = 0; h <= 40; h++) level.setBlock(mid.offset(dx, h, dz), Blocks.AIR.defaultBlockState(), 2);
             }
         }
         return mid;

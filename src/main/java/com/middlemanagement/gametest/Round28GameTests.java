@@ -29,7 +29,7 @@ public class Round28GameTests {
         ServerLevel level = helper.getLevel();
         BlockPos at = TestPlatforms.platform(helper, 100, 20);
         for (int dx = -32; dx <= 32; dx += 16) for (int dz = -32; dz <= 32; dz += 16) level.getChunk(at.offset(dx, 0, dz));
-        BlockPos centre = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
+        BlockPos centre = at;   // the platform top; a heightmap can catch a block left high above by another test
         GoopHamletFeature.build(level, centre, level.getRandom(), true);
         AABB area = new AABB(centre).inflate(GoopHamletFeature.RADIUS + 2);
         try {
