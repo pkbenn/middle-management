@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 
 /** A page of the Home Office's own records, found in ruined branches at Home. Use it to read it. */
 public class HomeRecordItem extends Item {
-    public static final int PAGES = 6;
+    public static final int PAGES = 10;
 
     public HomeRecordItem(Properties properties) {
         super(properties);

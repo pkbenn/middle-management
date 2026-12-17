@@ -1,0 +1,15 @@
+{
+  "feature": "middlemanagement:goop_hamlet",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 36
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

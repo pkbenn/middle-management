@@ -36,5 +36,19 @@
       "minecraft:canyon"
     ]
   },
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "middlemanagement:home_landmarks"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
 }

@@ -6969,6 +6969,30 @@ def round27():
     night_custodian_entity()
     last_shareholder_entity()
 
+# ------------------------------------------------------------------ round 28: Home's goop villagers
+GOOP_VILLAGER_BOXES = [('head', 0, 0, 8, 10, 8), ('nose', 24, 0, 2, 4, 2), ('body', 16, 20, 8, 12, 6),
+                       ('robe', 0, 38, 8, 20, 6), ('arms', 44, 22, 4, 8, 4), ('armbar', 40, 38, 8, 4, 4),
+                       ('shin', 0, 22, 4, 12, 4)]
+
+
+def goop_villager():
+    """A villager the goop took slowly: the brown robe still shows in torn places, the face is gone smooth."""
+    skin, robe = (150, 118, 92), (104, 82, 62)
+
+    def extra(t, rng):
+        _face(t, 0, 0, 8, [(1, 3), (2, 3), (5, 3), (6, 3)], (60, 58, 66))          # a heavy brow
+        _face(t, 0, 0, 8, [(1, 4), (2, 4), (5, 4), (6, 4)], SOCKET)
+        _face(t, 0, 0, 8, [(1, 5), (6, 5)], lit(GOOP, -36))
+        _face(t, 0, 0, 8, [(3, 8), (4, 8)], lit(GOOP, -30))                        # a mouth that doesn't open
+    goop_coat('goop_villager', GOOP_VILLAGER_BOXES, skin, 2801, cover=0.66, holes_n=100, extra=extra, size=(64, 64),
+              parts_under={'body': robe, 'robe': robe, 'shin': robe, 'arms': robe, 'armbar': robe})
+    _goopified_eyes('goop_villager_eyes', (64, 64), 0, 0, 8, [(2, 4), (5, 4)], [(1, 4), (6, 4)])
+
+
+def round28():
+    goop_villager()
+
+
 if __name__ == '__main__':
     import sys
     if len(sys.argv) > 1:

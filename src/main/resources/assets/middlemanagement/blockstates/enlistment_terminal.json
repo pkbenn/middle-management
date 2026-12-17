@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middlemanagement:block/hiring_terminal"
+    },
+    "facing=east": {
+      "model": "middlemanagement:block/hiring_terminal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middlemanagement:block/hiring_terminal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middlemanagement:block/hiring_terminal",
+      "y": 270
+    }
+  }
+}

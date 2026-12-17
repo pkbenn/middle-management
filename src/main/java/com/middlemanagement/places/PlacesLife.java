@@ -35,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 public final class PlacesLife {
     /** Goop at Home doesn't wait to be provoked. */
     public static final String HOME_TAG = "middlemanagement_home";
-    public static final int INTERVAL = 200, BOND_PAY = 3, WEEKLY_BONDS = 8;
+    public static final int INTERVAL = 200, BOND_PAY = 3, WEEKLY_BONDS = 8, FRONT_REACH = 24;
 
     private PlacesLife() {}
 
@@ -87,16 +87,27 @@ public final class PlacesLife {
                 case 2 -> ModEntities.LIVING_GOOP.get();
                 default -> ModEntities.GOOPIFIED_ZOMBIE.get();
             };
-            spawn(level, type, at, true);
+            boolean front = Math.abs(HomeLandmarks.fromFront(level.getSeed(), x, z)) < FRONT_REACH;
+            if (front) type = ModEntities.GOOPIFIED_ZOMBIE.get();
+            Mob mob = spawn(level, type, at, true);
+            if (front && mob != null) {   // the volunteers, still in their issue kit
+                mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(com.middlemanagement.gear.GearItems.SECURITY_HELMET.get()));
+                mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(com.middlemanagement.gear.GearItems.SECURITY_CHESTPLATE.get()));
+                mob.setDropChance(net.minecraft.world.entity.EquipmentSlot.HEAD, 0.05F);
+                mob.setDropChance(net.minecraft.world.entity.EquipmentSlot.CHEST, 0.05F);
+                mob.setCustomName(net.minecraft.network.chat.Component.translatable("middlemanagement.home.soldier"));
+            }
         }
     }
 
-    private static void spawn(ServerLevel level, EntityType<? extends Mob> type, BlockPos at, boolean home) {
+    @Nullable
+    private static Mob spawn(ServerLevel level, EntityType<? extends Mob> type, BlockPos at, boolean home) {
         Mob mob = type.create(level);
-        if (mob == null) return;
+        if (mob == null) return null;
         mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
         if (home) mob.addTag(HOME_TAG);
         level.addFreshEntity(mob);
+        return mob;
     }
 
     /** A clear spot in some room {@code min} to {@code max} blocks from the player, on their floor. */

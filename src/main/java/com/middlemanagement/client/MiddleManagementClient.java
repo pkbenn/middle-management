@@ -116,6 +116,7 @@ public final class MiddleManagementClient {
         event.registerEntityRenderer(ModEntities.AUDITOR_GENERAL.get(), ctx -> new SuitedBossRenderer<>(ctx, "auditor_general"));
         event.registerEntityRenderer(com.middlemanagement.places.Places.NIGHT_CUSTODIAN.get(), ctx -> new SuitedBossRenderer<>(ctx, "night_custodian"));
         event.registerEntityRenderer(com.middlemanagement.places.Places.LAST_SHAREHOLDER.get(), ctx -> new SuitedBossRenderer<>(ctx, "last_shareholder"));
+        event.registerEntityRenderer(com.middlemanagement.places.Places.GOOP_VILLAGER.get(), GoopifiedRenderers.Villager::new);
         event.registerEntityRenderer(ModEntities.EGG_SAC.get(), BossModels::sac);
         event.registerEntityRenderer(ModEntities.ELDER_WORM.get(), WormModels.ElderWormRenderer::new);
         event.registerEntityRenderer(ModEntities.ORNITHOPTER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.ORNITHOPTER, "ornithopter", 1.8F, 1.5F));

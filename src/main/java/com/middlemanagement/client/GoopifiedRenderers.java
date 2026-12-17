@@ -112,4 +112,20 @@ public final class GoopifiedRenderers {
             return TEXTURE;
         }
     }
+
+    /** Home's goop villagers: the vanilla villager model under a goop coat, with the same faint light in the eyes. */
+    public static final class Villager extends net.minecraft.client.renderer.entity.MobRenderer<com.middlemanagement.places.GoopVillagerEntity,
+            net.minecraft.client.model.VillagerModel<com.middlemanagement.places.GoopVillagerEntity>> {
+        private static final ResourceLocation TEXTURE = texture("goop_villager");
+
+        public Villager(EntityRendererProvider.Context ctx) {
+            super(ctx, new net.minecraft.client.model.VillagerModel<>(ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.VILLAGER)), 0.5F);
+            addLayer(eyes(this, "goop_villager_eyes"));
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(com.middlemanagement.places.GoopVillagerEntity entity) {
+            return TEXTURE;
+        }
+    }
 }

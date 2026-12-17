@@ -56,6 +56,14 @@ public final class Places {
 
     public static final Supplier<RuinedBranchFeature> RUINED_BRANCH = FEATURES.register("ruined_branch",
             () -> new RuinedBranchFeature(NoneFeatureConfiguration.CODEC));
+    public static final Supplier<HomeLandmarks> HOME_LANDMARKS = FEATURES.register("home_landmarks",
+            () -> new HomeLandmarks(NoneFeatureConfiguration.CODEC));
+    public static final Supplier<RecruitmentHallFeature> RECRUITMENT_HALL = FEATURES.register("recruitment_hall",
+            () -> new RecruitmentHallFeature(NoneFeatureConfiguration.CODEC));
+    public static final Supplier<MotherPoolFeature> MOTHER_POOL = FEATURES.register("mother_pool",
+            () -> new MotherPoolFeature(NoneFeatureConfiguration.CODEC));
+    public static final Supplier<GoopHamletFeature> GOOP_HAMLET = FEATURES.register("goop_hamlet",
+            () -> new GoopHamletFeature(NoneFeatureConfiguration.CODEC));
 
     // ---- blocks you can only find in the Overtime (and take home) ------------------------------------------------------
 
@@ -75,6 +83,9 @@ public final class Places {
             () -> new ExitDoorBlock(BlockSetType.IRON, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 7)));
 
+    public static final DeferredBlock<EnlistmentTerminalBlock> ENLISTMENT_TERMINAL = ModBlocks.BLOCKS.register("enlistment_terminal",
+            () -> new EnlistmentTerminalBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F)
+                    .noLootTable().sound(SoundType.METAL).lightLevel(state -> 5)));
     public static final DeferredItem<BlockItem> WALLPAPER_ITEM = ModItems.ITEMS.registerSimpleBlockItem("overtime_wallpaper", WALLPAPER);
     public static final DeferredItem<BlockItem> DAMP_CARPET_ITEM = ModItems.ITEMS.registerSimpleBlockItem("damp_carpet", DAMP_CARPET);
     public static final DeferredItem<BlockItem> CEILING_TILE_ITEM = ModItems.ITEMS.registerSimpleBlockItem("acoustic_ceiling_tile", CEILING_TILE);
@@ -105,6 +116,9 @@ public final class Places {
     public static final Supplier<EntityType<LastShareholderEntity>> LAST_SHAREHOLDER = ModEntities.ENTITIES.register("last_shareholder",
             () -> EntityType.Builder.<LastShareholderEntity>of(LastShareholderEntity::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(12).build("middlemanagement:last_shareholder"));
+    public static final Supplier<EntityType<GoopVillagerEntity>> GOOP_VILLAGER = ModEntities.ENTITIES.register("goop_villager",
+            () -> EntityType.Builder.<GoopVillagerEntity>of(GoopVillagerEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build("middlemanagement:goop_villager"));
 
     // ---- loot -------------------------------------------------------------------------------------------------------
 
@@ -113,6 +127,11 @@ public final class Places {
     public static final ResourceKey<LootTable> HOUSING_LOOT = loot("chests/overtime_housing");
     public static final ResourceKey<LootTable> HOME_VAULT = loot("chests/home_vault");
     public static final ResourceKey<LootTable> HOME_ARCHIVE = loot("chests/home_archive");
+    public static final ResourceKey<LootTable> HOME_HAMLET = loot("chests/home_hamlet");
+    public static final ResourceKey<LootTable> HOME_CABIN = loot("chests/home_cabin");
+    public static final ResourceKey<LootTable> HOME_FRONT = loot("chests/home_front");
+    public static final ResourceKey<LootTable> HOME_BREACH = loot("chests/home_breach");
+    public static final ResourceKey<LootTable> HOME_HALL = loot("chests/home_hall");
 
     private static ResourceKey<LootTable> loot(String path) {
         return ResourceKey.create(Registries.LOOT_TABLE, id(path));
@@ -137,6 +156,7 @@ public final class Places {
     static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(NIGHT_CUSTODIAN.get(), NightCustodianEntity.createAttributes().build());
         event.put(LAST_SHAREHOLDER.get(), LastShareholderEntity.createAttributes().build());
+        event.put(GOOP_VILLAGER.get(), GoopVillagerEntity.createAttributes().build());
     }
 
     public static boolean isPlace(ResourceKey<Level> dim) {

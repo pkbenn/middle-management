@@ -1,0 +1,154 @@
+package com.middlemanagement.gametest;
+
+import com.middlemanagement.MiddleManagement;
+import com.middlemanagement.places.Enlistment;
+import com.middlemanagement.places.GoopHamletFeature;
+import com.middlemanagement.places.HomeLandmarks;
+import com.middlemanagement.places.HomeRecordItem;
+import com.middlemanagement.places.MotherPool;
+import com.middlemanagement.places.MotherPoolFeature;
+import com.middlemanagement.places.RecruitmentHallFeature;
+import net.minecraft.server.level.ServerPlayer;
+import com.middlemanagement.places.GoopVillagerEntity;
+import com.middlemanagement.places.Places;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(MiddleManagement.MODID)
+@PrefixGameTestTemplate(false)
+public class Round28GameTests {
+    @GameTest(template = "test_pad")
+    public static void aGoopHamletHasItsBellAndItsPeople(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(6000, 0, 0);
+        for (int dx = -32; dx <= 32; dx += 16) for (int dz = -32; dz <= 32; dz += 16) level.getChunk(at.offset(dx, 0, dz));
+        BlockPos centre = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
+        GoopHamletFeature.build(level, centre, level.getRandom(), true);
+        AABB area = new AABB(centre).inflate(GoopHamletFeature.RADIUS + 2);
+        try {
+            helper.assertTrue(level.getBlockState(centre.above()).is(Blocks.BELL), "a bell in the square");
+            long beds = BlockPos.betweenClosedStream(area).filter(p -> level.getBlockState(p).is(Blocks.WHITE_BED)).count();
+            helper.assertTrue(beds >= 8, "four or more houses with their beds made, found " + beds / 2);
+            long chests = BlockPos.betweenClosedStream(area).filter(p -> level.getBlockState(p).is(Blocks.CHEST)).count();
+            helper.assertTrue(chests == 1, "one chest of what's left, found " + chests);
+            var folk = level.getEntitiesOfClass(GoopVillagerEntity.class, area);
+            helper.assertTrue(folk.size() >= 3, "three or more goop villagers, found " + folk.size());
+            var offers = folk.get(0).getOffers();
+            helper.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(Places.HOME_OFFICE_BOND.get()))
+                    && offers.stream().anyMatch(o -> o.getResult().is(Places.HOME_RECORD.get())), "they trade bonds and records for goop");
+            helper.assertFalse(folk.get(0).removeWhenFarAway(1000), "and they stay put");
+        } finally {
+            level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, m -> m.getType() == Places.GOOP_VILLAGER.get()
+                    || m.getType() == com.middlemanagement.registry.ModEntities.LIVING_GOOP.get()).forEach(m -> m.discard());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void theLandmarksSitWestToEast(GameTestHelper helper) {
+        for (long seed : new long[] {0L, 42L, -7L, 123456789L}) {
+            BlockPos cabin = HomeLandmarks.cabin(seed), breach = HomeLandmarks.breach(seed);
+            helper.assertTrue(cabin.getX() < -500, "the cabin is out west: " + cabin);
+            double front = HomeLandmarks.frontX(seed, breach.getZ());
+            helper.assertTrue(cabin.getX() < front && front + 100 < breach.getX() - HomeLandmarks.BREACH_R, "the front lies between the cabin and the Breach");
+            helper.assertTrue(breach.equals(HomeLandmarks.breach(seed)), "and they never move for a world");
+        }
+        helper.assertTrue(HomeRecordItem.PAGES == 10, "ten records to find");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void theFoundersCabinHasHisPortalAndShrine(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(7000, 0, 0);
+        for (int dx = -32; dx <= 32; dx += 16) for (int dz = -32; dz <= 32; dz += 16) level.getChunk(at.offset(dx, 0, dz));
+        BlockPos step = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
+        HomeLandmarks.buildCabin(level, step, level.getRandom());
+        AABB area = new AABB(step).inflate(13);
+        helper.assertTrue(count(level, area, Blocks.OBSIDIAN) + count(level, area, Blocks.CRYING_OBSIDIAN) >= 14, "a portal frame by the cabin");
+        helper.assertTrue(count(level, area, Blocks.GOLD_BLOCK) == 9 && count(level, area, Blocks.REDSTONE_TORCH) >= 4, "and the shrine");
+        helper.assertTrue(count(level, area, Blocks.SNOW) > 50, "snow on the ground");
+        helper.assertTrue(count(level, area, Blocks.CHEST) == 1, "a chest of his notes");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void theRecruitmentHallInterviewsYou(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(8000, 0, 0);
+        for (int dx = 0; dx <= 32; dx += 16) for (int dz = 0; dz <= 16; dz += 16) level.getChunk(at.offset(dx, 0, dz));
+        BlockPos base = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
+        BlockPos terminal = RecruitmentHallFeature.build(level, base, level.getRandom());
+        helper.assertTrue(level.getBlockState(terminal).is(Places.ENLISTMENT_TERMINAL.get()), "a terminal at the end of the hall");
+        ServerPlayer eager = TestPlayers.survivor(helper), refuser = TestPlayers.survivor(helper);
+        try {
+            for (ServerPlayer p : new ServerPlayer[] {eager, refuser}) p.teleportTo(level, terminal.getX() + 0.5, terminal.getY(), terminal.getZ() + 2.5, 0, 0);
+            Enlistment.start(eager, terminal);
+            for (int q = 0; q < Enlistment.QUESTIONS; q++) Enlistment.answer(eager, 0);
+            helper.assertTrue(eager.getInventory().countItem(Places.HOME_OFFICE_BOND.get()) == Enlistment.BONUS_BONDS, "the eager get a signing bonus");
+            helper.assertTrue(Enlistment.done(eager, terminal), "once per hall");
+            Enlistment.start(refuser, terminal);
+            for (int q = 0; q < Enlistment.QUESTIONS; q++) Enlistment.answer(refuser, 2);
+            var recruiters = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, refuser.getBoundingBox().inflate(6),
+                    m -> m.getType() == com.middlemanagement.registry.ModEntities.GOOPIFIED_ZOMBIE.get());
+            helper.assertTrue(recruiters.size() == Enlistment.RECRUITERS, "refusing sends the recruiters, found " + recruiters.size());
+            recruiters.forEach(m -> m.discard());
+        } finally {
+            level.getServer().getPlayerList().remove(eager);
+            level.getServer().getPlayerList().remove(refuser);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void theMotherPoolLetsYouTakeTwice(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = TestPlayers.survivor(helper);
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        try {
+            helper.assertFalse(MotherPool.took(p, at), "one bucket is fine");
+            helper.assertFalse(MotherPool.took(p, at), "two is fine");
+            helper.assertTrue(MotherPool.took(p, at), "three and it rises");
+            var goop = level.getEntitiesOfClass(com.middlemanagement.ending.LivingGoopEntity.class, new AABB(at).inflate(8));
+            helper.assertTrue(goop.size() == MotherPool.SWARM + 1, "a swarm and something big, found " + goop.size());
+            helper.assertTrue(goop.stream().allMatch(g -> g.angryAt(p)), "all of it angry at you");
+            goop.forEach(g -> g.discard());
+        } finally {
+            level.getServer().getPlayerList().remove(p);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void aMotherPoolHoldsItsGoop(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(9000, 0, 0);
+        for (int dx = -16; dx <= 16; dx += 16) for (int dz = -16; dz <= 16; dz += 16) level.getChunk(at.offset(dx, 0, dz));
+        BlockPos centre = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
+        MotherPoolFeature.build(level, centre, level.getRandom(), false);
+        helper.assertTrue(level.getFluidState(centre.below()).is(com.middlemanagement.goop.GoopFluids.ENRICHED.get()), "enriched goop in the middle");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void aGuardPostHasItsChest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(10000, 0, 0);
+        level.getChunk(at);
+        BlockPos floor = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
+        HomeLandmarks.post(level, floor, level.getRandom());
+        helper.assertTrue(level.getBlockState(floor.offset(1, 0, 1)).is(Blocks.CHEST), "a chest in the post");
+        helper.succeed();
+    }
+
+    private static long count(ServerLevel level, AABB area, net.minecraft.world.level.block.Block block) {
+        return BlockPos.betweenClosedStream(area).filter(p -> level.getBlockState(p).is(block)).count();
+    }
+}
