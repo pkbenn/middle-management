@@ -54,8 +54,22 @@ public final class Round27GameTests {
         helper.succeed();
     }
 
+    /**
+     * The game-test server only builds the three vanilla dimensions, so it can't travel. It does load (and parse) the
+     * mod's dimension files; a real world builds them. Returns false (and passes the test) when travel isn't possible.
+     */
+    private static boolean canTravel(GameTestHelper helper, net.minecraft.resources.ResourceKey<Level> dim) {
+        var server = helper.getLevel().getServer();
+        if (server.getLevel(dim) != null) return true;
+        var stems = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.LEVEL_STEM);
+        helper.assertTrue(stems.containsKey(dim.location()), "the dimension file for " + dim.location() + " is loaded");
+        helper.succeed();
+        return false;
+    }
+
     @GameTest(template = "test_pad", timeoutTicks = 400)
     public static void slipInAndWalkOutThroughAnExit(GameTestHelper helper) {
+        if (!canTravel(helper, Places.OVERTIME)) return;
         ServerLevel level = helper.getLevel();
         ServerPlayer p = TestPlayers.survivor(helper);
         BlockPos start = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -81,6 +95,7 @@ public final class Round27GameTests {
 
     @GameTest(template = "test_pad", timeoutTicks = 600)
     public static void level9CanTransferHomeAndBack(GameTestHelper helper) {
+        if (!canTravel(helper, Places.HOME)) return;
         ServerLevel level = helper.getLevel();
         ServerPlayer p = TestPlayers.survivor(helper);
         BlockPos start = helper.absolutePos(new BlockPos(2, 2, 2));
