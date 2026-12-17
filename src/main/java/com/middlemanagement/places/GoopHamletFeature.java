@@ -39,6 +39,7 @@ public class GoopHamletFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         WorldGenLevel level = ctx.level();
         BlockPos o = ctx.origin();
+        if (HomeLandmarks.nearBreach(level.getSeed(), o)) return false;   // the bowl is dug out from under them
         int y = HomeLandmarks.height(level, true, o.getX(), o.getZ());
         if (y <= level.getSeaLevel() + 1 || !level.getFluidState(new BlockPos(o.getX(), y, o.getZ())).isEmpty()) return false;
         // Too steep for a village: the corners must sit within 4 blocks of the middle.

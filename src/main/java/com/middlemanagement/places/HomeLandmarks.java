@@ -304,7 +304,8 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
 
     /** The bottom of the Breach: a huge dead portal standing in the goop, and a chest at its foot. */
     private static void heart(WorldGenLevel level, BlockPos c, int rimY, long seed) {
-        int floor = HomeLandmarks.height(level, true, c.getX(), c.getZ());
+        // Not from the heightmap: while features run, the worldgen heightmaps don't see the bowl just dug out.
+        int pool = rimY - BREACH_DEPTH, floor = pool - 2;
         RandomSource r = RandomSource.create(mix(seed, 53));
         int w = 7, h = 11;
         for (int i = 0; i < w; i++) {
@@ -318,7 +319,7 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
         for (int i = 1; i < w - 1; i++) {                          // goop hanging in the frame like a curtain
             for (int j = 1; j < 4; j++) set(level, new BlockPos(c.getX() - 3 + i, floor + j, c.getZ()), ModBlocks.GOOP_BLOCK.get().defaultBlockState());
         }
-        BlockPos chest = new BlockPos(c.getX(), floor + 1, c.getZ() + 2);
+        BlockPos chest = new BlockPos(c.getX(), pool + 1, c.getZ() + 2);
         set(level, chest.below(), Blocks.OBSIDIAN.defaultBlockState());
         set(level, chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
         RandomizableContainer.setBlockEntityLootTable(level, r, chest, Places.HOME_BREACH);
@@ -332,6 +333,12 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
             m.setPersistenceRequired();
             level.addFreshEntity(m);
         }
+    }
+
+    /** Whether {@code p} is in or by the Breach, where nothing else should be built (it would end up hanging in the air). */
+    public static boolean nearBreach(long seed, BlockPos p) {
+        BlockPos b = breach(seed);
+        return Math.abs(p.getX() - b.getX()) < BREACH_R + RIM + 30 && Math.abs(p.getZ() - b.getZ()) < BREACH_R + RIM + 30;
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------------------

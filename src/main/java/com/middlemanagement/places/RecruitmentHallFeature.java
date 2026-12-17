@@ -33,6 +33,7 @@ public class RecruitmentHallFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         WorldGenLevel level = ctx.level();
         BlockPos o = ctx.origin();
+        if (HomeLandmarks.nearBreach(level.getSeed(), o)) return false;   // the bowl is dug out from under them
         int y = HomeLandmarks.height(level, true, o.getX() + WIDTH / 2, o.getZ() + LENGTH / 2);
         if (y <= level.getSeaLevel() || !level.getFluidState(new BlockPos(o.getX() + WIDTH / 2, y, o.getZ() + LENGTH / 2)).isEmpty()) return false;
         for (int[] c : new int[][] {{0, 0}, {WIDTH - 1, 0}, {0, LENGTH - 1}, {WIDTH - 1, LENGTH - 1}}) {   // only on fairly level ground

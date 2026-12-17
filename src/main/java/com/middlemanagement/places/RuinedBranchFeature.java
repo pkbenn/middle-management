@@ -33,6 +33,7 @@ public class RuinedBranchFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         WorldGenLevel level = ctx.level();
         BlockPos o = ctx.origin();
+        if (HomeLandmarks.nearBreach(level.getSeed(), o)) return false;   // the bowl is dug out from under them
         int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, o.getX() + SIZE / 2, o.getZ() + SIZE / 2);
         if (y <= level.getSeaLevel() || !level.getFluidState(new BlockPos(o.getX() + SIZE / 2, y, o.getZ() + SIZE / 2)).isEmpty()) return false;
         build(level, new BlockPos(o.getX(), y, o.getZ()), ctx.random(), true);
