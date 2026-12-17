@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -40,6 +41,17 @@ public final class MotherPool {
         if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK) return;
         BlockPos at = bh.getBlockPos();
         if (!player.level().getFluidState(at).is(GoopFluids.ENRICHED.get())) return;
+        if (HomeLandmarks.nearBreach(player.serverLevel().getSeed(), at)) {
+            // The Mother Pool itself: a bucket comes up as Mother Goop, and the pool never goes down.
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            ItemStack bucket = event.getItemStack();
+            ItemStack filled = new ItemStack(AfterHours.MOTHER_GOOP_BUCKET.get());
+            if (!player.getAbilities().instabuild) bucket.shrink(1);
+            if (bucket.isEmpty()) player.setItemInHand(event.getHand(), filled);
+            else if (!player.getInventory().add(filled)) player.drop(filled, false);
+            player.level().playSound(null, at, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 0.6F);
+        }
         took(player, at);
     }
 

@@ -373,7 +373,7 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
     }
 
     /** Writes a sign through its saved data: setText would push a block update, and there's no world to push to yet. */
-    private static void writeSign(WorldGenLevel level, BlockPos p, String... lines) {
+    static void writeSign(WorldGenLevel level, BlockPos p, String... lines) {
         if (!(level.getBlockEntity(p) instanceof SignBlockEntity sign)) return;
         net.minecraft.nbt.ListTag msgs = new net.minecraft.nbt.ListTag();
         for (int i = 0; i < 4; i++) {

@@ -62,6 +62,19 @@ public final class Goopified {
         return e instanceof GoopifiedMob;
     }
 
+    /**
+     * The plain mob a goopified one counts as for tasks, field tests and goals (a goopified zombie is still a zombie on
+     * the paperwork; person, 2026-12-17). Anything else counts as itself.
+     */
+    public static net.minecraft.world.entity.EntityType<?> countsAs(Entity e) {
+        if (e instanceof GoopifiedZombieEntity) return net.minecraft.world.entity.EntityType.ZOMBIE;
+        if (e instanceof GoopifiedSkeletonEntity) return net.minecraft.world.entity.EntityType.SKELETON;
+        if (e instanceof GoopifiedSpiderEntity) return net.minecraft.world.entity.EntityType.SPIDER;
+        if (e instanceof GoopifiedCreeperEntity) return net.minecraft.world.entity.EntityType.CREEPER;
+        if (e instanceof GoopifiedEndermanEntity) return net.minecraft.world.entity.EntityType.ENDERMAN;
+        return e.getType();
+    }
+
     public static boolean summoned(Entity e) {
         return e.getTags().contains(SUMMON_TAG);
     }

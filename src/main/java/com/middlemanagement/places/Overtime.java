@@ -28,6 +28,10 @@ public final class Overtime {
     public static final int EXIT_ODDS = 110;
     /** About one room in this many has something left behind in it. */
     public static final int LOOT_ODDS = 16;
+    /** About one room in this many is a break room: lights always on, a vending machine, rations, a terminal. */
+    public static final int BREAK_ODDS = 30;
+    /** One 24-block block in this many (of the indoor kinds) holds the old lab. */
+    public static final int LAB_ODDS = 40, LAB = 24;
 
     /** The ten zones, in the order the biome list names them. */
     public enum Zone {
@@ -75,7 +79,45 @@ public final class Overtime {
     // ---- exits and loot ----------------------------------------------------------------------------------------------
 
     public static boolean exitCell(int gx, int gz) {
-        return roll(gx, gz, 7, EXIT_ODDS) == 0;
+        return roll(gx, gz, 7, EXIT_ODDS) == 0 && !inLab(gx, gz);
+    }
+
+    /** Whether room (gx, gz) is a break room. */
+    public static boolean breakRoom(int gx, int gz) {
+        if (exitCell(gx, gz) || inLab(gx, gz) || roll(gx, gz, 15, BREAK_ODDS) != 0) return false;
+        Zone zone = zone(gx * CELL, gz * CELL);
+        return zone.indoor && zone != Zone.STAIRWELLS && zone != Zone.FLOODED;
+    }
+
+    /** Whether the 24-block block (bx, bz) is the old lab. */
+    public static boolean lab(int bx, int bz) {
+        if (roll(bx, bz, 90, LAB_ODDS) != 0) return false;
+        Zone zone = zone(bx * LAB, bz * LAB);
+        return zone.indoor && zone != Zone.STAIRWELLS && zone != Zone.FLOODED;
+    }
+
+    static boolean inLab(int gx, int gz) {
+        return lab(Math.floorDiv(gx, 3), Math.floorDiv(gz, 3));
+    }
+
+    /** The nearest lab's south-west... north-west corner within {@code blocks} 24-block blocks of {@code from}, or null. */
+    @Nullable
+    public static BlockPos nearestLab(BlockPos from, int blocks) {
+        int bx0 = Math.floorDiv(from.getX(), LAB), bz0 = Math.floorDiv(from.getZ(), LAB);
+        BlockPos best = null;
+        double bestD = Double.MAX_VALUE;
+        for (int dx = -blocks; dx <= blocks; dx++) {
+            for (int dz = -blocks; dz <= blocks; dz++) {
+                if (!lab(bx0 + dx, bz0 + dz)) continue;
+                BlockPos c = new BlockPos((bx0 + dx) * LAB, FLOOR + 1, (bz0 + dz) * LAB);
+                double d = c.distSqr(from);
+                if (d < bestD) {
+                    bestD = d;
+                    best = c;
+                }
+            }
+        }
+        return best;
     }
 
     /** The lower half of the exit door standing in room (gx, gz). */
@@ -104,7 +146,7 @@ public final class Overtime {
     }
 
     static boolean lootCell(int gx, int gz) {
-        return !exitCell(gx, gz) && roll(gx, gz, 13, LOOT_ODDS) == 0;
+        return !exitCell(gx, gz) && !inLab(gx, gz) && roll(gx, gz, 13, LOOT_ODDS) == 0;
     }
 
     // ---- blocks -----------------------------------------------------------------------------------------------------
@@ -164,6 +206,10 @@ public final class Overtime {
         col[0] = BEDROCK;
         for (int y = 1; y < FLOOR; y++) col[y] = SUBFLOOR;
         int lx = Math.floorMod(x, CELL), lz = Math.floorMod(z, CELL), gx = Math.floorDiv(x, CELL), gz = Math.floorDiv(z, CELL);
+        if (zone.indoor && lab(Math.floorDiv(x, LAB), Math.floorDiv(z, LAB))) {
+            lab(Math.floorMod(x, LAB), Math.floorMod(z, LAB), x, z, col);
+            return;
+        }
         switch (zone) {
             case PASTURE -> pasture(x, z, col);
             case HOUSING -> housing(x, z, col);
@@ -230,7 +276,12 @@ public final class Overtime {
             return;
         }
         // Inside a room.
-        if (lx == 4 && (lz == 3 || lz == 4) && lightOn(zone, gx, gz)) {
+        boolean breakRoom = breakRoom(gx, gz);
+        if (breakRoom && lz == 1 && lx >= 2 && lx <= 6) {
+            col[FLOOR + 1] = breakRoomMachine(lx, gx, gz);
+            return;
+        }
+        if (lx == 4 && (lz == 3 || lz == 4) && (breakRoom || lightOn(zone, gx, gz))) {
             if (zone == Zone.RECORDS) {
                 if (lz == 4) col[ceil - 1] = light;
             } else {
@@ -262,6 +313,82 @@ public final class Overtime {
             default -> {
             }
         }
+    }
+
+    /** Along a break room's north wall, facing in: vending, rations, the terminal, sometimes a hiring terminal. */
+    private static BlockState breakRoomMachine(int lx, int gx, int gz) {
+        net.minecraft.world.level.block.Block b = switch (lx) {
+            case 2 -> ModBlocks.VENDING_MACHINE.get();
+            case 3 -> ModBlocks.GOOP_DISPENSER.get();
+            case 4 -> AfterHours.AFTER_HOURS_TERMINAL.get();
+            case 5 -> roll(gx, gz, 16, 3) == 0 ? ModBlocks.HIRING_TERMINAL.get() : ModBlocks.VENDING_MACHINE.get();
+            default -> null;
+        };
+        if (b == null) return Blocks.SMOOTH_STONE_SLAB.defaultBlockState();   // a counter for the coffee
+        return b.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.SOUTH);
+    }
+
+    // ---- the old lab --------------------------------------------------------------------------------------------------
+
+    /**
+     * The Interstitial Observation Station: a white 24-block lab with a containment chamber in the middle (glass walls,
+     * a pool of goop, and the observation window it was watched through), benches round the sides, and a trail of goop
+     * out through a broken pane toward the east door. Its chest and signs are added after (they need block entities).
+     */
+    private static void lab(int px, int pz, int x, int z, BlockState[] col) {
+        BlockState white = Blocks.WHITE_CONCRETE.defaultBlockState(), quartz = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+        int ceil = FLOOR + 6;
+        col[FLOOR] = (px + pz) % 2 == 0 ? white : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+        for (int y = ceil; y <= TOP; y++) col[y] = quartz;
+        if (px % 6 == 3 && pz % 6 == 3 && roll(x, z, 91, 5) != 0) col[ceil] = Blocks.SEA_LANTERN.defaultBlockState();
+        boolean edge = px == 0 || pz == 0 || px == LAB - 1 || pz == LAB - 1;
+        if (edge) {
+            boolean door = (px == 0 || px == LAB - 1) ? (pz == 11 || pz == 12) : (px == 11 || px == 12);
+            for (int y = FLOOR + 1; y < ceil; y++) col[y] = door && y <= FLOOR + 2 ? AIR : white;
+            if (!door && (px == 0 || px == LAB - 1) && pz % 4 == 2) col[FLOOR + 3] = Blocks.WHITE_STAINED_GLASS.defaultBlockState();
+            return;
+        }
+        int cx = px - 8, cz = pz - 8;                      // the chamber: 8..15 each way
+        boolean inChamber = cx >= 0 && cx <= 7 && cz >= 0 && cz <= 7;
+        if (inChamber) {
+            boolean wall = cx == 0 || cx == 7 || cz == 0 || cz == 7;
+            if (wall) {
+                for (int y = FLOOR + 1; y <= FLOOR + 4; y++) col[y] = Blocks.WHITE_STAINED_GLASS.defaultBlockState();
+                col[FLOOR + 5] = Blocks.IRON_BLOCK.defaultBlockState();
+                if (cx == 7 && (cz == 3 || cz == 4)) {        // the broken pane it got out through
+                    col[FLOOR + 1] = AIR;
+                    col[FLOOR + 2] = AIR;
+                }
+                return;
+            }
+            col[FLOOR] = ModBlocks.LIQUID_GOOP.get().defaultBlockState();
+            col[FLOOR - 1] = white;
+            if (cz == 2 && cx >= 2 && cx <= 5) {               // the observation window: a dead frame, goop still in it
+                boolean frame = cx == 2 || cx == 5;
+                for (int y = FLOOR + 1; y <= FLOOR + 4; y++) {
+                    col[y] = frame || y == FLOOR + 4 ? Blocks.CRYING_OBSIDIAN.defaultBlockState() : ModBlocks.GOOP_BLOCK.get().defaultBlockState();
+                }
+                col[FLOOR] = Blocks.OBSIDIAN.defaultBlockState();
+            }
+            return;
+        }
+        // The trail out: goop residue from the broken pane to the east door.
+        if (pz >= 11 && pz <= 12 && px >= 16 && roll(x, z, 92, 3) != 0) col[FLOOR + 1] = ModBlocks.GOOP_RESIDUE.get().defaultBlockState();
+        // Benches along the north and south walls: slabs with cauldrons and the odd end rod.
+        if ((pz == 2 || pz == LAB - 3) && px >= 2 && px <= LAB - 3 && px != 11 && px != 12) {
+            col[FLOOR + 1] = Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP);
+            if (px % 4 == 0) col[FLOOR + 2] = Blocks.CAULDRON.defaultBlockState();
+            else if (px % 4 == 2) col[FLOOR + 2] = Blocks.END_ROD.defaultBlockState();
+        }
+        // Filing along the west wall.
+        if (px == 2 && pz >= 5 && pz <= LAB - 6 && pz != 11 && pz != 12) {
+            for (int y = FLOOR + 1; y <= FLOOR + 3; y++) col[y] = ModBlocks.COMPANY_BOOKSHELF.get().defaultBlockState();
+        }
+    }
+
+    /** Where the lab's chest stands, for the lab whose north-west corner is {@code corner}. */
+    public static BlockPos labChest(BlockPos corner) {
+        return corner.offset(LAB - 4, 0, LAB - 5);
     }
 
     /** Two-wide concrete corridors with red-orange emergency lights; the rest of every room is solid. */
@@ -313,6 +440,9 @@ public final class Overtime {
             return;
         }
         if (roll(x, z, 71, 700) == 0) col[FLOOR + 1] = Blocks.HAY_BLOCK.defaultBlockState();
+        else if (roll(x, z, 73, 260) == 0) {   // something to eat out here
+            col[FLOOR + 1] = Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 3);
+        }
         else if (roll(x, z, 72, 9) == 0) col[FLOOR + 1] = Blocks.SHORT_GRASS.defaultBlockState();
     }
 

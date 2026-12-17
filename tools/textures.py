@@ -7041,6 +7041,131 @@ def pale_crops():
 def round28b():
     pale_crops()
 
+
+# ------------------------------------------------------------------ round 29: the dark rooms, Mother Goop, the lab
+def grinner_entity():
+    """A Grinner: nothing at all, except a wide white grin and two eyes, which glow."""
+    Tex(64, 64, seed=2901).save('entity/grinner.png')                 # the body: not there
+    e = Tex(64, 64, seed=2902)
+    hx, hy = 8, 8                                                      # the head's front face
+    for (x, y) in ((1, 3), (2, 3), (5, 3), (6, 3)):
+        e.set(hx + x, hy + y, (250, 250, 236))
+    e.set(hx + 2, hy + 3, (255, 255, 255)); e.set(hx + 5, hy + 3, (255, 255, 255))
+    for x in range(0, 8):                                              # the grin: ear to ear, teeth in it
+        y = 6 if x in (0, 7) else 7
+        e.set(hx + x, hy + y, (246, 244, 232))
+        if 1 <= x <= 6:
+            e.set(hx + x, hy + 6, (255, 255, 248) if x % 2 else (200, 198, 190))
+    e.save('entity/grinner_eyes.png')
+
+
+def stray_entity():
+    """A Stray, on the ocelot's frame: pale, hairless, ribs showing, black pits for eyes."""
+    t = Tex(64, 32, seed=2903)
+    skin = (214, 206, 198)
+    for y in range(32):
+        for x in range(64):
+            t.set(x, y, lit(skin, t.rng.choice((0, -4, 4, -8, 2)) - (y % 6 == 5) * 10))
+    for x in (5, 8):                                                   # head front is at (5, 5), 5 x 4
+        t.set(x, 6, (16, 14, 14)); t.set(x + 1, 6, (30, 26, 26))
+    for x in range(5, 10):
+        t.set(x, 8, (90, 60, 60))                                      # a lipless mouth
+    for y in range(8, 22, 2):                                          # ribs along the body
+        for x in range(26, 30):
+            t.set(x, y, lit(skin, -26))
+    t.save('entity/stray.png')
+
+
+def team_builder_entity():
+    """A Team Builder: a yellow balloon of a person with a drawn-on smile and a party hat that won't come off."""
+    p = Person(2904)
+    yellow, hat_a, hat_b = (236, 206, 64), (220, 70, 90), (70, 140, 220)
+    for part in ('head', 'body', 'rarm', 'larm', 'rleg', 'lleg'):
+        p.fill(part, yellow, 'plastic')
+    F = 'front'
+    for (i, j) in ((2, 2), (2, 3), (5, 2), (5, 3)):
+        p.px('head', F, i, j, (24, 22, 20))                            # =
+    for (i, j) in ((1, 5), (2, 6), (3, 6), (4, 6), (5, 6), (6, 5)):
+        p.px('head', F, i, j, (24, 22, 20))                            # )
+    for f in ('front', 'left', 'right', 'back'):                       # the hat, striped, on the hat layer
+        for i in range(8):
+            for j in range(0, 3):
+                p.px('hat', f, i, j, hat_a if (i + j) % 3 else hat_b)
+    p.px('hat', 'top', 3, 3, (250, 250, 250)); p.px('hat', 'top', 4, 4, (250, 250, 250))
+    p.save('entity/team_builder.png')
+
+
+def round29_items():
+    gl, deep = (232, 228, 240), (190, 170, 220)
+    b = Tex(seed=2905)                                                 # a bucket of Mother Goop: pearly, faintly violet
+    for y in range(4, 15):
+        w = 5 - (y - 4) // 4
+        for x in range(8 - w - 1, 8 + w + 1):
+            b.set(x, y, lit((160, 164, 172), -((x - 3) * 3)))
+    for x in range(4, 12):
+        b.set(x, 4, mix(gl, deep, (x % 3) / 3)); b.set(x, 5, lit(gl, -10))
+    b.set(6, 4, (255, 255, 255))
+    b.rect(3, 2, 12, 2, (120, 124, 130))
+    b.light_from_top_left(10, -14); b.outline(-90)
+    b.save('item/mother_goop_bucket.png')
+    m = Tex(seed=2906)                                                 # Mother Goop: a glossy blob with a violet core
+    for y in range(3, 14):
+        for x in range(3, 13):
+            d = ((x - 7.5) ** 2 + (y - 8.5) ** 2 * 1.2) ** 0.5
+            if d <= 5.2:
+                m.set(x, y, mix(gl, deep, max(0, 1 - d / 3.2)))
+    m.set(6, 5, (255, 255, 255)); m.set(5, 6, (250, 250, 255))
+    m.light_from_top_left(12, -16); m.outline(-100)
+    m.save('item/mother_goop.png')
+    c = Tex(seed=2907)                                                 # a cracked ender pearl
+    for y in range(3, 13):
+        for x in range(3, 13):
+            if (x - 7.5) ** 2 + (y - 7.5) ** 2 <= 20:
+                c.set(x, y, lit((24, 96, 82), -int(((x - 4) + (y - 4)) * 2)))
+    for (x, y) in ((6, 5), (7, 6), (7, 7), (8, 8), (9, 9), (8, 10), (6, 8), (5, 9)):
+        c.set(x, y, (200, 255, 236))                                   # the crack, glowing
+    c.set(6, 5, (240, 255, 250))
+    c.outline(-80)
+    c.save('item/cracked_ender_pearl.png')
+    a = Tex(seed=2908)                                                 # almond water: a clear bottle, faintly milky
+    for y in range(6, 15):
+        for x in range(4, 12):
+            if (x - 7.5) ** 2 / 14 + (y - 10.5) ** 2 / 18 <= 1:
+                a.set(x, y, lit((236, 230, 212), -(y - 6) * 2), 220)
+    a.rect(7, 2, 8, 5, (200, 214, 224)); a.rect(6, 1, 9, 1, (150, 110, 70))
+    a.set(6, 8, (255, 255, 255))
+    a.outline(-70)
+    a.save('item/almond_water.png')
+    o = Tex(seed=2909)                                                 # an observation log page: graph paper, a sketch
+    o.rect(3, 1, 12, 14, (226, 232, 228))
+    for y in range(2, 14, 2):
+        for x in range(3, 13):
+            o.set(x, y, (196, 214, 214))
+    for x in range(4, 12):
+        o.set(x, 10 - (x - 4) // 2, (40, 60, 120))
+    o.set(9, 4, (180, 40, 40)); o.set(10, 4, (180, 40, 40))
+    o.light_from_top_left(8, -10); o.outline(-90)
+    o.save('item/observation_log.png')
+
+
+def after_hours_terminal_front():
+    t = casing(29)
+    t.rect(1, 1, 14, 11, lit(BEIGE, -40))
+    t.bevel(1, 1, 14, 11, hi=-18, lo=20, inner=False)
+    crt(t, 2, 2, 13, 10, (52, 40, 10), (26, 18, 4), (255, 190, 80), [(3, 7), (5, 9), (7, 5), (9, 3)])
+    t.rect(1, 13, 14, 14, lit(BEIGE, -22))
+    for x in range(1, 15):
+        if t.rng.random() < 0.3: t.adjust(x, 12, -30)              # grime: nobody's cleaned it in years
+    t.save('block/after_hours_terminal_front.png')
+
+
+def round29():
+    grinner_entity()
+    stray_entity()
+    team_builder_entity()
+    round29_items()
+    after_hours_terminal_front()
+
 if __name__ == '__main__':
     import sys
     if len(sys.argv) > 1:

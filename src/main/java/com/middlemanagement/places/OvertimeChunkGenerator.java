@@ -6,6 +6,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -77,6 +78,7 @@ public class OvertimeChunkGenerator extends ChunkGenerator {
                 barrel(level, at, zone == Overtime.Zone.RECORDS ? Places.RECORDS_LOOT : Places.LOST_PROPERTY);
             }
         }
+        labFittings(level, chunk);
         for (int cx = Math.floorDiv(x0, 24); cx * 24 < x0 + 16; cx++) {
             for (int cz = Math.floorDiv(z0, 24); cz * 24 < z0 + 16; cz++) {
                 BlockPos at = Overtime.houseBarrel(cx, cz);
@@ -84,6 +86,36 @@ public class OvertimeChunkGenerator extends ChunkGenerator {
                 if (Overtime.zone(at.getX(), at.getZ()) == Overtime.Zone.HOUSING) barrel(level, at, Places.HOUSING_LOOT);
             }
         }
+    }
+
+    /** The lab's chest and its signs, each placed by whichever chunk it falls in. */
+    private static void labFittings(WorldGenLevel level, ChunkAccess chunk) {
+        int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+        for (int bx = Math.floorDiv(x0, Overtime.LAB); bx * Overtime.LAB < x0 + 16; bx++) {
+            for (int bz = Math.floorDiv(z0, Overtime.LAB); bz * Overtime.LAB < z0 + 16; bz++) {
+                if (!Overtime.lab(bx, bz)) continue;
+                BlockPos corner = new BlockPos(bx * Overtime.LAB, Overtime.FLOOR + 1, bz * Overtime.LAB);
+                BlockPos chest = Overtime.labChest(corner);
+                if (mine(chunk, chest)) {
+                    level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, Direction.WEST), 2);
+                    RandomizableContainer.setBlockEntityLootTable(level, level.getRandom(), chest, AfterHours.LAB_LOOT);
+                }
+                sign(level, chunk, corner.offset(10, 1, 1), Direction.SOUTH, "INTERSTITIAL", "OBSERVATION", "STATION", "- staff only -");
+                sign(level, chunk, corner.offset(12, 1, 7), Direction.NORTH, "SPECIMEN 0", "do not feed", "do not taste", "do not trade");
+                sign(level, chunk, corner.offset(16, 1, 9), Direction.EAST, "CONTAINMENT", "BREACH", "east corridor", "see log, p.6");
+                sign(level, chunk, corner.offset(10, 1, 7), Direction.NORTH, "WINDOW 7", "subject world:", "PLENTY", "observe only");
+            }
+        }
+    }
+
+    private static boolean mine(ChunkAccess chunk, BlockPos p) {
+        return p.getX() >> 4 == chunk.getPos().x && p.getZ() >> 4 == chunk.getPos().z;
+    }
+
+    private static void sign(WorldGenLevel level, ChunkAccess chunk, BlockPos at, Direction facing, String... lines) {
+        if (!mine(chunk, at) || !level.getBlockState(at).isAir()) return;
+        level.setBlock(at, Blocks.BIRCH_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, facing), 2);
+        HomeLandmarks.writeSign(level, at, lines);
     }
 
     private static void barrel(WorldGenLevel level, BlockPos at, ResourceKey<LootTable> loot) {

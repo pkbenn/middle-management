@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "middlemanagement:mother_goop_bucket"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "middlemanagement:lifeblood_vial"
+    }
+  ],
+  "result": {
+    "id": "middlemanagement:mother_goop",
+    "count": 1
+  }
+}

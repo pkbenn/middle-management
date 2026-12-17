@@ -27,7 +27,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Who turns up in the two places, and what the Home Office pays for its own old bonds.
  * <ul>
- * <li>Overtime: a Night Custodian somewhere on your floor now and then, and Lost Interns who need walking out.</li>
+ * <li>Overtime: a Night Custodian somewhere on your floor now and then, Lost Interns who need walking out, and the
+ * things from the dark rooms (Grinners where the lights are out, packs of Strays out in the open, Team Builders in the
+ * offices, and goopified staff). Break rooms stay clear.</li>
  * <li>Home: goopified staff wandering the ash, hostile on sight (they're tagged {@link #HOME_TAG}).</li>
  * </ul>
  */
@@ -53,6 +55,7 @@ public final class PlacesLife {
 
     private static void overtime(ServerLevel level, ServerPlayer player) {
         var r = player.getRandom();
+        overtimeMonsters(level, player);
         if (r.nextInt(3) == 0 && level.getEntitiesOfClass(NightCustodianEntity.class, player.getBoundingBox().inflate(96)).isEmpty()) {
             BlockPos at = roomNear(level, player, 28, 48);
             if (at != null) spawn(level, Places.NIGHT_CUSTODIAN.get(), at, false);
@@ -68,6 +71,43 @@ public final class PlacesLife {
                 }
             }
         }
+    }
+
+    /** Monsters the Overtime keeps near each player, at most. */
+    public static final int OVERTIME_CROWD = 6;
+
+    /** Something from the dark rooms, now and then: what turns up depends on where you are. */
+    private static void overtimeMonsters(ServerLevel level, ServerPlayer player) {
+        var r = player.getRandom();
+        if (r.nextInt(2) != 0) return;
+        if (level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, player.getBoundingBox().inflate(48),
+                m -> !(m instanceof NightCustodianEntity)).size() >= OVERTIME_CROWD) return;
+        BlockPos at = roomNear(level, player, 18, 40);
+        if (at == null || Overtime.breakRoom(Math.floorDiv(at.getX(), Overtime.CELL), Math.floorDiv(at.getZ(), Overtime.CELL))) return;
+        boolean dark = level.getMaxLocalRawBrightness(at) <= GrinnerEntity.DARK;
+        Overtime.Zone zone = Overtime.zone(at.getX(), at.getZ());
+        if (dark && r.nextInt(2) == 0) {
+            spawn(level, AfterHours.GRINNER.get(), at, false);
+            return;
+        }
+        switch (zone) {
+            case PASTURE, PARKING, HOUSING -> {
+                for (int i = 0, n = 2 + r.nextInt(2); i < n; i++) spawn(level, AfterHours.STRAY.get(), at, false);   // a pack
+            }
+            case OPEN_PLAN, CUBICLES, RECORDS -> {
+                boolean party = r.nextInt(3) == 0;
+                spawn(level, party ? AfterHours.TEAM_BUILDER.get() : goopified(r), at, !party);   // tagged: hostile on sight
+            }
+            default -> spawn(level, goopified(r), at, true);
+        }
+    }
+
+    private static EntityType<? extends Mob> goopified(net.minecraft.util.RandomSource r) {
+        return switch (r.nextInt(4)) {
+            case 0 -> ModEntities.GOOPIFIED_SKELETON.get();
+            case 1 -> ModEntities.GOOPIFIED_SPIDER.get();
+            default -> ModEntities.GOOPIFIED_ZOMBIE.get();
+        };
     }
 
     private static void home(ServerLevel level, ServerPlayer player) {

@@ -177,6 +177,41 @@
           "type": "minecraft:item",
           "name": "minecraft:music_disc_13",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middlemanagement:almond_water",
+          "weight": 18,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middlemanagement:cracked_ender_pearl",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middlemanagement:energy_bar",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
         }
       ]
     }

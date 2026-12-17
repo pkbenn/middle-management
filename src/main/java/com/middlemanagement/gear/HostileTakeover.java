@@ -36,7 +36,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)
 public final class HostileTakeover extends SwordItem {
-    public static final float ROUND_DAMAGE = 1.5F;
+    public static final float ROUND_DAMAGE = 1.5F, MOTHER_DAMAGE = 15.0F;
     public static final int MAX_ROUND = 60, BOSS_MULTIPLIER = 10;
     public static final double FED_STEP = 500;
     private static final String[] STAGES = {"seed", "series_a", "series_b", "series_c", "series_d", "ipo", "blue_chip", "blue_chip",
@@ -73,7 +73,16 @@ public final class HostileTakeover extends SwordItem {
 
     public static float bonus(ItemStack stack) {
         double appetite = 0.5 * Math.log(1 + fed(stack) / FED_STEP) / Math.log(2);
-        return (float) (ROUND_DAMAGE * round(stack) + appetite);
+        return (float) (ROUND_DAMAGE * round(stack) + appetite + (mothered(stack) ? MOTHER_DAMAGE : 0));
+    }
+
+    /** Whether Mother Goop has been worked into this blade (once per sword; R&amp;D's last field test). */
+    public static boolean mothered(ItemStack stack) {
+        return tag(stack).getBoolean("mother");
+    }
+
+    public static void mother(ItemStack stack) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.putBoolean("mother", true));
     }
 
     public static String stage(int round) {
@@ -107,6 +116,20 @@ public final class HostileTakeover extends SwordItem {
     static void onAnvil(AnvilUpdateEvent event) {
         ItemStack sword = event.getLeft(), material = event.getRight();
         if (!(sword.getItem() instanceof HostileTakeover)) return;
+        if (material.is(com.middlemanagement.places.AfterHours.MOTHER_GOOP.get())) {
+            // Once R&D has shown you how (their last field test), Mother Goop can be worked into any other blade too.
+            if (mothered(sword) || !(event.getPlayer() instanceof net.minecraft.server.level.ServerPlayer sp)
+                    || com.middlemanagement.research.ResearchService.done(com.middlemanagement.career.CareerService.get(sp)) < com.middlemanagement.research.ResearchService.STEPS) {
+                event.setCanceled(true);
+                return;
+            }
+            ItemStack out = sword.copy();
+            mother(out);
+            event.setOutput(out);
+            event.setMaterialCost(1);
+            event.setCost(30);
+            return;
+        }
         long each = points(material);
         int next = round(sword) + 1;
         if (each == 0 || next > MAX_ROUND) return;
@@ -125,7 +148,7 @@ public final class HostileTakeover extends SwordItem {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return round(stack) > 0;
+        return round(stack) > 0 || mothered(stack);
     }
 
     @Override
@@ -133,6 +156,7 @@ public final class HostileTakeover extends SwordItem {
         int round = round(stack);
         tooltip.add(Component.translatable("middlemanagement.takeover.stage." + stage(round)).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("middlemanagement.takeover.bonus", String.format("%.1f", bonus(stack))).withStyle(ChatFormatting.BLUE));
+        if (mothered(stack)) tooltip.add(Component.translatable("middlemanagement.takeover.mother", (int) MOTHER_DAMAGE).withStyle(ChatFormatting.LIGHT_PURPLE));
         tooltip.add(Component.translatable("middlemanagement.takeover.fed", String.format("%,.0f", fed(stack))).withStyle(ChatFormatting.GRAY));
         if (round < MAX_ROUND) {
             tooltip.add(Component.translatable("middlemanagement.takeover.next", round + 1, String.format("%,d", roundCost(round + 1))).withStyle(ChatFormatting.DARK_GRAY));

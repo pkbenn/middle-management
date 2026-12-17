@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "middlemanagement:block/after_hours_terminal_front",
+    "side": "middlemanagement:block/terminal_side",
+    "top": "middlemanagement:block/terminal_top"
+  }
+}

@@ -33,6 +33,10 @@ public class HomeTransferItem extends Item {
             sp.displayClientMessage(Component.translatable("middlemanagement.home_transfer.clearance", LEVEL).withStyle(ChatFormatting.RED), true);
             return InteractionResultHolder.fail(stack);
         }
+        if (level.dimension() == Places.OVERTIME) {   // the only way out of the Overtime is an exit door
+            sp.displayClientMessage(Component.translatable("middlemanagement.overtime.no_signal").withStyle(ChatFormatting.RED), true);
+            return InteractionResultHolder.fail(stack);
+        }
         if (level.dimension() == Places.HOME) {
             Travel.leave(sp);
         } else if (!Travel.enter(sp, Places.HOME)) {

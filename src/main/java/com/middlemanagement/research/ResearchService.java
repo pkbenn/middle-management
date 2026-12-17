@@ -44,14 +44,16 @@ import java.util.List;
  *   <li>Level 6: bring an Echo Shard and a Heart of the Sea. Synergy Helmet + Night Shift.</li>
  *   <li>Level 8: defeat an Elder Guardian wearing three Synergy pieces. Synergy Chestplate + Hazard Pay.</li>
  *   <li>Level 10: defeat the Wither in the full suit. Executive Flight.</li>
+ *   <li>Level 10: bring a Hostile Takeover and a Mother Goop. Pike works the goop into the blade: +15 damage, and
+ *       from then on you can do it yourself in an anvil for any other one.</li>
  * </ol>
  * Boss steps count for every employee on that step within 48 blocks, so a team can go together. After the boots,
  * spare modules and replacement pieces are for sale at the R&amp;D table.
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)
 public final class ResearchService {
-    public static final int STEPS = 5;
-    public static final int[] GATE = {4, 5, 6, 8, 10};
+    public static final int STEPS = 6;
+    public static final int[] GATE = {4, 5, 6, 8, 10, 10};
     public static final int KILLS = 30;
     public static final int CO_OP_RANGE = 48;
     /** Spare modules cost this many task pays at your level; a replacement piece costs one. */
@@ -81,6 +83,7 @@ public final class ResearchService {
             case 1 -> new int[]{Math.min(KILLS, d.extras.getInt(KILLS_KEY)), KILLS};
             case 2 -> new int[]{(has(player, Items.ECHO_SHARD) ? 1 : 0) + (has(player, Items.HEART_OF_THE_SEA) ? 1 : 0), 2};
             case 3, 4 -> new int[]{d.extras.getBoolean(READY) ? 1 : 0, 1};
+            case 5 -> new int[]{(unmotheredBlade(player) != null ? 1 : 0) + (has(player, com.middlemanagement.places.AfterHours.MOTHER_GOOP.get()) ? 1 : 0), 2};
             default -> new int[]{0, 0};
         };
     }
@@ -121,6 +124,17 @@ public final class ResearchService {
         return REISSUE_TASK_PAYS * CareerLevels.taskPay(Math.max(level, CareerLevels.CREDITS_LEVEL));
     }
 
+    /** A Hostile Takeover in the inventory that hasn't had Mother Goop yet (held first), or null. */
+    @org.jetbrains.annotations.Nullable
+    static ItemStack unmotheredBlade(Player player) {
+        ItemStack held = player.getMainHandItem();
+        if (held.getItem() instanceof com.middlemanagement.gear.HostileTakeover && !com.middlemanagement.gear.HostileTakeover.mothered(held)) return held;
+        for (ItemStack s : player.getInventory().items) {
+            if (s.getItem() instanceof com.middlemanagement.gear.HostileTakeover && !com.middlemanagement.gear.HostileTakeover.mothered(s)) return s;
+        }
+        return null;
+    }
+
     private static boolean has(Player player, net.minecraft.world.item.Item item) {
         return ItemMatch.count(player, net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString()) > 0;
     }
@@ -159,6 +173,12 @@ public final class ResearchService {
             ItemMatch.remove(player, "minecraft:echo_shard", 1);
             ItemMatch.remove(player, "minecraft:heart_of_the_sea", 1);
         }
+        if (done == 5) {
+            ItemStack blade = unmotheredBlade(player);
+            if (blade == null) return;
+            ItemMatch.remove(player, "middlemanagement:mother_goop", 1);
+            com.middlemanagement.gear.HostileTakeover.mother(blade);
+        }
         switch (done) {
             case 0 -> {
                 // The first piece comes with the station that infuses, fits and fuels the suit.
@@ -169,6 +189,7 @@ public final class ResearchService {
             case 2 -> reward(player, GearItems.SYNERGY_HELMET.get(), Module.NIGHT_SHIFT);
             case 3 -> reward(player, GearItems.SYNERGY_CHESTPLATE.get(), Module.HAZARD_PAY);
             case 4 -> reward(player, null, Module.EXECUTIVE_FLIGHT);
+            case 5 -> { }   // the reward is the blade itself
             default -> { }
         }
         d.extras.putInt(STEP, done + 1);
@@ -228,7 +249,7 @@ public final class ResearchService {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level)) return;
         if (event.getSource().getEntity() instanceof ServerPlayer killer && victim instanceof Enemy
-                && !(victim instanceof com.middlemanagement.ending.LivingGoopEntity) && !com.middlemanagement.goopified.Goopified.is(victim)) {
+                && !(victim instanceof com.middlemanagement.ending.LivingGoopEntity) && !com.middlemanagement.goopified.Goopified.summoned(victim)) {
             CareerData d = CareerService.get(killer);
             if (unlocked(d) && done(d) == 1 && killer.getItemBySlot(EquipmentSlot.FEET).is(GearItems.SYNERGY_BOOTS.get())) {
                 int kills = Math.min(KILLS, d.extras.getInt(KILLS_KEY) + 1);

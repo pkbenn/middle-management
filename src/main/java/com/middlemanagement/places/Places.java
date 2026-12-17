@@ -154,7 +154,9 @@ public final class Places {
     private Places() {}
 
     /** Loads the fields above, so they register. */
-    public static void bootstrap() {}
+    public static void bootstrap() {
+        AfterHours.bootstrap();
+    }
 
     public static void register(IEventBus modEventBus) {
         GENERATORS.register(modEventBus);
