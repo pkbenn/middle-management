@@ -102,7 +102,7 @@ public final class Places {
     public static final DeferredItem<ExitFinderItem> FLOOR_PLAN = ModItems.ITEMS.registerItem("floor_plan",
             p -> new ExitFinderItem(new Item.Properties().stacksTo(16), true));
     public static final DeferredItem<HomeTransferItem> HOME_TRANSFER = ModItems.ITEMS.registerItem("home_transfer",
-            p -> new HomeTransferItem(new Item.Properties().durability(HomeTransferItem.USES).rarity(Rarity.EPIC)));
+            p -> new HomeTransferItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> HOME_OFFICE_BOND = ModItems.ITEMS.registerSimpleItem("home_office_bond",
             new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
     public static final DeferredItem<HomeRecordItem> HOME_RECORD = ModItems.ITEMS.registerItem("home_record",

@@ -23,8 +23,9 @@ there call it **the Pale**.
 ## Getting there and back
 
 A **Home Office Transfer Request** (an Elder Worm Tooth, a Lifeblood Vial, an Enriched Goop Block and paper) takes
-anyone with **Level 9** clearance to Home. Use it again there to come straight back to where you left. Each trip either
-way uses one of its sixteen stamps. If you arrive over open water, the company puts down a landing pad.
+anyone with **Level 9** clearance to Home. Use it again there to come straight back to where you left. It never runs
+out. If you'd rather not track down the parts, the company store sells one once you reach Level 9. If you arrive over
+open water, the company puts down a landing pad.
 
 <RecipeFor id="middlemanagement:home_transfer" />
 

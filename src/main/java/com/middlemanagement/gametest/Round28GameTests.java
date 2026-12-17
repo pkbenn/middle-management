@@ -151,4 +151,15 @@ public class Round28GameTests {
     private static long count(ServerLevel level, AABB area, net.minecraft.world.level.block.Block block) {
         return BlockPos.betweenClosedStream(area).filter(p -> level.getBlockState(p).is(block)).count();
     }
+
+    @GameTest(template = "test_pad")
+    public static void theTransferRequestIsSoldAtLevelNine(GameTestHelper helper) {
+        var item = Places.HOME_TRANSFER.get();
+        helper.assertValueEqual(com.middlemanagement.economy.ShopRules.check(item, 8, 65536, java.util.Map.of(), java.util.Set.of()),
+                com.middlemanagement.economy.ShopRules.Verdict.GATED, "not before Level 9");
+        helper.assertValueEqual(com.middlemanagement.economy.ShopRules.check(item, 9, 65536, java.util.Map.of(), java.util.Set.of()),
+                com.middlemanagement.economy.ShopRules.Verdict.OK, "on the shelf at Level 9");
+        helper.assertFalse(new net.minecraft.world.item.ItemStack(item).isDamageableItem(), "and it never wears out");
+        helper.succeed();
+    }
 }

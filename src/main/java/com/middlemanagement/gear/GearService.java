@@ -267,6 +267,7 @@ public final class GearService {
         if (item instanceof BadgeItem badge) return badge.badge().career() ? badge.badge().unlockLevel : Integer.MAX_VALUE;
         if (item instanceof SynergyArmorItem || item instanceof ModuleItem) return Integer.MAX_VALUE;
         if (item == com.middlemanagement.security.Security.OVERRIDE_TABLET.get()) return OVERRIDE_TABLET_LEVEL;
+        if (item == com.middlemanagement.places.Places.HOME_TRANSFER.get()) return com.middlemanagement.places.HomeTransferItem.LEVEL;
         if (item instanceof net.minecraft.world.item.ArmorItem armor) {
             if (armor.getMaterial().is(CompanyArmor.ASSET.getKey())) return ASSET_SHOP_LEVEL;
             if (armor.getMaterial().is(CompanyArmor.RIOT.getKey())) return RIOT_SHOP_LEVEL;

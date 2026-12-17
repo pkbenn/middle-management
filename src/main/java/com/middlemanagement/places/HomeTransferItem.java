@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
  * where you left. Each trip there or back uses one of its stamps.
  */
 public class HomeTransferItem extends Item {
-    public static final int USES = 16, LEVEL = 9, COOLDOWN = 200;
+    public static final int LEVEL = 9, COOLDOWN = 200;   // no wear: it lasts forever (person, 2026-12-17)
 
     public HomeTransferItem(Properties properties) {
         super(properties);
@@ -38,7 +38,6 @@ public class HomeTransferItem extends Item {
         } else if (!Travel.enter(sp, Places.HOME)) {
             return InteractionResultHolder.fail(stack);
         }
-        stack.hurtAndBreak(1, sp, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         sp.getCooldowns().addCooldown(this, COOLDOWN);
         return InteractionResultHolder.success(stack);
     }

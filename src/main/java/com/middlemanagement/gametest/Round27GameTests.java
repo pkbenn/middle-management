@@ -124,7 +124,7 @@ public final class Round27GameTests {
             data.level = 9;
             p.getMainHandItem().use(level, p, InteractionHand.MAIN_HAND);
             helper.assertTrue(p.level().dimension() == Places.HOME, "Level 9 is");
-            helper.assertTrue(p.getMainHandItem().getDamageValue() == 1, "one stamp used");
+            helper.assertTrue(p.getMainHandItem().getCount() == 1 && !p.getMainHandItem().isDamageableItem(), "it never wears out");
             p.getCooldowns().removeCooldown(Places.HOME_TRANSFER.get());
             p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
             helper.assertTrue(p.level().dimension() == Level.OVERWORLD && p.blockPosition().closerThan(start, 2), "and back again");

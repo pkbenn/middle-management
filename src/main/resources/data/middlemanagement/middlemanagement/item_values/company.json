@@ -32,6 +32,7 @@
     "middlemanagement:asset_protection_chestplate": 122880,
     "middlemanagement:asset_protection_leggings": 114688,
     "middlemanagement:asset_protection_boots": 90112,
-    "middlemanagement:override_tablet": 262144
+    "middlemanagement:override_tablet": 262144,
+    "middlemanagement:home_transfer": 65536
   }
 }
