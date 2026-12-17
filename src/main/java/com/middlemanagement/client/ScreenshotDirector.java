@@ -1305,9 +1305,13 @@ public final class ScreenshotDirector {
                 }),
                 placeShot("r28k_pale_field", Places.HOME, l -> {
                     BlockPos c = homeBuilt(l, -40, 30, (lv, at) -> com.middlemanagement.places.GoopHamletFeature.build(lv, at, lv.getRandom(), true));
-                    BlockPos crop = BlockPos.betweenClosedStream(new net.minecraft.world.phys.AABB(c).inflate(16))
-                            .filter(p -> l.getBlockState(p).is(Places.PALE_CROP.get())).findFirst().map(BlockPos::immutable).orElse(c);
-                    return new Vec3[] {Vec3.atCenterOf(crop).add(-4, 3, -4), Vec3.atCenterOf(crop).add(2, -0.5, 2)};
+                    var crops = BlockPos.betweenClosedStream(new net.minecraft.world.phys.AABB(c).inflate(16))
+                            .filter(p -> l.getBlockState(p).is(Places.PALE_CROP.get())).map(BlockPos::immutable).toList();
+                    Vec3 mid = crops.isEmpty() ? Vec3.atCenterOf(c) : crops.stream().map(Vec3::atCenterOf).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / crops.size());
+                    // from outside the hamlet, looking back in and down at the field
+                    Vec3 out = mid.subtract(Vec3.atCenterOf(c)).multiply(1, 0, 1);
+                    out = out.lengthSqr() < 1 ? new Vec3(1, 0, 0) : out.normalize();
+                    return new Vec3[] {mid.add(out.scale(6)).add(0, 5, 0), mid.add(0, -0.5, 0)};
                 }),
                 placeShot("r28b_goop_villager", Places.HOME, l -> {
                     BlockPos c = homeBuilt(l, -40, 30, (lv, at) -> com.middlemanagement.places.GoopHamletFeature.build(lv, at, lv.getRandom(), true));
