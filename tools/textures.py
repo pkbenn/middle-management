@@ -6993,6 +6993,54 @@ def round28():
     goop_villager()
 
 
+
+def pale_crops():
+    """Round 28b: pale wheat (four growth stages), its seeds and bulbs, and the Company Credit Card."""
+    stalk, bulb = (214, 218, 222), (246, 246, 242)
+    for stage in range(4):
+        t = Tex(seed=2850 + stage)
+        height = 4 + stage * 3
+        for x in (2, 5, 8, 11, 14):
+            top = 16 - height - t.rng.randint(0, 2)
+            for y in range(top, 16):
+                t.set(x, y, lit(stalk, -(y - top) * 3 + t.rng.randint(-4, 4)))
+                if t.rng.random() < 0.25 and y < 14:
+                    t.set(x + (1 if x < 14 else -1), y, lit(stalk, -20))         # a limp leaf
+            if stage >= 2:                                                       # the bulbs that came instead of grain
+                for dy in range(stage - 1):
+                    t.set(x, top + dy, lit(bulb, -dy * 6))
+                    if x < 15: t.set(x + 1, top + dy, lit(bulb, -10 - dy * 6))
+                for vy in range(top, top + stage - 1):
+                    if t.rng.random() < 0.4: t.set(x, vy, (150, 172, 200))          # a blue-grey vein
+        t.save('block/pale_wheat_stage%d.png' % stage)
+    sd = Tex(seed=2860)                                                          # pale seeds: white, slightly glossy
+    for (x, y) in ((5, 6), (9, 5), (7, 9), (10, 10), (4, 11), (12, 8)):
+        sd.set(x, y, (236, 238, 240)); sd.set(x + 1, y, (206, 212, 222)); sd.set(x, y + 1, (190, 198, 212))
+    sd.outline(-90)
+    sd.save('item/pale_seeds.png')
+    bl = Tex(seed=2861)                                                          # a soft white bulb with a vein, on a stub
+    for y in range(3, 14):
+        for x in range(3, 13):
+            if (x - 7.5) ** 2 / 20 + (y - 8.5) ** 2 / 28 <= 1:
+                bl.set(x, y, lit(bulb, -int((x - 4) * 2.2 + (y - 3) * 1.6)))
+    for y in range(5, 12):
+        bl.set(6 + (y % 2), y, (160, 182, 210))
+    bl.rect(7, 1, 8, 3, (150, 156, 150))
+    bl.light_from_top_left(12, -14); bl.outline(-90)
+    bl.save('item/pale_bulb.png')
+    c = Tex(seed=2862)                                                           # a black company card, gold chip, worn
+    c.rect(1, 4, 14, 12, (34, 36, 44))
+    c.rect(3, 6, 5, 8, (220, 180, 70)); c.set(4, 7, (170, 130, 40))
+    c.rect(3, 10, 12, 10, (120, 124, 136))
+    c.rect(10, 5, 13, 6, GOOP)
+    c.set(13, 11, (250, 250, 244)); c.set(12, 11, (210, 220, 236))               # goop on a corner
+    c.light_from_top_left(14, -14); c.outline(-110)
+    c.save('item/company_card.png')
+
+
+def round28b():
+    pale_crops()
+
 if __name__ == '__main__':
     import sys
     if len(sys.argv) > 1:

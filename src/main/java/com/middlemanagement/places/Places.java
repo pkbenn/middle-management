@@ -48,9 +48,12 @@ public final class Places {
     public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> GENERATORS = DeferredRegister.create(Registries.CHUNK_GENERATOR, MiddleManagement.MODID);
     public static final DeferredRegister<MapCodec<? extends BiomeSource>> BIOME_SOURCES = DeferredRegister.create(Registries.BIOME_SOURCE, MiddleManagement.MODID);
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MiddleManagement.MODID);
+    public static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>> LOOT_MODIFIERS =
+            DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MiddleManagement.MODID);
 
     static {
         GENERATORS.register("overtime", () -> OvertimeChunkGenerator.CODEC);
+        LOOT_MODIFIERS.register("pack_loot", () -> PackLootModifier.CODEC);
         BIOME_SOURCES.register("overtime_zones", () -> ZoneBiomeSource.CODEC);
     }
 
@@ -86,6 +89,15 @@ public final class Places {
     public static final DeferredBlock<EnlistmentTerminalBlock> ENLISTMENT_TERMINAL = ModBlocks.BLOCKS.register("enlistment_terminal",
             () -> new EnlistmentTerminalBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F)
                     .noLootTable().sound(SoundType.METAL).lightLevel(state -> 5)));
+    public static final DeferredBlock<PaleCropBlock> PALE_CROP = ModBlocks.BLOCKS.register("pale_wheat",
+            () -> new PaleCropBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).noCollission().randomTicks().instabreak()
+                    .sound(SoundType.CROP).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> PALE_SEEDS = ModItems.ITEMS.registerItem("pale_seeds",
+            p -> new net.minecraft.world.item.ItemNameBlockItem(PALE_CROP.get(), p));
+    public static final DeferredItem<Item> PALE_BULB = ModItems.ITEMS.registerSimpleItem("pale_bulb",
+            new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.1F).build()));
+    public static final DeferredItem<CompanyCardItem> COMPANY_CARD = ModItems.ITEMS.registerItem("company_card",
+            p -> new CompanyCardItem(p.stacksTo(1).rarity(Rarity.RARE)));
     public static final DeferredItem<BlockItem> WALLPAPER_ITEM = ModItems.ITEMS.registerSimpleBlockItem("overtime_wallpaper", WALLPAPER);
     public static final DeferredItem<BlockItem> DAMP_CARPET_ITEM = ModItems.ITEMS.registerSimpleBlockItem("damp_carpet", DAMP_CARPET);
     public static final DeferredItem<BlockItem> CEILING_TILE_ITEM = ModItems.ITEMS.registerSimpleBlockItem("acoustic_ceiling_tile", CEILING_TILE);
@@ -150,6 +162,7 @@ public final class Places {
         GENERATORS.register(modEventBus);
         BIOME_SOURCES.register(modEventBus);
         FEATURES.register(modEventBus);
+        LOOT_MODIFIERS.register(modEventBus);
     }
 
     @SubscribeEvent

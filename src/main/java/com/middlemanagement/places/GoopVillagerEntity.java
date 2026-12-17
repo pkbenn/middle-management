@@ -76,6 +76,8 @@ public class GoopVillagerEntity extends AbstractVillager {
         offers.add(new MerchantOffer(new ItemCost(ModItems.COMPANY_GOOP.get(), RECORD_PRICE), HomeRecordItem.of(page), 2, 0, 0));
         offers.add(new MerchantOffer(new ItemCost(ModItems.COMPANY_GOOP.get(), BOND_PRICE), new ItemStack(Places.HOME_OFFICE_BOND.get()), 2, 0, 0));
         offers.add(new MerchantOffer(new ItemCost(ModItems.COMPANY_GOOP.get(), SLIP_PRICE), new ItemStack(Places.OVERTIME_SLIP.get(), 2), 4, 0, 0));
+        offers.add(new MerchantOffer(new ItemCost(ModItems.COMPANY_GOOP.get(), 2), new ItemStack(Places.PALE_BULB.get(), 8), 8, 0, 0));
+        offers.add(new MerchantOffer(new ItemCost(ModItems.COMPANY_GOOP.get(), 2), new ItemStack(Places.PALE_SEEDS.get(), 4), 4, 0, 0));
     }
 
     @Override

@@ -16,6 +16,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -38,6 +39,8 @@ public class Round28GameTests {
             helper.assertTrue(beds >= 8, "four or more houses with their beds made, found " + beds / 2);
             long chests = BlockPos.betweenClosedStream(area).filter(p -> level.getBlockState(p).is(Blocks.CHEST)).count();
             helper.assertTrue(chests == 1, "one chest of what's left, found " + chests);
+            long wheat = BlockPos.betweenClosedStream(area).filter(p -> level.getBlockState(p).is(Places.PALE_CROP.get())).count();
+            helper.assertTrue(wheat >= 10, "a field of pale wheat, found " + wheat);
             var folk = level.getEntitiesOfClass(GoopVillagerEntity.class, area);
             helper.assertTrue(folk.size() >= 3, "three or more goop villagers, found " + folk.size());
             var offers = folk.get(0).getOffers();
@@ -160,6 +163,47 @@ public class Round28GameTests {
         helper.assertValueEqual(com.middlemanagement.economy.ShopRules.check(item, 9, 65536, java.util.Map.of(), java.util.Set.of()),
                 com.middlemanagement.economy.ShopRules.Verdict.OK, "on the shelf at Level 9");
         helper.assertFalse(new net.minecraft.world.item.ItemStack(item).isDamageableItem(), "and it never wears out");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void paleWheatOnlyGrowsInThePale(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos soil = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(soil, Blocks.FARMLAND.defaultBlockState());
+        level.setBlockAndUpdate(soil.above(), Places.PALE_CROP.get().defaultBlockState());
+        for (int i = 0; i < 200; i++) {
+            BlockState s = level.getBlockState(soil.above());
+            s.randomTick(level, soil.above(), level.getRandom());
+        }
+        helper.assertTrue(level.getBlockState(soil.above()).getValue(com.middlemanagement.places.PaleCropBlock.AGE) == 0, "nothing grows outside the Pale");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void aCompanyCardCashesInAtTheDesk(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = TestPlayers.survivor(helper);
+        try {
+            var data = com.middlemanagement.career.CareerService.get(p);
+            data.hired = true;
+            long before = data.credits;
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.middlemanagement.places.CompanyCardItem.of(500_000));
+            helper.assertTrue(com.middlemanagement.places.CompanyCardItem.cashIn(p), "the desk takes it");
+            helper.assertTrue(data.credits - before == 500_000, "and the balance moves over");
+            helper.assertTrue(p.getMainHandItem().isEmpty(), "the card is used up");
+        } finally {
+            level.getServer().getPlayerList().remove(p);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void packLootSkipsWhatIsNotInstalled(GameTestHelper helper) {
+        var list = java.util.List.of(
+                new com.middlemanagement.places.PackLootModifier.Entry(net.minecraft.resources.ResourceLocation.parse("minecraft:nether_star"), 1, 1, 1),
+                new com.middlemanagement.places.PackLootModifier.Entry(net.minecraft.resources.ResourceLocation.parse("nosuchmod:nothing"), 1, 1, 1));
+        helper.assertTrue(com.middlemanagement.places.PackLootModifier.available(list).size() == 1, "only installed items count");
         helper.succeed();
     }
 }

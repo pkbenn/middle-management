@@ -1,0 +1,165 @@
+{
+  "type": "middlemanagement:pack_loot",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "middlemanagement:chests/home_vault"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "middlemanagement:chests/home_breach"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "middlemanagement:chests/home_cabin"
+        }
+      ]
+    }
+  ],
+  "picks": 3,
+  "entries": [
+    {
+      "item": "allthemodium:allthemodium_ingot",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "item": "allthemodium:vibranium_ingot",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "item": "allthemodium:unobtainium_ingot",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "allthemodium:unobtainium_nugget",
+      "min": 3,
+      "max": 9
+    },
+    {
+      "item": "mekanism:pellet_polonium",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "item": "mekanism:pellet_plutonium",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "item": "mekanism:pellet_antimatter",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "mekanism:ultimate_control_circuit",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "item": "mekanism:alloy_atomic",
+      "min": 4,
+      "max": 8
+    },
+    {
+      "item": "ae2:singularity",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "ae2:cell_component_256k",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "powah:crystal_nitro",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "item": "powah:crystal_spirited",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "item": "mysticalagriculture:insanium_essence",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "item": "mysticalagriculture:supremium_essence",
+      "min": 8,
+      "max": 16
+    },
+    {
+      "item": "draconicevolution:draconium_ingot",
+      "min": 4,
+      "max": 8
+    },
+    {
+      "item": "draconicevolution:awakened_draconium_ingot",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "draconicevolution:dragon_heart",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "botania:terrasteel_ingot",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "item": "botania:gaia_ingot",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "botania:mana_diamond",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "item": "ars_nouveau:source_gem_block",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "item": "extendedcrafting:crystaltine_ingot",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "item": "extendedcrafting:the_ultimate_ingot",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "apotheosis:mythic_material",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "item": "irons_spellbooks:legendary_ink",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "sophisticatedbackpacks:netherite_backpack",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "allthetweaks:atm_star_shard",
+      "min": 1,
+      "max": 1
+    }
+  ]
+}

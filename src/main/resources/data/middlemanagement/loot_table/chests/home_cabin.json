@@ -7,6 +7,7 @@
         {
           "type": "minecraft:item",
           "name": "middlemanagement:home_record",
+          "weight": 1,
           "functions": [
             {
               "function": "minecraft:set_custom_data",
@@ -22,6 +23,7 @@
         {
           "type": "minecraft:item",
           "name": "middlemanagement:home_record",
+          "weight": 1,
           "functions": [
             {
               "function": "minecraft:set_custom_data",
@@ -32,23 +34,39 @@
       ]
     },
     {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "middlemanagement:company_card",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{credits:1000000L}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 2,
-        "max": 4
+        "min": 3,
+        "max": 5
       },
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:snowball",
-          "weight": 3,
+          "name": "minecraft:gold_block",
+          "weight": 2,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
-                "max": 8
+                "min": 1,
+                "max": 3
               }
             }
           ]
@@ -70,12 +88,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:flint_and_steel",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:gold_ingot",
+          "name": "minecraft:netherite_scrap",
           "weight": 2,
           "functions": [
             {
@@ -83,7 +96,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 4
+                "max": 3
               }
             }
           ]
@@ -91,6 +104,26 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:book",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 30,
+                "max": 39
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:totem_of_undying",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middlemanagement:lifeblood_vial",
           "weight": 2,
           "functions": [
             {
@@ -105,15 +138,15 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:netherrack",
-          "weight": 2,
+          "name": "minecraft:snowball",
+          "weight": 1,
           "functions": [
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 2,
-                "max": 6
+                "max": 8
               }
             }
           ]

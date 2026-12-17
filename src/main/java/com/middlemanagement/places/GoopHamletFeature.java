@@ -135,21 +135,35 @@ public class GoopHamletFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    /** What was a field: coarse dirt, dead bushes, a rotting hay bale, a fence that gave up. */
+    /**
+     * The field: pale wheat on farmland around a channel of liquid goop (it waters nothing; it's what they have), a
+     * fence that gave up, and the harvest stacked where the hay bales used to go: goop blocks, and enriched goop for
+     * a good year.
+     */
     private static void deadField(WorldGenLevel level, BlockPos at, RandomSource r) {
+        BlockPos ground = HomeLandmarks.surface(level, at.getX(), at.getZ()).below();
+        int y = ground.getY();
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
-                BlockPos p = surface(level, at.offset(dx, 0, dz));
+                BlockPos p = new BlockPos(at.getX() + dx, y, at.getZ() + dz);
                 boolean rim = Math.abs(dx) == 3 || Math.abs(dz) == 3;
-                ground(level, p.below(), Blocks.COARSE_DIRT.defaultBlockState());
+                for (int h = 1; h <= 3; h++) set(level, p.above(h), Blocks.AIR.defaultBlockState());
                 if (rim) {
-                    if (r.nextInt(3) != 0) set(level, p, Blocks.SPRUCE_FENCE.defaultBlockState());
-                } else if (r.nextInt(3) == 0) {
-                    set(level, p, Blocks.DEAD_BUSH.defaultBlockState());
-                } else if (r.nextInt(12) == 0) {
-                    set(level, p, Blocks.HAY_BLOCK.defaultBlockState());
+                    ground(level, p, Blocks.COARSE_DIRT.defaultBlockState());
+                    if (r.nextInt(3) != 0) set(level, p.above(), Blocks.SPRUCE_FENCE.defaultBlockState());
+                } else if (dx == 0) {
+                    ground(level, p, ModBlocks.LIQUID_GOOP.get().defaultBlockState());
+                } else {
+                    ground(level, p, Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7));
+                    set(level, p.above(), Places.PALE_CROP.get().defaultBlockState().setValue(PaleCropBlock.AGE, 3 + r.nextInt(5)));
                 }
             }
+        }
+        // The harvest, stacked by the gate.
+        for (int i = 0; i < 3; i++) {
+            BlockPos p = HomeLandmarks.surface(level, at.getX() + 4, at.getZ() - 1 + i);
+            set(level, p, (r.nextInt(3) == 0 ? ModBlocks.ENRICHED_GOOP_BLOCK : ModBlocks.GOOP_BLOCK).get().defaultBlockState());
+            if (r.nextBoolean()) set(level, p.above(), ModBlocks.GOOP_BLOCK.get().defaultBlockState());
         }
     }
 

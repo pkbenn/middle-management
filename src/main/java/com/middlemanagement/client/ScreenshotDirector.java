@@ -1301,7 +1301,7 @@ public final class ScreenshotDirector {
                 placeShot("r27o_home_vault", Places.HOME, l -> homeBranch(l, true)),
                 placeShot("r28a_hamlet", Places.HOME, l -> {
                     BlockPos c = homeBuilt(l, -40, 30, (lv, at) -> com.middlemanagement.places.GoopHamletFeature.build(lv, at, lv.getRandom(), true));
-                    return new Vec3[] {Vec3.atCenterOf(c).add(16, 12, 16), Vec3.atCenterOf(c)};
+                    return new Vec3[] {Vec3.atCenterOf(c).add(13, 7, 13), Vec3.atCenterOf(c).add(0, -1, 0)};
                 }),
                 placeShot("r28b_goop_villager", Places.HOME, l -> {
                     BlockPos c = homeBuilt(l, -40, 30, (lv, at) -> com.middlemanagement.places.GoopHamletFeature.build(lv, at, lv.getRandom(), true));
