@@ -1289,6 +1289,7 @@ public final class ScreenshotDirector {
                     c.setYHeadRot(c.getYRot());
                     c.setYBodyRot(c.getYRot());
                     c.setNoAi(true);
+                    c.setInvulnerable(true); // no red hurt flash if it clips a wall
                     l.addFreshEntity(c);
                     return v;
                 }),
