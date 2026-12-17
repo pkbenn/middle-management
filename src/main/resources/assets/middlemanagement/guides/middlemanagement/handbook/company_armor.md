@@ -32,8 +32,8 @@ item_ids:
 | Line | Level | Strength | How to get it |
 | --- | --- | --- | --- |
 | Security Uniform | 3 | Iron | Issued at Level 3 |
-| Riot Gear | 5 | Diamond | The shop |
-| Asset Protection | 8 | Netherite | The shop |
+| Riot Gear | 4 | Diamond | The shop |
+| Asset Protection | 7 | Netherite | The shop |
 
 The same kit our guards wear. Any company armor piece makes a fine donor for a Synergy Suit later on (see
 [Infusion](infusion.md)).

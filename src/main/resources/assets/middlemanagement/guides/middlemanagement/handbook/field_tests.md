@@ -24,6 +24,7 @@ item_ids:
 | 3 | 6 | Bring an Echo Shard and a Heart of the Sea | Synergy Helmet, Night Shift |
 | 4 | 8 | Defeat an Elder Guardian in three Synergy pieces | Synergy Chestplate, Hazard Pay |
 | 5 | 10 | Defeat the Wither in the full suit | Executive Flight |
+| 6 | 10 | Bring Dr. Pike a Hostile Takeover and a Mother Goop | +15 damage on that blade |
 
 A teammate's kill within 48 blocks counts. Once a test is passed, Dr. Pike sells spare modules and replacement pieces
 for credits.

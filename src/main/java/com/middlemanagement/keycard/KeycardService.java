@@ -36,7 +36,7 @@ import java.util.UUID;
 @EventBusSubscriber(modid = MiddleManagement.MODID)
 public final class KeycardService {
     /** From this card level, using the card in the air opens your filing drawer. */
-    public static final int WIRELESS_LEVEL = 3;
+    public static final int WIRELESS_LEVEL = 2;
 
     /** Players whose card we pulled out of their death drops, to hand back on respawn. */
     private static final Set<UUID> KEPT = new HashSet<>();

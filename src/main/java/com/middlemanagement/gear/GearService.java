@@ -257,7 +257,7 @@ public final class GearService {
         }
     }
 
-    public static final int UNIFORM_LEVEL = 3, RIOT_SHOP_LEVEL = 5, ASSET_SHOP_LEVEL = 8;
+    public static final int UNIFORM_LEVEL = 3, RIOT_SHOP_LEVEL = 4, ASSET_SHOP_LEVEL = 7;
 
     /** Lowest level that may buy this company item in the shop; 0 if there's no extra gate. */
     /** The Override Tablet is on the shelves from this level (same as the player locator's tier of snooping). */

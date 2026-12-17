@@ -13,6 +13,8 @@ item_ids:
   - middlemanagement:damp_carpet
   - middlemanagement:acoustic_ceiling_tile
   - middlemanagement:fluorescent_panel
+  - middlemanagement:almond_water
+  - middlemanagement:observation_log
 ---
 
 # Working Late
@@ -50,5 +52,21 @@ first.
 - **Lost Interns** wander down here too. Walk one out through an Exit Door and that counts as getting them home.
 - **The building itself:** the wallpaper, carpet, ceiling tiles and light panels are found nowhere else.
 - **The Night Custodian** does his rounds. He can't see you. He can hear you. Sneak.
+
+## Staying alive
+
+- **Break rooms** turn up in the office stretches, lights always on: a vending machine, a goop dispenser and an
+  after-hours terminal. Some have a Hiring Terminal too, if you'd like a job.
+- **After-hours terminals** open your Pocket Computer screen for staff. Assignments, the shop, the lot. Nobody said
+  the job stops because you're lost.
+- **Food:** Almond Water in the lost property (drink it; it settles the stomach and clears your head), berry bushes
+  in the pasture, snacks and goop in the break rooms.
+- **Grinners** live where the lights are out. A grin in the dark, and it comes for you. Light is the only thing they
+  mind.
+- **Strays** roam the pasture, the parking levels and the housing, in packs. Walk and they barely notice you. Run and
+  the whole pack does.
+- **Team Builders** haunt the open-plan floors in a suit and a smile. Don't let one catch you. It wants to talk.
+
+Somewhere down here, the rooms turn white. Somebody was watching something. Read what they left.
 
 </Unlock>

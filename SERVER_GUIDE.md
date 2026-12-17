@@ -118,7 +118,7 @@ over whatever is there) or skip it for that tower. Departments, which players pi
 | Setting | Default | What it does |
 |---|---|---|
 | `takeover.enabled` | true | Once anyone reaches Level 12, goop grass creeps out from every tower, server-wide. Set false to never run it. |
-| `takeover.earlyStages` | true | Goop grass before Level 12: tower grounds and company villages turn white at `takeover.landscapingLevel`, then creep a block every 10 minutes from `takeover.expansionLevel` (up to 96 blocks from towers, 48 from villages). |
+| `takeover.earlyStages` | true | goop grass before Level 12: tower grounds and company villages turn white at `takeover.landscapingLevel`, then creep a block every 10 minutes from `takeover.expansionLevel` (up to 96 blocks from towers, 48 from villages). |
 | `takeover.landscapingLevel` | 4 | The level anyone on the server must reach for the first goop grass. It stays put at this stage. |
 | `takeover.expansionLevel` | 8 | The level at which the early goop grass starts creeping and living goop starts to appear. |
 | `takeover.blocksPerMinute` | 1.0 | How fast the front moves outward. |
@@ -128,13 +128,13 @@ over whatever is there) or skip it for that tower. Departments, which players pi
 | `takeover.founderSightings` | true | A figure is sometimes seen standing on goop grass at night. |
 | `takeover.livingGoop` | true | Living goop gets up out of goop grass (from `takeover.expansionLevel`). It hunts animals and monsters and leaves players alone until one hits it; then it and any living goop within 16 blocks go after that player for 30 seconds. |
 | `takeover.grassHarmsMobs` | true | Once goop grass is spreading, monsters that are hostile by default and that the goop doesn't turn (witches, cave spiders, slimes, pillagers and so on) lose 1 health every 2 seconds while standing on it. Passive and neutral mobs, players, guards, employees, villagers, golems, pets and named or leashed mobs are never hurt. |
-| `takeover.treesRot` | true | Natural trees inside the spreading goop rot: logs turn to Goop Husk and the leaves fall away. Trees with only player-placed leaves, and log builds, are left alone. |
+| `takeover.treesRot` | true | Natural trees inside the spreading goop rot: logs turn to goop Husk and the leaves fall away. Trees with only player-placed leaves, and log builds, are left alone. |
 | `takeover.livingGoopPerPlayer` | 4 | How many living goop can be around one player. 0 turns them off. |
-| `takeover.wildlife` | true | Once goop grass is spreading (Level 8), cows, pigs, sheep and chickens that stand on it for about 16 seconds turn into goop animals (the lawn grows where they turn), small herds turn up on goop lawns, rotting trees can grow Goop Nests, and Goop Drifters come out of the lawn and the nests at night and carry goop to plain ground at the lawn's edge. Pets, babies and named or leashed animals never turn. |
+| `takeover.wildlife` | true | Once goop grass is spreading (Level 8), cows, pigs, sheep and chickens that stand on it for about 16 seconds turn into goop animals (the lawn grows where they turn), small herds turn up on goop lawns, rotting trees can grow goop Nests, and goop Drifters come out of the lawn and the nests at night and carry goop to plain ground at the lawn's edge. Pets, babies and named or leashed animals never turn. |
 | `takeover.goopifiedMobs` | true | Once the goop is spreading, zombies, husks, skeletons, strays, spiders, creepers and endermen that stand on goop grass for about 16 seconds turn goopified, and the lawn grows where they turn. They leave players alone until hit and never break, take or blow up blocks. Goop *blocks* never turn anything, so goop block mob farms are unaffected. Herobrine's own goopified in the final fight are not affected by this setting. |
 | `takeover.infectionReach` | 24 | How far past the slow expansion front (Levels 8 to 11) the grass can spread from infection: mobs turning, deaths on the lawn, goop animals grazing and drifters seeding. 0 keeps it inside the front, -1 removes the limit. No limit during the takeover either way. |
 
-### Fighting back (spoilers: the Union, Herobrine, the Executive Goop Fusion Battery)
+### Fighting back (spoilers: the Union, Herobrine, the Executive goop Fusion Battery)
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -142,9 +142,9 @@ over whatever is there) or skip it for that tower. Departments, which players pi
 | `union.openLevel` | 12 | Level the Union opens at. Lower opens it earlier (steps that need goop grass still wait for the takeover). |
 | `union.bounties` | true | A rebel caught breaking company property is reported to every employee, with a bonus for taking them down (PvP). Off: guards still hunt them, nobody else is told. |
 | `union.uplinkDownDays` | 3 | Minecraft days a broken Uplink stays down; that tower's goop grass front stops meanwhile. |
-| `union.rematch` | true | After Herobrine is first sent home, Dr. Pike prints a Pink Slip for anyone who hands him an Enriched Goop Block, and the pyramid can call Herobrine again. Every win drops one Goop Shard (one per fight) and gives each fighter hazard pay (5 Level 12 tasks); three shards and an Elder Worm Tooth make an Executive Goop Fusion Battery. |
-| `fusionBattery.fePerDay` | 0 | FE one Executive Goop Fusion Battery hands out per Minecraft day. 0 means endless. (Renamed from `goopPortal.fePerDay` in 0.8.1, so an old daily limit no longer applies.) |
-| `fusionBattery.maxFePerTick` | 8,000,000 | Most FE one Executive Goop Fusion Battery hands out in one tick, across all six sides. |
+| `union.rematch` | true | After Herobrine is first sent home, Dr. Pike prints a Pink Slip for anyone who hands him an Enriched Goop Block, and the pyramid can call Herobrine again. Every win drops one Goop Shard (one per fight) and gives each fighter hazard pay (5 Level 12 tasks); three shards and an Elder Worm Tooth make an Executive goop Fusion Battery. |
+| `fusionBattery.fePerDay` | 0 | FE one Executive goop Fusion Battery hands out per Minecraft day. 0 means endless. (Renamed from `goopPortal.fePerDay` in 0.8.1, so an old daily limit no longer applies.) |
+| `fusionBattery.maxFePerTick` | 8,000,000 | Most FE one Executive goop Fusion Battery hands out in one tick, across all six sides. |
 
 Herobrine places no blocks and breaks nothing anyone built: like the takeover, he only turns open soil into goop
 grass. His goop cores float in the air and leave with him. Winning the first time stops the takeover for good, pardons every rebel and turns hostile villages friendly
@@ -233,7 +233,7 @@ pack under the same path; a later pack wins.
 Every item in the mod is in the Middle Management creative tab. In survival, each one has a recipe, is sold in the
 Company Store, or is handed out by the company or the world: hiring and promotions, benefits bought at the terminal,
 the vending machine, Dr. Pike (the Synergy suit, its modules and special-project badges) and the Union, incidents, digested mobs, Herobrine, Silk Touch on goop grass, rotted trees
-and Goop Nests. A few are creative-only on purpose: the guard bolt (a guard's shot), Goop Residue, the Goop Nest (it
+and goop Nests. A few are creative-only on purpose: the guard bolt (a guard's shot), goop Residue, the goop Nest (it
 would release drifters wherever it's placed), the Hiring Terminal, Desk Computer and Goop Dispenser (company fixtures
 the company places for you), and the spawn eggs. A game test fails the build if a new item has no source.
 
@@ -250,7 +250,7 @@ All optional. Each one is only used when it's installed.
 - **GuideME:** the Employee Handbook opens as an illustrated guide.
 - **Curios:** company badges go in curio slots.
 - **Create:** a heated Mixer turns 4 Company Goop into Enriched Goop, a Mixer melts Company Goop into Liquid Goop, a Press
-  basin compacts 9 goop blobs or 125 mB of Liquid Goop into Company Goop, fans wash goop grass back to dirt and Goop
+  basin compacts 9 goop blobs or 125 mB of Liquid Goop into Company Goop, fans wash goop grass back to dirt and goop
   Husk to oak logs, Millstones grind goop grass to dirt, and Crushing Wheels break husk into bone meal and sticks.
   None of it makes goop out of nothing.
 

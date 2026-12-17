@@ -58,7 +58,7 @@ public class GrinnerEntity extends Monster {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (level() instanceof ServerLevel level && tickCount % 5 == 0) {
+        if (level() instanceof ServerLevel level && tickCount % 5 == 0 && !isNoAi()) {   // a posed one (screenshots) stays put
             if (!inTheDark(this)) {
                 vanish(level);
                 return;

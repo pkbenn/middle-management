@@ -1,6 +1,7 @@
 package com.middlemanagement.client;
 
 import com.middlemanagement.places.LastShareholderEntity;
+import com.middlemanagement.places.AfterHours;
 import com.middlemanagement.places.Overtime;
 import com.middlemanagement.places.Places;
 import com.middlemanagement.places.RuinedBranchFeature;
@@ -1293,6 +1294,42 @@ public final class ScreenshotDirector {
                     l.addFreshEntity(c);
                     return v;
                 }),
+                placeShot("r29a_lab", Places.OVERTIME, l -> {
+                    BlockPos c = labCorner(l);
+                    return new Vec3[] {Vec3.atLowerCornerOf(c).add(4.5, 2.6, 5.5), Vec3.atLowerCornerOf(c).add(13, 1.2, 12)};
+                }),
+                placeShot("r29b_lab_breach", Places.OVERTIME, l -> {
+                    BlockPos c = labCorner(l);
+                    return new Vec3[] {Vec3.atLowerCornerOf(c).add(21.5, 2.6, 16.5), Vec3.atLowerCornerOf(c).add(15.5, 1.2, 12)};
+                }),
+                placeShot("r29c_break_room", Places.OVERTIME, l -> {
+                    for (int r = 0; r < 60; r++) {
+                        for (int gx = 25 - r; gx <= 25 + r; gx++) {
+                            for (int gz = 25 - r; gz <= 25 + r; gz++) {
+                                if (Math.max(Math.abs(gx - 25), Math.abs(gz - 25)) != r || !Overtime.breakRoom(gx, gz)) continue;
+                                double x = gx * Overtime.CELL, z = gz * Overtime.CELL;
+                                l.getChunk(new BlockPos((int) x, 0, (int) z));
+                                return new Vec3[] {new Vec3(x + 4.5, Overtime.FLOOR + 2.62, z + 6.5), new Vec3(x + 4.5, Overtime.FLOOR + 1.8, z + 1.5)};
+                            }
+                        }
+                    }
+                    return zoneSpot(l, Overtime.Zone.OPEN_PLAN);
+                }),
+                placeShot("r29d_grinner", Places.OVERTIME, l -> {
+                    Vec3[] v = zoneSpot(l, Overtime.Zone.STAIRWELLS);
+                    pose(l, AfterHours.GRINNER.get().create(l), v, 3.0);
+                    return v;
+                }),
+                placeShot("r29e_strays", Places.OVERTIME, l -> {
+                    Vec3[] v = zoneSpot(l, Overtime.Zone.PASTURE);
+                    for (int i = 0; i < 3; i++) pose(l, AfterHours.STRAY.get().create(l), v, 6.0 + i * 1.5);
+                    return v;
+                }),
+                placeShot("r29f_team_builder", Places.OVERTIME, l -> {
+                    Vec3[] v = zoneSpot(l, Overtime.Zone.OPEN_PLAN);
+                    pose(l, AfterHours.TEAM_BUILDER.get().create(l), v, 3.5);
+                    return v;
+                }),
                 placeShot("r27m_home", Places.HOME, l -> {
                     BlockPos land = Travel.homeLanding(l, new BlockPos(300, 0, 300));
                     return new Vec3[] {Vec3.atCenterOf(land).add(0, 14, 0), Vec3.atCenterOf(land).add(60, 0, 40)};
@@ -1402,6 +1439,30 @@ public final class ScreenshotDirector {
     }
 
     /** Eye and look-at for a room in the nearest stretch of {@code zone}. */
+    /** The nearest old lab to the shots' Overtime spot, its chunks loaded. */
+    private static BlockPos labCorner(net.minecraft.server.level.ServerLevel level) {
+        BlockPos c = Overtime.nearestLab(new BlockPos(200, Overtime.FLOOR + 1, 200), 40);
+        if (c == null) c = new BlockPos(0, Overtime.FLOOR + 1, 0);
+        for (int dx = 0; dx <= 24; dx += 16) for (int dz = 0; dz <= 24; dz += 16) level.getChunk(c.offset(dx, 0, dz));
+        return c;
+    }
+
+    /** Stands a mob {@code ahead} blocks in front of the camera, still and facing it. */
+    private static void pose(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Mob mob, Vec3[] v, double ahead) {
+        level.getServer().setDifficulty(Difficulty.EASY, true);
+        Vec3 dir = v[1].subtract(v[0]);
+        dir = new Vec3(dir.x, 0, dir.z).normalize();
+        Vec3 at = v[0].add(dir.scale(ahead)).add(dir.z * (ahead % 2 - 0.5), 0, -dir.x * (ahead % 2 - 0.5));
+        mob.moveTo(at.x, Math.floor(v[0].y - 1.62), at.z, 0, 0);
+        mob.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v[0]);
+        mob.setYHeadRot(mob.getYRot());
+        mob.setYBodyRot(mob.getYRot());
+        mob.setNoAi(true);
+        mob.setInvulnerable(true);
+        mob.setPersistenceRequired();
+        level.addFreshEntity(mob);
+    }
+
     private static Vec3[] zoneSpot(net.minecraft.server.level.ServerLevel level, Overtime.Zone zone) {
         for (int r = 0; r < 40; r++) {
             for (int dx = -r; dx <= r; dx++) {

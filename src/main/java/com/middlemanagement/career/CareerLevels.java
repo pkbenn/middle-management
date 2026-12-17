@@ -51,7 +51,7 @@ public final class CareerLevels {
     public static final int SAMPLE_PAY_LEVEL = 7;
 
     /** Highest item value the shop sells, by level. 0 = no shop yet, -1 = no cap. */
-    private static final long[] SHOP_CAP = {0, 0, 0, 0, 16_384, 32_768, 65_536, 131_072, -1, -1, -1, -1, -1};
+    private static final long[] SHOP_CAP = {0, 0, 0, 0, 32_768, 65_536, 131_072, 262_144, -1, -1, -1, -1, -1};
 
     /** Guards at a tower, by the highest employee level there. */
     private static final int[] GUARDS = {0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16};
