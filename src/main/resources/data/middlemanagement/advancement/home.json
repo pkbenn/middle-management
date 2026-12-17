@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:home_transfer"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.home.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.home.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:level_8",
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "middlemanagement:home"
+      }
+    }
+  }
+}

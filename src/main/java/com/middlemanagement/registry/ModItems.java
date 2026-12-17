@@ -278,6 +278,7 @@ public final class ModItems {
     public static void register(IEventBus modEventBus) {
         com.middlemanagement.gear.GearItems.bootstrap();
         com.middlemanagement.security.Security.bootstrap();
+        com.middlemanagement.places.Places.bootstrap();
         com.middlemanagement.gear.CompanyArmor.register(modEventBus);
         ITEMS.register(modEventBus);
     }

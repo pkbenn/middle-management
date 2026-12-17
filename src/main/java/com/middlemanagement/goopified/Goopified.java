@@ -104,7 +104,8 @@ public final class Goopified {
     /** Whether {@code mob} goes after {@code player}: Herobrine's always do, the rest only while angry at them. */
     public static boolean wantsToFight(Mob mob, Player player) {
         if (player.isCreative() || player.isSpectator()) return false;
-        return summoned(mob) || (mob instanceof GoopifiedMob g && g.anger().at(mob, player));
+        return summoned(mob) || mob.getTags().contains(com.middlemanagement.places.PlacesLife.HOME_TAG)
+                || (mob instanceof GoopifiedMob g && g.anger().at(mob, player));
     }
 
     /**

@@ -1,0 +1,52 @@
+---
+navigation:
+  title: "Working Late"
+  icon: middlemanagement:overtime_wallpaper
+  parent: grounds.md
+  position: 20
+item_ids:
+  - middlemanagement:overtime_slip
+  - middlemanagement:exit_door
+  - middlemanagement:custodians_keyring
+  - middlemanagement:floor_plan
+  - middlemanagement:overtime_wallpaper
+  - middlemanagement:damp_carpet
+  - middlemanagement:acoustic_ceiling_tile
+  - middlemanagement:fluorescent_panel
+---
+
+# Working Late
+
+<Unlock when="hired">
+
+Some staff report finding themselves on a floor that isn't in the building. Yellow walls, damp carpet, lights that
+hum. If this happens to you, stay calm and keep walking. The company calls it the **Unpaid Overtime**.
+
+## Getting there
+
+- **Get stuck in a wall.** Suffocating inside a block now and then lets you slip straight through it. Nobody knows why.
+- **An Overtime Slip.** Paper, a clock, a Company Goop and yellow dye make two. Use one and you're working late.
+
+<RecipeFor id="middlemanagement:overtime_slip" />
+
+## Getting out
+
+Look for an **Exit Door**: a grey door under a lit sign, standing in a room on its own, roughly one every ninety blocks.
+Go through it and you're back where you came in. A **Floor Plan** (found down there) or the **Custodian's Keyring**
+tells you which way the nearest one is.
+
+Exit Doors can be broken and carried. One fitted in your own base down there is a door home.
+
+## What's down there
+
+The rooms go on forever, the same for everyone, and they don't stay offices: whole stretches turn into cubicles,
+white-tiled pool rooms, a fenced pasture at dusk, parking levels, flooded break rooms, a records wing of shelves,
+concrete emergency stairwells, a street of empty company housing with the lights left on, and rooms the goop got to
+first.
+
+- **Lost property:** barrels in some rooms (and every house) hold goop, coffee, Floor Plans, slips and the odd diamond.
+- **Lost Interns** wander down here too. Walk one out through an Exit Door and that counts as getting them home.
+- **The building itself:** the wallpaper, carpet, ceiling tiles and light panels are found nowhere else.
+- **The Night Custodian** does his rounds. He can't see you. He can hear you. Sneak.
+
+</Unlock>

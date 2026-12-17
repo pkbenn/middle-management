@@ -1,0 +1,144 @@
+package com.middlemanagement.places;
+
+import com.middlemanagement.MiddleManagement;
+import com.middlemanagement.career.CareerData;
+import com.middlemanagement.career.CareerLevels;
+import com.middlemanagement.career.CareerService;
+import com.middlemanagement.goopified.GoopifiedMob;
+import com.middlemanagement.life.LostInternEntity;
+import com.middlemanagement.registry.ModEntities;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Who turns up in the two places, and what the Home Office pays for its own old bonds.
+ * <ul>
+ * <li>Overtime: a Night Custodian somewhere on your floor now and then, and Lost Interns who need walking out.</li>
+ * <li>Home: goopified staff wandering the ash, hostile on sight (they're tagged {@link #HOME_TAG}).</li>
+ * </ul>
+ */
+@EventBusSubscriber(modid = MiddleManagement.MODID)
+public final class PlacesLife {
+    /** Goop at Home doesn't wait to be provoked. */
+    public static final String HOME_TAG = "middlemanagement_home";
+    public static final int INTERVAL = 200, BOND_PAY = 3, WEEKLY_BONDS = 8;
+
+    private PlacesLife() {}
+
+    @SubscribeEvent
+    static void onTick(ServerTickEvent.Post event) {
+        int t = event.getServer().getTickCount();
+        if (t % INTERVAL != 53) return;
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            if (player.isSpectator()) continue;
+            ServerLevel level = player.serverLevel();
+            if (level.dimension() == Places.OVERTIME) overtime(level, player);
+            else if (level.dimension() == Places.HOME) home(level, player);
+        }
+    }
+
+    private static void overtime(ServerLevel level, ServerPlayer player) {
+        var r = player.getRandom();
+        if (r.nextInt(3) == 0 && level.getEntitiesOfClass(NightCustodianEntity.class, player.getBoundingBox().inflate(96)).isEmpty()) {
+            BlockPos at = roomNear(level, player, 28, 48);
+            if (at != null) spawn(level, Places.NIGHT_CUSTODIAN.get(), at, false);
+        }
+        if (r.nextInt(8) == 0 && level.getEntitiesOfClass(LostInternEntity.class, player.getBoundingBox().inflate(160)).isEmpty()) {
+            BlockPos at = roomNear(level, player, 20, 40);
+            if (at != null) {
+                LostInternEntity intern = ModEntities.LOST_INTERN.get().create(level);
+                if (intern != null) {
+                    intern.setVariant(r.nextInt(LostInternEntity.VARIANTS));
+                    intern.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, r.nextFloat() * 360, 0);
+                    level.addFreshEntity(intern);
+                }
+            }
+        }
+    }
+
+    private static void home(ServerLevel level, ServerPlayer player) {
+        var r = player.getRandom();
+        List<Mob> near = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(48), m -> m instanceof GoopifiedMob);
+        if (near.size() >= 8) return;
+        for (int i = 0, n = 1 + r.nextInt(2); i < n; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = 20 + r.nextInt(20);
+            int x = (int) (player.getX() + Math.cos(a) * d), z = (int) (player.getZ() + Math.sin(a) * d);
+            if (!level.hasChunk(x >> 4, z >> 4)) continue;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos at = new BlockPos(x, y, z);
+            if (!level.getFluidState(at.below()).isEmpty() || !Travel.standable(level, at)) continue;
+            EntityType<? extends Mob> type = switch (r.nextInt(5)) {
+                case 0 -> ModEntities.GOOPIFIED_SKELETON.get();
+                case 1 -> ModEntities.GOOPIFIED_SPIDER.get();
+                case 2 -> ModEntities.LIVING_GOOP.get();
+                default -> ModEntities.GOOPIFIED_ZOMBIE.get();
+            };
+            spawn(level, type, at, true);
+        }
+    }
+
+    private static void spawn(ServerLevel level, EntityType<? extends Mob> type, BlockPos at, boolean home) {
+        Mob mob = type.create(level);
+        if (mob == null) return;
+        mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
+        if (home) mob.addTag(HOME_TAG);
+        level.addFreshEntity(mob);
+    }
+
+    /** A clear spot in some room {@code min} to {@code max} blocks from the player, on their floor. */
+    @Nullable
+    private static BlockPos roomNear(ServerLevel level, ServerPlayer player, int min, int max) {
+        var r = player.getRandom();
+        for (int tries = 0; tries < 6; tries++) {
+            double a = r.nextDouble() * Math.PI * 2, d = min + r.nextInt(max - min);
+            int x = Math.floorDiv((int) (player.getX() + Math.cos(a) * d), Overtime.CELL) * Overtime.CELL + 2 + r.nextInt(4);
+            int z = Math.floorDiv((int) (player.getZ() + Math.sin(a) * d), Overtime.CELL) * Overtime.CELL + 2 + r.nextInt(4);
+            if (!level.hasChunk(x >> 4, z >> 4)) continue;
+            for (int y = Overtime.FLOOR - 1; y <= Overtime.FLOOR + 2; y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (Travel.standable(level, p)) return p;
+            }
+        }
+        return null;
+    }
+
+    /** A Home Office Bond on the desk computer: three assignments' pay, up to {@link #WEEKLY_BONDS} a week. */
+    public static boolean handInBond(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        if (!held.is(Places.HOME_OFFICE_BOND.get())) return false;
+        CareerData data = CareerService.get(player);
+        if (!data.hired) return false;
+        long week = com.middlemanagement.util.Days.realWeek();
+        if (data.extras.getLong("bondWeek") != week) {
+            data.extras.putLong("bondWeek", week);
+            data.extras.putInt("bondCount", 0);
+        }
+        int count = data.extras.getInt("bondCount");
+        if (count >= WEEKLY_BONDS) {
+            player.sendSystemMessage(Component.translatable("middlemanagement.bond.quota", WEEKLY_BONDS).withStyle(ChatFormatting.YELLOW));
+            return true;
+        }
+        data.extras.putInt("bondCount", count + 1);
+        if (!player.getAbilities().instabuild) held.shrink(1);
+        long pay = CareerLevels.taskPay(Math.max(CareerLevels.CREDITS_LEVEL, data.level)) * BOND_PAY;
+        data.credits += pay;
+        CareerService.sync(player);
+        player.sendSystemMessage(Component.translatable("middlemanagement.bond.paid", String.format("%,d", pay)).withStyle(ChatFormatting.GREEN));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.PLAYERS, 1.0F, 0.9F);
+        return true;
+    }
+}

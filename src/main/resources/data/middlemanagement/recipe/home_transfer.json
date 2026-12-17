@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "PVP",
+    " B "
+  ],
+  "key": {
+    "T": {
+      "item": "middlemanagement:elder_worm_tooth"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "V": {
+      "item": "middlemanagement:lifeblood_vial"
+    },
+    "B": {
+      "item": "middlemanagement:enriched_goop_block"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:home_transfer",
+    "count": 1
+  }
+}

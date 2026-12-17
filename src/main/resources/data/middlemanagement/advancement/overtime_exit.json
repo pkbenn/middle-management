@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:exit_door"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.overtime_exit.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.overtime_exit.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:overtime",
+  "criteria": {
+    "left": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "from": "middlemanagement:overtime"
+      }
+    }
+  }
+}

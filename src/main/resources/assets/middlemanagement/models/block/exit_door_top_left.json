@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "middlemanagement:block/exit_door_bottom",
+    "top": "middlemanagement:block/exit_door_top"
+  }
+}

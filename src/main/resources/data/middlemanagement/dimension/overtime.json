@@ -1,0 +1,21 @@
+{
+  "type": "middlemanagement:overtime",
+  "generator": {
+    "type": "middlemanagement:overtime",
+    "biome_source": {
+      "type": "middlemanagement:overtime_zones",
+      "biomes": [
+        "middlemanagement:overtime_open_plan",
+        "middlemanagement:overtime_cubicles",
+        "middlemanagement:overtime_pool_rooms",
+        "middlemanagement:overtime_pasture",
+        "middlemanagement:overtime_parking",
+        "middlemanagement:overtime_flooded",
+        "middlemanagement:overtime_records",
+        "middlemanagement:overtime_stairwells",
+        "middlemanagement:overtime_housing",
+        "middlemanagement:overtime_overgrowth"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "middlemanagement:overtime_wallpaper"
+    },
+    "title": {
+      "translate": "advancements.middlemanagement.overtime.title"
+    },
+    "description": {
+      "translate": "advancements.middlemanagement.overtime.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "middlemanagement:hired",
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "middlemanagement:overtime"
+      }
+    }
+  }
+}

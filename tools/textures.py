@@ -6757,6 +6757,218 @@ def round26():
     hostile_takeover()
     worn_gear()
 
+
+# ---------------------------------------------------------------------------------------------- round 27: the two places
+
+WALLPAPER = (206, 186, 110)
+
+
+def overtime_blocks():
+    """The Overtime's own blocks: mustard wallpaper, damp carpet, ceiling tiles, a humming light panel."""
+    t = Tex(seed=2701)                                        # wallpaper: faint vertical stripes, water stains
+    for y in range(16):
+        for x in range(16):
+            d = 6 if x % 4 == 0 else (-3 if x % 4 == 2 else 0)
+            t.set(x, y, lit(WALLPAPER, d + t.rng.choice((0, 0, 1, -1, -2))))
+    for x in range(16):
+        for y in range(12 + t.rng.randint(0, 2), 16):
+            t.adjust(x, y, -10 - (y - 12) * 2)                # the damp rising from the carpet
+    for _ in range(3):
+        cx, cy = t.rng.randint(1, 14), t.rng.randint(1, 9)
+        t.adjust(cx, cy, -14); t.adjust(cx + 1 if cx < 15 else cx, cy, -8)
+    t.save('block/overtime_wallpaper.png')
+    c = Tex(seed=2702)                                        # carpet: tight loops, darker wet patches
+    base = (150, 132, 78)
+    for y in range(16):
+        for x in range(16):
+            c.set(x, y, lit(base, (4 if (x + y) % 2 == 0 else -3) + c.rng.choice((0, 0, 2, -2, -4))))
+    for _ in range(2):
+        cx, cy, r = c.rng.randint(2, 13), c.rng.randint(2, 13), c.rng.randint(2, 4)
+        for y in range(16):
+            for x in range(16):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                    c.adjust(x, y, -16)
+    c.save('block/damp_carpet.png')
+    k = Tex(seed=2703)                                        # ceiling tile: speckled, a recessed grid
+    for y in range(16):
+        for x in range(16):
+            k.set(x, y, lit((214, 208, 190), k.rng.choice((0, 0, 0, -6, -10, 3))))
+    for i in range(16):
+        k.set(i, 0, (160, 156, 146)); k.set(0, i, (160, 156, 146))
+        k.set(i, 15, (190, 186, 174)); k.set(15, i, (190, 186, 174))
+    k.save('block/acoustic_ceiling_tile.png')
+    f = Tex(seed=2704)                                        # light panel: a prismatic diffuser in a metal frame
+    for y in range(16):
+        for x in range(16):
+            f.set(x, y, (252, 252, 238) if (x + y) % 3 else (236, 238, 226))
+    for i in range(16):
+        f.set(i, 0, (180, 180, 176)); f.set(0, i, (180, 180, 176)); f.set(i, 15, (150, 150, 146)); f.set(15, i, (150, 150, 146))
+    for i in range(1, 15):
+        f.set(i, 7, (226, 228, 214)); f.set(i, 8, (226, 228, 214))
+    f.save('block/fluorescent_panel.png')
+
+
+def exit_door():
+    """A plain grey fire door; up top, a wired-glass panel under a red EXIT sign."""
+    grey = (128, 132, 136)
+    for half in ('bottom', 'top'):
+        t = Tex(seed=2710 + len(half))
+        for y in range(16):
+            for x in range(16):
+                t.set(x, y, lit(grey, 6 - y // 3 + t.rng.choice((0, 1, -1))))
+        t.inset(1, 1, 14, 14, hi=10, lo=-20)
+        if half == 'top':
+            t.rect(2, 1, 13, 4, (150, 20, 20))                # EXIT
+            for x, y in ((3, 2), (3, 3), (4, 2), (6, 2), (7, 3), (6, 3), (7, 2), (9, 2), (9, 3), (11, 2), (12, 2), (11, 3)):
+                t.set(x, y, (255, 120, 110))
+            t.rect(4, 7, 11, 13, (170, 190, 196))
+            for x in range(4, 12):
+                for y in range(7, 14):
+                    if (x + y) % 3 == 0:
+                        t.set(x, y, (140, 150, 154))      # wired glass
+        else:
+            t.rect(2, 3, 13, 4, (90, 92, 96)); t.rect(11, 2, 12, 5, (60, 62, 66))   # push bar
+        for y in range(16):
+            t.set(0, y, (70, 72, 76)); t.set(15, y, (90, 92, 96))
+        t.save('block/exit_door_%s.png' % half)
+    i = Tex(seed=2712)
+    for y in range(2, 16):
+        for x in range(4, 12):
+            i.set(x, y, lit(grey, 8 - y))
+    i.rect(4, 0, 11, 2, (190, 30, 30)); i.set(5, 1, (255, 140, 130)); i.set(7, 1, (255, 140, 130)); i.set(9, 1, (255, 140, 130))
+    i.rect(5, 4, 10, 7, (170, 190, 196))
+    i.rect(5, 10, 10, 10, (80, 82, 86))
+    i.light_from_top_left(12, -16)
+    i.outline(-80)
+    i.save('item/exit_door.png')
+
+
+def place_items():
+    """Overtime Slip, Custodian's Keyring, Floor Plan, Home Office Transfer Request, Bond and Record."""
+    t = Tex(seed=2720)                                        # a yellow carbon-copy slip, signed
+    t.rect(3, 2, 12, 13, (236, 214, 120))
+    for y in (4, 6, 8):
+        t.rect(5, y, 10, y, (170, 150, 80))
+    for x in range(5, 11):
+        t.set(x, 11 - (x % 2), (40, 50, 110))
+    t.light_from_top_left(10, -16); t.outline(-90)
+    t.save('item/overtime_slip.png')
+    k = Tex(seed=2721)                                        # a ring of keys
+    for a in range(0, 360, 20):
+        x, y = 6 + round(3.2 * math.cos(math.radians(a))), 5 + round(3.2 * math.sin(math.radians(a)))
+        k.set(x, y, (170, 170, 176))
+    for n, (x0, c) in enumerate(((5, (200, 170, 60)), (8, (176, 176, 182)), (10, (150, 120, 60)))):
+        for y in range(8, 14 - n):
+            k.set(x0, y, lit(c, 10 - y)); k.set(x0 + 1, y, lit(c, -y))
+        k.set(x0 + 1, 13 - n, lit(c, -10)); k.set(x0 + 2, 12 - n, lit(c, -14))
+    k.light_from_top_left(12, -18); k.outline(-90)
+    k.save('item/custodians_keyring.png')
+    f = Tex(seed=2722)                                        # a blueprint folded in thirds
+    f.rect(2, 3, 13, 12, (60, 96, 170))
+    for x in range(3, 13, 3):
+        for y in range(4, 12):
+            f.set(x, y, (180, 206, 240))
+    for y in range(4, 12, 3):
+        for x in range(3, 13):
+            f.set(x, y, (180, 206, 240))
+    f.set(11, 5, (230, 60, 50)); f.set(6, 6, (230, 60, 50))
+    f.light_from_top_left(10, -16); f.outline(-90)
+    f.save('item/floor_plan.png')
+    h = Tex(seed=2723)                                        # a sealed transfer request: red wax, a goop-white ribbon
+    h.rect(3, 1, 12, 14, (226, 220, 204))
+    for y in (3, 5, 7):
+        h.rect(5, y, 10, y, (120, 110, 100))
+    for y in range(1, 15):
+        h.set(7, y, (250, 250, 244)); h.set(8, y, (232, 232, 226))
+    h.rect(6, 10, 9, 13, (150, 20, 24)); h.set(7, 11, (200, 60, 60))
+    h.light_from_top_left(12, -16); h.outline(-90)
+    h.save('item/home_transfer.png')
+    b = Tex(seed=2724)                                        # an old engraved bond certificate
+    b.rect(1, 3, 14, 12, (214, 200, 160))
+    for i in range(1, 15):
+        b.set(i, 3, (120, 96, 60)); b.set(i, 12, (120, 96, 60))
+    for j in range(3, 13):
+        b.set(1, j, (120, 96, 60)); b.set(14, j, (120, 96, 60))
+    for x in range(5, 11):
+        for y in range(5, 10):
+            if (x - 7.5) ** 2 + (y - 7) ** 2 <= 6:
+                b.set(x, y, (150, 120, 70))
+    b.set(7, 7, (226, 210, 160)); b.set(8, 7, (226, 210, 160))
+    b.light_from_top_left(10, -14); b.outline(-90)
+    b.save('item/home_office_bond.png')
+    r = Tex(seed=2725)                                        # a scorched page
+    r.rect(3, 1, 12, 14, (200, 192, 170))
+    for y in (3, 5, 7, 9, 11):
+        r.rect(4, y, 4 + r.rng.randint(4, 7), y, (90, 84, 76))
+    for x in range(3, 13):
+        r.adjust(x, 14, -50); r.adjust(x, 13, -20 if x % 2 else -34)
+    r.set(12, 1, (0, 0, 0), 0); r.set(11, 1, (120, 100, 80))
+    r.light_from_top_left(10, -14); r.outline(-90)
+    r.save('item/home_record.png')
+
+
+def night_custodian_entity():
+    """The Night Custodian: grey coveralls, a tool belt, a cap, and no face at all."""
+    p = Person(2730)
+    skin, hair, overall = (206, 204, 198), (60, 60, 64), (92, 98, 104)
+    draw_head(p, skin, hair, 'short', eyes='normal', iris=(206, 204, 198), mouth='thin')
+    for i in range(8):
+        for j in range(2, 8):
+            p.px('head', 'front', i, j, lit(skin, -j))        # smooth it over: nothing there
+    for f in ('front', 'left', 'right', 'back'):
+        for i in range(8):
+            p.px('head', f, i, 0, (54, 64, 80)); p.px('head', f, i, 1, (44, 54, 70))   # cap
+    for i in range(1, 7):
+        p.px('head', 'front', i, 2, (38, 46, 60))             # the brim
+    p.fill('body', overall, 'denim')
+    for side in ('front', 'back', 'left', 'right'):
+        for i in range(8 if side in ('front', 'back') else 4):
+            p.px('body', side, i, 8, (60, 46, 30)); p.px('body', side, i, 9, (50, 38, 24))  # tool belt
+    p.px('body', 'front', 2, 8, (200, 170, 60)); p.px('body', 'front', 5, 9, (170, 170, 176))   # keys
+    for part in ('rarm', 'larm'):
+        p.fill(part, overall, 'denim')
+        draw_hands(p, part, skin, glove=(150, 150, 150))
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, lit(overall, -6), mat='denim')
+        draw_shoes(p, part, (30, 28, 26))
+    p.save('entity/night_custodian.png')
+
+
+def last_shareholder_entity():
+    """The Last Shareholder: a pinstripe suit gone grey, goop through and through, white goop eyes, a dead red tie."""
+    p = Person(2731)
+    skin, hair, suit, shirt, tie = (226, 222, 210), (236, 234, 226), (70, 72, 78), (210, 206, 196), (110, 40, 40)
+    draw_head(p, skin, hair, 'slick', eyes='goop', mouth='thin', sunken=True)
+    F = 'front'
+    p.fill('body', suit, 'wool')
+    for j in range(12):
+        for i in (1, 6):
+            p.adj('body', F, i, j, 12)
+    for j in range(0, 6):
+        for i in (3, 4):
+            p.px('body', F, i, j, lit(shirt, -j * 2))
+    for j in range(1, 9):
+        p.px('body', F, 3, j, lit(tie, 6 - j)); p.px('body', F, 4, j, lit(tie, -j))
+    for j in range(6, 12):                                    # goop seeping through the jacket
+        for i in range(8):
+            if p.rng.random() < 0.25 + (j - 6) * 0.08:
+                p.px('body', F, i, j, lit((240, 238, 230), p.rng.choice((0, -6, -12))))
+    for part in ('rarm', 'larm'):
+        p.fill(part, suit, 'wool')
+        draw_hands(p, part, skin, cuff=lit(shirt, -8), cuff_row=9)
+    for part in ('rleg', 'lleg'):
+        draw_trousers(p, part, lit(suit, -6))
+        draw_shoes(p, part, (40, 36, 34))
+    p.save('entity/last_shareholder.png')
+
+
+def round27():
+    overtime_blocks()
+    exit_door()
+    place_items()
+    night_custodian_entity()
+    last_shareholder_entity()
+
 if __name__ == '__main__':
     import sys
     if len(sys.argv) > 1:

@@ -233,6 +233,9 @@ public final class ReviewGameTests {
     /** Items the company hands out, or the world drops, instead of a recipe or the Company Store. */
     private static final Set<String> HANDED_OUT = Set.of(
             "goop_blob",                                                    // digested mobs, living goop, the Reclamation Unit
+            "overtime_wallpaper", "damp_carpet", "acoustic_ceiling_tile",   // only in the Overtime (they drop themselves)
+            "fluorescent_panel", "exit_door", "floor_plan", "custodians_keyring",
+            "home_office_bond", "home_record",                              // ruined branches at Home
             "goop_shard",                                                   // Herobrine, every win
             "goop_grass", "goop_husk", "goop_specimen",                     // Silk Touch on the lawn, rotted trees, Goop Nests
             "staff_directory", "company_mug", "desk_pad",                   // drop when broken where the tower put them
