@@ -67,6 +67,8 @@ first.
   the whole pack does.
 - **Team Builders** haunt the open-plan floors in a suit and a smile. Don't let one catch you. It wants to talk.
 
+Nothing down here can drop you in one hit: no single blow from any of them takes more than three hearts of a full health bar.
+
 Somewhere down here, the rooms turn white. Somebody was watching something. Read what they left.
 
 </Unlock>

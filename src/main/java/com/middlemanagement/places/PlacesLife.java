@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,6 +41,22 @@ public final class PlacesLife {
     public static final int INTERVAL = 200, BOND_PAY = 3, WEEKLY_BONDS = 8, FRONT_REACH = 24;
 
     private PlacesLife() {}
+
+    /** Most of a player's health one monster may take in one hit in the Overtime: at least four hits from full, never a one-shot. */
+    public static final float OVERTIME_HIT_CAP = 0.3F;
+
+    @SubscribeEvent
+    static void onOvertimeHit(LivingDamageEvent.Pre event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            event.setNewDamage(overtimeHit(player.level().dimension(), event.getSource().getEntity(), event.getNewDamage(), player.getMaxHealth()));
+        }
+    }
+
+    /** The damage a player really takes from one hit: monsters in the Overtime can't take more than {@link #OVERTIME_HIT_CAP}. */
+    public static float overtimeHit(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, @Nullable net.minecraft.world.entity.Entity attacker, float damage, float maxHealth) {
+        if (!dim.equals(Places.OVERTIME) || !(attacker instanceof Mob)) return damage;
+        return Math.min(damage, maxHealth * OVERTIME_HIT_CAP);
+    }
 
     @SubscribeEvent
     static void onTick(ServerTickEvent.Post event) {

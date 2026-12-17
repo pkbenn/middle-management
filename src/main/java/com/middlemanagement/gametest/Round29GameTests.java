@@ -10,6 +10,8 @@ import com.middlemanagement.places.AfterHours;
 import com.middlemanagement.places.CrackedPearlItem;
 import com.middlemanagement.places.GrinnerEntity;
 import com.middlemanagement.places.Overtime;
+import com.middlemanagement.places.Places;
+import com.middlemanagement.places.PlacesLife;
 import com.middlemanagement.registry.ModBlocks;
 import com.middlemanagement.registry.ModEntities;
 import com.middlemanagement.research.ResearchService;
@@ -145,6 +147,17 @@ public class Round29GameTests {
         } finally {
             level.getServer().getPlayerList().remove(p);
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
+    public static void nothingInTheOvertimeOneShotsYou(GameTestHelper helper) {
+        var custodian = Places.NIGHT_CUSTODIAN.get().create(helper.getLevel());
+        float hit = PlacesLife.overtimeHit(Places.OVERTIME, custodian, 40F, 20F);
+        helper.assertTrue(hit == 6F, "a 40-damage hit in the Overtime lands as 6: " + hit);
+        helper.assertTrue(PlacesLife.overtimeHit(Places.OVERTIME, custodian, 3F, 20F) == 3F, "small hits are left alone");
+        helper.assertTrue(PlacesLife.overtimeHit(net.minecraft.world.level.Level.OVERWORLD, custodian, 40F, 20F) == 40F, "only in the Overtime");
+        helper.assertTrue(PlacesLife.overtimeHit(Places.OVERTIME, null, 40F, 20F) == 40F, "falls and the like aren't monsters");
         helper.succeed();
     }
 }
