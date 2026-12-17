@@ -732,6 +732,22 @@ GALLERY = {
     "watch": [
         ("village-watch-ingame.jpg", "In game: two of the village watch, Sentry Norah and Sentry Cedric. Every villager has a name too."),
     ],
+    "overtime": [
+        ("overtime-open-plan-ingame.jpg", "In game: the Open Plan, where most people land after slipping through a wall. It hums."),
+        ("overtime-cubicles-ingame.jpg", "The Cubicle Farm. Every desk is empty. Some still have paperwork on them."),
+        ("overtime-pool-rooms-ingame.jpg", "The Wellness Center: tiled pool rooms with high ceilings."),
+        ("overtime-flooded-ingame.jpg", "The Flooded Break Room. The water is ankle deep and the carpet is not dry."),
+        ("overtime-pasture-ingame.jpg", "The Back Forty: the office just stops, and there is a field. It is always night here."),
+        ("overtime-housing-ingame.jpg", "Company Housing: streetlights and houses with the lights on. Nobody answers the door."),
+        ("overtime-overgrowth-ingame.jpg", "The Overgrowth, where the building has been left alone too long."),
+        ("overtime-exit-door-ingame.jpg", "An Exit Door in its frame. This is the way out. They are rare, so remember where you saw one."),
+        ("overtime-custodian-ingame.jpg", "The Night Custodian. It can't see you. It can hear you, unless you sneak."),
+    ],
+    "home_office": [
+        ("home-ash-flats-ingame.jpg", "In game: the Home Office. Grey ash under a sun that never finishes setting."),
+        ("home-ruined-branch-ingame.jpg", "A ruined branch office. Some of them still have something locked away underneath."),
+        ("home-vault-ingame.jpg", "The vault under a ruined branch, and the last person still on the payroll."),
+    ],
     "grounds": [
         ("goop-grass-lawn.png", "Goop grass, drawn from the mod's current textures: one living tissue with veins that run on "
                                 "from block to block, three variants so a lawn never repeats, and a frayed edge where it meets plain ground."),
