@@ -21,7 +21,11 @@ final class TestPlatforms {
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
                 level.setBlock(mid.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 2);
-                for (int h = 0; h <= 40; h++) level.setBlock(mid.offset(dx, h, dz), Blocks.AIR.defaultBlockState(), 2);
+                // All the way up: builders find the ground by heightmap, and anything left overhead by another test would be "the ground".
+                for (int y = mid.getY(); y < level.getMaxBuildHeight(); y++) {
+                    BlockPos p = new BlockPos(mid.getX() + dx, y, mid.getZ() + dz);
+                    if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                }
             }
         }
         return mid;
