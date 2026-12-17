@@ -576,7 +576,7 @@ INSPIRATIONS = [
     ("The SCP Foundation", "collaborative fiction", "The containment breach: something the lab was studying gets loose on a floor and staff are told to stay calm. Ours is living goop, it lasts three minutes, and catching it pays.", False),
     ("Severance", "TV series", "Departments with their own wings, their own perks and a strange pride in each other. Ours are R&D, Security, Logistics and Facilities, you can switch once a week, and R&D gets a lab joined to the tower by a glass sky bridge.", False),
     ("Wartime recruiting posters", "history", "The company posters in partner villages, after the 1917 \"I Want You\" army poster and the cheerful home-front posters of the 1940s.", False),
-    ("Herobrine", "Minecraft community legend", "The one behind the company. Our version has his own story; the handbook and the Story files tell it.", True),
+    ("Herobrine", "Minecraft community legend", "The one behind the company. Our version has his own story; the handbook and the Story files tell it. The shrine by his cabin at Home (gold, netherrack, an undying fire, redstone torches) is the one from the old legend.", True),
     ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land; the animals and monsters that linger on it and come away changed; and the drifting infection forms that carry it to new ground. Ours wants people alive and working, so it leaves players, staff, villagers, pets and harmless animals alone, and never takes a pet or a named animal.", True),
     ("The Elder Scrolls V: Skyrim", "game", "Townsfolk who remark on the world as you walk past: what's happening around them, the news from other places, and what you've done. Villagers, mayors and guards do the same here, and pass on other players' deeds by name once the news reaches them. Becoming a village's Thane by helping its people is borrowed from Skyrim's holds too.", False),
     ("Millénaire", "mod", "Villages that grow over time, with new buildings going up one block at a time. Ours are put up by a company contractor in partner villages, every few days while the village is doing well.", False),
@@ -747,6 +747,14 @@ GALLERY = {
         ("home-ash-flats-ingame.jpg", "In game: the Home Office. Grey ash under a sun that never finishes setting."),
         ("home-ruined-branch-ingame.jpg", "A ruined branch office. Some of them still have something locked away underneath."),
         ("home-vault-ingame.jpg", "The vault under a ruined branch, and the last person still on the payroll."),
+        ("home-hamlet-ingame.jpg", "A hamlet on the ash flats: a bell in the square, a few cottages, a field that gave up."),
+        ("home-goop-villagers-ingame.jpg", "The people who still live there. They're friendly. They'll trade, if you have goop."),
+        ("home-hall-ingame.jpg", "Inside a Recruitment Hall. The terminal at the far end still holds interviews."),
+        ("home-mother-pool-ingame.jpg", "A Mother Pool in the goop wilds. Take a bucket or two. Not three."),
+        ("home-front-ingame.jpg", "The front line: a trench, alloy barricades, the odd guard post with supplies left in it."),
+        ("home-cabin-ingame.jpg", "Out west, the only place on Home where it snows."),
+        ("home-shrine-ingame.jpg", "Something out by the cabin that everyone has heard stories about."),
+        ("home-breach-ingame.jpg", "Far to the east, past the trenches, the ground falls away."),
     ],
     "grounds": [
         ("goop-grass-lawn.png", "Goop grass, drawn from the mod's current textures: one living tissue with veins that run on "
