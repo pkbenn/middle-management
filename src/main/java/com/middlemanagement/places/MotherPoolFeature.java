@@ -28,7 +28,7 @@ public class MotherPoolFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         WorldGenLevel level = ctx.level();
         BlockPos o = ctx.origin();
-        int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, o.getX(), o.getZ());
+        int y = HomeLandmarks.height(level, true, o.getX(), o.getZ());
         if (y <= level.getSeaLevel() + 1 || !level.getFluidState(new BlockPos(o.getX(), y, o.getZ())).isEmpty()) return false;
         build(level, new BlockPos(o.getX(), y, o.getZ()), ctx.random(), true);
         return true;
@@ -52,7 +52,7 @@ public class MotherPoolFeature extends Feature<NoneFeatureConfiguration> {
                         level.setBlock(new BlockPos(x, surface - k, z), Blocks.TUFF.defaultBlockState(), 2);
                     }
                 } else {
-                    int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                    int top = HomeLandmarks.height(level, true, x, z);
                     for (int y = surface + 1; y < top; y++) level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 2);
                     for (int y = surface - 3; y < surface; y++) {
                         level.setBlock(new BlockPos(x, y, z), Blocks.TUFF.defaultBlockState(), 2);

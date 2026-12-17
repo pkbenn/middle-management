@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -200,7 +199,7 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
             for (int z = cz; z < cz + 16; z++) {
                 double s = fromFront(seed, x, z);
                 if (s < -6 || s > 18) continue;
-                int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                int top = HomeLandmarks.height(level, true, x, z);
                 if (!level.getFluidState(new BlockPos(x, top, z)).isEmpty() || top <= level.getSeaLevel()) continue;
                 long h = mix(seed ^ x * 341873128712L, z * 132897987541L);
                 if (Math.abs(s) <= TRENCH + 0.5) {
@@ -221,7 +220,7 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
                         for (int dx = -2; dx <= 2; dx++) {
                             for (int dz = -2; dz <= 2; dz++) {
                                 if (dx * dx + dz * dz > 5 || ((x + dx) & ~15) != cx || ((z + dz) & ~15) != cz) continue;
-                                int t = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x + dx, z + dz);
+                                int t = HomeLandmarks.height(level, true, x + dx, z + dz);
                                 set(level, new BlockPos(x + dx, t - 1, z + dz), Blocks.AIR.defaultBlockState());
                                 set(level, new BlockPos(x + dx, t - 2, z + dz), Blocks.GRAVEL.defaultBlockState());
                             }
@@ -239,7 +238,7 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
             if (Math.floorMod(z, POST_EVERY) != POST_EVERY / 2) continue;
             int x = (int) Math.floor(frontX(seed, z)) - 7;
             if ((x & ~15) != cx || x - 2 < cx || x + 2 > cx + 15) continue;
-            BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), z);
+            BlockPos floor = new BlockPos(x, HomeLandmarks.height(level, true, x, z), z);
             if (!level.getFluidState(floor).isEmpty() || floor.getY() <= level.getSeaLevel()) continue;
             post(level, floor, RandomSource.create(mix(seed, x * 31L + z)));
         }
@@ -277,7 +276,7 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
                 double d = Math.sqrt((double) (x - c.getX()) * (x - c.getX()) + (double) (z - c.getZ()) * (z - c.getZ()));
                 d += 2.5 * Math.sin(Math.atan2(z - c.getZ(), x - c.getX()) * 7 + seed % 13);   // a ragged edge
                 if (d > BREACH_R + RIM) continue;
-                int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                int top = HomeLandmarks.height(level, true, x, z);
                 if (d > BREACH_R) {   // the lip: thrown-up earth and husk
                     int lip = (int) Math.round(3 * Math.sin((BREACH_R + RIM - d) / RIM * Math.PI));
                     for (int h = 0; h < lip; h++) set(level, new BlockPos(x, top + h, z), h == lip - 1 ? ModBlocks.GOOP_HUSK.get().defaultBlockState() : Blocks.TUFF.defaultBlockState());
@@ -299,7 +298,7 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
 
     /** The bottom of the Breach: a huge dead portal standing in the goop, and a chest at its foot. */
     private static void heart(WorldGenLevel level, BlockPos c, int rimY, long seed) {
-        int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, c.getX(), c.getZ());
+        int floor = HomeLandmarks.height(level, true, c.getX(), c.getZ());
         RandomSource r = RandomSource.create(mix(seed, 53));
         int w = 7, h = 11;
         for (int i = 0; i < w; i++) {
@@ -321,8 +320,19 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
 
     // ---- helpers ----------------------------------------------------------------------------------------------------
 
+    /**
+     * Ground height that works both while the world generates (the _WG heightmaps) and on a finished world, where
+     * only the plain ones exist (tests and screenshots build there).
+     */
+    public static int height(WorldGenLevel level, boolean floor, int x, int z) {
+        boolean live = level instanceof net.minecraft.server.level.ServerLevel;
+        Heightmap.Types type = floor ? (live ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.OCEAN_FLOOR_WG)
+                : (live ? Heightmap.Types.WORLD_SURFACE : Heightmap.Types.WORLD_SURFACE_WG);
+        return level.getHeight(type, x, z);
+    }
+
     static BlockPos surface(WorldGenLevel level, int x, int z) {
-        return new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z);
+        return new BlockPos(x, HomeLandmarks.height(level, false, x, z), z);
     }
 
     private static void footing(WorldGenLevel level, BlockPos p, BlockState s) {
@@ -339,11 +349,19 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
         writeSign(level, p, lines);
     }
 
+    /** Writes a sign through its saved data: setText would push a block update, and there's no world to push to yet. */
     private static void writeSign(WorldGenLevel level, BlockPos p, String... lines) {
         if (!(level.getBlockEntity(p) instanceof SignBlockEntity sign)) return;
-        SignText text = new SignText();
-        for (int i = 0; i < 4 && i < lines.length; i++) text = text.setMessage(i, Component.literal(lines[i]));
-        sign.setText(text, true);
+        net.minecraft.nbt.ListTag msgs = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 4; i++) {
+            String line = i < lines.length ? lines[i] : "";
+            msgs.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(Component.literal(line), level.registryAccess())));
+        }
+        net.minecraft.nbt.CompoundTag front = new net.minecraft.nbt.CompoundTag();
+        front.put("messages", msgs);
+        net.minecraft.nbt.CompoundTag tag = sign.saveWithoutMetadata(level.registryAccess());
+        tag.put("front_text", front);
+        sign.loadWithComponents(tag, level.registryAccess());
     }
 
     private static void set(WorldGenLevel level, BlockPos p, BlockState s) {

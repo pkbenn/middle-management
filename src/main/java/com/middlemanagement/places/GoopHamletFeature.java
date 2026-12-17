@@ -39,11 +39,11 @@ public class GoopHamletFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         WorldGenLevel level = ctx.level();
         BlockPos o = ctx.origin();
-        int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, o.getX(), o.getZ());
+        int y = HomeLandmarks.height(level, true, o.getX(), o.getZ());
         if (y <= level.getSeaLevel() + 1 || !level.getFluidState(new BlockPos(o.getX(), y, o.getZ())).isEmpty()) return false;
         // Too steep for a village: the corners must sit within 4 blocks of the middle.
         for (int[] c : new int[][] {{-10, -10}, {10, -10}, {-10, 10}, {10, 10}}) {
-            if (Math.abs(level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, o.getX() + c[0], o.getZ() + c[1]) - y) > 4) return false;
+            if (Math.abs(HomeLandmarks.height(level, true, o.getX() + c[0], o.getZ() + c[1]) - y) > 4) return false;
         }
         build(level, new BlockPos(o.getX(), y, o.getZ()), ctx.random(), true);
         return true;
@@ -166,7 +166,7 @@ public class GoopHamletFeature extends Feature<NoneFeatureConfiguration> {
 
     /** The first free block above the ground at x, z. */
     private static BlockPos surface(WorldGenLevel level, BlockPos p) {
-        return new BlockPos(p.getX(), level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX(), p.getZ()), p.getZ());
+        return new BlockPos(p.getX(), HomeLandmarks.height(level, false, p.getX(), p.getZ()), p.getZ());
     }
 
     /** Sets a ground block and fills any gap under it, so nothing floats. */

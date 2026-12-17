@@ -33,7 +33,7 @@ public class RecruitmentHallFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         WorldGenLevel level = ctx.level();
         BlockPos o = ctx.origin();
-        int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, o.getX() + WIDTH / 2, o.getZ() + LENGTH / 2);
+        int y = HomeLandmarks.height(level, true, o.getX() + WIDTH / 2, o.getZ() + LENGTH / 2);
         if (y <= level.getSeaLevel() || !level.getFluidState(new BlockPos(o.getX() + WIDTH / 2, y, o.getZ() + LENGTH / 2)).isEmpty()) return false;
         build(level, new BlockPos(o.getX(), y, o.getZ()), ctx.random());
         return true;
