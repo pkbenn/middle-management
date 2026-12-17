@@ -54,7 +54,7 @@ public class GoopHamletFeature extends Feature<NoneFeatureConfiguration> {
     public static void build(WorldGenLevel level, BlockPos centre, RandomSource r, boolean people) {
         // The square: gravel, a cobbled post, the bell hanging from nothing in particular.
         for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) ground(level, centre.offset(dx, 0, dz), Blocks.GRAVEL.defaultBlockState());
+            for (int dz = -2; dz <= 2; dz++) ground(level, centre.offset(dx, -1, dz), Blocks.GRAVEL.defaultBlockState());   // the ground itself: gravel level with it would pull the post into a wall and drop the bell
         }
         set(level, centre, Blocks.COBBLED_DEEPSLATE_WALL.defaultBlockState());
         set(level, centre.above(), Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR)
