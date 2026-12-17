@@ -1438,7 +1438,6 @@ public final class ScreenshotDirector {
         }, false, 240);
     }
 
-    /** Eye and look-at for a room in the nearest stretch of {@code zone}. */
     /** The nearest old lab to the shots' Overtime spot, its chunks loaded. */
     private static BlockPos labCorner(net.minecraft.server.level.ServerLevel level) {
         BlockPos c = Overtime.nearestLab(new BlockPos(200, Overtime.FLOOR + 1, 200), 40);
@@ -1463,6 +1462,7 @@ public final class ScreenshotDirector {
         level.addFreshEntity(mob);
     }
 
+    /** Eye and look-at for a room in the nearest stretch of {@code zone}. */
     private static Vec3[] zoneSpot(net.minecraft.server.level.ServerLevel level, Overtime.Zone zone) {
         for (int r = 0; r < 40; r++) {
             for (int dx = -r; dx <= r; dx++) {
