@@ -148,7 +148,7 @@ public final class Overtime {
             case PARKING -> 30;
             case OVERGROWTH -> 45;
             case FLOODED -> 55;
-            case STAIRWELLS -> 60;
+            case STAIRWELLS -> 80;
             case RECORDS -> 70;
             default -> 88;
         };
@@ -276,8 +276,8 @@ public final class Overtime {
                 || (mz && lx < 3 && corridor(gx, gz, 1)) || (mz && lx > 4 && corridor(gx + 1, gz, 1));
         if (!open) {
             for (int y = FLOOR + 1; y < ceil; y++) col[y] = wall;
-        } else if (lx == 3 && lz == 3 && lightOn(Zone.STAIRWELLS, gx, gz)) {
-            col[ceil] = Blocks.SHROOMLIGHT.defaultBlockState();
+        } else if (((mx && mz) || (lx == 4 && (lz == 0 || lz == 7)) || (lz == 4 && (lx == 0 || lx == 7))) && lightOn(Zone.STAIRWELLS, gx, gz)) {
+            col[ceil] = Blocks.SHROOMLIGHT.defaultBlockState();     // the crossing and the corridor ends
         }
     }
 

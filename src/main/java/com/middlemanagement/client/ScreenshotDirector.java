@@ -1280,6 +1280,7 @@ public final class ScreenshotDirector {
                     return new Vec3[] {new Vec3(door.getX() + 0.5, door.getY() + 1.7, door.getZ() + 4.5), new Vec3(door.getX() + 0.5, door.getY() + 1.2, door.getZ() + 0.5)};
                 }),
                 placeShot("r27l_custodian", Places.OVERTIME, l -> {
+                    l.getServer().setDifficulty(Difficulty.EASY, true);
                     Vec3[] v = zoneSpot(l, Overtime.Zone.OPEN_PLAN);
                     var c = Places.NIGHT_CUSTODIAN.get().create(l);
                     Vec3 at = v[0].add(v[1].subtract(v[0]).normalize().scale(3.5)).subtract(0, 1.62, 0);
@@ -1340,6 +1341,7 @@ public final class ScreenshotDirector {
 
     /** Builds one ruined branch near the Home landing (once) and frames it from outside or inside its vault. */
     private static Vec3[] homeBranch(net.minecraft.server.level.ServerLevel level, boolean vault) {
+        level.getServer().setDifficulty(Difficulty.EASY, true);   // or the vault's guard is gone before the shot
         if (homeBranchBase == null) {
             BlockPos land = Travel.homeLanding(level, new BlockPos(300, 0, 300));
             int x = land.getX() + 20, z = land.getZ() - 5;
