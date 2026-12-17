@@ -565,7 +565,7 @@ def server_html():
 # (The in-game handbook and memos never name other mods; this page is the one place that does.)
 # (name, what it is, what we took, spoiler)
 INSPIRATIONS = [
-    ("The Backrooms", "internet folklore", "The endless, humming, too-quiet office look of the tower's upper floors.", False),
+    ("The Backrooms", "internet folklore", "The endless, humming, too-quiet office look of the tower's upper floors, and the whole of the Unpaid Overtime: no-clipping out of the world through a wall, yellow rooms that go on forever, the pool rooms, and exits you have to hunt for. Our zones, creatures and items are our own.", False),
     ("The TVA, from Marvel's Loki", "TV series", "A cheerful bureaucracy with forms for everything that answers to someone you never meet. The company's whole tone.", False),
     ("Fallout", "game series", "The green-on-black terminals: the hiring interview and the desk computer.", False),
     ("ProjectE (Equivalent Exchange)", "mod", "Every item has a value, anchored on a few base items (cobblestone 1, iron 256, gold 2,048, diamond 8,192), and goop can be turned into items in the Synthesizer. Ours differs: the shop only sells modded items after you scan one, and goop has no cheap recipe.", False),
