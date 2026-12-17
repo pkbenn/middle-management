@@ -36,5 +36,20 @@ left in the ground. What's left is the company's old branches, standing empty.
 - **Home Office Bonds:** hand one in at your desk computer for three assignments' pay (up to eight a week).
 - **The locals:** the goop here doesn't wait to be provoked.
 - **The vault's guard:** something in a suit is still keeping the books. Bring friends.
+- **Hamlets:** small villages out on the ash flats and in the goop wilds. The people there are still home, in a
+  manner of speaking. They're harmless, and they'll trade records, bonds and Overtime Slips for Company Goop.
+- **Recruitment Halls:** long concrete halls with rows of desks and an old terminal at the far end. It still holds
+  interviews. How you answer decides what you get, and it only interviews you once.
+- **Mother Pools:** wide lakes of Enriched Goop in the goop wilds. A bucket or two is fine. Don't get greedy.
+
+## Landmarks
+
+Some things on Home exist only once. Ask the locals, read the records, and keep your bearings:
+
+- Somewhere **west** of the middle of the world, it is snowing.
+- A long **trench line** runs north to south, east of the middle. The posts along it still have supplies.
+- Past the trenches, further **east**, the ground falls away.
+
+There are ten Home Office Records in all.
 
 </Unlock>
