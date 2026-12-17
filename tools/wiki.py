@@ -748,6 +748,7 @@ GALLERY = {
         ("home-ruined-branch-ingame.jpg", "A ruined branch office. Some of them still have something locked away underneath."),
         ("home-vault-ingame.jpg", "The vault under a ruined branch, and the last person still on the payroll."),
         ("home-hamlet-ingame.jpg", "A hamlet on the ash flats: a bell in the square, a few cottages, a field that gave up."),
+        ("home-pale-field-ingame.jpg", "A hamlet's field of Pale Wheat, with goop where the hay bales should be. It's all they eat now."),
         ("home-goop-villagers-ingame.jpg", "The people who still live there. They're friendly. They'll trade, if you have goop."),
         ("home-hall-ingame.jpg", "Inside a Recruitment Hall. The terminal at the far end still holds interviews."),
         ("home-mother-pool-ingame.jpg", "A Mother Pool in the goop wilds. Take a bucket or two. Not three."),
