@@ -63,7 +63,8 @@ public final class Round27GameTests {
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Places.OVERTIME_SLIP.get(), 2));
         p.getMainHandItem().use(level, p, InteractionHand.MAIN_HAND);
         try {
-            helper.assertTrue(p.level().dimension() == Places.OVERTIME, "the slip takes you there");
+            helper.assertTrue(p.level().dimension() == Places.OVERTIME, "the slip takes you there (now in " + p.level().dimension().location()
+                    + ", levels " + level.getServer().levelKeys() + ")");
             ServerLevel overtime = (ServerLevel) p.level();
             BlockPos at = p.blockPosition();
             helper.assertTrue(overtime.getBlockState(at).getCollisionShape(overtime, at).isEmpty()
