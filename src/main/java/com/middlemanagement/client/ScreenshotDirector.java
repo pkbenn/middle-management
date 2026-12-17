@@ -1349,7 +1349,7 @@ public final class ScreenshotDirector {
                 }),
                 placeShot("r28i_breach", Places.HOME, l -> {
                     BlockPos b = com.middlemanagement.places.HomeLandmarks.breach(l.getSeed());
-                    BlockPos c = landmark(l, b, 4);
+                    BlockPos c = landmark(l, b, 5);
                     return new Vec3[] {Vec3.atCenterOf(c).add(-62, 34, -20), Vec3.atCenterOf(c)};
                 }),
                 placeShot("r28j_breach_heart", Places.HOME, l -> {
