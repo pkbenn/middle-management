@@ -3,7 +3,6 @@ package com.middlemanagement.desert;
 import com.middlemanagement.registry.ModBlocks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -47,7 +46,7 @@ public class LifebloodPurifierBlock extends Block {
         for (BlockPos p : BlockPos.betweenClosed(centre.offset(-RADIUS, -8, -RADIUS), centre.offset(RADIUS, 8, RADIUS))) {
             if (!level.getBlockState(p).is(ModBlocks.GOOP_GRASS.get())) continue;
             level.setBlockAndUpdate(p, Blocks.GRASS_BLOCK.defaultBlockState());
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0);
+            level.sendParticles(Lifeblood.PARTICLE, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 3, 0.3, 0.1, 0.3, 0);
             if (++done >= PER_SECOND) break;
         }
         return done;

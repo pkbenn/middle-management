@@ -25,13 +25,19 @@ import org.jetbrains.annotations.Nullable;
  * Company Camera: looks the way you were facing when you placed it. Registered to whoever placed it; its feed is
  * watched from the CAMERAS tab of their desk. A Signal Jammer nearby turns the feed to static.
  */
-public class CompanyCameraBlock extends HorizontalDirectionalBlock {
+public class CompanyCameraBlock extends HorizontalDirectionalBlock implements net.minecraft.world.level.block.EntityBlock {
+    /**
+     * Turning head (base model + a head drawn by the block entity renderer). Cameras placed before the head could turn
+     * load with this false and keep their old one-piece look until someone uses or watches them.
+     */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty TURNS =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("turns");
     public static final MapCodec<CompanyCameraBlock> CODEC = simpleCodec(CompanyCameraBlock::new);
     private static final VoxelShape SHAPE = Block.box(4, 0, 4, 12, 13, 12);
 
     public CompanyCameraBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TURNS, false));
     }
 
     @Override
@@ -41,12 +47,12 @@ public class CompanyCameraBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, TURNS);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection()).setValue(TURNS, true);
     }
 
     @Override
@@ -70,9 +76,22 @@ public class CompanyCameraBlock extends HorizontalDirectionalBlock {
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
+    @Nullable
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(TURNS) ? new CameraBlockEntity(pos, state) : null;
+    }
+
+    /** An old one-piece camera becomes a turning one. */
+    public static void upgrade(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof CompanyCameraBlock && !state.getValue(TURNS)) level.setBlock(pos, state.setValue(TURNS, true), 3);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
+            upgrade(level, pos);
             CameraService.describe(serverPlayer, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

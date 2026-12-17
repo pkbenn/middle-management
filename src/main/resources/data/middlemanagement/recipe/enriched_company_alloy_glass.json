@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "middlemanagement:enriched_company_alloy_block"
+    },
+    {
+      "tag": "c:glass_blocks"
+    }
+  ],
+  "result": {
+    "id": "middlemanagement:enriched_company_alloy_glass",
+    "count": 1
+  }
+}

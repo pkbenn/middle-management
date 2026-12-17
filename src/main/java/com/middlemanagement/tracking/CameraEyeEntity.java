@@ -15,6 +15,9 @@ public class CameraEyeEntity extends Entity {
     /** Safety net: an eye nobody is watching through goes away by itself. */
     private static final int MAX_LIFE = 20 * 60 * 60;
     private int life;
+    /** The camera block this eye looks out of; null for eyes that aren't a camera's (server side only). */
+    @org.jetbrains.annotations.Nullable
+    public net.minecraft.core.BlockPos camera;
 
     public CameraEyeEntity(EntityType<? extends CameraEyeEntity> type, Level level) {
         super(type, level);

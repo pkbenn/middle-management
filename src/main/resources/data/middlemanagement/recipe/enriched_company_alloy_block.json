@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "EEE",
+    "EAE",
+    "EEE"
+  ],
+  "key": {
+    "E": {
+      "item": "middlemanagement:enriched_goop"
+    },
+    "A": {
+      "item": "middlemanagement:company_alloy_block"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:enriched_company_alloy_block",
+    "count": 1
+  }
+}

@@ -5833,11 +5833,13 @@ def thopter_canopy(t, name, x, y, w, h, frame=COMPANY_DARK):
         t.set(xx, y, frame); t.set(xx, y + h - 1, lit(frame, 10))
     for yy in range(y, y + h):
         t.set(x, yy, frame); t.set(x + w - 1, yy, lit(frame, 10))
+    if name == 'front':
+        return      # the windscreen stays clear: no bars across the pilot's view
     step = 4 if name != 'top' else 5
     for xx in range(x + step, x + w - 1, step):
         for yy in range(y, y + h):
             t.set(xx, yy, lit(frame, 6))
-    if name in ('front', 'right', 'left'):
+    if name in ('right', 'left'):
         for xx in range(x, x + w):
             t.set(xx, y + h // 2, lit(frame, 4))
 
@@ -6157,10 +6159,10 @@ def crystal_ball_block():
 
 
 def veinworm_entity():
-    """The Veinworm: the Sandbiter's shape, rust-dark, with red Lifeblood veins showing through the hide."""
+    """The Veinworm: the Sandbiter's shape, rust-dark, with blue Lifeblood veins showing through the hide."""
     t = Tex(64, 32, seed=2411)
     base = (150, 92, 66)
-    vein = (200, 40, 36)
+    vein = (40, 110, 235)
     def veins(n, x, y, w, h, shade):
         worm_hide(t, n, x, y, w, h, lit(base, shade), ring=2)
         for xx in range(x, x + w):
@@ -6183,7 +6185,7 @@ def veinworm_entity():
 
 
 def lifeblood_vial(path='item/lifeblood_vial.png', fill=9, seed=2412):
-    """A stoppered glass vial; the Lifeblood is a deep glowing red with a gold shimmer. fill = rows of liquid."""
+    """A stoppered glass vial; the Lifeblood is a deep Water-of-Life blue with a pale cyan shimmer. fill = rows of liquid."""
     t = Tex(seed=seed)
     glass = (200, 220, 230)
     for y in range(4, 15):
@@ -6192,29 +6194,29 @@ def lifeblood_vial(path='item/lifeblood_vial.png', fill=9, seed=2412):
     for y in range(15 - fill, 15):
         for x in range(6, 10):
             gold = (x * 2 + y) % 9 == 0
-            t.set(x, y, (240, 190, 80) if gold else lit((190, 24, 30), 12 - (y - (15 - fill)) * 3))
+            t.set(x, y, (150, 230, 255) if gold else lit((24, 64, 200), 12 - (y - (15 - fill)) * 3))
     t.rect(6, 2, 9, 3, (130, 90, 60))                     # cork
     t.rect(5, 4, 10, 4, lit(glass, 20))                   # lip
     t.set(6, 6, (245, 250, 255)); t.set(6, 7, (245, 250, 255))   # glare
     if fill >= 6:
-        t.glow(7.5, 11, 3.5, (255, 80, 60), 0.25)
+        t.glow(7.5, 11, 3.5, (60, 170, 255), 0.25)
     t.light_from_top_left(14, -20)
     t.outline(-90)
     t.save(path)
 
 
 def lifeblood_serum():
-    """A round flask: Lifeblood thinned with something clear and bright, a red-gold glow, wax seal."""
+    """A round flask: Lifeblood thinned with something clear and bright, a blue-cyan glow, wax seal."""
     t = Tex(seed=2414)
     for y in range(16):
         for x in range(16):
             d = ((x - 7.5) ** 2 + (y - 10) ** 2) ** 0.5
             if d < 4.8:
-                t.set(x, y, lit((220, 60, 50) if y > 8 else (235, 120, 90), int(14 - d * 3)))
+                t.set(x, y, lit((30, 80, 215) if y > 8 else (90, 170, 245), int(14 - d * 3)))
     t.rect(6, 3, 9, 5, (200, 220, 230))                   # neck
-    t.rect(6, 2, 9, 2, (150, 30, 30))                     # wax seal
+    t.rect(6, 2, 9, 2, (30, 40, 120))                     # wax seal
     t.set(5, 8, (250, 250, 255)); t.set(5, 9, (250, 250, 255))
-    t.glow(7.5, 10, 4.0, (255, 210, 120), 0.3)
+    t.glow(7.5, 10, 4.0, (140, 220, 255), 0.3)
     t.light_from_top_left(14, -20)
     t.outline(-90)
     t.save('item/lifeblood_serum.png')
@@ -6223,19 +6225,19 @@ def lifeblood_serum():
         for x in range(18):
             d = ((x - 8.5) ** 2 + (y - 10) ** 2) ** 0.5
             if d < 5.5 or (abs(x - 8.5) < 2 and 2 <= y < 8):
-                e.set(x, y, lit((200, 40, 36), int(10 - d * 3)))
-    e.set(8, 9, (250, 210, 120)); e.set(9, 9, (250, 210, 120)); e.set(8, 10, (250, 210, 120))
+                e.set(x, y, lit((30, 80, 215), int(10 - d * 3)))
+    e.set(8, 9, (160, 230, 255)); e.set(9, 9, (160, 230, 255)); e.set(8, 10, (160, 230, 255))
     e.outline(-70)
     e.save('mob_effect/lifeblood.png')
 
 
 def lifeblood_purifier():
-    """A brass-framed glass tank of Lifeblood: red core with gold veins, a vent grille on top."""
+    """A brass-framed glass tank of Lifeblood: blue core with cyan veins, a vent grille on top."""
     t = Tex(seed=2416)
     shaded_panel(t, 0, 0, 15, 15, (196, 150, 70), noise=4)
     for y in range(3, 13):
         for x in range(3, 13):
-            t.set(x, y, lit((180, 26, 30), 10 - (y - 3) * 2 + (6 if (x + y * 2) % 9 == 0 else 0)))
+            t.set(x, y, lit((24, 64, 200), 10 - (y - 3) * 2 + (6 if (x + y * 2) % 9 == 0 else 0)))
     t.rect(3, 3, 12, 3, (210, 230, 240))                 # liquid line under the glass
     t.set(4, 5, (245, 250, 255)); t.set(4, 6, (245, 250, 255))
     t.save('block/lifeblood_purifier_side.png')
@@ -6243,7 +6245,7 @@ def lifeblood_purifier():
     shaded_panel(t, 0, 0, 15, 15, (196, 150, 70), noise=4)
     for y in range(4, 12, 2):
         t.rect(4, y, 11, y, (60, 30, 24))
-    t.rect(7, 7, 8, 8, (220, 50, 40))
+    t.rect(7, 7, 8, 8, (60, 150, 255))
     t.save('block/lifeblood_purifier_top.png')
 
 
@@ -6532,6 +6534,198 @@ def main():
         f()
     print('textures written to', os.path.normpath(ROOT))
 
+
+
+# ------------------------------------------------------------------ round 26: base security, Hostile Takeover
+ENRICHED_ALLOY = (150, 182, 214)
+LIFE_BLUE = (30, 80, 215)
+
+
+def alloy_plates(t, base, sheen, seed_off=0):
+    for x0, y0 in ((0, 0), (8, 0), (0, 8), (8, 8)):
+        shaded_panel(t, x0, y0, x0 + 7, y0 + 7, base, noise=3, grad=10, bevel=True, brushed=True)
+        t.set(x0 + 1, y0 + 1, lit(base, 40)); t.set(x0 + 6, y0 + 6, lit(base, -40))
+    for i in range(16):
+        t.blend(i, 15 - i, sheen, 0.35)
+        if 15 - i - 1 >= 0:
+            t.blend(i, 14 - i, sheen, 0.18)
+
+
+def enriched_alloy_block():
+    """Alloy plates gone blue-steel from enriched goop, with glowing seams where the plates meet."""
+    t = Tex(seed=2601)
+    alloy_plates(t, ENRICHED_ALLOY, (120, 220, 255))
+    for i in range(16):
+        for x, y in ((7, i), (8, i), (i, 7), (i, 8)):
+            t.set(x, y, lit(TEAL, -10 - (i % 4) * 6))
+    t.glow(7.5, 7.5, 3.0, (160, 255, 250), 0.3)
+    t.save('block/enriched_company_alloy_block.png')
+
+
+def alloy_glass(name, frame, tint):
+    """Armoured glass: a riveted alloy frame round a thick, faintly tinted pane with a diagonal glare."""
+    t = Tex(seed=2602 + len(name))
+    for y in range(16):
+        for x in range(16):
+            edge = x in (0, 15) or y in (0, 15)
+            t.set(x, y, lit(frame, 10 - (x + y) // 3) if edge else tint, 255 if edge else 70)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.set(x, y, lit(frame, -30))
+    for i in range(3, 9):
+        t.set(i, 11 - i, (240, 250, 255), 150)
+        t.set(i + 1, 11 - i, (240, 250, 255), 90)
+    t.save('block/%s.png' % name)
+
+
+def company_door():
+    """A heavy alloy door: four plates on the bottom half, a slit of armoured glass and a card reader up top."""
+    for half in ('bottom', 'top'):
+        t = Tex(seed=2610 + len(half))
+        for y in range(16):
+            for x in range(16):
+                t.set(x, y, lit(ALLOY, 8 - y // 2 + t.rng.choice((0, 1, -1))))
+        t.inset(1, 1, 14, 14, hi=14, lo=-24)
+        if half == 'top':
+            t.rect(4, 3, 11, 9, (150, 190, 215))
+            t.inset(4, 3, 11, 9, hi=-20, lo=20)
+            t.set(5, 4, (240, 250, 255)); t.set(6, 5, (240, 250, 255))
+            t.rect(12, 11, 13, 14, (40, 44, 52)); t.set(12, 12, (80, 220, 120))      # reader
+        else:
+            t.rect(3, 3, 12, 6, lit(ALLOY, -12)); t.rect(3, 9, 12, 12, lit(ALLOY, -12))
+            t.rect(12, 0, 13, 2, (40, 44, 52))
+        for y in range(16):
+            t.set(0, y, lit(COMPANY_DARK, -10)); t.set(15, y, lit(COMPANY_DARK, 0))
+        t.save('block/company_door_%s.png' % half)
+    i = Tex(seed=2612)
+    for y in range(1, 16):
+        for x in range(4, 12):
+            i.set(x, y, lit(ALLOY, 10 - y))
+    i.rect(5, 2, 10, 5, (150, 190, 215)); i.set(5, 2, (240, 250, 255))
+    i.rect(5, 8, 10, 9, lit(ALLOY, -14)); i.rect(5, 11, 10, 13, lit(ALLOY, -14))
+    i.set(10, 7, (80, 220, 120))
+    i.light_from_top_left(14, -18)
+    i.outline(-80)
+    i.save('item/company_door.png')
+
+
+def harmony_projector():
+    """A squat alloy pylon with a lens on top that glows Lifeblood blue while the field is up."""
+    side = casing(2620, ALLOY, brushed=True)
+    for y in range(3, 13):
+        side.set(7, y, lit(LIFE_BLUE, 20 - y * 2)); side.set(8, y, lit(LIFE_BLUE, 10 - y * 2))
+    side.rect(3, 12, 12, 13, (40, 44, 52))
+    side.save('block/harmony_projector_side.png')
+    for name, on in (('harmony_projector_top', False), ('harmony_projector_top_on', True)):
+        t = casing(2621, ALLOY, brushed=True)
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if d < 6:
+                    t.set(x, y, lit((90, 170, 255) if on else (60, 70, 90), 30 - int(d * 8)))
+        if on:
+            t.glow(7.5, 7.5, 4, (200, 240, 255), 0.4)
+        t.save('block/%s.png' % name)
+
+
+def demolition_charge():
+    """A red demolition block: banded charge cylinders, hazard tape and a timer face on top."""
+    side = Tex(seed=2630)
+    for x in range(16):
+        for y in range(16):
+            side.set(x, y, lit((180, 40, 36), 10 - (x % 4) * 6))
+    for x in range(16):
+        for y in (2, 13):
+            side.set(x, y, HAZARD if (x + y) % 4 < 2 else (26, 26, 30))
+    side.save('block/demolition_charge_side.png')
+    for name, digits in (('demolition_charge_top', (60, 70, 60)), ('demolition_charge_top_armed', (255, 70, 50))):
+        t = casing(2631, GOOP_SHAFT)
+        t.rect(3, 5, 12, 10, (20, 20, 22))
+        for x in (4, 5, 7, 8, 10, 11):
+            t.set(x, 7, digits); t.set(x, 8, digits)
+        t.save('block/%s.png' % name)
+
+
+def access_card():
+    """A plain white door card with a company-blue stripe and a magnetic strip."""
+    t = Tex(seed=2640)
+    for y in range(4, 13):
+        for x in range(1, 15):
+            if (x, y) in ((1, 4), (14, 4), (1, 12), (14, 12)):
+                continue
+            t.set(x, y, lit((236, 238, 242), 6 - (y - 4) * 2))
+    for x in range(1, 15):
+        t.set(x, 9, (30, 30, 34)); t.set(x, 10, (44, 44, 50))
+    t.rect(2, 5, 6, 6, COMPANY)
+    t.light_from_top_left(14, -18)
+    t.outline(-90)
+    t.save('item/access_card.png')
+
+
+def override_tablet():
+    """A ruggedised tablet: graphite bumpers, a green terminal screen scrolling code, a cable jack."""
+    t = Tex(seed=2641)
+    t.rect(2, 1, 13, 14, lit(GOOP_SHAFT, 6))
+    t.rect(3, 2, 12, 12, (14, 30, 18))
+    for y in range(3, 12, 2):
+        for x in range(4, 4 + t.rng.randint(3, 8)):
+            t.set(x, y, (80, 230, 110))
+    t.set(7, 13, (90, 96, 110)); t.set(8, 13, (90, 96, 110))
+    t.rect(13, 6, 14, 8, HAZARD)
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/override_tablet.png')
+
+
+def alloy_solvent():
+    """A stoppered hazard flask of bubbling acid-green solvent."""
+    t = Tex(seed=2642)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 10)
+            if d < 4.8:
+                t.set(x, y, lit((150, 235, 60) if y > 8 else (200, 220, 230), int(14 - d * 3)))
+    t.rect(6, 3, 9, 5, (200, 220, 230)); t.rect(6, 2, 9, 2, HAZARD)
+    for x, y in ((6, 11), (9, 10), (8, 12)):
+        t.set(x, y, (230, 255, 170))
+    t.glow(7.5, 10, 4.0, (180, 255, 90), 0.25)
+    t.light_from_top_left(14, -20)
+    t.outline(-90)
+    t.save('item/alloy_solvent.png')
+
+
+def hostile_takeover():
+    """A long straight blade of blue-steel alloy with a Lifeblood-blue core, a wide guard and a graphite grip."""
+    t = Tex(seed=2643)
+    for i in range(11):
+        x, y = 4 + i, 11 - i
+        t.set(x, y, lit(ENRICHED_ALLOY, 14 - i))
+        t.set(x - 1, y, lit(LIFE_BLUE, 10 - i))
+        t.set(x, y + 1, lit(ENRICHED_ALLOY, -10 - i))
+    t.set(14, 0, (240, 250, 255)); t.set(15, 0, (200, 230, 255))
+    for i in range(-2, 3):
+        t.set(4 + i, 11 + i, lit(GOOP_PEARL, -abs(i) * 10))              # guard
+    for i in range(3):
+        t.set(2 - i + 1, 13 + i - 1, lit(GOOP_SHAFT, 10 - i * 4))
+        t.set(3 - i + 1, 13 + i - 1, lit(GOOP_SHAFT, -i * 4))
+    t.set(1, 14, (90, 170, 255))                                         # pommel
+    t.light_from_top_left(18, -22)
+    for i in range(0, 11, 2):
+        t.glow(3.5 + i, 11.5 - i, 1.4, (90, 170, 255), 0.12)
+    t.outline(-80)
+    t.save('item/hostile_takeover.png')
+
+
+def round26():
+    enriched_alloy_block()
+    alloy_glass('company_alloy_glass', ALLOY, (190, 220, 235))
+    alloy_glass('enriched_company_alloy_glass', ENRICHED_ALLOY, (120, 190, 240))
+    company_door()
+    harmony_projector()
+    demolition_charge()
+    access_card()
+    override_tablet()
+    alloy_solvent()
+    hostile_takeover()
 
 if __name__ == '__main__':
     import sys

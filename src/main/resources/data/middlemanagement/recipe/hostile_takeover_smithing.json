@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "middlemanagement:elder_worm_tooth"
+  },
+  "base": {
+    "item": "middlemanagement:goop_forged_sword"
+  },
+  "addition": {
+    "item": "middlemanagement:lifeblood_vial"
+  },
+  "result": {
+    "id": "middlemanagement:hostile_takeover",
+    "count": 1
+  }
+}

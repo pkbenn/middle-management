@@ -14,7 +14,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /** Registers Company Cameras as they're placed and broken, lists them for the desk, and opens their feeds. */
@@ -100,7 +99,9 @@ public final class CameraService {
             showStatic(viewer, cam.number());
             return;
         }
-        Entity eye = spawnEye(level, cam.pos(), cam.facing());
+        CompanyCameraBlock.upgrade(level, cam.pos());
+        CameraEyeEntity eye = spawnEye(level, cam.pos(), cam.facing());
+        eye.camera = cam.pos();
         LocatorService.startFeed(viewer, eye, cam.label(), LocatorService.FEED_CAMERA, OfficeConfig.cameraSeconds() * 20, true);
     }
 
@@ -133,6 +134,12 @@ public final class CameraService {
         eye.moveTo(at.x, at.y - eye.getEyeHeight(), at.z, facing.toYRot(), PITCH);
         level.addFreshEntity(eye);
         return eye;
+    }
+
+    /** The viewer turned their head: turn the camera they're watching to match, for everyone to see. */
+    public static void look(ServerPlayer viewer, float yaw, float pitch) {
+        if (!(viewer.getCamera() instanceof CameraEyeEntity eye) || eye.camera == null) return;
+        if (eye.level().getBlockEntity(eye.camera) instanceof CameraBlockEntity cam) cam.look(yaw, pitch);
     }
 
     /** A jammed feed: animated static instead of a picture. id = camera number, 0 = drone. */

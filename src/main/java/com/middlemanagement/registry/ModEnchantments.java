@@ -27,9 +27,12 @@ public final class ModEnchantments {
     /** Any gear: stays with you when you die. */
     public static final ResourceKey<Enchantment> PAID_LEAVE = key("paid_leave");
 
+    /** Weapons: kills drop Goop Blobs on top of their loot (I-III). */
+    public static final ResourceKey<Enchantment> GOOP_DROPS = key("goop_drops");
+
     /** Catalog level each one is sold from. */
     public static final Map<ResourceKey<Enchantment>, Integer> CATALOG_LEVEL = Map.of(
-            DIRECT_DEPOSIT, 4, RECLAMATION, 5, SENIORITY, 6, PAID_LEAVE, 8);
+            DIRECT_DEPOSIT, 4, GOOP_DROPS, 4, RECLAMATION, 5, SENIORITY, 6, PAID_LEAVE, 8);
 
     private ModEnchantments() {}
 

@@ -118,13 +118,30 @@ public class EnergySiphonItem extends Item {
         }
         if (got <= 0) return;
         setStored(stack, stored(stack) + got);
-        Vec3 to = player.getEyePosition().subtract(0, 0.3, 0);
-        for (int i = 0; i < 6; i++) {
-            Vec3 p = from.lerp(to, (i + server.random.nextDouble()) / 6.0);
-            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0);
-        }
+        trail(server, from, player.getEyePosition().subtract(0, 0.3, 0));
         if (remaining % 10 == 0) {
             level.playSound(null, player.blockPosition(), SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.6F, 1.8F);
+        }
+    }
+
+    /** Siphon teal: the trail every victim can follow back to whoever holds the Siphon. */
+    public static final net.minecraft.core.particles.DustParticleOptions TRAIL =
+            new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.27F, 0.86F, 0.82F), 1.0F);
+
+    /**
+     * A solid line of particles from the drained thing back to the user, every half block, forced past the particle
+     * setting for everyone within 64 blocks, so a victim can always trace it to its source (and put a wall in the way:
+     * the beam needs a clear line).
+     */
+    static void trail(ServerLevel server, Vec3 from, Vec3 to) {
+        int steps = Math.max(2, (int) Math.ceil(from.distanceTo(to) * 2));
+        for (ServerPlayer watcher : server.players()) {
+            if (watcher.distanceToSqr(to) > 64 * 64) continue;
+            for (int i = 0; i <= steps; i++) {
+                Vec3 p = from.lerp(to, i / (double) steps);
+                server.sendParticles(watcher, TRAIL, true, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            }
+            server.sendParticles(watcher, ParticleTypes.ELECTRIC_SPARK, true, to.x, to.y, to.z, 2, 0.15, 0.15, 0.15, 0);
         }
     }
 

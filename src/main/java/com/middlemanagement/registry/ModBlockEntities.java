@@ -54,6 +54,9 @@ public final class ModBlockEntities {
     public static final Supplier<BlockEntityType<com.middlemanagement.desert.ThumperBlockEntity>> THUMPER = BLOCK_ENTITIES.register("thumper",
             () -> BlockEntityType.Builder.of(com.middlemanagement.desert.ThumperBlockEntity::new, ModBlocks.THUMPER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.middlemanagement.outreach.CameraBlockEntity>> COMPANY_CAMERA = BLOCK_ENTITIES.register("company_camera",
+            () -> BlockEntityType.Builder.of(com.middlemanagement.outreach.CameraBlockEntity::new, ModBlocks.COMPANY_CAMERA.get()).build(null));
+
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITIES.register(modEventBus);
     }

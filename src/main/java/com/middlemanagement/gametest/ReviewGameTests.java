@@ -242,7 +242,7 @@ public final class ReviewGameTests {
             "eotm_plaque", "tenure_goop",                                   // Employee of the Month, shares and special projects
             "guard_contract", "branch_charter", "field_drone",              // benefits bought at the terminal
             "elder_worm_tooth", "sandwalker_charm",                         // the Elder Worm's loot
-            "partial_lifeblood_vial", "lifeblood_serum",                    // Veinworms; Dr. Pike, for Lifeblood
+            "partial_lifeblood_vial", "lifeblood_serum", "alloy_solvent",   // Veinworms; Dr. Pike, for Lifeblood (solvent once his Annex is up)
             "company_parcel",                                               // a downed Courier Drone
             "queens_jelly", "chairmans_signet",                             // the Nest Queen; the Chairman
             "coffee", "decaf", "energy_bar", "goop_gummies", "mystery_meat", // the vending machine and employee trades

@@ -26,6 +26,12 @@
     "middlemanagement:severance_pulse",
     "middlemanagement:thumper",
     "middlemanagement:prescience_crystal",
-    "middlemanagement:lifeblood_purifier"
+    "middlemanagement:lifeblood_purifier",
+    "middlemanagement:enriched_company_alloy_block",
+    "middlemanagement:company_alloy_glass",
+    "middlemanagement:enriched_company_alloy_glass",
+    "middlemanagement:company_door",
+    "middlemanagement:harmony_projector",
+    "middlemanagement:demolition_charge"
   ]
 }

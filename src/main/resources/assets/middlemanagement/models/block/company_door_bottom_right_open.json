@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right_open",
+  "textures": {
+    "bottom": "middlemanagement:block/company_door_bottom",
+    "top": "middlemanagement:block/company_door_top"
+  }
+}

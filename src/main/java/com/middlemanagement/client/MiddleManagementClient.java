@@ -67,7 +67,13 @@ public final class MiddleManagementClient {
     }
 
     @SubscribeEvent
+    static void onAdditionalModels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+        event.register(CameraRenderer.HEAD);
+    }
+
+    @SubscribeEvent
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(com.middlemanagement.registry.ModBlockEntities.COMPANY_CAMERA.get(), CameraRenderer::new);
         event.registerEntityRenderer(ModEntities.GUARD.get(), GuardRenderer::new);
         event.registerEntityRenderer(ModEntities.RESEARCHER.get(), ResearcherRenderer::new);
         event.registerEntityRenderer(ModEntities.EMPLOYEE.get(), EmployeeRenderer::new);
