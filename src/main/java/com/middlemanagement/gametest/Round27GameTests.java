@@ -134,7 +134,7 @@ public final class Round27GameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "test_pad")
+    @GameTest(template = "test_pad", batch = "platform_aRuinedBranchHasAGuardedVault")
     public static void aRuinedBranchHasAGuardedVault(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos base = TestPlatforms.platform(helper, 250, 14).above(10);
@@ -147,7 +147,7 @@ public final class Round27GameTests {
         helper.assertTrue(guards.size() == 1, "and someone guarding it");
         helper.assertTrue(guards.get(0).getMaxHealth() >= LastShareholderEntity.HEALTH, "a real fight");
         guards.forEach(g -> g.discard());
-        helper.succeed();
+        TestPlatforms.succeed(helper, 250, 14);
     }
 
     @GameTest(template = "test_pad")

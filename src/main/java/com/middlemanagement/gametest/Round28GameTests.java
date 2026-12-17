@@ -25,7 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(MiddleManagement.MODID)
 @PrefixGameTestTemplate(false)
 public class Round28GameTests {
-    @GameTest(template = "test_pad")
+    @GameTest(template = "test_pad", batch = "platform_aGoopHamletHasItsBellAndItsPeople")
     public static void aGoopHamletHasItsBellAndItsPeople(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos at = TestPlatforms.platform(helper, 100, 20);
@@ -51,7 +51,7 @@ public class Round28GameTests {
             level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, m -> m.getType() == Places.GOOP_VILLAGER.get()
                     || m.getType() == com.middlemanagement.registry.ModEntities.LIVING_GOOP.get()).forEach(m -> m.discard());
         }
-        helper.succeed();
+        TestPlatforms.succeed(helper, 100, 20);
     }
 
     @GameTest(template = "test_pad")
@@ -67,7 +67,7 @@ public class Round28GameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "test_pad")
+    @GameTest(template = "test_pad", batch = "platform_theFoundersCabinHasHisPortalAndShrine")
     public static void theFoundersCabinHasHisPortalAndShrine(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos at = TestPlatforms.platform(helper, 130, 20);
@@ -79,10 +79,10 @@ public class Round28GameTests {
         helper.assertTrue(count(level, area, Blocks.GOLD_BLOCK) == 9 && count(level, area, Blocks.REDSTONE_TORCH) >= 4, "and the shrine");
         helper.assertTrue(count(level, area, Blocks.SNOW) > 50, "snow on the ground");
         helper.assertTrue(count(level, area, Blocks.CHEST) == 1, "a chest of his notes");
-        helper.succeed();
+        TestPlatforms.succeed(helper, 130, 20);
     }
 
-    @GameTest(template = "test_pad")
+    @GameTest(template = "test_pad", batch = "platform_theRecruitmentHallInterviewsYou")
     public static void theRecruitmentHallInterviewsYou(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos at = TestPlatforms.platform(helper, 160, 20);
@@ -107,7 +107,7 @@ public class Round28GameTests {
             level.getServer().getPlayerList().remove(eager);
             level.getServer().getPlayerList().remove(refuser);
         }
-        helper.succeed();
+        TestPlatforms.succeed(helper, 160, 20);
     }
 
     @GameTest(template = "test_pad")
@@ -129,7 +129,7 @@ public class Round28GameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "test_pad")
+    @GameTest(template = "test_pad", batch = "platform_aMotherPoolHoldsItsGoop")
     public static void aMotherPoolHoldsItsGoop(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos at = TestPlatforms.platform(helper, 190, 20);
@@ -137,10 +137,10 @@ public class Round28GameTests {
         BlockPos centre = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
         MotherPoolFeature.build(level, centre, level.getRandom(), false);
         helper.assertTrue(level.getFluidState(centre.below()).is(com.middlemanagement.goop.GoopFluids.ENRICHED.get()), "enriched goop in the middle");
-        helper.succeed();
+        TestPlatforms.succeed(helper, 190, 20);
     }
 
-    @GameTest(template = "test_pad")
+    @GameTest(template = "test_pad", batch = "platform_aGuardPostHasItsChest")
     public static void aGuardPostHasItsChest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos at = TestPlatforms.platform(helper, 220, 20);
@@ -148,7 +148,7 @@ public class Round28GameTests {
         BlockPos floor = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
         HomeLandmarks.post(level, floor, level.getRandom());
         helper.assertTrue(level.getBlockState(floor.offset(1, 0, 1)).is(Blocks.CHEST), "a chest in the post");
-        helper.succeed();
+        TestPlatforms.succeed(helper, 220, 20);
     }
 
     private static long count(ServerLevel level, AABB area, net.minecraft.world.level.block.Block block) {

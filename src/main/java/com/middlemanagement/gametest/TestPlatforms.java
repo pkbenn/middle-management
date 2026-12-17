@@ -8,7 +8,8 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * A stone floor high over a test's own spot, for tests that build a whole structure. Building over the test (rather
  * than thousands of blocks away) keeps it in chunks the server is already ticking, so the mobs a structure places
- * can be found straight away. Each test picks its own height so neighbouring tests' floors don't meet.
+ * can be found straight away. Each such test runs in a batch of its own (anything standing on another test's floor
+ * would be the "surface" for this one) and clears its floor when it passes.
  */
 final class TestPlatforms {
     private TestPlatforms() {}
@@ -24,5 +25,14 @@ final class TestPlatforms {
             }
         }
         return mid;
+    }
+
+    /** Clears the floor and whatever was built on it, then passes the test. */
+    static void succeed(GameTestHelper helper, int up, int r) {
+        BlockPos mid = helper.absolutePos(BlockPos.ZERO).above(up);
+        for (BlockPos p : BlockPos.betweenClosed(mid.offset(-r - 14, -1, -r - 14), mid.offset(r + 14, 40, r + 14))) {
+            if (!helper.getLevel().getBlockState(p).isAir()) helper.getLevel().setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeed();
     }
 }
