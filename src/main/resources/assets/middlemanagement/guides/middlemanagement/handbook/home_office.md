@@ -17,6 +17,9 @@ item_ids:
 Senior staff may request a transfer to the Home Office, where the company began. Transfers are rare. Staff who come
 back describe it as "quiet".
 
+The company calls it the Home Office. Older records call the world itself **Evergreen**. The people who still live
+there call it **the Pale**.
+
 ## Getting there and back
 
 A **Home Office Transfer Request** (an Elder Worm Tooth, a Lifeblood Vial, an Enriched Goop Block and paper) takes

@@ -55,6 +55,7 @@ public final class Travel {
         } else {
             to.playSound(null, at, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.4F, 0.5F);
             player.sendSystemMessage(Component.translatable("middlemanagement.home.arrive").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
+            player.sendSystemMessage(Component.translatable("middlemanagement.home.arrive.sign").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
         return true;
     }

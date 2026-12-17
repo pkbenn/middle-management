@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * They never fight back.
  */
 public class GoopVillagerEntity extends AbstractVillager {
-    public static final int MUTTERS = 10, MUTTER_RANGE = 6, MUTTER_EVERY = 400;
+    public static final int MUTTERS = 13, MUTTER_RANGE = 6, MUTTER_EVERY = 400;
     public static final int BOND_PRICE = 24, RECORD_PRICE = 12, SLIP_PRICE = 8;
 
     private int mutterIn = 100;
