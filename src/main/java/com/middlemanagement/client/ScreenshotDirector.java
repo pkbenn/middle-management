@@ -1316,13 +1316,25 @@ public final class ScreenshotDirector {
                     return zoneSpot(l, Overtime.Zone.OPEN_PLAN);
                 }),
                 placeShot("r29d_grinner", Places.OVERTIME, l -> {
-                    Vec3[] v = zoneSpot(l, Overtime.Zone.STAIRWELLS);
+                    Vec3[] v = zoneSpot(l, Overtime.Zone.OPEN_PLAN);
+                    // Lights out round the spot: a Grinner only ever shows itself in the dark.
+                    BlockPos eye = BlockPos.containing(v[0]);
+                    for (BlockPos p : BlockPos.betweenClosed(eye.offset(-16, -2, -16), eye.offset(16, 8, 16))) {
+                        if (l.getBlockState(p).getLightEmission(l, p) > 0) l.setBlock(p.immutable(), l.getBlockState(p.above()), 2);
+                    }
                     pose(l, AfterHours.GRINNER.get().create(l), v, 3.0);
                     return v;
                 }),
                 placeShot("r29e_strays", Places.OVERTIME, l -> {
                     Vec3[] v = zoneSpot(l, Overtime.Zone.PASTURE);
-                    for (int i = 0; i < 3; i++) pose(l, AfterHours.STRAY.get().create(l), v, 6.0 + i * 1.5);
+                    for (int i = 0; i < 3; i++) {
+                        var stray = AfterHours.STRAY.get().create(l);
+                        pose(l, stray, v, 4.0 + i * 1.5);
+                        float side = stray.getYRot() + (i % 2 == 0 ? 75 : -75);   // side on, so they read as animals
+                        stray.setYRot(side);
+                        stray.setYHeadRot(side);
+                        stray.setYBodyRot(side);
+                    }
                     return v;
                 }),
                 placeShot("r29f_team_builder", Places.OVERTIME, l -> {
@@ -1451,7 +1463,10 @@ public final class ScreenshotDirector {
         level.getServer().setDifficulty(Difficulty.EASY, true);
         Vec3 dir = v[1].subtract(v[0]);
         dir = new Vec3(dir.x, 0, dir.z).normalize();
-        Vec3 at = v[0].add(dir.scale(ahead)).add(dir.z * (ahead % 2 - 0.5), 0, -dir.x * (ahead % 2 - 0.5));
+        Vec3 at = v[0].add(dir.scale(ahead));
+        // Step back toward the camera until it stands in open air, not half in a wall.
+        for (int i = 0; i < 8 && !(level.getBlockState(BlockPos.containing(at.x, v[0].y - 1.6, at.z)).isAir()
+                && level.getBlockState(BlockPos.containing(at.x, v[0].y - 0.6, at.z)).isAir()); i++) at = at.subtract(dir.scale(0.5));
         mob.moveTo(at.x, Math.floor(v[0].y - 1.62), at.z, 0, 0);
         mob.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v[0]);
         mob.setYHeadRot(mob.getYRot());
