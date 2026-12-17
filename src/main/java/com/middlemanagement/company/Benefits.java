@@ -63,7 +63,7 @@ public final class Benefits {
         /** Credits at {@code playerLevel} (0 before credits unlock). */
         public long price(int playerLevel) {
             if (playerLevel < CareerLevels.CREDITS_LEVEL) return 0;
-            int pct = pricePercent + risePercent * (playerLevel - CareerLevels.CREDITS_LEVEL);
+            int pct = pricePercent + risePercent * Math.max(0, playerLevel - 4);   // rises from Level 4, where it always has
             return CareerLevels.taskPay(playerLevel) * pct / 100;
         }
 

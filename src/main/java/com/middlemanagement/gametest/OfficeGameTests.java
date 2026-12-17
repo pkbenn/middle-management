@@ -40,7 +40,7 @@ public final class OfficeGameTests {
         int total = 0;
         for (int l = 2; l <= CareerLevels.MAX_LEVEL; l++) total += CareerLevels.pointsToReach(l);
         helper.assertValueEqual(total, 161, "task points from hire to Level 12");
-        helper.assertValueEqual(CareerLevels.taskPay(3), 0L, "no credits before level 4");
+        helper.assertValueEqual(CareerLevels.taskPay(2), 0L, "no credits before level 3");
         helper.assertValueEqual(CareerLevels.taskPay(4), 12_000L, "level 4 task pay");
         helper.assertValueEqual(CareerLevels.taskPay(12), 1_048_576L, "level 12 task pay is two stacks of diamonds");
         helper.assertValueEqual(CareerLevels.streakBonus(1), 0, "first task of the day has no bonus");

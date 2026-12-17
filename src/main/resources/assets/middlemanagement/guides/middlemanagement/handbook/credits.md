@@ -7,11 +7,11 @@ navigation:
 
 # Credits and the Company Store
 
-<Unlock when="level:4">
+<Unlock when="level:3">
 
-*Clearance: Level 4*
+*Clearance: Level 3*
 
-At Level 4 you get a credit account. Credits come from assignments, the Biodiversity Program and Special Projects, and
+At Level 3 you get a credit account. Credits come from assignments, the Biodiversity Program and Special Projects, and
 they're never lost when you die.
 
 <SubPages />

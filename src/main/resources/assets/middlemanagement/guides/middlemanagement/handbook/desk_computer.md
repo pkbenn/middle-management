@@ -19,7 +19,7 @@ Every employee is assigned a desk. Your Desk Computer is where the job happens. 
 * **TASKS**: your assignment board. Accept work, hand items in, file finished tasks.
 * **INBOX**: memos from Human Resources and, later, your manager, including your promotion letters. Each memo ends
   with what your new level unlocks.
-* **SHOP** and **SAMPLES** (Level 4): the company store and the Biodiversity Program.
+* **SHOP** and **SAMPLES** (Level 3): the company store and the Biodiversity Program.
 * **BENEFITS**: insurance, guards, drones and services.
 * **SPECIAL**: Special Projects, bonuses for remarkable feats.
 * **CAMERAS**: feeds from any Company Cameras you've placed.

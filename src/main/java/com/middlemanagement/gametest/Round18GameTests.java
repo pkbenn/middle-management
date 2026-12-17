@@ -209,7 +209,7 @@ public final class Round18GameTests {
         helper.assertTrue(paid > 0 && paid == Math.round(CareerLevels.taskPay(6) * IncidentService.REWARD), "a quarter of a Level 6 assignment: " + paid);
         helper.assertTrue(d.credits == before + paid, "into the account");
         d.level = 1;
-        helper.assertTrue(IncidentService.reward(p, IncidentService.REWARD, "drill") == 0, "no credits before Level 4");
+        helper.assertTrue(IncidentService.reward(p, IncidentService.REWARD, "drill") == 0, "no credits before Level 3");
         helper.assertTrue(p.getInventory().countItem(ModItems.COMPANY_GOOP.get()) >= 2, "goop instead");
         helper.succeed();
     }
@@ -451,9 +451,9 @@ public final class Round18GameTests {
 
     @GameTest(template = "test_pad", batch = "round18")
     public static void departmentsStartAtLevelFour(GameTestHelper helper) {
-        ServerPlayer p = employee(helper, 3);
+        ServerPlayer p = employee(helper, 2);
         CareerData d = CareerService.get(p);
-        helper.assertTrue(DepartmentService.pick(p, "rd") == 0 && DepartmentService.of(d) == null, "not before Level 4");
+        helper.assertTrue(DepartmentService.pick(p, "rd") == 0 && DepartmentService.of(d) == null, "not before Level 3");
         d.level = 4;
         helper.assertTrue(DepartmentService.pick(p, "rd") == 1 && DepartmentService.of(d) == Department.RD, "joined R&D");
         helper.assertTrue(DepartmentService.daysUntilSwitch(helper.getLevel(), d) == DepartmentService.SWITCH_DAYS, "a week before the next transfer");

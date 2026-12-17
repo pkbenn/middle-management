@@ -26,7 +26,7 @@ item_ids:
 The cafeteria is on the first floor. The **Goop Dispensers** give every employee a free ration of Company Goop each day.
 It's as filling as a baked potato and far more versatile.
 
-The **vending machine** sells snacks: one goop each before you have credits, then credits from Level 4.
+The **vending machine** sells snacks: one goop each before you have credits, then credits from Level 3.
 
 <Row>
   <ItemImage id="middlemanagement:coffee" />

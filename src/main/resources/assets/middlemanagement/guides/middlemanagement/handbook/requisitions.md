@@ -10,9 +10,9 @@ item_ids:
 
 # Requisitions
 
-<Unlock when="level:4">
+<Unlock when="level:3">
 
-*Clearance: Level 4*
+*Clearance: Level 3*
 
 <BlockImage id="middlemanagement:hiring_terminal" scale="2" />
 
@@ -20,7 +20,7 @@ Some things can't be made by anyone: there's no recipe for them anywhere. You ca
 company stocks them for you as **requisitions**. They need no scan.
 
 * Order them from your desk or Pocket Computer like anything else. Search **@req** to see only requisitions.
-* Or use the **Hiring Terminal** in any branch lobby. Once you're on staff at Level 4, it opens the requisition window
+* Or use the **Hiring Terminal** in any branch lobby. Once you're on staff at Level 3, it opens the requisition window
   after servicing your keycard.
 * Requisitions with no company value yet get a standard price by rarity. Ores and the rarest metals cost more, since
   they turn into something worth more.

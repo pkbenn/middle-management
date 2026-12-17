@@ -8,11 +8,11 @@ navigation:
 
 # Departments
 
-<Unlock when="level:4">
+<Unlock when="level:3">
 
-*Clearance: Level 4*
+*Clearance: Level 3*
 
-At Level 4 every employee joins a department. You'll be asked when you're promoted; to see where you are, or to
+At Level 3 every employee joins a department. You'll be asked when you're promoted; to see where you are, or to
 transfer, type `/company department`. Transfers are processed weekly: once you've joined, you can change departments
 again after seven days.
 

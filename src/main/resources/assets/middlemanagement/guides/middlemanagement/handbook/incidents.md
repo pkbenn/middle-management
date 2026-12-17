@@ -17,7 +17,7 @@ item_ids:
 
 Every so often, during office hours, the PA system will ask for a hand. Incidents only happen while someone is at or
 near the branch, one at a time, and never take long. Helping out pays about a quarter of an assignment at your level
-(Company Goop before Level 4). Not helping costs nothing. The company simply notices.
+(Company Goop before Level 3). Not helping costs nothing. The company simply notices.
 
 * **Containment breach.** A few small specimens have wandered off from R&D. Find them and see them off within three
   minutes; everyone who lands a hit is paid. Specimens left behind find their way into the vents and leave a little

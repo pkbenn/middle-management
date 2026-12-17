@@ -566,6 +566,7 @@ def server_html():
 # (name, what it is, what we took, spoiler)
 INSPIRATIONS = [
     ("The Backrooms", "internet folklore", "The endless, humming, too-quiet office look of the tower's upper floors, and the whole of the Unpaid Overtime: no-clipping out of the world through a wall, yellow rooms that go on forever, the pool rooms, and exits you have to hunt for. Our zones, creatures and items are our own.", False),
+    ("The Backrooms wiki's entities and items", "internet folklore", "Round 29's Overtime additions are loose takes on Backrooms stories: Grinners on the Smilers (a grin in the dark that light drives off), Strays on the Hounds (they come when you run), Team Builders on the Partygoers (too cheerful, wants you to join in), and Almond Water, the drink that keeps wanderers going. Names, looks and behaviour are ours.", False),
     ("The TVA, from Marvel's Loki", "TV series", "A cheerful bureaucracy with forms for everything that answers to someone you never meet. The company's whole tone.", False),
     ("Fallout", "game series", "The green-on-black terminals: the hiring interview and the desk computer.", False),
     ("ProjectE (Equivalent Exchange)", "mod", "Every item has a value, anchored on a few base items (cobblestone 1, iron 256, gold 2,048, diamond 8,192), and goop can be turned into items in the Synthesizer. Ours differs: the shop only sells modded items after you scan one, and goop has no cheap recipe.", False),
@@ -742,6 +743,12 @@ GALLERY = {
         ("overtime-overgrowth-ingame.jpg", "The Overgrowth, where the building has been left alone too long."),
         ("overtime-exit-door-ingame.jpg", "An Exit Door in its frame. This is the way out. They are rare, so remember where you saw one."),
         ("overtime-custodian-ingame.jpg", "The Night Custodian. It can't see you. It can hear you, unless you sneak."),
+        ("overtime-break-room-ingame.jpg", "A break room: vending, goop on tap, and an after-hours terminal. The lights here never go out."),
+        ("overtime-grinner-ingame.jpg", "A Grinner. It lives where the lights are out, and the light is the only thing it minds."),
+        ("overtime-strays-ingame.jpg", "Strays in the Back Forty. Walk and they barely look up. Run and they all do."),
+        ("overtime-team-builder-ingame.jpg", "A Team Builder. It would love for you to join in."),
+        ("overtime-lab-ingame.jpg", "Somewhere the rooms turn white. Somebody was watching something here."),
+        ("overtime-lab-breach-ingame.jpg", "Whatever was in the tank didn't stay in it."),
     ],
     "home_office": [
         ("home-ash-flats-ingame.jpg", "In game: the Home Office. Grey ash under a sun that never finishes setting."),

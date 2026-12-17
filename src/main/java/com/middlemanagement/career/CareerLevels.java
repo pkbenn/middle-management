@@ -9,7 +9,7 @@ import com.middlemanagement.OfficeConfig;
 public final class CareerLevels {
     public static final int MAX_LEVEL = 12;
     /** Level at which credits, the shop and mob drop selling unlock. */
-    public static final int CREDITS_LEVEL = 4;
+    public static final int CREDITS_LEVEL = 3;
     public static final int DIRECTIVE_LEVEL = 2;
     public static final int REROLL_LEVEL = 3;
     /** From this level the shop cap disappears and gated items (ATM metals, boss drops) become buyable. */
@@ -30,10 +30,10 @@ public final class CareerLevels {
     };
 
     /**
-     * Credits for one normal task, by level. Index = level. Zero below Level 4.
-     * Grows about 1.75x a level, from 1.5 diamonds at Level 4 to two stacks of diamonds (128 x 8,192) at Level 12.
+     * Credits for one normal task, by level. Index = level. Zero below Level 3.
+     * Grows about 1.75x a level, from under a diamond at Level 3 and 1.5 at Level 4 to two stacks of diamonds (128 x 8,192) at Level 12.
      */
-    private static final long[] TASK_PAY = {0, 0, 0, 0, 12_000, 21_000, 36_000, 64_000, 112_000, 196_000, 344_000, 600_000, 1_048_576};
+    private static final long[] TASK_PAY = {0, 0, 0, 7_000, 12_000, 21_000, 36_000, 64_000, 112_000, 196_000, 344_000, 600_000, 1_048_576};
 
     /** Each task after the first in a real day pays this much more, up to {@link #MAX_STREAK_BONUS}. */
     public static final int STREAK_BONUS_PERCENT = 10;
@@ -51,7 +51,7 @@ public final class CareerLevels {
     public static final int SAMPLE_PAY_LEVEL = 7;
 
     /** Highest item value the shop sells, by level. 0 = no shop yet, -1 = no cap. */
-    private static final long[] SHOP_CAP = {0, 0, 0, 0, 32_768, 65_536, 131_072, 262_144, -1, -1, -1, -1, -1};
+    private static final long[] SHOP_CAP = {0, 0, 0, 16_384, 32_768, 65_536, 131_072, 262_144, -1, -1, -1, -1, -1};
 
     /** Guards at a tower, by the highest employee level there. */
     private static final int[] GUARDS = {0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16};
