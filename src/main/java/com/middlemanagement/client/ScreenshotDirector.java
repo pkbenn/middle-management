@@ -1299,8 +1299,81 @@ public final class ScreenshotDirector {
                 }),
                 placeShot("r27n_home_branch", Places.HOME, l -> homeBranch(l, false)),
                 placeShot("r27o_home_vault", Places.HOME, l -> homeBranch(l, true)),
+                placeShot("r28a_hamlet", Places.HOME, l -> {
+                    BlockPos c = homeBuilt(l, -40, 30, (lv, at) -> com.middlemanagement.places.GoopHamletFeature.build(lv, at, lv.getRandom(), true));
+                    return new Vec3[] {Vec3.atCenterOf(c).add(16, 12, 16), Vec3.atCenterOf(c)};
+                }),
+                placeShot("r28b_goop_villager", Places.HOME, l -> {
+                    BlockPos c = homeBuilt(l, -40, 30, (lv, at) -> com.middlemanagement.places.GoopHamletFeature.build(lv, at, lv.getRandom(), true));
+                    var folk = l.getEntitiesOfClass(com.middlemanagement.places.GoopVillagerEntity.class, new net.minecraft.world.phys.AABB(c).inflate(20));
+                    if (folk.isEmpty()) return new Vec3[] {Vec3.atCenterOf(c).add(4, 3, 4), Vec3.atCenterOf(c)};
+                    var v = folk.get(0);
+                    v.setNoAi(true);
+                    Vec3 eye = v.position().add(0, 1.6, 2.6);
+                    v.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, eye);
+                    v.setYHeadRot(v.getYRot());
+                    v.setYBodyRot(v.getYRot());
+                    return new Vec3[] {eye, v.position().add(0, 1.3, 0)};
+                }),
+                placeShot("r28c_cabin", Places.HOME, l -> {
+                    BlockPos c = landmark(l, com.middlemanagement.places.HomeLandmarks.cabin(l.getSeed()), 2);
+                    return new Vec3[] {Vec3.atCenterOf(c).add(9, 6, 11), Vec3.atCenterOf(c).add(0, 1, -4)};
+                }),
+                placeShot("r28d_portal", Places.HOME, l -> {
+                    BlockPos c = landmark(l, com.middlemanagement.places.HomeLandmarks.cabin(l.getSeed()), 2);
+                    return new Vec3[] {Vec3.atCenterOf(c).add(8.5, 3, 4), Vec3.atCenterOf(c).add(8.5, 2, -5)};
+                }),
+                placeShot("r28e_shrine", Places.HOME, l -> {
+                    BlockPos c = landmark(l, com.middlemanagement.places.HomeLandmarks.cabin(l.getSeed()), 2);
+                    BlockPos s = new BlockPos(c.getX() - 7, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, c.getX() - 7, c.getZ() - 3), c.getZ() - 3);
+                    return new Vec3[] {Vec3.atCenterOf(s).add(3, 2.5, 4), Vec3.atCenterOf(s)};
+                }),
+                placeShot("r28f_front", Places.HOME, l -> {
+                    int x = (int) com.middlemanagement.places.HomeLandmarks.frontX(l.getSeed(), 0);
+                    BlockPos c = landmark(l, new BlockPos(x, 0, 0), 3);
+                    return new Vec3[] {Vec3.atCenterOf(c).add(-10, 9, -14), Vec3.atCenterOf(c).add(4, -2, 12)};
+                }),
+                placeShot("r28g_hall", Places.HOME, l -> {
+                    BlockPos b = homeBuilt(l, 30, -60, (lv, at) -> com.middlemanagement.places.RecruitmentHallFeature.build(lv, at, lv.getRandom()));
+                    return new Vec3[] {Vec3.atCenterOf(b).add(7, 1.6, 9), Vec3.atCenterOf(b).add(7, 1.2, 1)};
+                }),
+                placeShot("r28h_mother_pool", Places.HOME, l -> {
+                    BlockPos c = homeBuilt(l, 70, 50, (lv, at) -> com.middlemanagement.places.MotherPoolFeature.build(lv, at, lv.getRandom(), true));
+                    return new Vec3[] {Vec3.atCenterOf(c).add(18, 10, 18), Vec3.atCenterOf(c)};
+                }),
+                placeShot("r28i_breach", Places.HOME, l -> {
+                    BlockPos b = com.middlemanagement.places.HomeLandmarks.breach(l.getSeed());
+                    BlockPos c = landmark(l, b, 4);
+                    return new Vec3[] {Vec3.atCenterOf(c).add(-62, 34, -20), Vec3.atCenterOf(c)};
+                }),
+                placeShot("r28j_breach_heart", Places.HOME, l -> {
+                    BlockPos c = landmark(l, com.middlemanagement.places.HomeLandmarks.breach(l.getSeed()), 1);
+                    return new Vec3[] {Vec3.atCenterOf(c).add(0, 5, 12), Vec3.atCenterOf(c).add(0, 4, 0)};
+                }),
                 new Shot("r27z_back", null, Vec3.ZERO, null, 2, server -> viewer(server).teleportTo(server.overworld(),
                         origin.getX() + 0.5, origin.getY() + 30, origin.getZ() + 0.5, 0, 0), false, 20));
+    }
+
+    private static final java.util.Map<String, BlockPos> HOME_BUILT = new java.util.HashMap<>();
+
+    /** Builds something once, {@code dx, dz} from the Home landing spot, on the ground; returns where. */
+    private static BlockPos homeBuilt(net.minecraft.server.level.ServerLevel level, int dx, int dz,
+            java.util.function.BiConsumer<net.minecraft.server.level.ServerLevel, BlockPos> build) {
+        return HOME_BUILT.computeIfAbsent(dx + "," + dz, k -> {
+            BlockPos land = Travel.homeLanding(level, new BlockPos(300, 0, 300));
+            int x = land.getX() + dx, z = land.getZ() + dz;
+            for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) level.getChunk((x >> 4) + cx, (z >> 4) + cz);
+            BlockPos at = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z), z);
+            build.accept(level, at);
+            return at;
+        });
+    }
+
+    /** Generates the chunks around a landmark (so the world builds it) and returns the ground at x, z. */
+    private static BlockPos landmark(net.minecraft.server.level.ServerLevel level, BlockPos p, int chunks) {
+        level.getServer().setDifficulty(Difficulty.EASY, true);
+        for (int cx = -chunks; cx <= chunks; cx++) for (int cz = -chunks; cz <= chunks; cz++) level.getChunk((p.getX() >> 4) + cx, (p.getZ() >> 4) + cz);
+        return new BlockPos(p.getX(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), p.getZ());
     }
 
     /** A shot in another dimension: {@code spot} gives {eye, look at}. */

@@ -99,7 +99,7 @@ public class GoopHamletFeature extends Feature<NoneFeatureConfiguration> {
     /** A five-by-five cottage: tuff brick sill, stripped spruce walls, a slab roof falling in, door facing the square. */
     private static void house(WorldGenLevel level, BlockPos floor, Direction door, RandomSource r, boolean chest) {
         BlockState sill = Blocks.TUFF_BRICKS.defaultBlockState(), wall = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
-        BlockState roof = Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabType.TYPE, SlabType.BOTTOM);
+        BlockState roof = Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE, SlabType.BOTTOM);
         int half = HOUSE / 2;
         for (int dx = -half; dx <= half; dx++) {
             for (int dz = -half; dz <= half; dz++) {
