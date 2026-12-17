@@ -28,7 +28,7 @@ public class Round28GameTests {
     @GameTest(template = "test_pad")
     public static void aGoopHamletHasItsBellAndItsPeople(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(6000, 0, 0);
+        BlockPos at = TestPlatforms.platform(helper, 100, 20);
         for (int dx = -32; dx <= 32; dx += 16) for (int dz = -32; dz <= 32; dz += 16) level.getChunk(at.offset(dx, 0, dz));
         BlockPos centre = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
         GoopHamletFeature.build(level, centre, level.getRandom(), true);
@@ -70,7 +70,7 @@ public class Round28GameTests {
     @GameTest(template = "test_pad")
     public static void theFoundersCabinHasHisPortalAndShrine(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(7000, 0, 0);
+        BlockPos at = TestPlatforms.platform(helper, 130, 20);
         for (int dx = -32; dx <= 32; dx += 16) for (int dz = -32; dz <= 32; dz += 16) level.getChunk(at.offset(dx, 0, dz));
         BlockPos step = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
         HomeLandmarks.buildCabin(level, step, level.getRandom());
@@ -85,7 +85,7 @@ public class Round28GameTests {
     @GameTest(template = "test_pad")
     public static void theRecruitmentHallInterviewsYou(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(8000, 0, 0);
+        BlockPos at = TestPlatforms.platform(helper, 160, 20);
         for (int dx = 0; dx <= 32; dx += 16) for (int dz = 0; dz <= 16; dz += 16) level.getChunk(at.offset(dx, 0, dz));
         BlockPos base = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
         BlockPos terminal = RecruitmentHallFeature.build(level, base, level.getRandom());
@@ -132,7 +132,7 @@ public class Round28GameTests {
     @GameTest(template = "test_pad")
     public static void aMotherPoolHoldsItsGoop(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(9000, 0, 0);
+        BlockPos at = TestPlatforms.platform(helper, 190, 20);
         for (int dx = -16; dx <= 16; dx += 16) for (int dz = -16; dz <= 16; dz += 16) level.getChunk(at.offset(dx, 0, dz));
         BlockPos centre = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
         MotherPoolFeature.build(level, centre, level.getRandom(), false);
@@ -143,7 +143,7 @@ public class Round28GameTests {
     @GameTest(template = "test_pad")
     public static void aGuardPostHasItsChest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos at = helper.absolutePos(BlockPos.ZERO).offset(10000, 0, 0);
+        BlockPos at = TestPlatforms.platform(helper, 220, 20);
         level.getChunk(at);
         BlockPos floor = at.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
         HomeLandmarks.post(level, floor, level.getRandom());

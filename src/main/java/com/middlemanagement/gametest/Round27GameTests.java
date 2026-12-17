@@ -137,7 +137,7 @@ public final class Round27GameTests {
     @GameTest(template = "test_pad")
     public static void aRuinedBranchHasAGuardedVault(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos base = helper.absolutePos(BlockPos.ZERO).offset(4000, 0, 0).atY(200);
+        BlockPos base = TestPlatforms.platform(helper, 250, 14).above(10);
         level.getChunk(base);
         level.getChunk(base.offset(16, 0, 16));
         RuinedBranchFeature.build(level, base, level.getRandom(), true);
