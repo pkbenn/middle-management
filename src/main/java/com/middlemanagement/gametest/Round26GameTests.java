@@ -135,13 +135,14 @@ public final class Round26GameTests {
         HarmonyProjectorBlockEntity be = (HarmonyProjectorBlockEntity) level.getBlockEntity(pos);
         helper.assertTrue(be != null, "a projector");
         while (be.energy.receiveEnergy(HarmonyProjectorBlockEntity.CAPACITY, false) > 0) {}
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
         helper.runAfterDelay(HarmonyProjectorBlockEntity.WARMUP + 5, () -> {
+            Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
             helper.assertTrue(be.running(), "warmed up");
             helper.assertTrue(HarmonyProjectorBlockEntity.covering(level, zombie.position()) != null, "the zombie is in the field");
             int before = be.energy.getEnergyStored();
             zombie.hurt(level.damageSources().generic(), 1000);
-            helper.assertTrue(zombie.isAlive() && zombie.getHealth() == 1.0F, "a killing blow leaves it on 1 health");
+            helper.assertTrue(zombie.isAlive() && zombie.getHealth() == 1.0F, "a killing blow leaves it on 1 health (alive "
+                    + zombie.isAlive() + ", health " + zombie.getHealth() + ")");
             helper.assertTrue(before - be.energy.getEnergyStored() >= HarmonyProjectorBlockEntity.SAVE_COST, "and costs the battery");
             zombie.invulnerableTime = 0;
             zombie.hurt(level.damageSources().generic(), 1000);

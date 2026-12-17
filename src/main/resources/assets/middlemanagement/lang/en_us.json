@@ -2571,5 +2571,6 @@
   "middlemanagement.takeover.stage.monopoly": "Monopoly",
   "middlemanagement.takeover.bonus": "+%s growth damage",
   "middlemanagement.takeover.fed": "Acquired: %s health",
-  "middlemanagement.takeover.next": "Round %s costs %s points (Goop Block 1, Vial 16, Tooth 64)"
+  "middlemanagement.takeover.next": "Round %s costs %s points (Goop Block 1, Vial 16, Tooth 64)",
+  "middlemanagement.lifeblood.company.quota": "[Desk] Biological Acquisitions has met this week's quota (%s vials a week, a serum counts half). Dr. Pike may still be interested."
 }

@@ -39,6 +39,11 @@ public final class Lifeblood {
      * the vial in: no route pays more than the other, so there's nothing to loop.
      */
     public static final int SERUMS = 2, COMPANY_PAY = 10, SERUM_PAY = COMPANY_PAY / SERUMS;
+    /**
+     * Vials' worth the Home Office buys from one player in a real week (a serum is half a vial). Ten task pays a vial
+     * would otherwise let a tended Veinworm spot out-earn every task in the game.
+     */
+    public static final int WEEKLY_VIALS = 4;
     /** Lifeblood (from the serum) makes your hits on goop creatures land this much harder. */
     public static final float GOOP_BANE = 1.5F;
     /** Water-of-Life blue, for every Lifeblood particle. */
@@ -59,6 +64,19 @@ public final class Lifeblood {
         if (!held.is(ModItems.LIFEBLOOD_VIAL.get()) && !serum) return false;
         CareerData data = CareerService.get(player);
         if (!data.hired) return false;
+        if (side.equals(COMPANY)) {
+            long week = com.middlemanagement.util.Days.realWeek();
+            if (data.extras.getLong("lifebloodWeek") != week) {
+                data.extras.putLong("lifebloodWeek", week);
+                data.extras.putInt("lifebloodHalves", 0);
+            }
+            int halves = data.extras.getInt("lifebloodHalves") + (serum ? 1 : 2);
+            if (halves > WEEKLY_VIALS * 2) {
+                player.sendSystemMessage(Component.translatable("middlemanagement.lifeblood.company.quota", WEEKLY_VIALS).withStyle(ChatFormatting.YELLOW));
+                return true;
+            }
+            data.extras.putInt("lifebloodHalves", halves);
+        }
         if (serum) {
             if (!player.getAbilities().instabuild) held.shrink(1);
             long pay = CareerLevels.taskPay(Math.max(CareerLevels.CREDITS_LEVEL, data.level)) * SERUM_PAY;

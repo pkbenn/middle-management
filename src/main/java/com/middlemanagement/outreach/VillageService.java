@@ -257,13 +257,35 @@ public final class VillageService {
         MerchantOffers offers = villager.getOffers();
         for (int i = 0; i < offers.size(); i++) {
             MerchantOffer o = offers.get(i);
-            ItemCost a = swap(o.getItemCostA());
-            Optional<ItemCost> b = o.getItemCostB().map(VillageService::swap);
             ItemStack result = o.getResult().is(Items.EMERALD)
                     ? new ItemStack(ModItems.COMPANY_GOOP.get(), o.getResult().getCount()) : o.getResult();
-            if (a == o.getItemCostA() && result == o.getResult() && b.equals(o.getItemCostB())) continue;
-            offers.set(i, new MerchantOffer(a, b, result, o.getUses(), o.getMaxUses(), o.getXp(), o.getPriceMultiplier(), o.getDemand()));
+            ItemCost a = floor(swap(o.getItemCostA()), result);
+            Optional<ItemCost> b = o.getItemCostB().map(VillageService::swap);
+            boolean goop = a.item().value() == ModItems.COMPANY_GOOP.get() || a.item().value() == ModItems.GOOP_BLOCK.get();
+            if (a.equals(o.getItemCostA()) && result == o.getResult() && b.equals(o.getItemCostB())
+                    && (!goop || o.getPriceMultiplier() == 0F)) continue;
+            // No reputation (curing) or demand discounts on Goop prices: with them, gear bought for a Goop or two
+            // reclaimed for a hundred. Hero of the Village still takes its cut; floor() keeps that unprofitable too.
+            offers.set(i, new MerchantOffer(a, b, result, o.getUses(), o.getMaxUses(), o.getXp(), 0F, o.getDemand()));
         }
+    }
+
+    /** Most Hero of the Village takes off a price (level V). */
+    private static final double HERO_OFF = 0.55;
+
+    /**
+     * Raises a Goop price so that, even after the biggest Hero discount, it costs more Goop than the Reclamation Unit
+     * gives back for what it buys.
+     */
+    static ItemCost floor(ItemCost cost, ItemStack result) {
+        boolean blocks = cost.item().value() == ModItems.GOOP_BLOCK.get();
+        if (!blocks && cost.item().value() != ModItems.COMPANY_GOOP.get()) return cost;
+        double back = com.middlemanagement.economy.ItemValues.get(result.getItem()) * (double) result.getCount()
+                * com.middlemanagement.machine.ReclamationBlockEntity.RATE / 64.0;
+        int need = (int) Math.ceil(back / (1 - HERO_OFF)) + 1;
+        int have = cost.count() * (blocks ? 9 : 1);
+        if (back <= 0 || have >= need) return cost;
+        return need <= 64 ? new ItemCost(ModItems.COMPANY_GOOP.get(), need) : new ItemCost(ModItems.GOOP_BLOCK.get(), Math.min(64, (need + 8) / 9));
     }
 
     /**
