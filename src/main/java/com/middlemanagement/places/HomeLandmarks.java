@@ -239,13 +239,14 @@ public class HomeLandmarks extends Feature<NoneFeatureConfiguration> {
             if (Math.floorMod(z, POST_EVERY) != POST_EVERY / 2) continue;
             int x = (int) Math.floor(frontX(seed, z)) - 7;
             if ((x & ~15) != cx || x - 2 < cx || x + 2 > cx + 15) continue;
-            post(level, new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), z), RandomSource.create(mix(seed, x * 31L + z)));
+            BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), z);
+            if (!level.getFluidState(floor).isEmpty() || floor.getY() <= level.getSeaLevel()) continue;
+            post(level, floor, RandomSource.create(mix(seed, x * 31L + z)));
         }
     }
 
     /** A small alloy bunker with a slit facing east, a chest, and a lantern that's still lit. */
     public static void post(WorldGenLevel level, BlockPos floor, RandomSource r) {
-        if (!level.getFluidState(floor).isEmpty() || floor.getY() <= level.getSeaLevel()) return;
         BlockState alloy = ModBlocks.COMPANY_ALLOY_BLOCK.get().defaultBlockState();
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
