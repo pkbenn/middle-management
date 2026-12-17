@@ -1,5 +1,11 @@
 package com.middlemanagement.client;
 
+import com.middlemanagement.places.LastShareholderEntity;
+import com.middlemanagement.places.Overtime;
+import com.middlemanagement.places.Places;
+import com.middlemanagement.places.RuinedBranchFeature;
+import com.middlemanagement.places.Travel;
+
 import com.middlemanagement.MiddleManagement;
 import com.middlemanagement.career.CareerService;
 import com.middlemanagement.client.screen.DeskScreen;
@@ -1256,7 +1262,104 @@ public final class ScreenshotDirector {
                                 sac.setNoAi(true);
                                 level.addFreshEntity(sac);
                             }
-                        }, false, SETTLE_TICKS));
+                        }, false, SETTLE_TICKS),
+                // Round 27: one shot per Overtime zone, an exit, the custodian, then Home and a ruined branch's vault.
+                placeShot("r27a_open_plan", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.OPEN_PLAN)),
+                placeShot("r27b_cubicles", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.CUBICLES)),
+                placeShot("r27c_pool_rooms", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.POOL_ROOMS)),
+                placeShot("r27d_pasture", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.PASTURE)),
+                placeShot("r27e_parking", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.PARKING)),
+                placeShot("r27f_flooded", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.FLOODED)),
+                placeShot("r27g_records", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.RECORDS)),
+                placeShot("r27h_stairwells", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.STAIRWELLS)),
+                placeShot("r27i_housing", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.HOUSING)),
+                placeShot("r27j_overgrowth", Places.OVERTIME, l -> zoneSpot(l, Overtime.Zone.OVERGROWTH)),
+                placeShot("r27k_exit_door", Places.OVERTIME, l -> {
+                    BlockPos door = Overtime.nearestExit(new BlockPos(200, Overtime.FLOOR + 1, 200), 48);
+                    l.getChunk(door);
+                    return new Vec3[] {new Vec3(door.getX() + 0.5, door.getY() + 1.7, door.getZ() + 4.5), new Vec3(door.getX() + 0.5, door.getY() + 1.2, door.getZ() + 0.5)};
+                }),
+                placeShot("r27l_custodian", Places.OVERTIME, l -> {
+                    Vec3[] v = zoneSpot(l, Overtime.Zone.OPEN_PLAN);
+                    var c = Places.NIGHT_CUSTODIAN.get().create(l);
+                    Vec3 at = v[0].add(v[1].subtract(v[0]).normalize().scale(3.5)).subtract(0, 1.62, 0);
+                    c.moveTo(at.x, Math.floor(v[0].y - 1.62), at.z, 0, 0);
+                    c.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v[0]);
+                    c.setYHeadRot(c.getYRot());
+                    c.setYBodyRot(c.getYRot());
+                    c.setNoAi(true);
+                    l.addFreshEntity(c);
+                    return v;
+                }),
+                placeShot("r27m_home", Places.HOME, l -> {
+                    BlockPos land = Travel.homeLanding(l, new BlockPos(300, 0, 300));
+                    return new Vec3[] {Vec3.atCenterOf(land).add(0, 14, 0), Vec3.atCenterOf(land).add(60, 0, 40)};
+                }),
+                placeShot("r27n_home_branch", Places.HOME, l -> homeBranch(l, false)),
+                placeShot("r27o_home_vault", Places.HOME, l -> homeBranch(l, true)),
+                new Shot("r27z_back", null, Vec3.ZERO, null, 2, server -> viewer(server).teleportTo(server.overworld(),
+                        origin.getX() + 0.5, origin.getY() + 30, origin.getZ() + 0.5, 0, 0), false, 20));
+    }
+
+    /** A shot in another dimension: {@code spot} gives {eye, look at}. */
+    private static Shot placeShot(String name, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
+            java.util.function.Function<net.minecraft.server.level.ServerLevel, Vec3[]> spot) {
+        return new Shot(name, null, Vec3.ZERO, null, 2, server -> {
+            var level = server.getLevel(dim);
+            if (level == null) {
+                LOG.error("[screenshots] no level {}", dim.location());
+                return;
+            }
+            Vec3[] v = spot.apply(level);
+            ServerPlayer p = viewer(server);
+            Vec3 d = v[1].subtract(v[0]);
+            float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+            float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+            p.teleportTo(level, v[0].x, v[0].y - p.getEyeHeight(), v[0].z, yaw, pitch);
+        }, false, 240);
+    }
+
+    /** Eye and look-at for a room in the nearest stretch of {@code zone}. */
+    private static Vec3[] zoneSpot(net.minecraft.server.level.ServerLevel level, Overtime.Zone zone) {
+        for (int r = 0; r < 40; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    if (Overtime.zone(dx * Overtime.ZONE + 48, dz * Overtime.ZONE + 48) != zone) continue;
+                    BlockPos land = Travel.overtimeLanding(level, new BlockPos(dx * Overtime.ZONE + 44, 0, dz * Overtime.ZONE + 44));
+                    double lift = zone.indoor ? 1.62 : 4.0;
+                    Vec3 eye = new Vec3(land.getX() + 0.5, land.getY() + lift, land.getZ() + 0.5);
+                    return new Vec3[] {eye, eye.add(10, zone.indoor ? -0.4 : -2.5, 4)};
+                }
+            }
+        }
+        return new Vec3[] {new Vec3(0.5, Overtime.FLOOR + 2.6, 0.5), new Vec3(10, Overtime.FLOOR + 2, 4)};
+    }
+
+    private static BlockPos homeBranchBase;
+
+    /** Builds one ruined branch near the Home landing (once) and frames it from outside or inside its vault. */
+    private static Vec3[] homeBranch(net.minecraft.server.level.ServerLevel level, boolean vault) {
+        if (homeBranchBase == null) {
+            BlockPos land = Travel.homeLanding(level, new BlockPos(300, 0, 300));
+            int x = land.getX() + 20, z = land.getZ() - 5;
+            level.getChunk(new BlockPos(x, 0, z));
+            level.getChunk(new BlockPos(x + 16, 0, z + 16));
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x + 5, z + 5);
+            homeBranchBase = new BlockPos(x, y, z);
+            RuinedBranchFeature.build(level, homeBranchBase, level.getRandom(), true);
+            for (var boss : level.getEntitiesOfClass(LastShareholderEntity.class, new net.minecraft.world.phys.AABB(homeBranchBase).inflate(16))) {
+                boss.setNoAi(true);
+                boss.setYRot(180);
+                boss.setYHeadRot(180);
+                boss.setYBodyRot(180);
+            }
+        }
+        BlockPos b = homeBranchBase;
+        if (vault) {
+            return new Vec3[] {new Vec3(b.getX() + 5.5, b.getY() - 4.3, b.getZ() + 2.6), new Vec3(b.getX() + 5.5, b.getY() - 4.8, b.getZ() + 8)};
+        }
+        return new Vec3[] {new Vec3(b.getX() - 9, b.getY() + 9, b.getZ() - 14), new Vec3(b.getX() + 5.5, b.getY() + 12, b.getZ() + 5.5)};
     }
 
     // ---------------------------------------------------------------- round 21 scenes
