@@ -49,7 +49,8 @@ left in the ground. What's left is the company's old branches, standing empty.
   interviews. How you answer decides what you get, and it only interviews you once.
 - **Mother Pools:** wide lakes of Enriched Goop in the goop wilds. A bucket or two is fine. Don't get greedy.
 - **Pale Wheat:** all that grows here now. White stalks, soft bulbs where the grain should be. It's filling and tastes
-  of nothing. The seeds only take in the Pale; anywhere else they sit in the ground and wait.
+  of nothing. Ripe wheat also gives up a few goop blobs, so a field in the Pale pays. The seeds only take in the
+  Pale; anywhere else they sit in the ground and wait.
 - **Company Credit Cards:** the old staff's cards turn up in vaults and records rooms, still carrying a balance. Use
   one on your desk computer and the balance moves to your account. The deeper the vault, the bigger the balance.
 

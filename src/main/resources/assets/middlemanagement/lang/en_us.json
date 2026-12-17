@@ -2577,7 +2577,7 @@
   "item.middlemanagement.pale_seeds": "Pale Seeds",
   "item.middlemanagement.pale_bulb": "Pale Bulb",
   "item.middlemanagement.company_card": "Company Credit Card",
-  "middlemanagement.tooltip.pale_seeds": "Only grows in the Pale.",
+  "middlemanagement.tooltip.pale_seeds": "Only grows in the Pale. Ripe wheat gives goop blobs as well as bulbs.",
   "middlemanagement.tooltip.pale_bulb": "Filling. Tastes of nothing at all.",
   "middlemanagement.company_card.balance": "Balance: %s credits",
   "middlemanagement.company_card.how": "Use it on your desk computer to move the balance to your account.",

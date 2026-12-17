@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Pale wheat: what Evergreen grows now. White stalks and soft bulbs where the grain used to be. It only grows in the
- * Pale (anywhere else the seeds sit in the ground and do nothing), and what it gives is food, not Company Goop, so it
- * can't be turned into money.
+ * Pale (anywhere else the seeds sit in the ground and do nothing). Ripe wheat gives bulbs and a few goop blobs: a
+ * farm in the Pale earns a living (person's call, 2026-12-17), and only there.
  */
 public class PaleCropBlock extends CropBlock {
     public static final MapCodec<PaleCropBlock> CODEC = simpleCodec(PaleCropBlock::new);
