@@ -33,7 +33,7 @@ public class Round28GameTests {
         GoopHamletFeature.build(level, centre, level.getRandom(), true);
         AABB area = new AABB(centre).inflate(GoopHamletFeature.RADIUS + 2);
         try {
-            helper.assertTrue(level.getBlockState(centre.above()).is(Blocks.BELL), "a bell in the square");
+            helper.assertTrue(level.getBlockState(centre.above()).is(Blocks.BELL), "a bell in the square, found " + level.getBlockState(centre) + " / " + level.getBlockState(centre.above()) + " / " + level.getBlockState(centre.above(2)) + " at " + centre + " test " + helper.absolutePos(BlockPos.ZERO));
             long beds = BlockPos.betweenClosedStream(area).filter(p -> level.getBlockState(p).is(Blocks.WHITE_BED)).count();
             helper.assertTrue(beds >= 8, "four or more houses with their beds made, found " + beds / 2);
             long chests = BlockPos.betweenClosedStream(area).filter(p -> level.getBlockState(p).is(Blocks.CHEST)).count();
