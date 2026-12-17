@@ -1316,7 +1316,7 @@ public final class ScreenshotDirector {
                     return zoneSpot(l, Overtime.Zone.OPEN_PLAN);
                 }),
                 placeShot("r29d_grinner", Places.OVERTIME, l -> {
-                    Vec3[] v = zoneSpot(l, Overtime.Zone.OPEN_PLAN);
+                    Vec3[] v = zoneSpot(l, Overtime.Zone.CUBICLES);
                     // Lights out round the spot: a Grinner only ever shows itself in the dark.
                     BlockPos eye = BlockPos.containing(v[0]);
                     for (BlockPos p : BlockPos.betweenClosed(eye.offset(-16, -2, -16), eye.offset(16, 8, 16))) {
@@ -1324,12 +1324,13 @@ public final class ScreenshotDirector {
                     }
                     pose(l, AfterHours.GRINNER.get().create(l), v, 3.0);
                     return v;
-                }),
+                }, 600),   // light takes a while to settle once the panels go
                 placeShot("r29e_strays", Places.OVERTIME, l -> {
                     Vec3[] v = zoneSpot(l, Overtime.Zone.PASTURE);
                     for (int i = 0; i < 3; i++) {
                         var stray = AfterHours.STRAY.get().create(l);
-                        pose(l, stray, v, 4.0 + i * 1.5);
+                        Vec3 d = v[1].subtract(v[0]).normalize();
+                        pose(l, stray, new Vec3[] {v[0].add(d.z * (i - 1) * 2.2, 0, -d.x * (i - 1) * 2.2), v[1]}, 4.5 + i);
                         float side = stray.getYRot() + (i % 2 == 0 ? 75 : -75);   // side on, so they read as animals
                         stray.setYRot(side);
                         stray.setYHeadRot(side);
@@ -1435,6 +1436,11 @@ public final class ScreenshotDirector {
     /** A shot in another dimension: {@code spot} gives {eye, look at}. */
     private static Shot placeShot(String name, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
             java.util.function.Function<net.minecraft.server.level.ServerLevel, Vec3[]> spot) {
+        return placeShot(name, dim, spot, 240);
+    }
+
+    private static Shot placeShot(String name, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
+            java.util.function.Function<net.minecraft.server.level.ServerLevel, Vec3[]> spot, int wait) {
         return new Shot(name, null, Vec3.ZERO, null, 2, server -> {
             var level = server.getLevel(dim);
             if (level == null) {
@@ -1447,7 +1453,7 @@ public final class ScreenshotDirector {
             float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
             float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
             p.teleportTo(level, v[0].x, v[0].y - p.getEyeHeight(), v[0].z, yaw, pitch);
-        }, false, 240);
+        }, false, wait);
     }
 
     /** The nearest old lab to the shots' Overtime spot, its chunks loaded. */
