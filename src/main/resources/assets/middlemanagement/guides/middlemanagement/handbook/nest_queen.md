@@ -24,6 +24,9 @@ She lays four **egg sacs** round her, and again at two thirds and one third of h
 nothing hurts her**, and every ten seconds each sac bursts out a small living goop that goes for the nearest person.
 Pop the sacs, then hit her.
 
+She doesn't sit still once they're gone. She slams the ground and flings back anyone close, lunges at anyone who keeps
+their distance, spits a fan of three globs once she's hurt, and brings up more living goop when her sacs are spent.
+
 <RecipeFor id="middlemanagement:nest_bait" />
 
 ## What she leaves

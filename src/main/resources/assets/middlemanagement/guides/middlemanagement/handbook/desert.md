@@ -23,8 +23,10 @@ occupants. Please do not feed them.
 
 ## Sandbiters
 
-Small worms, about a block long, that wait under the sand. Walk within ten blocks of one and it bursts out and jumps
-at you. After a while it burrows again. You can't see or hurt one while it's buried. They turn up anywhere there's
+Small worms, about a block long, that wait under the sand in packs of two to four. Walk within ten blocks of one and
+it bursts out and jumps at you, and the rest of the pack comes up with it. They hunt anything that walks on the sand,
+monsters included: a zombie that wanders into a nest doesn't wander out. Hurt one and it calls more up through the
+sand. After a while with nothing to chase they burrow again. You can't see or hurt one while it's buried. They turn up anywhere there's
 desert sand, day or night, except round a well-lit camp, and the Elder Worm sheds more wherever it dives.
 
 ## Veinworms
@@ -41,11 +43,13 @@ Each one leaves one or two **Partial Lifeblood Vials** (more with Looting). Nine
 
 Two parties want your vials. Every vial is your own call, one at a time: hold it and use it on whoever gets it.
 
-- **The Home Office:** use a vial on your desk computer. Each one pays three assignments' worth of credits.
+- **The Home Office:** use a vial on your desk computer. Each one pays ten assignments' worth of credits, and a serum
+  pays five. The office takes four vials' worth a week from each employee; it politely declines the rest.
 - **Dr. Pike:** use a vial on him in the cafeteria. Each one comes back as two **Lifeblood Serums**.
 
-A **Lifeblood Serum** clears every harmful effect, gives you Regeneration II, and five minutes of Lifeblood: goop can't
-hurt you, and your hits on anything made of goop land half again as hard. Use one on a goopified mob or goop animal
+A **Lifeblood Serum** clears every harmful effect and then some: Regeneration III, Absorption VI, Resistance II and Fire
+Resistance, and seven and a half minutes of Lifeblood. While it lasts no harmful effect can touch you, explosions
+don't hurt you, goop can't hurt you, and your hits on anything made of goop land half again as hard. Use one on a goopified mob or goop animal
 instead and it turns back into what it was. Four serums build a **Lifeblood Purifier**, which turns goop grass within
 sixteen blocks back to grass, eight blocks a second, with no fuel.
 
