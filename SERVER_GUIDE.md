@@ -210,7 +210,7 @@ All of these need operator level 2 unless noted.
 | Stop ships flying between towers | `/middlemanagement transit off` |
 | Stop guards fighting players | `guards.defendAgainstPlayers = false` |
 | Stop goop mob farms | `goop.digestion = false` |
-| Make towers rarer or commoner | Data pack: `data/middlemanagement/worldgen/structure_set/office_tower.json` (`spacing` 80, `separation` 20; bigger numbers = rarer) |
+| Make towers rarer or commoner | Data pack: `data/middlemanagement/worldgen/structure_set/office_tower.json` (`spacing` 96, `separation` 24, in chunks; bigger numbers = rarer). The guaranteed tower near 0,0 is `office_tower_spawn.json` (`distance` 4 = roughly 180-340 blocks out) |
 | Keep towers out of some biomes | Data pack: the biome tag `data/middlemanagement/tags/worldgen/biome/has_structure/office_tower.json` |
 
 ## Changing prices, tasks and rewards (data packs)
