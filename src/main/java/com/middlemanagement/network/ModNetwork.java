@@ -43,6 +43,12 @@ public final class ModNetwork {
                         TerminalActions.handle(player, payload);
                     }
                 });
+        registrar.playToServer(CameraLookPayload.TYPE, CameraLookPayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer player && Float.isFinite(payload.yaw()) && Float.isFinite(payload.pitch())) {
+                        com.middlemanagement.outreach.CameraService.look(player, payload.yaw(), payload.pitch());
+                    }
+                });
         registrar.playToServer(AskOfficePayload.TYPE, AskOfficePayload.STREAM_CODEC,
                 (payload, context) -> {
                     if (context.player() instanceof ServerPlayer player) {

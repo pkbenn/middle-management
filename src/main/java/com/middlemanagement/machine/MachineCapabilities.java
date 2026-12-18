@@ -31,5 +31,6 @@ public final class MachineCapabilities {
         // Liquid Enriched Goop into the Armor Station's tank; the Goop Portal pushes FE out and lets anything pull it.
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.ARMOR_STATION.get(), (be, side) -> be.liquid);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.GOOP_PORTAL.get(), (be, side) -> be.energy);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, com.middlemanagement.security.Security.PROJECTOR_BE.get(), (be, side) -> be.energy);
     }
 }

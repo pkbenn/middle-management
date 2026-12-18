@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "AA",
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": {
+      "item": "middlemanagement:company_alloy_block"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:company_door",
+    "count": 3
+  }
+}

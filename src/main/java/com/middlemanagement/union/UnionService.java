@@ -398,8 +398,12 @@ public final class UnionService {
         if (!Union.wanted(data, now(rebel.server))) return;
         Union.clearWanted(data);
         CareerService.sync(rebel);
-        if (OfficeConfig.unionBounties() && event.getSource().getEntity() instanceof ServerPlayer hunter
+        // One bounty per rebel per real day, so two friends can't take turns being "caught" and cashing each other in.
+        long today = com.middlemanagement.util.Days.realDay();
+        boolean fresh = data.extras.getLong("bountyPaidDay") != today;
+        if (OfficeConfig.unionBounties() && fresh && event.getSource().getEntity() instanceof ServerPlayer hunter
                 && hunter != rebel && CareerService.get(hunter).hired) {
+            data.extras.putLong("bountyPaidDay", today);
             payBounty(hunter);
             Component msg = Component.translatable("middlemanagement.union.incident_closed", rebel.getGameProfile().getName(),
                     hunter.getGameProfile().getName()).withStyle(ChatFormatting.GOLD);

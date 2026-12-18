@@ -81,7 +81,7 @@ simply misses you.
 
 <ItemImage id="middlemanagement:prescience_crystal" scale="2" />
 
-A crystal ball of Prescience Goop sealed round an amethyst heart. From Level 5, gaze into it to see everyone online: which dimension they're in
+A crystal ball of Prescience Goop sealed round an amethyst heart. From Level 4, gaze into it to see everyone online: which dimension they're in
 and which mod that dimension comes from, their company level, health, armour, experience and what they're doing.
 It never shows where they are. Anyone inside a running Signal Jammer's field shows as jammed.
 

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "middlemanagement:block/harmony_projector"
+    },
+    "active=true": {
+      "model": "middlemanagement:block/harmony_projector_on"
+    }
+  }
+}

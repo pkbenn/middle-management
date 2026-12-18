@@ -10,9 +10,9 @@ item_ids:
 
 # Temporal Reassembler
 
-<Unlock when="level:4">
+<Unlock when="level:3">
 
-*Clearance: Level 4*
+*Clearance: Level 3*
 
 <ItemImage id="middlemanagement:temporal_reassembler" scale="2" />
 

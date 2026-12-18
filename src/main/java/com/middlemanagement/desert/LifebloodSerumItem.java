@@ -26,12 +26,14 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dr. Pike's Lifeblood Serum. Drink it: five minutes of Lifeblood (goop can't hurt you, your hits on goop land half
- * again as hard), Regeneration II, and every harmful effect cleared. Or use it on a goopified mob or goop animal to
+ * Dr. Pike's Lifeblood Serum. Drink it: an enchanted golden apple at 1.5x (Regeneration III, Absorption VI, Resistance
+ * II, Fire Resistance), every harmful effect cleared, and 7.5 minutes of Lifeblood: goop can't hurt you, no harmful
+ * effect or explosion can touch you, and your hits on goop land half again as hard. Or use it on a goopified mob or goop animal to
  * wash the goop out of it: it turns back into what it was.
  */
 public class LifebloodSerumItem extends Item {
-    public static final int SECONDS = 300;
+    /** An enchanted golden apple at 1.5x: every duration and level half again. Lifeblood itself lasts as long as the Resistance. */
+    public static final int SECONDS = 450;
 
     public LifebloodSerumItem(Properties properties) {
         super(properties);
@@ -43,7 +45,14 @@ public class LifebloodSerumItem extends Item {
             List.copyOf(user.getActiveEffects()).stream().filter(e -> !e.getEffect().value().isBeneficial())
                     .forEach(e -> user.removeEffect(e.getEffect()));
             user.addEffect(new MobEffectInstance(ModEffects.LIFEBLOOD, SECONDS * 20, 0));
-            user.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 20, 1));
+            // Enchanted golden apple: Regen II 20 s, Absorption IV 2 min, Resistance I 5 min, Fire Resistance 5 min.
+            user.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 30 * 20, 2));
+            user.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 180 * 20, 5));
+            user.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, SECONDS * 20, 1));
+            user.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, SECONDS * 20, 0));
+            if (level instanceof ServerLevel server) {
+                server.sendParticles(Lifeblood.PARTICLE, user.getX(), user.getY() + 1, user.getZ(), 30, 0.4, 0.6, 0.4, 0);
+            }
         }
         return finish(stack, user);
     }
@@ -80,6 +89,7 @@ public class LifebloodSerumItem extends Item {
             Mob cured = mob.convertTo(original, true);
             if (cured != null) {
                 level.sendParticles(ParticleTypes.HEART, cured.getX(), cured.getY() + 1, cured.getZ(), 6, 0.4, 0.4, 0.4, 0);
+                level.sendParticles(Lifeblood.PARTICLE, cured.getX(), cured.getY() + 1, cured.getZ(), 24, 0.4, 0.6, 0.4, 0);
                 level.playSound(null, cured.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.NEUTRAL, 1.0F, 1.2F);
                 if (!player.getAbilities().instabuild) stack.shrink(1);
             }

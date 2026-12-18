@@ -82,6 +82,8 @@ public final class GearItems {
     public static final DeferredItem<net.minecraft.world.item.SwordItem> GOOP_SWORD = ModItems.ITEMS.registerItem("goop_forged_sword",
             p -> new net.minecraft.world.item.SwordItem(GoopTools.TIER, tool().attributes(
                     net.minecraft.world.item.SwordItem.createAttributes(GoopTools.TIER, 3, -2.4F))));
+    public static final DeferredItem<HostileTakeover> HOSTILE_TAKEOVER = ModItems.ITEMS.registerItem("hostile_takeover",
+            p -> new HostileTakeover(tool()));
     public static final DeferredItem<EnergySiphonItem> ENERGY_SIPHON = ModItems.ITEMS.registerItem("energy_siphon",
             p -> new EnergySiphonItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 

@@ -233,6 +233,10 @@ public final class ReviewGameTests {
     /** Items the company hands out, or the world drops, instead of a recipe or the Company Store. */
     private static final Set<String> HANDED_OUT = Set.of(
             "goop_blob",                                                    // digested mobs, living goop, the Reclamation Unit
+            "overtime_wallpaper", "damp_carpet", "acoustic_ceiling_tile",   // only in the Overtime (they drop themselves)
+            "fluorescent_panel", "exit_door", "floor_plan", "custodians_keyring",
+            "home_office_bond", "home_record", "company_card", "pale_seeds", "pale_bulb",                              // ruined branches at Home
+            "mother_goop_bucket", "almond_water", "observation_log",       // the Mother Pool; the Overtime's barrels and its lab
             "goop_shard",                                                   // Herobrine, every win
             "goop_grass", "goop_husk", "goop_specimen",                     // Silk Touch on the lawn, rotted trees, Goop Nests
             "staff_directory", "company_mug", "desk_pad",                   // drop when broken where the tower put them
@@ -242,7 +246,7 @@ public final class ReviewGameTests {
             "eotm_plaque", "tenure_goop",                                   // Employee of the Month, shares and special projects
             "guard_contract", "branch_charter", "field_drone",              // benefits bought at the terminal
             "elder_worm_tooth", "sandwalker_charm",                         // the Elder Worm's loot
-            "partial_lifeblood_vial", "lifeblood_serum",                    // Veinworms; Dr. Pike, for Lifeblood
+            "partial_lifeblood_vial", "lifeblood_serum", "alloy_solvent",   // Veinworms; Dr. Pike, for Lifeblood (solvent once his Annex is up)
             "company_parcel",                                               // a downed Courier Drone
             "queens_jelly", "chairmans_signet",                             // the Nest Queen; the Chairman
             "coffee", "decaf", "energy_bar", "goop_gummies", "mystery_meat", // the vending machine and employee trades

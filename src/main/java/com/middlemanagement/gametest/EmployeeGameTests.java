@@ -203,14 +203,14 @@ public final class EmployeeGameTests {
         });
     }
 
-    /** Level 11: company property stays with you when you die (anywhere in the inventory); nothing else does. */
+    /** Level 9: company property stays with you when you die (anywhere in the inventory); nothing else does. */
     @GameTest(template = "test_pad")
     public static void companyPropertyKeptOnDeath(GameTestHelper helper) {
         ServerPlayer player = TestPlayers.mock(helper);
         player.setGameMode(GameType.SURVIVAL);
-        CareerService.setLevel(player, 11);
+        CareerService.setLevel(player, 9);
         CareerData data = CareerService.get(player);
-        helper.assertTrue(PromotionPerks.keepsCompanyProperty(player), "Level 11 has the perk");
+        helper.assertTrue(PromotionPerks.keepsCompanyProperty(player), "Level 9 has the perk");
         player.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 5));                    // hotbar, not company
         player.getInventory().setItem(20, new ItemStack(ModItems.COMPANY_GOOP.get(), 12));      // backpack, company
         player.getInventory().setItem(38, new ItemStack(com.middlemanagement.gear.GearItems.SECURITY_CHESTPLATE.get())); // worn

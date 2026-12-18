@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "TST",
+    "SNS",
+    "TST"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "S": {
+      "item": "middlemanagement:alloy_solvent"
+    },
+    "N": {
+      "tag": "c:nether_stars"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:demolition_charge",
+    "count": 1
+  }
+}

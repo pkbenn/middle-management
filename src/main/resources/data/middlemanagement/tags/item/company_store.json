@@ -143,6 +143,11 @@
     {
       "id": "middlemanagement:asset_protection_boots",
       "required": false
+    },
+    "middlemanagement:override_tablet",
+    {
+      "id": "middlemanagement:home_transfer",
+      "required": false
     }
   ]
 }

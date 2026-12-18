@@ -565,7 +565,8 @@ def server_html():
 # (The in-game handbook and memos never name other mods; this page is the one place that does.)
 # (name, what it is, what we took, spoiler)
 INSPIRATIONS = [
-    ("The Backrooms", "internet folklore", "The endless, humming, too-quiet office look of the tower's upper floors.", False),
+    ("The Backrooms", "internet folklore", "The endless, humming, too-quiet office look of the tower's upper floors, and the whole of the Unpaid Overtime: no-clipping out of the world through a wall, yellow rooms that go on forever, the pool rooms, and exits you have to hunt for. Our zones, creatures and items are our own.", False),
+    ("The Backrooms wiki's entities and items", "internet folklore", "Round 29's Overtime additions are loose takes on Backrooms stories: Grinners on the Smilers (a grin in the dark that light drives off), Strays on the Hounds (they come when you run), Team Builders on the Partygoers (too cheerful, wants you to join in), and Almond Water, the drink that keeps wanderers going. Names, looks and behaviour are ours.", False),
     ("The TVA, from Marvel's Loki", "TV series", "A cheerful bureaucracy with forms for everything that answers to someone you never meet. The company's whole tone.", False),
     ("Fallout", "game series", "The green-on-black terminals: the hiring interview and the desk computer.", False),
     ("ProjectE (Equivalent Exchange)", "mod", "Every item has a value, anchored on a few base items (cobblestone 1, iron 256, gold 2,048, diamond 8,192), and goop can be turned into items in the Synthesizer. Ours differs: the shop only sells modded items after you scan one, and goop has no cheap recipe.", False),
@@ -576,7 +577,7 @@ INSPIRATIONS = [
     ("The SCP Foundation", "collaborative fiction", "The containment breach: something the lab was studying gets loose on a floor and staff are told to stay calm. Ours is living goop, it lasts three minutes, and catching it pays.", False),
     ("Severance", "TV series", "Departments with their own wings, their own perks and a strange pride in each other. Ours are R&D, Security, Logistics and Facilities, you can switch once a week, and R&D gets a lab joined to the tower by a glass sky bridge.", False),
     ("Wartime recruiting posters", "history", "The company posters in partner villages, after the 1917 \"I Want You\" army poster and the cheerful home-front posters of the 1940s.", False),
-    ("Herobrine", "Minecraft community legend", "The one behind the company. Our version has his own story; the handbook and the Story files tell it.", True),
+    ("Herobrine", "Minecraft community legend", "The one behind the company. Our version has his own story; the handbook and the Story files tell it. The shrine by his cabin at Home (gold, netherrack, an undying fire, redstone torches) is the one from the old legend.", True),
     ("The Flood, from Halo", "game series", "Goop grass as one organism taking the land; the animals and monsters that linger on it and come away changed; and the drifting infection forms that carry it to new ground. Ours wants people alive and working, so it leaves players, staff, villagers, pets and harmless animals alone, and never takes a pet or a named animal.", True),
     ("The Elder Scrolls V: Skyrim", "game", "Townsfolk who remark on the world as you walk past: what's happening around them, the news from other places, and what you've done. Villagers, mayors and guards do the same here, and pass on other players' deeds by name once the news reaches them. Becoming a village's Thane by helping its people is borrowed from Skyrim's holds too.", False),
     ("Millénaire", "mod", "Villages that grow over time, with new buildings going up one block at a time. Ours are put up by a company contractor in partner villages, every few days while the village is doing well.", False),
@@ -587,7 +588,8 @@ INSPIRATIONS = [
     ("Draconic Evolution", "mod", "The Chaos Guardian is the ceiling for the final fight's difficulty: Herobrine should be a step short of it.", True),
     ("Mekanism's creative energy cube", "mod", "The Executive Goop Fusion Battery as an endgame power source.", True),
     ("Tinkers' Construct", "mod", "Hammers and excavators that dig 3 x 3, and the lumber axe that brings a whole tree down: the Goop-Forged pickaxe, shovel and axe.", False),
-    ("Dune", "books and films", "The Deflector Belt (a personal shield that stops anything fast while a slow blade gets through), Prescience Goop (a spice that lets you see what's coming) the ornithopter, flapping wings and all, and the desert's worms: little Sandbiters, the huge Elder Worm and the Thumper that calls it (our own names and designs).", False),
+    ("Dune", "books and films", "The Deflector Belt (a personal shield that stops anything fast while a slow blade gets through), Prescience Goop (a spice that lets you see what's coming) the ornithopter, flapping wings and all, and the desert's worms: little Sandbiters, the huge Elder Worm and the Thumper that calls it (our own names and designs). Lifeblood's deep blue is the Water of Life's, and the Sandbiters hunting in packs and bursting up under anything that walks the sand are the worms' habits, scaled down.", False),
+    ("Mahou Tsukai", "mod", "Morgan, the sword that grows with what it kills. The Hostile Takeover takes the idea and adds funding rounds: anvil upgrades that cost twice as much each time.", False),
     ("Science fiction EMPs", "genre", "The Severance Pulse: a countdown, a flash, and every battery and suit nearby goes dark.", False),
     ("Mekanism", "mod", "The Dosimeter Badge works through Mekanism's own radiation shielding, the same way its hazmat suit does.", False),
 ]
@@ -730,6 +732,36 @@ GALLERY = {
     ],
     "watch": [
         ("village-watch-ingame.jpg", "In game: two of the village watch, Sentry Norah and Sentry Cedric. Every villager has a name too."),
+    ],
+    "overtime": [
+        ("overtime-open-plan-ingame.jpg", "In game: the Open Plan, where most people land after slipping through a wall. It hums."),
+        ("overtime-cubicles-ingame.jpg", "The Cubicle Farm. Every desk is empty. Some still have paperwork on them."),
+        ("overtime-pool-rooms-ingame.jpg", "The Wellness Center: tiled pool rooms with high ceilings."),
+        ("overtime-flooded-ingame.jpg", "The Flooded Break Room. The water is ankle deep and the carpet is not dry."),
+        ("overtime-pasture-ingame.jpg", "The Back Forty: the office just stops, and there is a field. It is always night here."),
+        ("overtime-housing-ingame.jpg", "Company Housing: streetlights and houses with the lights on. Nobody answers the door."),
+        ("overtime-overgrowth-ingame.jpg", "The Overgrowth, where the building has been left alone too long."),
+        ("overtime-exit-door-ingame.jpg", "An Exit Door in its frame. This is the way out. They are rare, so remember where you saw one."),
+        ("overtime-custodian-ingame.jpg", "The Night Custodian. It can't see you. It can hear you, unless you sneak."),
+        ("overtime-break-room-ingame.jpg", "A break room: vending, goop on tap, and an after-hours terminal. The lights here never go out."),
+        ("overtime-grinner-ingame.jpg", "A Grinner. It lives where the lights are out, and the light is the only thing it minds."),
+        ("overtime-strays-ingame.jpg", "Strays in the Back Forty. Walk and they barely look up. Run and they all do."),
+        ("overtime-team-builder-ingame.jpg", "A Team Builder. It would love for you to join in."),
+        ("overtime-lab-ingame.jpg", "Somewhere the rooms turn white. Somebody was watching something here."),
+        ("overtime-lab-breach-ingame.jpg", "Whatever was in the tank didn't stay in it."),
+    ],
+    "home_office": [
+        ("home-ash-flats-ingame.jpg", "In game: the Home Office. Grey ash under a sun that never finishes setting."),
+        ("home-ruined-branch-ingame.jpg", "A ruined branch office. Some of them still have something locked away underneath."),
+        ("home-vault-ingame.jpg", "The vault under a ruined branch, and the last person still on the payroll."),
+        ("home-hamlet-ingame.jpg", "A hamlet on the ash flats: a bell in the square, a few cottages, a field that gave up."),
+        ("home-pale-field-ingame.jpg", "A hamlet's field of Pale Wheat, with goop where the hay bales should be. It's all they eat now."),
+        ("home-goop-villagers-ingame.jpg", "The people who still live there. They're friendly. They'll trade, if you have goop."),
+        ("home-hall-ingame.jpg", "Inside a Recruitment Hall. The terminal at the far end still holds interviews."),
+        ("home-front-ingame.jpg", "The front line: a trench, alloy barricades, the odd guard post with supplies left in it."),
+        ("home-cabin-ingame.jpg", "Out west, the only place on Home where it snows."),
+        ("home-shrine-ingame.jpg", "Something out by the cabin that everyone has heard stories about."),
+        ("home-mother-pool-ingame.jpg", "Far to the east, past the trenches, the ground falls away. At the bottom: the Mother Pool. Take a bucket or two. Not three."),
     ],
     "grounds": [
         ("goop-grass-lawn.png", "Goop grass, drawn from the mod's current textures: one living tissue with veins that run on "
@@ -954,8 +986,11 @@ def main():
     for ch in chapters:
         kids = sorted([c for c in pages.values() if c["parent"] == ch["stem"]], key=lambda c: c["pos"])
         add(ch, ch["title"], ch["id"], extra_html=gallery_html(ch["stem"], out))
-        for k in kids:
-            add(k, ch["title"], ch["id"], extra_html=gallery_html(k["stem"], out))
+        def walk(ps):  # grandchildren too (e.g. grounds -> overtime)
+            for k in ps:
+                add(k, ch["title"], ch["id"], extra_html=gallery_html(k["stem"], out))
+                walk(sorted([c for c in pages.values() if c["parent"] == k["stem"]], key=lambda c: c["pos"]))
+        walk(kids)
         toc.append((ch, kids))
     for p in endgame:
         add(p, "Endgame (spoilers)", "endgame", spoil=True)

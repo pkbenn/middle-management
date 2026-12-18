@@ -257,12 +257,17 @@ public final class GearService {
         }
     }
 
-    public static final int UNIFORM_LEVEL = 3, RIOT_SHOP_LEVEL = 5, ASSET_SHOP_LEVEL = 8;
+    public static final int UNIFORM_LEVEL = 3, RIOT_SHOP_LEVEL = 4, ASSET_SHOP_LEVEL = 7;
 
     /** Lowest level that may buy this company item in the shop; 0 if there's no extra gate. */
+    /** The Override Tablet is on the shelves from this level (same as the player locator's tier of snooping). */
+    public static final int OVERRIDE_TABLET_LEVEL = 8;
+
     public static int shopLevel(net.minecraft.world.item.Item item) {
         if (item instanceof BadgeItem badge) return badge.badge().career() ? badge.badge().unlockLevel : Integer.MAX_VALUE;
         if (item instanceof SynergyArmorItem || item instanceof ModuleItem) return Integer.MAX_VALUE;
+        if (item == com.middlemanagement.security.Security.OVERRIDE_TABLET.get()) return OVERRIDE_TABLET_LEVEL;
+        if (item == com.middlemanagement.places.Places.HOME_TRANSFER.get()) return com.middlemanagement.places.HomeTransferItem.LEVEL;
         if (item instanceof net.minecraft.world.item.ArmorItem armor) {
             if (armor.getMaterial().is(CompanyArmor.ASSET.getKey())) return ASSET_SHOP_LEVEL;
             if (armor.getMaterial().is(CompanyArmor.RIOT.getKey())) return RIOT_SHOP_LEVEL;

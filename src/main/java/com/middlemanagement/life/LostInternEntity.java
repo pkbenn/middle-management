@@ -73,6 +73,15 @@ public class LostInternEntity extends PathfinderMob {
         return entityData.get(VARIANT);
     }
 
+    public void setVariant(int variant) {
+        entityData.set(VARIANT, Math.floorMod(variant, VARIANTS));
+    }
+
+    /** Whether this intern is following {@code player}. */
+    public boolean following(Player player) {
+        return player.getUUID().equals(leader);
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
@@ -112,7 +121,9 @@ public class LostInternEntity extends PathfinderMob {
         double d = distanceToSqr(player);
         if (d > 32 * 32) {
             BlockPos at = player.blockPosition().offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+            // The Overtime has a ceiling: the heightmap would put them on the roof.
+            int y = level.dimension() == com.middlemanagement.places.Places.OVERTIME ? player.getBlockY()
+                    : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
             teleportTo(at.getX() + 0.5, y, at.getZ() + 0.5);
             getNavigation().stop();
         } else if (d > 9 && tickCount % 10 == 0) {

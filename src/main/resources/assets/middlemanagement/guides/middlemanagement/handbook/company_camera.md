@@ -17,7 +17,8 @@ item_ids:
 A Company Camera looks the way you were facing when you placed it. Its feed is watched from the **CAMERAS** tab of your
 desk. Some outreach assignments ask you to place cameras in a village.
 
-A Signal Jammer nearby turns the feed to static.
+While you watch, the camera turns to follow where you look, within reason. Left alone it sweeps slowly from side to
+side. A Signal Jammer nearby turns the feed to static.
 
 **Power:** none. A camera runs forever; only a Signal Jammer nearby blinds it.
 

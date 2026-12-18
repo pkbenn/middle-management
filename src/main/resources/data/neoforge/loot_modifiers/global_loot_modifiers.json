@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "entries": [
+    "middlemanagement:pale_vault",
+    "middlemanagement:pale_cache"
+  ]
+}

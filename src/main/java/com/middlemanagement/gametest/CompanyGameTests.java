@@ -56,8 +56,12 @@ public final class CompanyGameTests {
         helper.assertTrue(villager.getOffers().get(2).getItemCostA().item().value() == Items.PAPER, "trades without emeralds are left alone");
         ItemCost big = villager.getOffers().get(3).getItemCostA();
         if (21 * rate > 64) {
-            helper.assertTrue(big.item().value() == ModItems.GOOP_BLOCK.get() && big.count() == (21 * rate + 8) / 9,
+            helper.assertTrue(big.item().value() == ModItems.GOOP_BLOCK.get() && big.count() >= (21 * rate + 8) / 9,
                     "costs over a stack are charged in Goop Blocks");
+            double back = com.middlemanagement.economy.ItemValues.get(Items.DIAMOND_CHESTPLATE)
+                    * com.middlemanagement.machine.ReclamationBlockEntity.RATE / 64.0;
+            helper.assertTrue(big.count() * 9 * 0.45 > back, "even with the best Hero discount, buying to reclaim loses Goop");
+            helper.assertValueEqual(villager.getOffers().get(3).getPriceMultiplier(), 0F, "no curing discount on Goop prices");
         }
         // No money printer: the chestplate must cost more Goop than the Reclamation Unit pays for it.
         long paid = big.item().value() == ModItems.GOOP_BLOCK.get() ? big.count() * 9L : big.count();

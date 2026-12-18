@@ -39,6 +39,11 @@ public class VeinwormEntity extends SandbiterEntity {
     }
 
     @Override
+    protected boolean packs() {
+        return false;
+    }
+
+    @Override
     protected boolean spares(Player player) {
         return false;
     }

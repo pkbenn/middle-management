@@ -97,8 +97,8 @@ public final class TaskTracker {
         // Only kills a player landed the final blow on count, so mob farms don't fill specimen tasks. Teammates within
         // TEAM_RANGE blocks share the kill, so a group hunting together all make progress.
         Entity killer = event.getSource().getEntity();
-        if (killer instanceof ServerPlayer player && !player.isFakePlayer()) {
-            var type = event.getEntity().getType();
+        if (killer instanceof ServerPlayer player && !player.isFakePlayer() && !com.middlemanagement.goopified.Goopified.summoned(event.getEntity())) {
+            var type = com.middlemanagement.goopified.Goopified.countsAs(event.getEntity());
             bump(player, TaskType.SPECIMEN, 1, t -> ItemMatch.entity(type, t.target));
             for (ServerPlayer mate : player.serverLevel().players()) {
                 if (mate == player || mate.isSpectator() || !mate.isAlive()) continue;

@@ -67,7 +67,22 @@ public final class MiddleManagementClient {
     }
 
     @SubscribeEvent
+    static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
+            if (event.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer renderer) {
+                renderer.addLayer(new WornGearLayer(renderer, event.getEntityModels().bakeLayer(WornGearLayer.LAYER)));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    static void onAdditionalModels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+        event.register(CameraRenderer.HEAD);
+    }
+
+    @SubscribeEvent
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(com.middlemanagement.registry.ModBlockEntities.COMPANY_CAMERA.get(), CameraRenderer::new);
         event.registerEntityRenderer(ModEntities.GUARD.get(), GuardRenderer::new);
         event.registerEntityRenderer(ModEntities.RESEARCHER.get(), ResearcherRenderer::new);
         event.registerEntityRenderer(ModEntities.EMPLOYEE.get(), EmployeeRenderer::new);
@@ -99,6 +114,12 @@ public final class MiddleManagementClient {
         event.registerEntityRenderer(ModEntities.NEST_QUEEN.get(), BossModels::queen);
         event.registerEntityRenderer(ModEntities.CHAIRMAN.get(), ctx -> new SuitedBossRenderer<>(ctx, "chairman"));
         event.registerEntityRenderer(ModEntities.AUDITOR_GENERAL.get(), ctx -> new SuitedBossRenderer<>(ctx, "auditor_general"));
+        event.registerEntityRenderer(com.middlemanagement.places.Places.NIGHT_CUSTODIAN.get(), ctx -> new SuitedBossRenderer<>(ctx, "night_custodian"));
+        event.registerEntityRenderer(com.middlemanagement.places.Places.LAST_SHAREHOLDER.get(), ctx -> new SuitedBossRenderer<>(ctx, "last_shareholder"));
+        event.registerEntityRenderer(com.middlemanagement.places.Places.GOOP_VILLAGER.get(), GoopifiedRenderers.Villager::new);
+        event.registerEntityRenderer(com.middlemanagement.places.AfterHours.GRINNER.get(), AfterHoursRenderers.Grinner::new);
+        event.registerEntityRenderer(com.middlemanagement.places.AfterHours.STRAY.get(), AfterHoursRenderers.Stray::new);
+        event.registerEntityRenderer(com.middlemanagement.places.AfterHours.TEAM_BUILDER.get(), ctx -> new SuitedBossRenderer<>(ctx, "team_builder"));
         event.registerEntityRenderer(ModEntities.EGG_SAC.get(), BossModels::sac);
         event.registerEntityRenderer(ModEntities.ELDER_WORM.get(), WormModels.ElderWormRenderer::new);
         event.registerEntityRenderer(ModEntities.ORNITHOPTER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.ORNITHOPTER, "ornithopter", 1.8F, 1.5F));
@@ -116,6 +137,7 @@ public final class MiddleManagementClient {
         event.registerLayerDefinition(SpeederModel.LAYER, SpeederModel::createLayer);
         event.registerLayerDefinition(VehicleModels.CARRIER, VehicleModels::carrier);
         event.registerLayerDefinition(VehicleModels.ORNITHOPTER, VehicleModels::ornithopter);
+        event.registerLayerDefinition(WornGearLayer.LAYER, WornGearLayer::create);
         event.registerLayerDefinition(WormModels.SANDBITER, WormModels::sandbiter);
         event.registerLayerDefinition(LifeModels.DUNE_STRIDER, LifeModels::duneStrider);
         event.registerLayerDefinition(LifeModels.GOOP_MOTH, LifeModels::goopMoth);

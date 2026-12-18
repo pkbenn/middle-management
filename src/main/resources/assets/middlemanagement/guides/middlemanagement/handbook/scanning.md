@@ -11,9 +11,9 @@ item_ids:
 
 # Scanning
 
-<Unlock when="level:4">
+<Unlock when="level:3">
 
-*Clearance: Level 4*
+*Clearance: Level 3*
 
 <Row>
   <BlockImage id="middlemanagement:company_scanner" scale="2" />

@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,turns=false": {
       "model": "middlemanagement:block/company_camera"
     },
-    "facing=east": {
+    "facing=north,turns=true": {
+      "model": "middlemanagement:block/company_camera_base"
+    },
+    "facing=east,turns=false": {
       "model": "middlemanagement:block/company_camera",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,turns=true": {
+      "model": "middlemanagement:block/company_camera_base",
+      "y": 90
+    },
+    "facing=south,turns=false": {
       "model": "middlemanagement:block/company_camera",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,turns=true": {
+      "model": "middlemanagement:block/company_camera_base",
+      "y": 180
+    },
+    "facing=west,turns=false": {
       "model": "middlemanagement:block/company_camera",
+      "y": 270
+    },
+    "facing=west,turns=true": {
+      "model": "middlemanagement:block/company_camera_base",
       "y": 270
     }
   }

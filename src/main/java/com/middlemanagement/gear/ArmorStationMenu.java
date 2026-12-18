@@ -183,7 +183,6 @@ public class ArmorStationMenu extends AbstractContainerMenu {
         ItemStack moduleStack = items.getStackInSlot(ArmorStationBlockEntity.MODULE);
         if (!(suit.getItem() instanceof SynergyArmorItem suitItem)) return err("middlemanagement.station.need_suit");
         if (moduleStack.is(com.middlemanagement.registry.ModItems.SYNERGY_BATTERY.get())) {
-            if (SuitPower.hasBattery(suit)) return err("middlemanagement.station.battery_already");
             SuitPower.installBattery(suit);
             items.setStackInSlot(ArmorStationBlockEntity.SUIT, suit);
             moduleStack.shrink(1);

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "ASA",
+    "GNG",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "middlemanagement:enriched_company_alloy_block"
+    },
+    "S": {
+      "item": "middlemanagement:lifeblood_serum"
+    },
+    "G": {
+      "item": "middlemanagement:enriched_goop_block"
+    },
+    "N": {
+      "tag": "c:nether_stars"
+    }
+  },
+  "result": {
+    "id": "middlemanagement:harmony_projector",
+    "count": 1
+  }
+}

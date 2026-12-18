@@ -32,15 +32,15 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Permanent perks that come with promotions from Level 6, on top of the usual reward pick, so the biggest moments in
- * the job feel like it:
+ * Permanent perks that come with promotions from Level 4, on top of the usual reward pick, so the job pays off early
+ * and keeps paying:
  * <ul>
- *   <li>L6: Haste I in company territory</li>
- *   <li>L7: no fall damage in company territory</li>
+ *   <li>L4: Haste I in company territory</li>
+ *   <li>L5: no fall damage in company territory</li>
+ *   <li>L6: Seniority on every tool (mining speed grows with your level)</li>
+ *   <li>L7: night vision in company territory</li>
  *   <li>L8: four assignments on the board and a fourth task slot</li>
- *   <li>L9: Seniority on every tool (mining speed grows with your level)</li>
- *   <li>L10: night vision in company territory</li>
- *   <li>L11: company property (anything this mod makes: Goop, badges, company armor, the suit, machines) stays with you
+ *   <li>L9: company property (anything this mod makes: Goop, badges, company armor, the suit, machines) stays with you
  *   when you die (Paid Leave does the same for one item of any kind, at any level)</li>
  *   <li>L12: flight in company territory</li>
  * </ul>
@@ -48,8 +48,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)
 public final class PromotionPerks {
-    public static final int FIRST_PERK_LEVEL = 6;
-    public static final int HASTE = 6, SOFT_LANDING = 7, BIG_BOARD = 8, SENIORITY = 9, NIGHT_VISION = 10, COMPANY_PROPERTY = 11, FLIGHT = 12;
+    public static final int FIRST_PERK_LEVEL = 4;
+    public static final int HASTE = 4, SOFT_LANDING = 5, SENIORITY = 6, NIGHT_VISION = 7, BIG_BOARD = 8, COMPANY_PROPERTY = 9, FLIGHT = 12;
     /** Mining speed per career level from Seniority: +4% a level, so +48% at Level 12. */
     public static final double SENIORITY_PER_LEVEL = 0.04;
     private static final ResourceLocation FLIGHT_ID = ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "executive_flight");
@@ -78,9 +78,17 @@ public final class PromotionPerks {
 
     /** Announced on promotion. */
     public static void announce(ServerPlayer player, int level) {
-        if (level < FIRST_PERK_LEVEL || level > CareerLevels.MAX_LEVEL) return;
+        String perk = perkAt(level);
+        if (perk == null) return;
         player.displayClientMessage(Component.translatable("middlemanagement.perk.new",
-                Component.translatable("middlemanagement.perk.level_" + level)).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+                Component.translatable("middlemanagement.perk." + perk)).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+    }
+
+    /** The lang suffix of the perk that comes with this level, or null for a level without one. */
+    public static String perkAt(int level) {
+        return level == HASTE ? "haste" : level == SOFT_LANDING ? "soft_landing" : level == SENIORITY ? "seniority"
+                : level == NIGHT_VISION ? "night_vision" : level == BIG_BOARD ? "big_board"
+                : level == COMPANY_PROPERTY ? "company_property" : level == FLIGHT ? "flight" : null;
     }
 
     // ---------------------------------------------------------------- effects, every two seconds
@@ -117,7 +125,7 @@ public final class PromotionPerks {
 
     // ---------------------------------------------------------------- Seniority
 
-    /** Mining speed bonus: the Level 9 perk, or the Seniority enchantment on the tool. */
+    /** Mining speed bonus: the Seniority perk, or the Seniority enchantment on the tool. */
     @SubscribeEvent
     static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
@@ -130,7 +138,7 @@ public final class PromotionPerks {
 
     // ---------------------------------------------------------------- company property stays with you
 
-    /** Whether this player has the Level 11 perk (company property stays with you when you die). */
+    /** Whether this player has the company property perk (company property stays with you when you die). */
     public static boolean keepsCompanyProperty(ServerPlayer player) {
         return has(CareerService.get(player), COMPANY_PROPERTY);
     }

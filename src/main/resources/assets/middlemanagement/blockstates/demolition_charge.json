@@ -1,0 +1,67 @@
+{
+  "variants": {
+    "count=0": {
+      "model": "middlemanagement:block/demolition_charge"
+    },
+    "count=1": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=2": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=3": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=4": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=5": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=6": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=7": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=8": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=9": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=10": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=11": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=12": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=13": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=14": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=15": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=16": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=17": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=18": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=19": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    },
+    "count=20": {
+      "model": "middlemanagement:block/demolition_charge_armed"
+    }
+  }
+}

@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Hides Sandbiters in desert and badlands sand around players, day or night: every {@link #INTERVAL} ticks each player
- * standing on sand there has a one in {@link #ODDS} chance of one to three turning up 8 to 20 blocks away, up to
+ * standing on sand there has a one in {@link #ODDS} chance of a pack of two to four turning up 8 to 20 blocks away, up to
  * {@link #MAX} around them. One in {@link #VEIN_ODDS} also brings a Veinworm, up to {@link #VEIN_MAX} near them.
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)
@@ -42,7 +42,7 @@ public final class DesertSpawner {
             }
             if (SandwalkerCharm.worn(player) || player.getRandom().nextInt(ODDS) != 0) continue;
             if (level.getEntitiesOfClass(SandbiterEntity.class, player.getBoundingBox().inflate(48), b -> !(b instanceof VeinwormEntity)).size() >= MAX) continue;
-            SandbiterEntity.bury(level, away(player, 8, 12), 1 + player.getRandom().nextInt(3), 2);
+            SandbiterEntity.bury(level, away(player, 8, 12), 2 + player.getRandom().nextInt(3), 2);
         }
     }
 

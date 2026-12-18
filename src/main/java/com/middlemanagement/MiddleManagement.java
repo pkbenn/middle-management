@@ -41,6 +41,7 @@ public class MiddleManagement {
         ModEntities.register(modEventBus);
         ModAttachments.register(modEventBus);
         ModStructures.register(modEventBus);
+        com.middlemanagement.places.Places.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         com.middlemanagement.town.MarketProfessions.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.SERVER, OfficeConfig.SPEC);

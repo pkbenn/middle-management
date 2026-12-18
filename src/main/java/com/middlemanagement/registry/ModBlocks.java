@@ -85,7 +85,8 @@ public final class ModBlocks {
     public static final DeferredBlock<net.minecraft.world.level.block.Block> COMPANY_ALLOY_BLOCK = BLOCKS.register("company_alloy_block",
             () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ)
-                    .strength(5.0F, 6.0F)
+                    // Round 26: a security block. Obsidian's mining time, and no explosion moves it.
+                    .strength(com.middlemanagement.security.Security.ALLOY_HARDNESS, com.middlemanagement.security.Security.BLAST)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)));
 

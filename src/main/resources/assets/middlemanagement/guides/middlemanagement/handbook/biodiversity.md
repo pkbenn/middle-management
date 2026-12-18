@@ -10,9 +10,9 @@ item_ids:
 
 # The Biodiversity Program
 
-<Unlock when="level:4">
+<Unlock when="level:3">
 
-*Clearance: Level 4*
+*Clearance: Level 3*
 
 <BlockImage id="middlemanagement:drop_box" scale="2" />
 

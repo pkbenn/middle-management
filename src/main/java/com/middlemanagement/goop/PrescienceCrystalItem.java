@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
  * Someone inside a running Signal Jammer's field shows as jammed. Mid-game: it needs Level {@link #LEVEL}.
  */
 public class PrescienceCrystalItem extends net.minecraft.world.item.BlockItem {
-    public static final int LEVEL = 5, COOLDOWN = 100;
+    public static final int LEVEL = 4, COOLDOWN = 100;
 
     public PrescienceCrystalItem(net.minecraft.world.level.block.Block block, Properties properties) {
         super(block, properties);

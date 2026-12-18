@@ -1,0 +1,90 @@
+{
+  "type": "middlemanagement:pack_loot",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "middlemanagement:chests/home_archive"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "middlemanagement:chests/home_front"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "middlemanagement:chests/home_hall"
+        }
+      ]
+    }
+  ],
+  "picks": 1,
+  "entries": [
+    {
+      "item": "allthemodium:allthemodium_nugget",
+      "min": 3,
+      "max": 9
+    },
+    {
+      "item": "allthemodium:vibranium_nugget",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "item": "mekanism:ingot_refined_obsidian",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "item": "mekanism:alloy_reinforced",
+      "min": 4,
+      "max": 8
+    },
+    {
+      "item": "ae2:certus_quartz_crystal",
+      "min": 8,
+      "max": 16
+    },
+    {
+      "item": "ae2:fluix_crystal",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "item": "powah:crystal_blazing",
+      "min": 4,
+      "max": 8
+    },
+    {
+      "item": "mysticalagriculture:supremium_essence",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "item": "botania:manasteel_ingot",
+      "min": 4,
+      "max": 8
+    },
+    {
+      "item": "ars_nouveau:source_gem",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "item": "create:brass_ingot",
+      "min": 8,
+      "max": 16
+    },
+    {
+      "item": "irons_spellbooks:arcane_essence",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "item": "apotheosis:rare_material",
+      "min": 2,
+      "max": 6
+    }
+  ]
+}

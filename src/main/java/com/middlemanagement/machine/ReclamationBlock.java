@@ -30,11 +30,11 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Reclamation Unit. Use it holding an item to feed it the whole stack. Use it empty-handed to take the Goop it made.
- * Sneak-use empty-handed to get back the items it hasn't processed yet (your undo). Two per player; unlocks at Level 5.
+ * Sneak-use empty-handed to get back the items it hasn't processed yet (your undo). Two per player; unlocks at Level {@link #LEVEL}.
  */
 public class ReclamationBlock extends TerminalBlock implements EntityBlock {
     public static final MapCodec<ReclamationBlock> CODEC = simpleCodec(ReclamationBlock::new);
-    public static final int LEVEL = 3;
+    public static final int LEVEL = 2;
     public static final int PER_PLAYER = 2;
 
     public ReclamationBlock(Properties properties) {

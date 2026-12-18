@@ -70,17 +70,24 @@ public final class SuitPower {
         return piece.getOrDefault(ModDataComponents.SUIT_CHARGE.get(), 0);
     }
 
-    /** A piece's full charge in units: doubled by a Synergy Battery Pack. */
+    /** A piece's full charge in units: each Synergy Battery Pack adds the base capacity again, with no cap. */
     public static int capacity(ItemStack piece) {
-        return hasBattery(piece) ? PIECE_CAPACITY * 2 : PIECE_CAPACITY;
+        return (int) Math.min(Integer.MAX_VALUE, (long) PIECE_CAPACITY * (1 + batteries(piece)));
     }
 
     public static boolean hasBattery(ItemStack piece) {
-        return piece.getOrDefault(ModDataComponents.SUIT_BATTERY.get(), false);
+        return batteries(piece) > 0;
+    }
+
+    /** Battery Packs installed: the old one-pack flag counts as one. */
+    public static int batteries(ItemStack piece) {
+        return (piece.getOrDefault(ModDataComponents.SUIT_BATTERY.get(), false) ? 1 : 0)
+                + piece.getOrDefault(ModDataComponents.SUIT_BATTERIES.get(), 0);
     }
 
     public static void installBattery(ItemStack piece) {
-        piece.set(ModDataComponents.SUIT_BATTERY.get(), true);
+        if (!piece.getOrDefault(ModDataComponents.SUIT_BATTERY.get(), false)) piece.set(ModDataComponents.SUIT_BATTERY.get(), true);
+        else piece.set(ModDataComponents.SUIT_BATTERIES.get(), Math.min(Integer.MAX_VALUE - 1, piece.getOrDefault(ModDataComponents.SUIT_BATTERIES.get(), 0) + 1));
     }
 
     public static void setCharge(ItemStack piece, int units) {

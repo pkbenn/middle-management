@@ -10,9 +10,9 @@ item_ids:
 
 # Reclamation Unit
 
-<Unlock when="level:5">
+<Unlock when="level:2">
 
-*Clearance: Level 5*
+*Clearance: Level 2*
 
 <BlockImage id="middlemanagement:reclamation_unit" scale="2" />
 

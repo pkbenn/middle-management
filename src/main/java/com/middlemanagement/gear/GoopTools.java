@@ -60,13 +60,20 @@ public final class GoopTools {
         ItemStack tool = player.getMainHandItem();
         BlockPos pos = event.getPos();
         BlockState state = event.getState();
-        if (tool.is(GearItems.GOOP_PICKAXE.get())) oreGoop(level, pos, state);
+        // Not with Silk Touch: the ore would come back as a block, and placing and re-mining it would print goop.
+        if (tool.is(GearItems.GOOP_PICKAXE.get()) && !silk(level, tool)) oreGoop(level, pos, state);
         if (BUSY.get() || player.isShiftKeyDown()) return;
         if (tool.is(GearItems.GOOP_PICKAXE.get()) || tool.is(GearItems.GOOP_SHOVEL.get())) {
             breakAll(player, area(player, pos, state, tool));
         } else if (tool.is(GearItems.GOOP_AXE.get()) && state.is(BlockTags.LOGS) && natural(level, pos)) {
             breakAll(player, tree(level, pos));
         }
+    }
+
+    static boolean silk(ServerLevel level, ItemStack tool) {
+        return level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolder(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH)
+                .map(h -> net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(h, tool) > 0).orElse(false);
     }
 
     static void oreGoop(ServerLevel level, BlockPos pos, BlockState state) {

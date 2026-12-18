@@ -17,7 +17,7 @@ item_ids:
 Your personal filing drawer holds 27 stacks. It's the same drawer from every Filing Cabinet in every branch, and from
 any cabinet you build at home. You need your keycard on you to open it.
 
-From **Level 3**, use your keycard in the air to open the drawer from anywhere.
+From **Level 2**, use your keycard in the air to open the drawer from anywhere.
 
 **Power:** none. It works as soon as it's placed, and no cable, fuel or pipe connects to it.
 

@@ -277,7 +277,7 @@ public final class OfficeConfig {
             .define("takeover.grassHarmsMobs", true);
 
     public static final ModConfigSpec.BooleanValue TAKEOVER_TREES_ROT = BUILDER
-            .comment("Whether natural trees inside the spreading goop rot: their leaves fall away and their logs turn to Goop Husk.",
+            .comment("Whether natural trees inside the spreading goop rot: their leaves fall away and their logs turn to goop Husk.",
                     "Only trees with natural (not player-placed) leaves. Log builds are left alone.")
             .define("takeover.treesRot", true);
 
@@ -304,7 +304,7 @@ public final class OfficeConfig {
     public static final ModConfigSpec.BooleanValue TAKEOVER_WILDLIFE = BUILDER
             .comment("Whether the goop keeps animals, once it is spreading: cows, pigs, sheep and chickens that stand on goop grass for",
                     "about 16 seconds turn into goop animals (the lawn grows where they turn), small herds of them turn up on goop lawns,",
-                    "rotting trees can grow Goop Nests, and Goop Drifters come out of the lawn and the nests at night and carry goop to",
+                    "rotting trees can grow goop Nests, and goop Drifters come out of the lawn and the nests at night and carry goop to",
                     "plain ground at the lawn's edge. Pets, babies and named or leashed animals never turn.")
             .define("takeover.wildlife", true);
 
@@ -318,7 +318,7 @@ public final class OfficeConfig {
 
     public static final ModConfigSpec.IntValue TAKEOVER_INFECTION_REACH = BUILDER
             .comment("How far past the slow expansion front (from takeover.expansionLevel until the takeover) goop grass can spread",
-                    "from infection: mobs turning, deaths on the lawn, goop animals grazing and Goop Drifters seeding. 0 keeps it",
+                    "from infection: mobs turning, deaths on the lawn, goop animals grazing and goop Drifters seeding. 0 keeps it",
                     "inside the front, -1 means no limit. During the takeover there is no limit either way.")
             .defineInRange("takeover.infectionReach", 24, -1, 1024);
 
@@ -378,11 +378,11 @@ public final class OfficeConfig {
             .define("union.rematch", true);
 
     public static final ModConfigSpec.LongValue GOOP_PORTAL_FE_PER_DAY = BUILDER
-            .comment("FE one Executive Goop Fusion Battery hands out per Minecraft day (20 minutes). 0 (the default) means endless.")
+            .comment("FE one Executive goop Fusion Battery hands out per Minecraft day (20 minutes). 0 (the default) means endless.")
             .defineInRange("fusionBattery.fePerDay", 0L, 0L, Long.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue GOOP_PORTAL_MAX_FE_PER_TICK = BUILDER
-            .comment("Most FE one Executive Goop Fusion Battery hands out in a single tick, across all six sides.")
+            .comment("Most FE one Executive goop Fusion Battery hands out in a single tick, across all six sides.")
             .defineInRange("fusionBattery.maxFePerTick", 8_000_000, 0, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.BooleanValue MAP_WAYPOINTS = BUILDER

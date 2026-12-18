@@ -16,16 +16,16 @@ day one; pages are marked with the level they apply to. A rough guide to what op
 | Level | Highlights |
 | --- | --- |
 | 1 | Desk, keycard, cafeteria, ID Badge, Special Projects |
-| 2 | Daily Directive, Guard Contracts |
-| 3 | Speeder, Security Uniform, Pedometer, Field Drone, remote Filing Cabinet |
-| 4 | Credits, the company store, scanning, benefits, Research and Development |
-| 5 | Carrier, Partnership Charters, Riot Gear, Wristwatch |
-| 6 | Freighter, Haste on company grounds, the branch safety project, raids |
-| 7 | Synthesizer, no fall damage on company grounds, Pocket Protector |
-| 8 | No price limit on scanned goods, endgame metals, Asset Protection, four tasks at once |
-| 9 | Locator, Seniority, Tenure Goop, Executive Cufflinks |
-| 10 | Night vision on company grounds, final field test |
-| 11 | Company property stays with you when you die, no weekly goop limit |
+| 2 | Daily Directive, Guard Contracts, Reclamation Unit, Filing Cabinet from anywhere |
+| 3 | Credits, the company store, scanning, Pocket Computer, departments, Speeder, Security Uniform, Pedometer, Field Drone, a daily board reroll |
+| 4 | Benefits, Research and Development, Haste on company grounds, Riot Gear, the Prescience Crystal Ball |
+| 5 | Carrier, Partnership Charters, no fall damage on company grounds, Wristwatch |
+| 6 | Freighter, Seniority, the branch safety project, raids |
+| 7 | Synthesizer, night vision on company grounds, Asset Protection, Pocket Protector |
+| 8 | No price limit on scanned goods, endgame metals, four tasks at once |
+| 9 | Locator, company property stays with you when you die, Home, Tenure Goop, Executive Cufflinks |
+| 10 | R&D's final field test, then Mother Goop |
+| 11 | No weekly goop limit |
 | 12 | Flight on company grounds, list prices, the corner office |
 
 There's no demotion, and nobody is ever let go.

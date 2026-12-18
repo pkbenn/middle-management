@@ -23,7 +23,7 @@ your chair. It stays with you if you die. We'd hate for you to be locked out.
 
 * Lost it? The Hiring Terminal in any branch lobby prints a new one.
 * Promoted? The Hiring Terminal upgrades it to your new clearance.
-* **Level 3:** use the keycard in the air to open your Filing Cabinet drawer from anywhere.
+* **Level 2:** use the keycard in the air to open your Filing Cabinet drawer from anywhere.
 
 The Desk Pad in the lobby takes you to your chair. The one on each upper floor brings you back down. It only works
 inside your own branch, and it never has a cooldown. Punctuality matters.

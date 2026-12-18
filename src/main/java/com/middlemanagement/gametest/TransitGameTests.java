@@ -147,11 +147,11 @@ public final class TransitGameTests {
 
         ServerPlayer player = TestPlayers.mock(helper);
         player.setGameMode(GameType.SURVIVAL);
-        CareerService.setLevel(player, 3);
+        CareerService.setLevel(player, 2);
         player.getInventory().add(new ItemStack(ModItems.TEMPORAL_REASSEMBLER.get()));
         ReassemblerService.save(player, "Base");
         CareerData data = CareerService.get(player);
-        helper.assertValueEqual(ReassemblerService.spots(data).size(), 0, "licensed from Level 4");
+        helper.assertValueEqual(ReassemblerService.spots(data).size(), 0, "licensed from Level 3");
         CareerService.setLevel(player, 4);
         for (int i = 0; i < ReassemblerService.MAX_SPOTS + 2; i++) ReassemblerService.save(player, "Spot " + i);
         helper.assertValueEqual(ReassemblerService.spots(data).size(), ReassemblerService.MAX_SPOTS, "8 saved locations at most");

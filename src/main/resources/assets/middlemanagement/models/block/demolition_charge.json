@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "middlemanagement:block/demolition_charge_side",
+    "top": "middlemanagement:block/demolition_charge_top",
+    "bottom": "middlemanagement:block/demolition_charge_side"
+  }
+}

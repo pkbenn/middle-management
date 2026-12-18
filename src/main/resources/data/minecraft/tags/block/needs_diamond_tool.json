@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "middlemanagement:goop_portal"
+    "middlemanagement:goop_portal",
+    "middlemanagement:enriched_company_alloy_block",
+    "middlemanagement:company_alloy_glass",
+    "middlemanagement:enriched_company_alloy_glass",
+    "middlemanagement:company_door",
+    "middlemanagement:harmony_projector",
+    "middlemanagement:company_alloy_block"
   ]
 }

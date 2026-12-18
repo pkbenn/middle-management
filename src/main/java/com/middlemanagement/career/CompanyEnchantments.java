@@ -45,6 +45,29 @@ public final class CompanyEnchantments {
     }
 
     /** Reclamation: junk blocks broken with the tool come out as Goop Blobs. */
+    /** Goop Drops: share of a kill's worth (experience and toughness, as goop farms count it) paid in blobs, per level. */
+    public static final double GOOP_DROPS_PER_LEVEL = 0.05, GOOP_DROPS_BASE = 0.03;
+
+    /** Goop Drops: weapon kills drop Goop Blobs on top of the normal loot. Players and Herobrine's summons don't pay. */
+    @SubscribeEvent
+    static void onGoopDrops(LivingDropsEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || event.getEntity() instanceof net.minecraft.world.entity.player.Player) return;
+        if (com.middlemanagement.goopified.Goopified.summoned(event.getEntity())) return;
+        int lvl = ModEnchantments.level(player.level(), ModEnchantments.GOOP_DROPS, player.getMainHandItem());
+        if (lvl <= 0) return;
+        double rate = GOOP_DROPS_BASE + GOOP_DROPS_PER_LEVEL * lvl;
+        double value = com.middlemanagement.goop.GoopEvents.mobValue(event.getEntity(), java.util.List.of());
+        double blobs = value * rate / com.middlemanagement.goop.GoopEvents.BLOB_VALUE;
+        int whole = (int) Math.min(64 * 9, Math.floor(blobs));
+        if (player.getRandom().nextDouble() < blobs - whole) whole++;
+        var e = event.getEntity();
+        while (whole > 0) {
+            int n = Math.min(whole, 64);
+            whole -= n;
+            event.getDrops().add(new ItemEntity(e.level(), e.getX(), e.getY(), e.getZ(), new ItemStack(ModItems.GOOP_BLOB.get(), n)));
+        }
+    }
+
     @SubscribeEvent
     static void onBlockDrops(BlockDropsEvent event) {
         if (!(event.getBreaker() instanceof ServerPlayer player)) return;

@@ -10,13 +10,13 @@ item_ids:
 
 # The Company Store
 
-<Unlock when="level:4">
+<Unlock when="level:3">
 
-*Clearance: Level 4*
+*Clearance: Level 3*
 
 <ItemImage id="middlemanagement:pocket_computer" scale="2" />
 
-Open the **SHOP** tab on your desk or your **Pocket Computer** (issued at Level 4). Type a quantity and buy.
+Open the **SHOP** tab on your desk or your **Pocket Computer** (issued at Level 3). Type a quantity and buy.
 
 * Search by name, or type **@** and a name to search by maker. Type **@req** for requisitions.
 * Everyday items from this world are on the shelves from day one.

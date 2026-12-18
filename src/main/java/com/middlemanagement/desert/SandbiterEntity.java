@@ -30,15 +30,19 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A Sandbiter: a little worm, about a block long, that waits under desert sand. When a player walks within
+ * A Sandbiter: a little worm, about a block long, that waits under desert sand. When a player or a monster walks within
  * {@link #AMBUSH_RANGE} blocks it bursts out and leaps at them, fights for a while, then burrows again if it is on sand
  * and nobody is close. While buried it can't be seen or hurt. Players wearing a Sandwalker Charm are left alone.
+ * Sandbiters hunt in packs: one bursting out wakes every buried biter within {@link #PACK_RANGE}, and the first time
+ * one is hurt it calls up to three more out of the sand (like silverfish), never past {@link #PACK_MAX} nearby.
  */
 public class SandbiterEntity extends Monster {
-    public static final int AMBUSH_RANGE = 10, SURFACE_TICKS = 160;
+    public static final int AMBUSH_RANGE = 10, SURFACE_TICKS = 160, IDLE_TICKS = 60, PACK_RANGE = 12, PACK_MAX = 8;
     private static final EntityDataAccessor<Boolean> BURIED = SynchedEntityData.defineId(SandbiterEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int surfaced;
+    /** Has called for help once already (reinforcements come in with this set, so calls can't chain). */
+    private boolean called;
 
     public SandbiterEntity(EntityType<? extends SandbiterEntity> type, Level level) {
         super(type, level);
@@ -62,8 +66,21 @@ public class SandbiterEntity extends Monster {
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         // Blind: they go by sound, so mustSee is off and only players they can hear are picked.
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false, e -> e instanceof Player p && !spares(p) && ElderWormEntity.hears(this, p, 16)));
+        // Monsters walking the sand are prey too (creepers, zombies...), heard the same way.
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Monster.class, false, e -> hearsMob(this, e, 16)));
         // Worms hunt the desert's grazers too, so they're busy even when nobody is about.
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, com.middlemanagement.life.DuneStriderEntity.class, true));
+        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, com.middlemanagement.life.DuneStriderEntity.class, true));
+    }
+
+    /** A monster this worm can hear: on the ground, in range, and not a worm itself. */
+    public static boolean hearsMob(net.minecraft.world.entity.Entity listener, net.minecraft.world.entity.LivingEntity m, double range) {
+        return m.isAlive() && m instanceof net.minecraft.world.entity.monster.Enemy && !(m instanceof SandbiterEntity)
+                && !(m instanceof ElderWormEntity) && m.onGround() && m.distanceToSqr(listener) <= range * range;
+    }
+
+    /** Plain Sandbiters hunt in packs; the Veinworm hunts alone. */
+    protected boolean packs() {
+        return true;
     }
 
     /** Charm wearers are left alone; the Veinworm overrides this. */
@@ -97,19 +114,55 @@ public class SandbiterEntity extends Monster {
         if (buried()) {
             setDeltaMovement(Vec3.ZERO);
             if (tickCount % 5 != 0) return;
-            Player prey = level.getNearestPlayer(getX(), getY(), getZ(), AMBUSH_RANGE,
+            net.minecraft.world.entity.LivingEntity prey = level.getNearestPlayer(getX(), getY(), getZ(), AMBUSH_RANGE,
                     e -> e instanceof Player p && ElderWormEntity.hears(this, p, AMBUSH_RANGE) && !spares(p));
-            if (prey != null) leap(level, prey);
+            if (prey == null) {
+                prey = level.getNearestEntity(level.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(AMBUSH_RANGE),
+                        m -> hearsMob(this, m, AMBUSH_RANGE)), net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().ignoreLineOfSight(),
+                        this, getX(), getY(), getZ());
+            }
+            if (prey != null) {
+                leap(level, prey);
+                if (packs()) rally(level, prey);
+            }
             return;
         }
         surfaced++;
-        if (surfaced > SURFACE_TICKS && onGround() && level.getBlockState(blockPosition().below()).is(BlockTags.SAND)
+        int stay = getTarget() == null ? IDLE_TICKS : SURFACE_TICKS;
+        if (surfaced > stay && onGround() && level.getBlockState(blockPosition().below()).is(BlockTags.SAND)
                 && (getTarget() == null || distanceToSqr(getTarget()) > 36)) {
             burrow(level);
         }
     }
 
-    private void leap(ServerLevel level, Player prey) {
+    /** The rest of the pack under the sand nearby comes up for the same prey. */
+    private void rally(ServerLevel level, net.minecraft.world.entity.LivingEntity prey) {
+        for (SandbiterEntity other : level.getEntitiesOfClass(SandbiterEntity.class, getBoundingBox().inflate(PACK_RANGE),
+                b -> b != this && b.buried() && b.packs())) {
+            other.leap(level, prey);
+        }
+    }
+
+    /** First hurt: one to three more burst out of the sand around it, if the pack isn't already big. */
+    private void callForHelp(ServerLevel level, net.minecraft.world.entity.LivingEntity attacker) {
+        called = true;
+        int near = level.getEntitiesOfClass(SandbiterEntity.class, getBoundingBox().inflate(16), SandbiterEntity::packs).size();
+        int count = Math.min(1 + random.nextInt(3), PACK_MAX - near);
+        for (int i = 0; i < count; i++) {
+            SandbiterEntity help = (SandbiterEntity) getType().create(level);
+            if (help == null) continue;
+            double x = getX() + random.nextInt(7) - 3, z = getZ() + random.nextInt(7) - 3;
+            int top = surface(level, (int) Math.floor(x), getBlockY(), (int) Math.floor(z));
+            if (top == Integer.MIN_VALUE) continue;
+            help.called = true;
+            help.moveTo(Math.floor(x) + 0.5, top - 1.2, Math.floor(z) + 0.5, random.nextFloat() * 360, 0);
+            help.setBuried(true);
+            level.addFreshEntity(help);
+            help.leap(level, attacker);
+        }
+    }
+
+    private void leap(ServerLevel level, net.minecraft.world.entity.LivingEntity prey) {
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ());
         setBuried(false);
         setPos(getX(), top, getZ());
@@ -148,19 +201,26 @@ public class SandbiterEntity extends Monster {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (buried() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-        return super.hurt(source, amount);
+        boolean hit = super.hurt(source, amount);
+        if (hit && isAlive() && !called && packs() && level() instanceof ServerLevel level
+                && source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && attacker != this) {
+            callForHelp(level, attacker);
+        }
+        return hit;
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("buried", buried());
+        tag.putBoolean("called", called);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.getBoolean("buried")) setBuried(true);
+        called = tag.getBoolean("called");
     }
 
     /** Puts {@code count} buried biters in the sand around {@code centre}. */
