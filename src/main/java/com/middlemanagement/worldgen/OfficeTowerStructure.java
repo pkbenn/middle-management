@@ -19,6 +19,8 @@ public class OfficeTowerStructure extends Structure {
 
     /** Most a footprint corner may sit above or below the center before we skip the spot. */
     private static final int MAX_SLOPE = 14;
+    /** Inside this many blocks of 0,0 the slope check is skipped, so the guaranteed spawn tower (structure_set/office_tower_spawn) isn't lost to a hill. */
+    private static final int SPAWN_RADIUS = 640;
 
     private static int height(GenerationContext context, int x, int z) {
         return context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
@@ -44,9 +46,10 @@ public class OfficeTowerStructure extends Structure {
         int[][] corners = {{minX, minZ}, {maxX, minZ}, {minX, maxZ}, {maxX, maxZ},
                 {x0 + TowerLayout.SIZE - 1, z0 + TowerLayout.SIZE - 1}};
         if (y <= floor) return Optional.empty();
+        boolean nearSpawn = (long) cx * cx + (long) cz * cz <= (long) SPAWN_RADIUS * SPAWN_RADIUS;
         for (int[] c : corners) {
             int h = height(context, c[0], c[1]);
-            if (h <= floor || Math.abs(h - y) > MAX_SLOPE) return Optional.empty();
+            if (h <= floor || (!nearSpawn && Math.abs(h - y) > MAX_SLOPE)) return Optional.empty();
         }
         BlockPos origin = new BlockPos(x0, y, z0);
         return Optional.of(new GenerationStub(origin, builder -> builder.addPiece(new OfficeTowerPiece(origin, boundsFor(origin)))));

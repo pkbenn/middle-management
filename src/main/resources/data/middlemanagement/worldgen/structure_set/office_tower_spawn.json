@@ -1,0 +1,16 @@
+{
+  "structures": [
+    {
+      "structure": "middlemanagement:office_tower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:concentric_rings",
+    "distance": 4,
+    "spread": 1,
+    "count": 1,
+    "preferred_biomes": "#middlemanagement:has_structure/office_tower",
+    "salt": 20261218
+  }
+}
