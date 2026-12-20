@@ -10,7 +10,7 @@ public final class Paperwork {
     private static final String[] SUFFIX = {"A", "B", "C", "D", "K", "R", "X", "Z"};
     private static final String[] DEPTS = {"HR", "LEGAL", "SALES", "PAYROLL", "SECURITY", "ARCHIVES", "FACILITIES", "COMPLIANCE"};
     /** Seconds to type a form once it's open (the screen counts down; the server allows a little lag on top). */
-    public static final int SECONDS = 15;
+    public static final int SECONDS = 20;
     private static final long GRACE_MS = 2_000;
     /** When each player last opened which form: player -> "taskId|millis". In memory only. */
     private static final java.util.Map<java.util.UUID, String> OPENED = new java.util.concurrent.ConcurrentHashMap<>();
