@@ -19,7 +19,7 @@ public final class TaskTrackerHud {
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         CareerData data = ClientCareer.get();
-        if (mc.player == null || mc.options.hideGui || ClientLocator.viewing() || mc.screen != null || !data.hired || data.active.isEmpty()) return;
+        if (mc.player == null || mc.options.hideGui || ClientLocator.viewing() || mc.screen != null || !data.hired) return;
         Font font = mc.font;
         int x = 4;
         int width = 0;
@@ -27,7 +27,10 @@ public final class TaskTrackerHud {
             width = Math.max(width, font.width(TaskText.title(t)) + font.width(" ") + font.width(TaskText.progress(t, mc.player)));
         }
         width = Math.max(width, font.width(Component.translatable(CareerLevels.titleKey(data.level))) + 30);
-        int height = 12 + data.active.size() * 10;
+        Component refresh = Component.translatable("middlemanagement.hud.new_tasks",
+                TaskText.clock((24000 - mc.level.getDayTime() % 24000) * 50));   // the board refreshes each Minecraft day
+        width = Math.max(width, font.width(refresh));
+        int height = 22 + data.active.size() * 10;
         // Top-left goes under the JJK sorcerer HUD when that's there; bottom-left sits just above the hotbar line.
         int y = com.middlemanagement.ClientConfig.hudBottom() ? g.guiHeight() - height - 18 : Math.max(4, JjkHudSpot.bottom() + 6);
         g.fill(x - 2, y - 2, x + width + 4, y + height, 0x88000000);
@@ -40,5 +43,6 @@ public final class TaskTrackerHud {
             g.drawString(font, TaskText.progress(t, mc.player), x + font.width(title) + font.width(" "), y, 0xFFCCCCCC, false);
             y += 10;
         }
+        g.drawString(font, refresh, x, y, DIM, false);
     }
 }

@@ -82,7 +82,18 @@ public final class TaskText {
         MutableComponent base = !t.title.isEmpty()
                 ? Component.translatable(t.title)
                 : Component.translatable("middlemanagement.task.type." + t.type.name().toLowerCase(java.util.Locale.ROOT));
-        return t.directive ? Component.translatable("middlemanagement.task.directive_prefix", base) : base;
+        MutableComponent named = t.directive ? Component.translatable("middlemanagement.task.directive_prefix", base) : base;
+        if (t.rushMinutes <= 0) return named;
+        long left = t.rushLeft();
+        // On the board: the time you'll get. Accepted: the clock, red in the last minute.
+        return left < 0 ? named.append(Component.translatable("middlemanagement.task.rush_offer", t.rushMinutes).withStyle(net.minecraft.ChatFormatting.GOLD))
+                : named.append(Component.literal(" " + clock(left)).withStyle(left < 60_000 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GOLD));
+    }
+
+    /** m:ss */
+    public static String clock(long ms) {
+        long s = (ms + 999) / 1000;
+        return s / 60 + ":" + String.format("%02d", s % 60);
     }
 
     /** Short progress text, e.g. "3/8" or "ready". */

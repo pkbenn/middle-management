@@ -80,6 +80,7 @@ public final class CareerService {
             refreshBoard(player, data, false);
         }
         topUpDirectives(player, data);
+        expireRushes(player, data);
     }
 
     public static void refreshBoard(ServerPlayer player, CareerData data, boolean force) {
@@ -89,6 +90,7 @@ public final class CareerService {
         data.board.clear();
         data.board.addAll(roll(player, data, false, PromotionPerks.boardSize(data.level)));
         com.middlemanagement.department.DepartmentService.addBoardTask(player, data);
+        markRush(player, data);
     }
 
     public static void topUpDirectives(ServerPlayer player, CareerData data) {
@@ -154,6 +156,7 @@ public final class CareerService {
             return;
         }
         ActiveTask taken = data.board.remove(slot);
+        taken.startRush();
         data.active.add(taken);
         if (taken.type == TaskType.ACQUIRE) {
             ItemMatch.give(player, new ItemStack(ModItems.PARTNERSHIP_CHARTER.get()), 1);
@@ -201,7 +204,26 @@ public final class CareerService {
         data.rerollDay = day;
         data.board.clear();
         data.board.addAll(roll(player, data, false, PromotionPerks.boardSize(data.level)));
+        markRush(player, data);
         sync(player);
+    }
+
+    /** About one board task in three is a rush job: a real-time limit once accepted, and half again the pay. */
+    static void markRush(ServerPlayer player, CareerData data) {
+        for (ActiveTask t : data.board) {
+            boolean timeable = t.type == TaskType.SPECIMEN || t.type == TaskType.SUPPLY || t.type == TaskType.SURVEY || t.type == TaskType.PRODUCTION;
+            if (!t.directive && timeable && player.getRandom().nextInt(3) == 0) t.rushMinutes = ActiveTask.rushMinutesFor(t);
+        }
+    }
+
+    /** Rush jobs past their deadline are taken back, like a dropped task. */
+    static void expireRushes(ServerPlayer player, CareerData data) {
+        for (ActiveTask t : List.copyOf(data.active)) {
+            if (t.rushLeft() != 0) continue;
+            abandon(player, t.id);
+            say(player, Component.translatable("middlemanagement.msg.rush_expired", Component.translatable(t.title.isEmpty()
+                    ? "middlemanagement.task.type." + t.type.name().toLowerCase(java.util.Locale.ROOT) : t.title)).withStyle(ChatFormatting.RED));
+        }
     }
 
     /** Resets the overtime counters when a new real day starts. */
@@ -300,6 +322,10 @@ public final class CareerService {
         long pay = base + base * bonus / 100;
         pay += pay * com.middlemanagement.company.EmployeeOfMonth.payBonusPercent(data) / 100;
         pay += pay * Shares.dividendPercent(data) / 100;
+        if (task.deadline > 0) {
+            pay += pay * ActiveTask.RUSH_BONUS / 100;
+            say(player, Component.translatable("middlemanagement.msg.rush_bonus", ActiveTask.RUSH_BONUS).withStyle(ChatFormatting.AQUA));
+        }
         data.credits += pay;
         com.middlemanagement.company.EmployeeOfMonth.recordTask(player);
         if (bonus > 0) {

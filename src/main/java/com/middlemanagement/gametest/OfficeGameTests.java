@@ -227,6 +227,26 @@ public final class OfficeGameTests {
     }
 
     @GameTest(template = "test_pad")
+    public static void rushJobRunsOutAndSurvivesSave(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 4);
+        CareerData data = CareerService.get(player);
+        data.board.removeIf(t -> t.type == com.middlemanagement.career.TaskType.PAPERWORK);
+        helper.assertTrue(!data.board.isEmpty(), "board has a task");
+        data.board.get(0).rushMinutes = 10;
+        CareerService.accept(player, 0);
+        com.middlemanagement.career.ActiveTask rush = data.active.get(data.active.size() - 1);
+        long left = rush.rushLeft();
+        helper.assertTrue(left > 9 * 60_000 && left <= 10 * 60_000, "ten minute clock started");
+        com.middlemanagement.career.ActiveTask copy = com.middlemanagement.career.ActiveTask.load(rush.save());
+        helper.assertTrue(Math.abs(copy.rushLeft() - left) < 5_000, "clock survives a save");
+        rush.deadline = System.currentTimeMillis() - 1;
+        CareerService.tick(player, data);
+        helper.assertTrue(data.findActive(rush.id).isEmpty(), "late rush job is taken back");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
     public static void undoLastPurchase(GameTestHelper helper) {
         ServerPlayer player = TestPlayers.mock(helper);
         CareerService.setLevel(player, 4);
