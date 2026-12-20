@@ -243,7 +243,10 @@ public class DeskScreen extends TerminalScreen {
                         () -> send(TerminalActions.FILE, t.id, 0));
                 file.active = t.objectiveDone() && deliverHere;
                 TerminalButton drop = new TerminalButton(0, y, Component.translatable("middlemanagement.desk.abandon"),
-                        () -> send(TerminalActions.ABANDON, t.id, 0));
+                        () -> minecraft.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(yes -> {
+                            minecraft.setScreen(this);
+                            if (yes) send(TerminalActions.ABANDON, t.id, 0);
+                        }, Component.translatable("middlemanagement.desk.abandon_confirm"), TaskText.title(t))));
                 drop.setX(rightEdge() - drop.getWidth());
                 file.setX(drop.getX() - file.getWidth() - 6);
                 addRenderableWidget(file);
