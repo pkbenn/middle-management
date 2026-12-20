@@ -14,9 +14,18 @@ CHAPTER_ID = '4D4D4D0000000001'
 _n = [0x100]
 
 
+_seed = ['']
+
+
 def nid():
+    # Stable ids: hashed from the quest's key, so adding or moving quests later keeps everyone's progress.
     _n[0] += 1
-    return '4D4D4D%010X' % _n[0]
+    import hashlib
+    return '4D4D4D' + hashlib.md5(('%s/%d' % (_seed[0], _n[0])).encode()).hexdigest()[:10].upper()
+
+
+def seed(key):
+    _seed[0], _n[0] = key, 0
 
 
 def snbt(v, indent=0):
@@ -46,10 +55,17 @@ def snbt(v, indent=0):
 
 
 QUESTS = []
+
+
+def item_reward(item, count):
+    full = item if ':' in item else 'middlemanagement:' + item
+    return {'id': nid(), 'type': 'item', 'count': count, 'item': {'count': 1, 'id': full}}
+
 LANG = {}
 
 
 def quest(key, x, y, title, desc, item=None, check=False, deps=(), icon=None, xp=50, subtitle=None, shape=None):
+    seed(key)
     qid = nid()
     q = {'id': qid, 'x': float(x), 'y': float(y), 'dependencies': [QIDS[d] for d in deps]}
     if item and not check:
@@ -60,7 +76,8 @@ def quest(key, x, y, title, desc, item=None, check=False, deps=(), icon=None, xp
         q['icon'] = {'id': 'middlemanagement:' + (icon or item)}
     if shape:
         q['shape'] = shape
-    q['rewards'] = [{'id': nid(), 'type': 'xp', 'xp': xp}]
+    # A little goop on every quest, more for the big ones: lunch money, not a shortcut past the Synthesizer.
+    q['rewards'] = [{'id': nid(), 'type': 'xp', 'xp': xp}, item_reward('company_goop', max(2, xp // 25))]
     QUESTS.append(q)
     QIDS[key] = qid
     LANG['quest.%s.title' % qid] = title
@@ -88,7 +105,7 @@ quest('keycard', 2, 1.5, 'Keycard',
 quest('desk', 4, 0, 'Your Desk',
       ['Your &eDesk Computer&r hands out tasks every Minecraft day: collecting specimens, surveying places, renovations, paperwork and more.',
        '', 'Finishing tasks earns points toward promotions. There are twelve levels, and your office moves one floor up each time.',
-       '', 'From level 4 tasks pay &ecredits&r, which buy almost anything.'],
+       '', 'From level 3 tasks pay &ecredits&r, which buy almost anything.'],
       item='desk_computer', check=True, deps=['pager', 'keycard'], subtitle='Tasks and promotions')
 
 # ---- Goop
@@ -111,20 +128,20 @@ quest('goop_power', 8, -2.5, 'Goop Power',
 
 # ---- Machines
 quest('reclamation', 6, 1.5, 'Reclamation Unit',
-      ['Turns items you don\'t need into goop, at a tenth of their value. Works from level 3. Hoppers can feed it.'],
+      ['Turns items you don\'t need into goop, at a tenth of their value. Works from level 2. Hoppers can feed it.'],
       item='reclamation_unit', deps=['desk'], subtitle='Items into goop')
 quest('synthesizer', 8, 1.5, 'Synthesizer',
-      ['Turns goop (and power) back into useful materials. Which materials depends on your level.'],
+      ['Turns goop (and power) back into useful materials, from level 7. Common metals first; each level up to 12 adds rarer ones.'],
       item='synthesizer', deps=['reclamation'], subtitle='Goop into materials')
 quest('scanner', 6, 3, 'Company Scanner',
       ['Everything from the base game is in the company shop. Items from elsewhere have to be scanned once before the shop sells them. &eScanning an item adds it to your company credit store&r: the scanner reads it and hands it straight back, and one scan files the whole material (ingot, ore, nugget, dust, block).',
        '', 'The &ePocket Scanner&r also scans creatures, for Field Scan tasks.'],
       item='company_scanner', deps=['desk'], subtitle='Unlock items for the shop')
 quest('pocket', 8, 3, 'Pocket Computer',
-      ['Your desk in your pocket: tasks, the shop and sample sales. Issued once surveying begins at level 4.'],
+      ['Your desk in your pocket: tasks, the shop and sample sales. Issued at level 3.'],
       item='pocket_computer', deps=['scanner'], subtitle='Shop anywhere')
 quest('reassembler', 10, 3, 'Temporal Reassembler',
-      ['A pocket teleporter, sold in the shop from level 4. Save up to eight locations, then travel to any of them for credits. The farther you go, the more it costs.',
+      ['A pocket teleporter, sold in the shop from level 3. Save up to eight locations, then travel to any of them for credits. The farther you go, the more it costs.',
        '', 'Hold still for three seconds while it catalogues your cells.'],
       item='temporal_reassembler', deps=['pocket'], subtitle='Cellular commuting')
 
@@ -236,15 +253,15 @@ quest('cufflinks', 18, -2, 'Executive Cufflinks',
       ['Issued at level 9. Wear them in a &ering&r slot for luck and extra attack damage. Stronger at level 12.'],
       item='executive_cufflinks', deps=['pocket_protector'], subtitle='Ring slot', shape='hexagon')
 quest('security', 12, 0, 'Security Uniform',
-      ['Issued at level 3: the same kit the guards wear, about as strong as iron. Riot Gear (diamond strength) is in the shop from level 5, Asset Protection (netherite strength) from level 8.',
+      ['Issued at level 3: the same kit the guards wear, about as strong as iron. Riot Gear (diamond strength) is in the shop from level 4, Asset Protection (netherite strength) from level 7.',
        '', 'Tower guards wear these too, and upgrade as the people at their tower are promoted.'],
       item='security_chestplate', deps=['desk'], subtitle='Company armor')
 quest('riot', 13.5, 0, 'Riot Gear',
-      ['Diamond-strength company armor, in the shop from level 5.'],
-      item='riot_chestplate', deps=['security'], subtitle='Level 5')
+      ['Diamond-strength company armor, in the shop from level 4.'],
+      item='riot_chestplate', deps=['security'], subtitle='Level 4')
 quest('asset', 15, 0, 'Asset Protection',
-      ['Netherite-strength company armor, fire resistant, in the shop from level 8.'],
-      item='asset_protection_chestplate', deps=['riot'], subtitle='Level 8')
+      ['Netherite-strength company armor, fire resistant, in the shop from level 7.'],
+      item='asset_protection_chestplate', deps=['riot'], subtitle='Level 7')
 quest('synergy_boots', 13.5, 1.5, 'Prototype Program',
       ['From level 4, Research & Development in the tower cafeteria runs five field tests. Each one earns a piece of the &eSynergy Suit&r: a light frame that never breaks, holds two modules and takes on the protection of any armor you infuse into it.',
        '', 'The first test: wear four pieces of company armor and talk to R&D.'],
@@ -275,7 +292,7 @@ quest('suit_power', 16.5, 2.5, 'Suit Power',
        '', 'Fuel, cheapest first: &eEnriched Goop&r (40 charge), goop (5), bio fuel (0.5), then credits (300 CR a charge, billed when a piece runs dry). Switch credit backup off at the station if you\'d rather the modules just stop. Armor protection never needs charge.'],
       item='enriched_goop', deps=['armor_station'], subtitle='Keep it charged')
 quest('requisitions', 10, 4.5, 'Requisitions',
-      ['Some things can\'t be made by anyone. Those are &erequisitions&r: no scan needed. Order them from your desk or Pocket Computer (search &e@req&r), or at the Hiring Terminal in any branch lobby from level 4.'],
+      ['Some things can\'t be made by anyone. Those are &erequisitions&r: no scan needed. Order them from your desk or Pocket Computer (search &e@req&r), or at the Hiring Terminal in any branch lobby from level 3.'],
       icon='hiring_terminal', check=True, deps=['pocket'], subtitle='Order the unmakeable')
 quest('projects', 12, 3.5, 'Special Projects',
       ['The &eSPECIAL&r tab on your desk lists one-time bonuses for remarkable feats: defeating the Ender Dragon, the Wither or a Warden, defending a village, opening an ominous vault, finding an elytra and more.',
@@ -293,6 +310,9 @@ quest('dosimeter', 18, 3.5, 'Dosimeter Badge',
 quest('upward', 16.5, 3.5, 'Upward Mobility',
       ['The Ender Dragon project\'s reward: a Synergy Boots module that steps up full blocks and moves freely through water.'],
       item='module_upward_mobility', deps=['projects'], subtitle='The Ender Dragon')
+quest('mother_goop', 21, 1.5, 'Mother Goop',
+      ['Field test 6 (level 10): fill a bucket at the Mother Pool, at the Breach in the Home Office, and turn it into &eMother Goop&r. Bring Dr. Pike your Hostile Takeover and the Mother Goop: the blade gains 15 damage, once.'],
+      item='mother_goop', deps=['flight'], subtitle='Test 6', xp=500, shape='hexagon')
 
 chapter = {
     'default_hide_dependency_lines': False,
@@ -308,17 +328,115 @@ chapter = {
     'quests': QUESTS,
 }
 
+# ---- Achievements chapter: one quest per mod advancement, read from the mod's own files so it can't drift.
+import json
+
+ACH_ID = '4D4D4D0000000002'
+RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources')
+ADV = os.path.join(RES, 'data', 'middlemanagement', 'advancement')
+MOD_LANG = json.load(open(os.path.join(RES, 'assets', 'middlemanagement', 'lang', 'en_us.json')))
+# Rewards: (items, xp levels). Useful at the stage you earn them, never credits, keycards or anything the shop gates.
+G, E, P = 'company_goop', 'enriched_goop', 'cracked_ender_pearl'
+ACH_REWARDS = {
+    'root': ([(G, 4), ('minecraft:bread', 8)], 1),
+    'hired': ([(G, 16), ('coffee', 4)], 3),
+    'goopified': ([(G, 8)], 2),
+    'sandbiter': ([('minecraft:golden_carrot', 8)], 2),
+    'thumper': ([('partial_lifeblood_vial', 2)], 3),
+    'prescience': ([('prescience_goop', 2)], 3),
+    'overtime': ([('almond_water', 4), (P, 2)], 3),
+    'overtime_exit': ([(P, 4), ('minecraft:golden_apple', 1)], 5),
+    'speeder': ([(E, 8)], 3),
+    'carrier': ([(E, 16)], 3),
+    'ornithopter': ([(E, 16)], 3),
+    'level_4': ([('minecraft:diamond', 3), (G, 32)], 5),
+    'level_8': ([('minecraft:netherite_ingot', 1), (E, 16)], 10),
+    'level_12': ([('minecraft:nether_star', 1), (E, 64)], 20),
+    'synthesizer': ([(E, 8)], 5),
+    'transit_pad': ([('goop_canister', 1), (G, 16)], 3),
+    'company_alloy': ([(E, 8)], 5),
+    'deflector_belt': ([(E, 4)], 3),
+    'dosimeter': ([('minecraft:golden_apple', 2)], 5),
+    'goop_forged': ([(E, 16)], 5),
+    'energy_siphon': ([(E, 4)], 3),
+    'severance_pulse': ([(E, 4)], 3),
+    'synergy_suit': ([(E, 32)], 10),
+    'elder_worm': ([('minecraft:totem_of_undying', 1), ('partial_lifeblood_vial', 4)], 15),
+    'sandwalker': ([('minecraft:golden_apple', 1)], 3),
+    'wormtooth_blade': ([('minecraft:diamond', 2)], 5),
+    'home': ([(P, 4), ('minecraft:golden_apple', 2)], 10),
+    'last_shareholder': ([('minecraft:netherite_ingot', 2), ('minecraft:totem_of_undying', 1)], 20),
+    'brian': ([('minecraft:enchanted_golden_apple', 1), ('minecraft:nether_star', 1)], 30),
+    'goop_portal': ([('minecraft:nether_star', 1)], 20),
+}
+SHAPES = {'task': '', 'goal': 'hexagon', 'challenge': 'gear'}
+
+
+def text(c):
+    if isinstance(c, dict):
+        return MOD_LANG.get(c.get('translate', ''), c.get('translate', ''))
+    return str(c)
+
+
+ADVS = {}
+for f in sorted(os.listdir(ADV)):
+    d = json.load(open(os.path.join(ADV, f)))
+    if 'display' in d:
+        ADVS[f[:-5]] = d
+missing = set(ADVS) ^ set(ACH_REWARDS)
+assert not missing, 'advancements and rewards out of step: %s' % sorted(missing)
+
+kids = {}
+for k, d in ADVS.items():
+    kids.setdefault((d.get('parent') or '').split('/')[-1].split(':')[-1], []).append(k)
+ACH_QUESTS, ACH_IDS, row = [], {}, [0]
+
+
+def place(k, depth):
+    d = ADVS[k]
+    disp = d['display']
+    seed('achievement/' + k)
+    qid = nid()
+    ACH_IDS[k] = qid
+    parent = (d.get('parent') or '').split(':')[-1]
+    items, levels = ACH_REWARDS[k]
+    q = {'id': qid, 'x': float(depth * 2), 'y': float(row[0] * 1.5),
+         'dependencies': [ACH_IDS[parent]] if parent in ACH_IDS else [],
+         'icon': {'id': disp['icon']['id']},
+         'tasks': [{'id': nid(), 'type': 'advancement', 'advancement': 'middlemanagement:' + k, 'criterion': ''}],
+         'rewards': [item_reward(i, n) for i, n in items] + [{'id': nid(), 'type': 'xp_levels', 'xp_levels': levels}]}
+    shape = SHAPES.get(disp.get('frame', 'task'), '')
+    if shape:
+        q['shape'] = shape
+    ACH_QUESTS.append(q)
+    LANG['quest.%s.title' % qid] = text(disp['title'])
+    LANG['quest.%s.quest_desc' % qid] = [text(disp['description']) + '.' if not text(disp['description']).endswith('.') else text(disp['description'])]
+    first = True
+    for c in sorted(kids.get(k, [])):
+        if not first:
+            row[0] += 1
+        first = False
+        place(c, depth + 1)
+
+
+for r in sorted(kids['']):
+    place(r, 0)
+    row[0] += 1
+assert len(ACH_QUESTS) == len(ADVS)
+
+# Text goes inline (title/subtitle/description), like the pack's JJK chapters: no lang files or title lines to paste.
+for q in QUESTS + ACH_QUESTS:
+    for field, key in (('title', 'title'), ('subtitle', 'quest_subtitle'), ('description', 'quest_desc')):
+        v = LANG.pop('quest.%s.%s' % (q['id'], key), None)
+        if v is not None:
+            q[field] = v
+assert not LANG
+chapter['title'] = 'Middle Management'
+ach_chapter = dict(chapter, filename='middle_management_achievements', id=ACH_ID, order_index=1,
+                   title='Middle Management: Achievements', icon={'id': 'middlemanagement:eotm_plaque'}, quests=ACH_QUESTS)
+
 os.makedirs(os.path.join(OUT, 'chapters'), exist_ok=True)
-os.makedirs(os.path.join(OUT, 'lang', 'en_us', 'chapters'), exist_ok=True)
-with open(os.path.join(OUT, 'chapters', 'middle_management.snbt'), 'w') as f:
-    f.write(snbt(chapter) + '\n')
-lines = ['{']
-for k in sorted(LANG):
-    v = LANG[k]
-    lines.append('\t' + k + ': ' + snbt(v if isinstance(v, list) else str(v)))
-lines.append('}')
-with open(os.path.join(OUT, 'lang', 'en_us', 'chapters', 'middle_management.snbt'), 'w') as f:
-    f.write('\n'.join(lines) + '\n')
-with open(os.path.join(OUT, 'chapter_title_line.txt'), 'w') as f:
-    f.write('\tchapter.%s.title: "Middle Management"\n' % CHAPTER_ID)
-print(len(QUESTS), 'quests written to', os.path.normpath(OUT))
+for name, ch in (('middle_management', chapter), ('middle_management_achievements', ach_chapter)):
+    with open(os.path.join(OUT, 'chapters', name + '.snbt'), 'w') as f:
+        f.write(snbt(ch) + '\n')
+print(len(QUESTS), '+', len(ACH_QUESTS), 'quests written to', os.path.normpath(OUT))

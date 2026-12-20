@@ -1,20 +1,14 @@
-# Middle Management quest chapter (FTB Quests)
+# Middle Management quest chapters (FTB Quests)
 
-A quest book chapter for packs that use FTB Quests, such as All the Mods 10. It covers the mod's items and the basics of getting a job. It doesn't touch the story.
+Two quest book chapters for packs that use FTB Quests, such as All the Mods 10:
 
-Regenerate it with `python3 tools/quests.py`.
+- **Middle Management**: the mod's items and the basics of getting a job, with a little goop as a reward on each quest. It doesn't touch the story.
+- **Middle Management: Achievements**: one quest per mod advancement, ticked off automatically when you earn it, with a reward to claim.
 
-## Installing it in a pack
+Regenerate both with `python3 tools/quests.py`. Quest ids are hashed from each quest's key, so regenerating keeps everyone's progress. The script refuses to run if an advancement has no reward set.
 
-Do this with the game closed, in the pack's instance folder (the one with `mods/` and `config/` in it).
+## Installing them in a pack
 
-1. Copy `chapters/middle_management.snbt` into `config/ftbquests/quests/chapters/`.
-2. Copy `lang/en_us/chapters/middle_management.snbt` into `config/ftbquests/quests/lang/en_us/chapters/`.
-3. Open `config/ftbquests/quests/lang/en_us/chapter.snbt` and paste the line from `chapter_title_line.txt` just before the final `}`.
-4. On a server, do steps 1 to 3 in the server's folder too, or the chapter only shows in single player.
+Copy both files from `chapters/` into `config/ftbquests/quests/chapters/`, with the game or server stopped. On a server, the server's copy is the one that counts: players get the quests when they join.
 
-The chapter sits outside the pack's chapter groups, at the top of the list. In game, an operator can drag it into a group from the quest book's edit mode.
-
-If the chapter shows `quest.4D4D4D...title` instead of names, step 2 or 3 was missed.
-
-Pack updates can replace `chapter.snbt`. If the chapter title disappears after an update, redo step 3.
+The text is written into the chapter files, so there are no language files to copy. The chapters sit outside the pack's chapter groups, at the top of the list. An operator can drag them into a group from the quest book's edit mode.

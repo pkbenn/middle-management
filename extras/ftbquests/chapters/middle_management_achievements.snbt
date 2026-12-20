@@ -1,0 +1,1187 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "middle_management_achievements"
+	group: ""
+	icon: {
+		id: "middlemanagement:eotm_plaque"
+	}
+	id: "4D4D4D0000000002"
+	images: [ ]
+	order_index: 1
+	progression_mode: "flexible"
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [ ]
+			description: ["Get your hands on Company Goop."]
+			icon: {
+				id: "middlemanagement:company_goop"
+			}
+			id: "4D4D4D141812F6AF"
+			rewards: [
+				{
+					count: 4
+					id: "4D4D4DD2E1052CDB"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+				{
+					count: 8
+					id: "4D4D4DA6C9F638FC"
+					item: {
+						count: 1
+						id: "minecraft:bread"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DA2C1A3E781"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:root"
+					criterion: ""
+					id: "4D4D4D97B7F785F0"
+					type: "advancement"
+				}
+			]
+			title: "Middle Management"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D4D4D141812F6AF"]
+			description: ["Kill a goopified zombie."]
+			icon: {
+				id: "middlemanagement:goop_blob"
+			}
+			id: "4D4D4DC514818319"
+			rewards: [
+				{
+					count: 8
+					id: "4D4D4DCB0DE8FE2A"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DC81E8834AB"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:goopified"
+					criterion: ""
+					id: "4D4D4D3EAF6B4A19"
+					type: "advancement"
+				}
+			]
+			title: "Not Quite Human"
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D4D4DC514818319"]
+			description: ["Defeat the one behind it all."]
+			icon: {
+				id: "middlemanagement:goop_shard"
+			}
+			id: "4D4D4D36CFD84BFB"
+			rewards: [
+				{
+					count: 1
+					id: "4D4D4DDB3C3202E7"
+					item: {
+						count: 1
+						id: "minecraft:enchanted_golden_apple"
+					}
+					type: "item"
+				}
+				{
+					count: 1
+					id: "4D4D4D318DB5FA08"
+					item: {
+						count: 1
+						id: "minecraft:nether_star"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DDE31D81320"
+					type: "xp_levels"
+					xp_levels: 30
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					advancement: "middlemanagement:brian"
+					criterion: ""
+					id: "4D4D4D2E2374FEC3"
+					type: "advancement"
+				}
+			]
+			title: "Hostile Takeover"
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D4D4D36CFD84BFB"]
+			description: ["Build an Executive goop Fusion Battery."]
+			icon: {
+				id: "middlemanagement:goop_portal"
+			}
+			id: "4D4D4DFFDACE8481"
+			rewards: [
+				{
+					count: 1
+					id: "4D4D4DCCD850440F"
+					item: {
+						count: 1
+						id: "minecraft:nether_star"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D2D0997AE9B"
+					type: "xp_levels"
+					xp_levels: 20
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					advancement: "middlemanagement:goop_portal"
+					criterion: ""
+					id: "4D4D4D0F87007450"
+					type: "advancement"
+				}
+			]
+			title: "Power From Nowhere"
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D4D4D141812F6AF"]
+			description: ["Accept the job offer at a hiring terminal."]
+			icon: {
+				id: "middlemanagement:keycard"
+			}
+			id: "4D4D4DD87FCCC33B"
+			rewards: [
+				{
+					count: 16
+					id: "4D4D4D0806EF5436"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+				{
+					count: 4
+					id: "4D4D4DF9EE316704"
+					item: {
+						count: 1
+						id: "middlemanagement:coffee"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D816B3B4DC1"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:hired"
+					criterion: ""
+					id: "4D4D4DB43662B21E"
+					type: "advancement"
+				}
+			]
+			title: "Welcome Aboard"
+			x: 2.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4DD87FCCC33B"]
+			description: ["Reach Level 4."]
+			icon: {
+				id: "middlemanagement:company_pager"
+			}
+			id: "4D4D4D79298C4446"
+			rewards: [
+				{
+					count: 3
+					id: "4D4D4D87C91CE8E4"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					count: 32
+					id: "4D4D4D931007EE2F"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DF3233B3A55"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:level_4"
+					criterion: ""
+					id: "4D4D4D350D9C5255"
+					type: "advancement"
+				}
+			]
+			title: "Middle of the Pack"
+			x: 4.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D79298C4446"]
+			description: ["Reach Level 8."]
+			icon: {
+				id: "middlemanagement:desk_computer"
+			}
+			id: "4D4D4D133A9B5543"
+			rewards: [
+				{
+					count: 1
+					id: "4D4D4D85EB49192D"
+					item: {
+						count: 1
+						id: "minecraft:netherite_ingot"
+					}
+					type: "item"
+				}
+				{
+					count: 16
+					id: "4D4D4D567DB54295"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D8F87CBF8CE"
+					type: "xp_levels"
+					xp_levels: 10
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "middlemanagement:level_8"
+					criterion: ""
+					id: "4D4D4D2E49D50E4A"
+					type: "advancement"
+				}
+			]
+			title: "Corner Office"
+			x: 6.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D133A9B5543"]
+			description: ["Transfer to where the company came from."]
+			icon: {
+				id: "middlemanagement:home_transfer"
+			}
+			id: "4D4D4DDF8D51D44E"
+			rewards: [
+				{
+					count: 4
+					id: "4D4D4D2F3EF89BB0"
+					item: {
+						count: 1
+						id: "middlemanagement:cracked_ender_pearl"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "4D4D4DC78B5CFF30"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D3FF0017B77"
+					type: "xp_levels"
+					xp_levels: 10
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "middlemanagement:home"
+					criterion: ""
+					id: "4D4D4D167D72F4AD"
+					type: "advancement"
+				}
+			]
+			title: "Visit the Home Office"
+			x: 8.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4DDF8D51D44E"]
+			description: ["Defeat the Last Shareholder in a ruined branch's vault."]
+			icon: {
+				id: "middlemanagement:home_office_bond"
+			}
+			id: "4D4D4DF34A8277C7"
+			rewards: [
+				{
+					count: 2
+					id: "4D4D4DF1285816AC"
+					item: {
+						count: 1
+						id: "minecraft:netherite_ingot"
+					}
+					type: "item"
+				}
+				{
+					count: 1
+					id: "4D4D4DA257C7BD3E"
+					item: {
+						count: 1
+						id: "minecraft:totem_of_undying"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DA4E220FD76"
+					type: "xp_levels"
+					xp_levels: 20
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					advancement: "middlemanagement:last_shareholder"
+					criterion: ""
+					id: "4D4D4D194E5970FF"
+					type: "advancement"
+				}
+			]
+			title: "Hostile Buyout"
+			x: 10.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["4D4D4D133A9B5543"]
+			description: ["Reach Level 12."]
+			icon: {
+				id: "middlemanagement:synergy_helmet"
+			}
+			id: "4D4D4D8112A6A261"
+			rewards: [
+				{
+					count: 1
+					id: "4D4D4DEE3DC1F2EF"
+					item: {
+						count: 1
+						id: "minecraft:nether_star"
+					}
+					type: "item"
+				}
+				{
+					count: 64
+					id: "4D4D4D08CC7DFB9C"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D85B3F4B3B9"
+					type: "xp_levels"
+					xp_levels: 20
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					advancement: "middlemanagement:level_12"
+					criterion: ""
+					id: "4D4D4DF479D20D37"
+					type: "advancement"
+				}
+			]
+			title: "Twelfth Floor"
+			x: 8.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["4D4D4DD87FCCC33B"]
+			description: ["End up somewhere behind the office."]
+			icon: {
+				id: "middlemanagement:overtime_wallpaper"
+			}
+			id: "4D4D4DB846B5CAD8"
+			rewards: [
+				{
+					count: 4
+					id: "4D4D4D68ADBB4CB7"
+					item: {
+						count: 1
+						id: "middlemanagement:almond_water"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "4D4D4DEFAB65B717"
+					item: {
+						count: 1
+						id: "middlemanagement:cracked_ender_pearl"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DE5875C0F27"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:overtime"
+					criterion: ""
+					id: "4D4D4DFA0330F68A"
+					type: "advancement"
+				}
+			]
+			title: "Unpaid Overtime"
+			x: 4.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["4D4D4DB846B5CAD8"]
+			description: ["Find your way out of the Overtime."]
+			icon: {
+				id: "middlemanagement:exit_door"
+			}
+			id: "4D4D4DFC03C1892D"
+			rewards: [
+				{
+					count: 4
+					id: "4D4D4D357B70BB3E"
+					item: {
+						count: 1
+						id: "middlemanagement:cracked_ender_pearl"
+					}
+					type: "item"
+				}
+				{
+					count: 1
+					id: "4D4D4D1231E0E80A"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D711B82F7F6"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "middlemanagement:overtime_exit"
+					criterion: ""
+					id: "4D4D4D39DBF3F9F8"
+					type: "advancement"
+				}
+			]
+			title: "Clocking Out"
+			x: 6.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["4D4D4DD87FCCC33B"]
+			description: ["Get a speeder."]
+			icon: {
+				id: "middlemanagement:speeder"
+			}
+			id: "4D4D4DD3FB2914B5"
+			rewards: [
+				{
+					count: 8
+					id: "4D4D4D798483D916"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D3CF2AB9020"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:speeder"
+					criterion: ""
+					id: "4D4D4DFB6FCB4F47"
+					type: "advancement"
+				}
+			]
+			title: "Company Car"
+			x: 4.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4D4D4DD3FB2914B5"]
+			description: ["Get a carrier."]
+			icon: {
+				id: "middlemanagement:carrier"
+			}
+			id: "4D4D4D0729F71575"
+			rewards: [
+				{
+					count: 16
+					id: "4D4D4D9783144711"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D029F232A95"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:carrier"
+					criterion: ""
+					id: "4D4D4DEFF0F530FA"
+					type: "advancement"
+				}
+			]
+			title: "Carpool"
+			x: 6.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["4D4D4DD3FB2914B5"]
+			description: ["Get an ornithopter."]
+			icon: {
+				id: "middlemanagement:ornithopter"
+			}
+			id: "4D4D4D93217E7060"
+			rewards: [
+				{
+					count: 16
+					id: "4D4D4D8460027C6E"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DE1573C6C80"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:ornithopter"
+					criterion: ""
+					id: "4D4D4DA309A4E9CF"
+					type: "advancement"
+				}
+			]
+			title: "Wings Beating"
+			x: 6.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["4D4D4D141812F6AF"]
+			description: ["Kill a Sandbiter."]
+			icon: {
+				id: "minecraft:sand"
+			}
+			id: "4D4D4DD336768151"
+			rewards: [
+				{
+					count: 8
+					id: "4D4D4DB8FE476FA5"
+					item: {
+						count: 1
+						id: "minecraft:golden_carrot"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D46B2BAB0EA"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:sandbiter"
+					criterion: ""
+					id: "4D4D4D323D24FBBA"
+					type: "advancement"
+				}
+			]
+			title: "Something in the Sand"
+			x: 2.0d
+			y: 9.0d
+		}
+		{
+			dependencies: ["4D4D4DD336768151"]
+			description: ["Eat Prescience goop."]
+			icon: {
+				id: "middlemanagement:prescience_goop"
+			}
+			id: "4D4D4DBB4A26C135"
+			rewards: [
+				{
+					count: 2
+					id: "4D4D4D371BBACA18"
+					item: {
+						count: 1
+						id: "middlemanagement:prescience_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DE00CB8C46B"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:prescience"
+					criterion: ""
+					id: "4D4D4DDDEEA3AEBE"
+					type: "advancement"
+				}
+			]
+			title: "Saw It Coming"
+			x: 4.0d
+			y: 9.0d
+		}
+		{
+			dependencies: ["4D4D4DD336768151"]
+			description: ["Drive a Thumper into the sand."]
+			icon: {
+				id: "middlemanagement:thumper"
+			}
+			id: "4D4D4D70C1507F7F"
+			rewards: [
+				{
+					count: 2
+					id: "4D4D4DD0ED3EB329"
+					item: {
+						count: 1
+						id: "middlemanagement:partial_lifeblood_vial"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DAD09E1E16A"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:thumper"
+					criterion: ""
+					id: "4D4D4D029D547FE7"
+					type: "advancement"
+				}
+			]
+			title: "Ringing the Dinner Bell"
+			x: 4.0d
+			y: 10.5d
+		}
+		{
+			dependencies: ["4D4D4D70C1507F7F"]
+			description: ["Kill the Elder Worm."]
+			icon: {
+				id: "middlemanagement:elder_worm_tooth"
+			}
+			id: "4D4D4D94A21F5462"
+			rewards: [
+				{
+					count: 1
+					id: "4D4D4D07ED63E240"
+					item: {
+						count: 1
+						id: "minecraft:totem_of_undying"
+					}
+					type: "item"
+				}
+				{
+					count: 4
+					id: "4D4D4DF9CE91240E"
+					item: {
+						count: 1
+						id: "middlemanagement:partial_lifeblood_vial"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D59B9284700"
+					type: "xp_levels"
+					xp_levels: 15
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					advancement: "middlemanagement:elder_worm"
+					criterion: ""
+					id: "4D4D4D352A63A4DE"
+					type: "advancement"
+				}
+			]
+			title: "Elder Worm"
+			x: 6.0d
+			y: 10.5d
+		}
+		{
+			dependencies: ["4D4D4D94A21F5462"]
+			description: ["Get a Sandwalker Charm."]
+			icon: {
+				id: "middlemanagement:sandwalker_charm"
+			}
+			id: "4D4D4DEBB1C6FCF7"
+			rewards: [
+				{
+					count: 1
+					id: "4D4D4D6636EFAB31"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D0C07063A49"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:sandwalker"
+					criterion: ""
+					id: "4D4D4D92BA897D7F"
+					type: "advancement"
+				}
+			]
+			title: "Light on Your Feet"
+			x: 8.0d
+			y: 10.5d
+		}
+		{
+			dependencies: ["4D4D4D94A21F5462"]
+			description: ["Make a Wormtooth Blade."]
+			icon: {
+				id: "middlemanagement:wormtooth_blade"
+			}
+			id: "4D4D4D917D512CDE"
+			rewards: [
+				{
+					count: 2
+					id: "4D4D4D5ACA6E647F"
+					item: {
+						count: 1
+						id: "minecraft:diamond"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DEA3475056D"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "middlemanagement:wormtooth_blade"
+					criterion: ""
+					id: "4D4D4D954AB71BFE"
+					type: "advancement"
+				}
+			]
+			title: "Sharper Than It Looks"
+			x: 8.0d
+			y: 12.0d
+		}
+		{
+			dependencies: ["4D4D4D141812F6AF"]
+			description: ["Place a Synthesizer."]
+			icon: {
+				id: "middlemanagement:synthesizer"
+			}
+			id: "4D4D4D455B323281"
+			rewards: [
+				{
+					count: 8
+					id: "4D4D4D731CA7A786"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D628AD88224"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:synthesizer"
+					criterion: ""
+					id: "4D4D4D0C6696F193"
+					type: "advancement"
+				}
+			]
+			title: "Synthesized"
+			x: 2.0d
+			y: 13.5d
+		}
+		{
+			dependencies: ["4D4D4D455B323281"]
+			description: ["Get a Company Alloy ingot."]
+			icon: {
+				id: "middlemanagement:company_alloy"
+			}
+			id: "4D4D4D20D8D1A977"
+			rewards: [
+				{
+					count: 8
+					id: "4D4D4D1DC894AEAA"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D5D515C9BCB"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:company_alloy"
+					criterion: ""
+					id: "4D4D4DDEA5C0D24B"
+					type: "advancement"
+				}
+			]
+			title: "Company Alloy"
+			x: 4.0d
+			y: 13.5d
+		}
+		{
+			dependencies: ["4D4D4D20D8D1A977"]
+			description: ["Get a Deflector Belt."]
+			icon: {
+				id: "middlemanagement:deflector_belt"
+			}
+			id: "4D4D4DFFCA22341F"
+			rewards: [
+				{
+					count: 4
+					id: "4D4D4D8BB903521E"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D78BB105429"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:deflector_belt"
+					criterion: ""
+					id: "4D4D4D8E018221F7"
+					type: "advancement"
+				}
+			]
+			title: "The Slow Blade"
+			x: 6.0d
+			y: 13.5d
+		}
+		{
+			dependencies: ["4D4D4D20D8D1A977"]
+			description: ["Earn the Dosimeter Badge."]
+			icon: {
+				id: "middlemanagement:dosimeter_badge"
+			}
+			id: "4D4D4D873AC532D8"
+			rewards: [
+				{
+					count: 2
+					id: "4D4D4D99787B59E0"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D77B83E21CE"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "middlemanagement:dosimeter"
+					criterion: ""
+					id: "4D4D4D9983F204B0"
+					type: "advancement"
+				}
+			]
+			title: "Read the Badge"
+			x: 6.0d
+			y: 15.0d
+		}
+		{
+			dependencies: ["4D4D4D20D8D1A977"]
+			description: ["Make any goop-Forged tool."]
+			icon: {
+				id: "middlemanagement:goop_forged_pickaxe"
+			}
+			id: "4D4D4DF255E5CF31"
+			rewards: [
+				{
+					count: 16
+					id: "4D4D4DA18A88F4A3"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D0C7CCC2691"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "middlemanagement:goop_forged"
+					criterion: ""
+					id: "4D4D4DDF0D473862"
+					type: "advancement"
+				}
+			]
+			title: "Goop-Forged"
+			x: 6.0d
+			y: 16.5d
+		}
+		{
+			dependencies: ["4D4D4DF255E5CF31"]
+			description: ["Get an Energy Siphon."]
+			icon: {
+				id: "middlemanagement:energy_siphon"
+			}
+			id: "4D4D4D9998083890"
+			rewards: [
+				{
+					count: 4
+					id: "4D4D4D877C093BE5"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DF23EC92F34"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:energy_siphon"
+					criterion: ""
+					id: "4D4D4D2C58179F4C"
+					type: "advancement"
+				}
+			]
+			title: "Power Vacuum"
+			x: 8.0d
+			y: 16.5d
+		}
+		{
+			dependencies: ["4D4D4DF255E5CF31"]
+			description: ["Place a Severance Pulse."]
+			icon: {
+				id: "middlemanagement:severance_pulse"
+			}
+			id: "4D4D4DD71E9CE019"
+			rewards: [
+				{
+					count: 4
+					id: "4D4D4D320D996047"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D589AFC84C2"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:severance_pulse"
+					criterion: ""
+					id: "4D4D4DBE8295740B"
+					type: "advancement"
+				}
+			]
+			title: "Lights Out"
+			x: 8.0d
+			y: 18.0d
+		}
+		{
+			dependencies: ["4D4D4D20D8D1A977"]
+			description: ["Get a Synergy Suit chestplate."]
+			icon: {
+				id: "middlemanagement:synergy_chestplate"
+			}
+			id: "4D4D4D4ACC943FBA"
+			rewards: [
+				{
+					count: 32
+					id: "4D4D4DC41AC63211"
+					item: {
+						count: 1
+						id: "middlemanagement:enriched_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4DF80289ADC9"
+					type: "xp_levels"
+					xp_levels: 10
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "middlemanagement:synergy_suit"
+					criterion: ""
+					id: "4D4D4DC9B3130E9F"
+					type: "advancement"
+				}
+			]
+			title: "Full Synergy"
+			x: 6.0d
+			y: 19.5d
+		}
+		{
+			dependencies: ["4D4D4D455B323281"]
+			description: ["Place a Transit Pad."]
+			icon: {
+				id: "middlemanagement:transit_pad"
+			}
+			id: "4D4D4D945EDCF17C"
+			rewards: [
+				{
+					count: 1
+					id: "4D4D4D2D7E04E8B1"
+					item: {
+						count: 1
+						id: "middlemanagement:goop_canister"
+					}
+					type: "item"
+				}
+				{
+					count: 16
+					id: "4D4D4D04E2C624AE"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+				{
+					id: "4D4D4D6CED9216AC"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "middlemanagement:transit_pad"
+					criterion: ""
+					id: "4D4D4DBF1CCBB03B"
+					type: "advancement"
+				}
+			]
+			title: "Commuter"
+			x: 4.0d
+			y: 21.0d
+		}
+	]
+	title: "Middle Management: Achievements"
+}
