@@ -56,6 +56,7 @@ public final class CareerService {
         data.hired = true;
         data.level = 1;
         data.points = 0;
+        Inbox.track(data, false);
         ItemMatch.give(player, new ItemStack(ModItems.COMPANY_PAGER.get()), 1);
         Achievements.career(player, 1);
         ItemMatch.give(player, new ItemStack(ModItems.EMPLOYEE_HANDBOOK.get()), 1);
@@ -76,10 +77,12 @@ public final class CareerService {
     public static void tick(ServerPlayer player, CareerData data) {
         if (!data.hired) return;
         long day = Days.gameDay(player.server);
+        Inbox.track(data, true);   // employees from before inbox tracking: their old mail counts as read
         if (data.boardDay != day) {
             refreshBoard(player, data, false);
         }
         topUpDirectives(player, data);
+        expireRushes(player, data);
     }
 
     public static void refreshBoard(ServerPlayer player, CareerData data, boolean force) {
@@ -89,6 +92,7 @@ public final class CareerService {
         data.board.clear();
         data.board.addAll(roll(player, data, false, PromotionPerks.boardSize(data.level)));
         com.middlemanagement.department.DepartmentService.addBoardTask(player, data);
+        markRush(player, data);
     }
 
     public static void topUpDirectives(ServerPlayer player, CareerData data) {
@@ -148,12 +152,13 @@ public final class CareerService {
 
     public static void accept(ServerPlayer player, int slot) {
         CareerData data = get(player);
-        if (!data.hired || slot < 0 || slot >= data.board.size()) return;
+        if (!data.hired || slot < 0 || slot >= data.board.size() || unreadMail(player, data)) return;
         if (data.regularActiveCount() >= PromotionPerks.maxActiveTasks(data.level)) {
             say(player, Component.translatable("middlemanagement.msg.too_many_tasks", PromotionPerks.maxActiveTasks(data.level)).withStyle(ChatFormatting.RED));
             return;
         }
         ActiveTask taken = data.board.remove(slot);
+        taken.startRush();
         data.active.add(taken);
         if (taken.type == TaskType.ACQUIRE) {
             ItemMatch.give(player, new ItemStack(ModItems.PARTNERSHIP_CHARTER.get()), 1);
@@ -165,10 +170,17 @@ public final class CareerService {
         sync(player);
     }
 
+    /** New memos come first: no new work until the inbox is read. Tells the player and returns true if mail is waiting. */
+    static boolean unreadMail(ServerPlayer player, CareerData data) {
+        int n = Inbox.unread(data);
+        if (n > 0) say(player, Component.translatable("middlemanagement.msg.unread_mail", n).withStyle(ChatFormatting.RED));
+        return n > 0;
+    }
+
     public static void acceptDirective(ServerPlayer player) {
         CareerData data = get(player);
         topUpDirectives(player, data);
-        if (data.directiveOffer == null || data.directiveCharges <= 0 || data.hasActiveDirective()) return;
+        if (data.directiveOffer == null || data.directiveCharges <= 0 || data.hasActiveDirective() || unreadMail(player, data)) return;
         data.active.add(data.directiveOffer);
         data.directiveOffer = null;
         data.directiveCharges--;
@@ -201,7 +213,26 @@ public final class CareerService {
         data.rerollDay = day;
         data.board.clear();
         data.board.addAll(roll(player, data, false, PromotionPerks.boardSize(data.level)));
+        markRush(player, data);
         sync(player);
+    }
+
+    /** About one board task in three is a rush job: a real-time limit once accepted, and half again the pay. */
+    static void markRush(ServerPlayer player, CareerData data) {
+        for (ActiveTask t : data.board) {
+            boolean timeable = t.type == TaskType.SPECIMEN || t.type == TaskType.SUPPLY || t.type == TaskType.SURVEY || t.type == TaskType.PRODUCTION;
+            if (!t.directive && timeable && player.getRandom().nextInt(3) == 0) t.rushMinutes = ActiveTask.rushMinutesFor(t);
+        }
+    }
+
+    /** Rush jobs past their deadline are taken back, like a dropped task. */
+    static void expireRushes(ServerPlayer player, CareerData data) {
+        for (ActiveTask t : List.copyOf(data.active)) {
+            if (t.rushLeft() != 0) continue;
+            abandon(player, t.id);
+            say(player, Component.translatable("middlemanagement.msg.rush_expired", Component.translatable(t.title.isEmpty()
+                    ? "middlemanagement.task.type." + t.type.name().toLowerCase(java.util.Locale.ROOT) : t.title)).withStyle(ChatFormatting.RED));
+        }
     }
 
     /** Resets the overtime counters when a new real day starts. */
@@ -281,7 +312,9 @@ public final class CareerService {
         CareerData data = get(player);
         ActiveTask task = data.findActive(taskId).orElse(null);
         if (task == null || task.type != TaskType.PAPERWORK) return;
-        if (Paperwork.matches(task.code, typed)) {
+        if (!Paperwork.inTime(player.getUUID(), taskId)) {
+            say(player, Component.translatable("middlemanagement.msg.paperwork_slow", Paperwork.SECONDS).withStyle(ChatFormatting.RED));
+        } else if (Paperwork.matches(task.code, typed)) {
             complete(player, data, task);
         } else {
             say(player, Component.translatable("middlemanagement.msg.paperwork_wrong").withStyle(ChatFormatting.RED));
@@ -300,6 +333,10 @@ public final class CareerService {
         long pay = base + base * bonus / 100;
         pay += pay * com.middlemanagement.company.EmployeeOfMonth.payBonusPercent(data) / 100;
         pay += pay * Shares.dividendPercent(data) / 100;
+        if (task.deadline > 0) {
+            pay += pay * ActiveTask.RUSH_BONUS / 100;
+            say(player, Component.translatable("middlemanagement.msg.rush_bonus", ActiveTask.RUSH_BONUS).withStyle(ChatFormatting.AQUA));
+        }
         data.credits += pay;
         com.middlemanagement.company.EmployeeOfMonth.recordTask(player);
         if (bonus > 0) {
@@ -452,6 +489,7 @@ public final class CareerService {
             data.level = target;
         }
         data.points = 0;
+        Inbox.readAll(data);
         com.middlemanagement.keycard.KeycardService.matchCardsToLevel(player, data);
         sync(player);
     }

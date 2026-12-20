@@ -56,15 +56,22 @@ public final class KeycardService {
         return data.hired && info.owner().equals(player.getUUID()) && info.serial() == data.keycardSerial;
     }
 
-    /** Best clearance among working cards anywhere in the player's inventory. 0 = no card. */
+    /** Best clearance among working cards anywhere in the player's inventory or keycard curio slot. 0 = no card. */
     public static int clearance(Player player) {
         if (!(player instanceof ServerPlayer sp)) return 0;
         int best = 0;
-        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {
-            KeycardInfo info = info(sp.getInventory().getItem(i));
+        for (ItemStack stack : carried(sp)) {
+            KeycardInfo info = info(stack);
             if (worksFor(sp, info)) best = Math.max(best, info.level());
         }
         return best;
+    }
+
+    /** Every stack the player carries, curio slots included (the live stacks, so cards can be raised in place). */
+    static java.util.List<ItemStack> carried(ServerPlayer player) {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>(com.middlemanagement.gear.Wearables.curios(player));
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) out.add(player.getInventory().getItem(i));
+        return out;
     }
 
     public static ItemStack makeCard(ServerPlayer player, CareerData data) {
@@ -96,8 +103,7 @@ public final class KeycardService {
         if (!data.hired) return;
         boolean found = false;
         boolean raised = false;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
+        for (ItemStack stack : carried(player)) {
             KeycardInfo info = info(stack);
             if (info == null || info.override() || !worksFor(player, info)) continue;
             found = true;
@@ -128,8 +134,7 @@ public final class KeycardService {
             return;
         }
         data.keycardLevel = Math.max(1, data.level);
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
+        for (ItemStack stack : carried(player)) {
             KeycardInfo info = info(stack);
             if (info != null && !info.override() && worksFor(player, info)) {
                 stack.set(ModDataComponents.KEYCARD.get(), info.withLevel(data.keycardLevel));

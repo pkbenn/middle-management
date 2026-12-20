@@ -20,6 +20,10 @@ Your board refreshes every Minecraft day. A task you've accepted stays until you
 * **Outreach**: help a village get to know the company.
 * **Raids** (Level 6): defend a partner village.
 
+**Rush jobs** are marked on the board with their time limit. The clock starts when you accept one and only runs while
+you're online. Finish on time for half again the pay. Miss it and the job is reassigned. Your task list shows the time
+left, and when the board next refreshes.
+
 Finish two or more in a day for a bonus. Finish your whole board and overtime boards appear.
 
 * **Level 3:** reroll the board once a day.

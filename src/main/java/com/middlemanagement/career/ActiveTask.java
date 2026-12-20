@@ -25,6 +25,27 @@ public final class ActiveTask {
     public String code = "";
     /** Optional translation key for a flavor title. */
     public String title = "";
+    /** Rush task: real minutes allowed once accepted (0 = no timer). Pays {@link #RUSH_BONUS}% more. */
+    public int rushMinutes;
+    /** Rush deadline (this machine's clock, ms) once accepted; 0 on the board. Saved as time left, so offline time is free. */
+    public long deadline;
+
+    public static final int RUSH_BONUS = 50;
+
+    /** Real minutes for a rush version of this task: about 12 for 64 items, more for kills, 5 to 30. */
+    public static int rushMinutesFor(ActiveTask t) {
+        int size = Math.max(t.count * (t.type == TaskType.SPECIMEN ? 3 : 1), t.deliverCount);
+        return Math.max(5, Math.min(30, 6 + size / 10));
+    }
+
+    /** Milliseconds left on the rush clock, or -1 if this task has none running. */
+    public long rushLeft() {
+        return deadline > 0 ? Math.max(0, deadline - System.currentTimeMillis()) : -1;
+    }
+
+    public void startRush() {
+        if (rushMinutes > 0) deadline = System.currentTimeMillis() + rushMinutes * 60_000L;
+    }
 
     private ActiveTask() {}
 
@@ -84,6 +105,8 @@ public final class ActiveTask {
         tag.putInt("progress", progress);
         tag.putString("code", code);
         tag.putString("title", title);
+        tag.putInt("rush", rushMinutes);
+        if (deadline > 0) tag.putLong("rushLeft", rushLeft());
         return tag;
     }
 
@@ -106,6 +129,8 @@ public final class ActiveTask {
         a.progress = tag.getInt("progress");
         a.code = tag.getString("code");
         a.title = tag.getString("title");
+        a.rushMinutes = tag.getInt("rush");
+        if (tag.contains("rushLeft")) a.deadline = System.currentTimeMillis() + tag.getLong("rushLeft");
         return a;
     }
 }

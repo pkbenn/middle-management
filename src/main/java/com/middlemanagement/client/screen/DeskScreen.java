@@ -90,12 +90,16 @@ public class DeskScreen extends TerminalScreen {
     private int seenVersion = -1;
     /** Paperwork form being filled in, or null. */
     private ActiveTask form;
+    /** When the open form appeared (its clock); see Paperwork.SECONDS. */
+    private long formOpenedAt;
     private EditBox formBox;
     private EditBox searchBox;
     private String search = "";
     private int shopPage;
     private int samplePage;
     private int memoOpen = -1;
+    /** Memos this screen already reported as read (the server's answer arrives with the next sync). */
+    private final java.util.Set<Integer> readSent = new java.util.HashSet<>();
     private int memoScroll;
 
     public DeskScreen(BlockPos source, boolean pager) {
@@ -153,6 +157,8 @@ public class DeskScreen extends TerminalScreen {
         for (Tab t : Tab.values()) {
             if (!tabShown(d, t)) continue;
             Component label = Component.translatable("middlemanagement.desk.tab." + t.name().toLowerCase(Locale.ROOT));
+            int unread = t == Tab.INBOX ? com.middlemanagement.career.Inbox.unread(d) : 0;
+            if (unread > 0) label = Component.translatable("middlemanagement.desk.tab.inbox_unread", unread);
             int w = font.width("[ ") + font.width(label) + font.width(" ]");
             if (x + w > rightEdge() && x > left + 10) {
                 x = left + 10;
@@ -213,7 +219,7 @@ public class DeskScreen extends TerminalScreen {
         CareerData d = data();
         if (form != null) {
             formBox = new EditBox(font, left + 14, y + 40, PANEL_W - 28, 14, Component.empty());
-            formBox.setMaxLength(40);
+            formBox.setMaxLength(64);
             formBox.setTextColor(GREEN);
             formBox.setBordered(true);
             addRenderableWidget(formBox);
@@ -235,6 +241,8 @@ public class DeskScreen extends TerminalScreen {
             if (t.type == TaskType.PAPERWORK) {
                 addRight(y, Component.translatable("middlemanagement.desk.open_form"), () -> {
                     form = t;
+                    formOpenedAt = System.currentTimeMillis();
+                    send(TerminalActions.FORM_OPEN, t.id, 0);
                     rebuildWidgets();
                 });
             } else {
@@ -243,7 +251,10 @@ public class DeskScreen extends TerminalScreen {
                         () -> send(TerminalActions.FILE, t.id, 0));
                 file.active = t.objectiveDone() && deliverHere;
                 TerminalButton drop = new TerminalButton(0, y, Component.translatable("middlemanagement.desk.abandon"),
-                        () -> send(TerminalActions.ABANDON, t.id, 0));
+                        () -> minecraft.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(yes -> {
+                            minecraft.setScreen(this);
+                            if (yes) send(TerminalActions.ABANDON, t.id, 0);
+                        }, Component.translatable("middlemanagement.desk.abandon_confirm"), TaskText.title(t))));
                 drop.setX(rightEdge() - drop.getWidth());
                 file.setX(drop.getX() - file.getWidth() - 6);
                 addRenderableWidget(file);
@@ -303,7 +314,7 @@ public class DeskScreen extends TerminalScreen {
         // Round 16: after Herobrine is sent home the board's memo (13) sits on top of the company's.
         if (com.middlemanagement.union.Union.board(data())) {
             int board = com.middlemanagement.union.Union.BOARD_MEMO;
-            addRenderableWidget(new TerminalButton(left + 14, y, Component.translatable("middlemanagement.memo." + board + ".subject"), () -> {
+            addRenderableWidget(new TerminalButton(left + 14, y, subject(board), () -> {
                 memoOpen = board;
                 memoScroll = 0;
                 rebuildWidgets();
@@ -312,7 +323,7 @@ public class DeskScreen extends TerminalScreen {
         }
         for (int memo = level; memo >= 1; memo--) {
             int m = memo;
-            addRenderableWidget(new TerminalButton(left + 14, y + row * ROW, Component.translatable("middlemanagement.memo." + memo + ".subject"), () -> {
+            addRenderableWidget(new TerminalButton(left + 14, y + row * ROW, subject(memo), () -> {
                 memoOpen = m;
                 memoScroll = 0;
                 rebuildWidgets();
@@ -323,12 +334,18 @@ public class DeskScreen extends TerminalScreen {
         int mails = com.middlemanagement.union.Union.mail(data());
         for (int i = 0; i < mails; i++) {
             int m = com.middlemanagement.union.Union.MAIL_BASE + mails - i;
-            addRight(y + i * ROW, Component.translatable("middlemanagement.memo." + m + ".subject"), () -> {
+            addRight(y + i * ROW, subject(m), () -> {
                 memoOpen = m;
                 memoScroll = 0;
                 rebuildWidgets();
             });
         }
+    }
+
+    /** A memo's subject, flagged NEW until it's been read to the end. */
+    private Component subject(int memo) {
+        Component s = Component.translatable("middlemanagement.memo." + memo + ".subject");
+        return com.middlemanagement.career.Inbox.isRead(data(), memo) ? s : Component.translatable("middlemanagement.desk.memo_new", s);
     }
 
     private void initRewards(int y) {
@@ -701,8 +718,18 @@ public class DeskScreen extends TerminalScreen {
         int x = left + 14;
         int textWidth = PANEL_W - 120;
         if (form != null) {
-            text(g, Component.translatable("middlemanagement.desk.form_instructions"), x, y, DIM);
+            long left = com.middlemanagement.career.Paperwork.SECONDS * 1000L - (System.currentTimeMillis() - formOpenedAt);
+            if (left <= 0) {
+                // Out of time: the form is pulled; open it again for another go.
+                form = null;
+                minecraft.player.displayClientMessage(Component.translatable("middlemanagement.msg.paperwork_slow",
+                        com.middlemanagement.career.Paperwork.SECONDS).withStyle(net.minecraft.ChatFormatting.RED), true);
+                rebuildWidgets();
+                return;
+            }
+            text(g, Component.translatable("middlemanagement.desk.form_instructions", com.middlemanagement.career.Paperwork.SECONDS), x, y, DIM);
             text(g, Component.literal(form.code + (cursorOn() ? "_" : "")), x, y + 16, AMBER);
+            text(g, Component.literal(String.format("TIME LEFT: %.1f", left / 1000.0)), x, y + 28, left < 5000 ? RED : AMBER);
             return;
         }
         text(g, Component.translatable("middlemanagement.desk.active", d.regularActiveCount(), com.middlemanagement.career.PromotionPerks.maxActiveTasks(d.level)), x - 4, y, DIM);
@@ -1263,6 +1290,10 @@ public class DeskScreen extends TerminalScreen {
         for (int i = memoScroll; i < Math.min(lines.size(), memoScroll + maxLines); i++) {
             g.drawString(font, lines.get(i), x, ly, GREEN, false);
             ly += 10;
+        }
+        // Read once the last line has been on screen.
+        if (memoScroll + maxLines >= lines.size() && !com.middlemanagement.career.Inbox.isRead(data(), memoOpen) && readSent.add(memoOpen)) {
+            send(TerminalActions.READ_MEMO, "", memoOpen);
         }
     }
 

@@ -32,6 +32,15 @@ public final class ModEntities {
                     .fireImmune()
                     .build("middlemanagement:cargo_ship"));
 
+    /** Company ornithopter traffic between towers: a cargo ship in every way but its looks. */
+    public static final Supplier<EntityType<com.middlemanagement.transit.CargoShipEntity>> TRANSIT_ORNITHOPTER = ENTITIES.register("transit_ornithopter",
+            () -> EntityType.Builder.<com.middlemanagement.transit.CargoShipEntity>of(com.middlemanagement.transit.CargoShipEntity::new, MobCategory.MISC)
+                    .sized(3.5F, 2.2F)
+                    .clientTrackingRange(16)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .build("middlemanagement:transit_ornithopter"));
+
     public static final Supplier<EntityType<com.middlemanagement.npc.GuardBolt>> GUARD_BOLT = ENTITIES.register("guard_bolt",
             () -> EntityType.Builder.<com.middlemanagement.npc.GuardBolt>of(com.middlemanagement.npc.GuardBolt::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F)

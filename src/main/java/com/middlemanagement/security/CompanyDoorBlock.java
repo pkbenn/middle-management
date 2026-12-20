@@ -74,14 +74,14 @@ public class CompanyDoorBlock extends DoorBlock implements EntityBlock {
                 lock.setChanged();
                 player.displayClientMessage(Component.translatable("middlemanagement.door.rekeyed").withStyle(ChatFormatting.AQUA), true);
             }
-            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_ACCEPT.get(), SoundSource.BLOCKS, 0.6F, 1.4F);
+            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_ACCEPT.get(), SoundSource.BLOCKS, 0.3F, 1.4F);
             return ItemInteractionResult.CONSUME;
         }
         if (card != 0 && card == lock.code) {
             open(level, pos, state);
-            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_ACCEPT.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
+            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_ACCEPT.get(), SoundSource.BLOCKS, 0.3F, 1.0F);
         } else {
-            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_DENY.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
+            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_DENY.get(), SoundSource.BLOCKS, 0.3F, 1.0F);
             player.displayClientMessage(Component.translatable("middlemanagement.door.denied").withStyle(ChatFormatting.RED), true);
         }
         return ItemInteractionResult.CONSUME;

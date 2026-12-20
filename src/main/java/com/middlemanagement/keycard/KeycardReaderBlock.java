@@ -75,9 +75,9 @@ public class KeycardReaderBlock extends HorizontalDirectionalBlock {
             level.setBlock(pos, state.setValue(POWERED, true), Block.UPDATE_ALL);
             level.updateNeighborsAt(pos, this);
             level.scheduleTick(pos, this, PULSE_TICKS);
-            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_ACCEPT.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
+            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_ACCEPT.get(), SoundSource.BLOCKS, 0.3F, 1.0F);
         } else {
-            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_DENY.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
+            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_DENY.get(), SoundSource.BLOCKS, 0.3F, 1.0F);
             sp.displayClientMessage(Component.translatable(card == 0 ? "middlemanagement.keycard.required" : "middlemanagement.reader.denied", needed)
                     .withStyle(ChatFormatting.RED), true);
         }

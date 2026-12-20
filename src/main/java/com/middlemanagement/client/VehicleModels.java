@@ -118,7 +118,7 @@ public final class VehicleModels {
     }
 
     /** Any of the box models above, bobbing gently like the speeder. */
-    public static class Model extends EntityModel<SpeederEntity> {
+    public static class Model extends EntityModel<net.minecraft.world.entity.Entity> {
         private final ModelPart root;
 
         public Model(ModelPart root) {
@@ -126,11 +126,11 @@ public final class VehicleModels {
         }
 
         @Override
-        public void setupAnim(SpeederEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void setupAnim(net.minecraft.world.entity.Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
             root.y = (float) Math.sin(ageInTicks * 0.08F) * 0.4F;
             if (root.hasChild("wing_l1")) {
                 // Ornithopter wings: a fast beat, the rear pair half a beat behind the front, lower wings a touch late.
-                float speed = entity.isVehicle() || entity.getDeltaMovement().lengthSqr() > 0.001 ? 0.9F : 0.15F;
+                float speed = entity.isVehicle() || entity instanceof com.middlemanagement.transit.CargoShipEntity || entity.getDeltaMovement().lengthSqr() > 0.001 ? 0.9F : 0.15F;
                 for (int wing = 1; wing <= 4; wing++) {
                     double phase = (wing > 2 ? Math.PI : 0) + (wing % 2 == 0 ? 0.5 : 0);
                     float flap = (float) Math.sin(ageInTicks * speed + phase) * 0.4F + (wing % 2 == 0 ? -0.12F : 0.08F);

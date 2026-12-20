@@ -1200,7 +1200,7 @@ public final class ScreenshotDirector {
                             thopter.moveTo(v.getX() + 10.0, v.getY() + 4.0, v.getZ() + 8.0, 150, 0);
                             thopter.setFuel(com.middlemanagement.vehicle.SpeederEntity.MAX_FUEL);
                             level.addFreshEntity(thopter);
-                            for (int seat = 0; seat < com.middlemanagement.vehicle.OrnithopterEntity.CREW; seat++) {
+                            for (int seat = 0; seat < 4; seat++) {
                                 var guard = com.middlemanagement.npc.GuardService.spawnPostGuard(level, thopter.blockPosition(), thopter.blockPosition(), 8, null);
                                 if (guard != null) guard.startRiding(thopter, true);
                             }

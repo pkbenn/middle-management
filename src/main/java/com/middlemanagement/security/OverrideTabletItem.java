@@ -73,7 +73,7 @@ public class OverrideTabletItem extends Item {
         BlockState state = level.getBlockState(pos);
         if (!level.isClientSide() && state.getBlock() instanceof CompanyDoorBlock) {
             CompanyDoorBlock.open(level, pos, state);
-            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_ACCEPT.get(), SoundSource.BLOCKS, 1.0F, 0.6F);
+            level.playSound(null, pos, com.middlemanagement.registry.ModSounds.KEYCARD_ACCEPT.get(), SoundSource.BLOCKS, 0.5F, 0.6F);
             stack.hurtAndBreak(1, user, EquipmentSlot.MAINHAND);
         }
         return stack;

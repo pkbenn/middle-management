@@ -123,6 +123,7 @@ public final class MiddleManagementClient {
         event.registerEntityRenderer(ModEntities.EGG_SAC.get(), BossModels::sac);
         event.registerEntityRenderer(ModEntities.ELDER_WORM.get(), WormModels.ElderWormRenderer::new);
         event.registerEntityRenderer(ModEntities.ORNITHOPTER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.ORNITHOPTER, "ornithopter", 1.8F, 1.5F));
+        event.registerEntityRenderer(ModEntities.TRANSIT_ORNITHOPTER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.ORNITHOPTER, "ornithopter", 1.8F, 1.5F));
         event.registerEntityRenderer(ModEntities.FREIGHTER.get(), ctx -> new VehicleRenderer<>(ctx, VehicleModels.FREIGHTER, "freighter", 1.5F));
         event.registerEntityRenderer(ModEntities.CARGO_SHIP.get(), CargoShipRenderer::new);
         event.registerEntityRenderer(ModEntities.CAMERA_EYE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
