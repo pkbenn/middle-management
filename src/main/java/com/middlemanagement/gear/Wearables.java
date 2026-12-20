@@ -61,8 +61,14 @@ public final class Wearables {
             java.util.function.Consumer listener = event -> {
                 if (!(((net.neoforged.neoforge.event.entity.living.LivingEvent) event).getEntity()
                         instanceof net.minecraft.server.level.ServerPlayer player)) return;
-                if (!com.middlemanagement.career.PromotionPerks.keepsCompanyProperty(player)) return;
                 try {
+                    // Your own keycard stays in its slot through every death, like it does in the inventory.
+                    java.util.function.Predicate<ItemStack> ownCard = stack -> {
+                        var info = com.middlemanagement.keycard.KeycardService.info(stack);
+                        return info != null && !info.override() && info.owner().equals(player.getUUID());
+                    };
+                    addOverride.invoke(event, ownCard, keep);
+                    if (!com.middlemanagement.career.PromotionPerks.keepsCompanyProperty(player)) return;
                     addOverride.invoke(event, company, keep);
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     MiddleManagement.LOGGER.warn("Couldn't tell Curios to keep company badges on death", e);

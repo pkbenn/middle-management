@@ -325,6 +325,7 @@
   "block.middlemanagement.desk_pad": "Desk Pad",
   "middlemanagement.desk_pad.elsewhere": "Your desk is at another branch. Visit its lobby to get there.",
   "entity.middlemanagement.cargo_ship": "Company Freighter",
+  "curios.identifier.keycard": "Keycard",
   "entity.middlemanagement.transit_ornithopter": "Company Ornithopter",
   "block.middlemanagement.signal_jammer": "Signal Jammer",
   "middlemanagement.desk.tab.locate": "LOCATE",
