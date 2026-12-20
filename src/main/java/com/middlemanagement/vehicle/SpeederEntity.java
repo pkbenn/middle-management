@@ -295,7 +295,7 @@ public class SpeederEntity extends Entity {
         }
     }
 
-    /** Movement with nobody steering: slows to a hover, or sinks when out of fuel. The ornithopter's patrols fly here. */
+    /** Movement with nobody steering: slows to a hover, or sinks when out of fuel. */
     protected Vec3 drift(Vec3 velocity, @Nullable LivingEntity rider) {
         velocity = velocity.scale(0.85);
         return rider != null && fuel() <= 0 ? velocity.add(0, -0.04, 0) : velocity;

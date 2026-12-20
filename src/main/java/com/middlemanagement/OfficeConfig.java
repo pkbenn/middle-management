@@ -281,10 +281,6 @@ public final class OfficeConfig {
                     "Only trees with natural (not player-placed) leaves. Log builds are left alone.")
             .define("takeover.treesRot", true);
 
-    public static final ModConfigSpec.BooleanValue ORNITHOPTER_PATROLS = BUILDER
-            .comment("Whether company ornithopters with a guard aboard patrol the sky around towers and shoot monsters.")
-            .define("guards.ornithopterPatrols", true);
-
     public static final ModConfigSpec.BooleanValue TAKEOVER_HUNT = BUILDER
             .comment("Whether tower guards shoot animals inside their patrol range during the takeover (tamed and name-tagged animals are spared).")
             .define("takeover.guardsHuntAnimals", true);
@@ -437,10 +433,6 @@ public final class OfficeConfig {
 
     public static int takeoverVillageMaxRadius() {
         return SPEC.isLoaded() ? TAKEOVER_VILLAGE_MAX.get() : 320;
-    }
-
-    public static boolean ornithopterPatrols() {
-        return !SPEC.isLoaded() || ORNITHOPTER_PATROLS.get();
     }
 
     public static boolean guardsHuntAnimals() {

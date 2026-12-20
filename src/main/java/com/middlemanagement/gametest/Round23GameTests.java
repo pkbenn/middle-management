@@ -141,22 +141,6 @@ public final class Round23GameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "test_pad", timeoutTicks = 200)
-    public static void ornithopterPatrolHuntsMonsters(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        com.middlemanagement.vehicle.OrnithopterEntity thopter = com.middlemanagement.vehicle.PatrolService.launch(level, helper.absolutePos(new BlockPos(2, 1, 2)));
-        helper.assertTrue(thopter != null && thopter.isPatrol() && thopter.getFirstPassenger() instanceof GuardEntity
-                && thopter.getPassengers().size() == com.middlemanagement.vehicle.OrnithopterEntity.CREW, "patrol up, four guards aboard");
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
-        helper.succeedWhen(() -> {
-            // any monster counts: neighbouring tests (worms, biters) can be nearer to a thopter 24 blocks up
-            helper.assertTrue(thopter.prey() instanceof net.minecraft.world.entity.monster.Enemy || !zombie.isAlive(), "the patrol goes after a monster");
-            thopter.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
-            thopter.discard();
-            zombie.discard();
-        });
-    }
-
     @GameTest(template = "test_pad")
     public static void onlyTheOwnerPicksUpAVehicle(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

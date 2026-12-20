@@ -80,7 +80,7 @@ public final class ModItems {
     /** Six-seat people mover. Given at Level 5, sold in the shop. */
     public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> CARRIER = ITEMS.register("carrier",
             () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.CARRIER));
-    /** Two seats, flapping wings, a door gun the company's patrols use. Crafted (no access card). */
+    /** Two seats, flapping wings, side doors for two gunners. Crafted (no access card). */
     public static final DeferredItem<com.middlemanagement.vehicle.SpeederItem> ORNITHOPTER = ITEMS.register("ornithopter",
             () -> new com.middlemanagement.vehicle.SpeederItem(new Item.Properties().stacksTo(1), com.middlemanagement.registry.ModEntities.ORNITHOPTER));
     /** Two seats and a 54-slot cargo hold. Given at Level 6, sold in the shop. */

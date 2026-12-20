@@ -142,7 +142,7 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
         });
         targetSelector.addGoal(1, new HurtByTargetGoal(this, GuardEntity.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 5, true, false,
-                target -> target instanceof Enemy && !(target instanceof GuardEntity)
+                target -> target instanceof Enemy && !(target instanceof GuardEntity) && !truce(target)
                         && !(target instanceof com.middlemanagement.ending.LivingGoopEntity)
                         && !com.middlemanagement.goopified.Goopified.is(target) && isNearTower(target.blockPosition())));
         // The Union: rebels caught here (or who freed this guard's village) get shot on sight.
@@ -575,6 +575,14 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
         }
     }
 
+    /** JJK curses: guards leave them alone, and the server add-on makes curses leave guards and villagers alone. By class name, as JJK is optional. */
+    public static boolean truce(net.minecraft.world.entity.Entity e) {
+        for (Class<?> c = e.getClass(); c != null; c = c.getSuperclass()) {
+            if (c.getName().equals("com.jacob.jjk.curse.CurseEntity")) return true;
+        }
+        return false;
+    }
+
     public void assignTower(TowerData.Tower tower, int radius) {
         towerOrigin = tower.origin;
         restrictTo(tower.center(), radius);
@@ -605,7 +613,7 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
             return false;
         }
         if (client != null && target.getUUID().equals(client)) return false;
-        return !(target instanceof GuardEntity) && super.canAttack(target);
+        return !(target instanceof GuardEntity) && !truce(target) && super.canAttack(target);
     }
 
     @Nullable

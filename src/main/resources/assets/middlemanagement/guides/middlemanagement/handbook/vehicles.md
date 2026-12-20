@@ -37,10 +37,7 @@ and all. Only whoever put it down can pick it up; anyone with clearance can stil
 
 The company's own ships fly between branches. Wave at the pilots. They don't wave back.
 
-Security flies ornithopter patrols over every branch. A crew of four guards flies each one, and both door gunners shoot anything hostile they see.
-In your own, whoever boards first flies it, the next sits beside them, and the last two take the side doors facing out, free to shoot with whatever they carry.
-Patrol aircraft are not for boarding.
-
+Some of that traffic is ornithopters. In your own, whoever boards first flies it, the next sits beside them, and the last two take the side doors facing out, free to shoot with whatever they carry.
 <RecipeFor id="middlemanagement:ornithopter" />
 
 </Unlock>

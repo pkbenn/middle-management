@@ -106,7 +106,7 @@ public final class TransitService {
         for (int back : new int[] {150, 120, 96, 72}) {
             Vec3 start = new Vec3(onRoute.x - heading.x * back, cruiseY, onRoute.z - heading.z * back);
             if (!level.isPositionEntityTicking(BlockPos.containing(start))) continue;
-            CargoShipEntity ship = ModEntities.CARGO_SHIP.get().create(level);
+            CargoShipEntity ship = craft(level);
             if (ship == null) return null;
             float yaw = (float) (Mth.atan2(-heading.x, heading.z) * Mth.RAD_TO_DEG);
             ship.moveTo(start.x, start.y, start.z, yaw, 0);
@@ -167,13 +167,18 @@ public final class TransitService {
             }
         }
         if (start == null) return null;
-        CargoShipEntity ship = ModEntities.CARGO_SHIP.get().create(level);
+        CargoShipEntity ship = craft(level);
         if (ship == null) return null;
         ship.setRoute(pad, to, cruiseY);
         float yaw = (float) (Mth.atan2(from.x, -from.z) * Mth.RAD_TO_DEG); // facing the tower
         ship.moveTo(start.x, start.y, start.z, yaw, 0);
         level.addFreshEntity(ship);
         return ship;
+    }
+
+    /** A new company aircraft: a cargo ship, or one time in three an ornithopter flying the same routes. */
+    private static CargoShipEntity craft(ServerLevel level) {
+        return (level.random.nextInt(3) == 0 ? ModEntities.TRANSIT_ORNITHOPTER : ModEntities.CARGO_SHIP).get().create(level);
     }
 
     /** A flat unit vector from this tower toward another branch in the dimension, or a random one. */

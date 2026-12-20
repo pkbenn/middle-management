@@ -1,7 +1,7 @@
 package com.middlemanagement.client;
 
 import com.middlemanagement.MiddleManagement;
-import com.middlemanagement.vehicle.SpeederEntity;
+import net.minecraft.world.entity.Entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /** Draws the carrier or the freighter: a box model turned to the vehicle's heading. */
-public class VehicleRenderer<T extends SpeederEntity> extends EntityRenderer<T> {
+public class VehicleRenderer<T extends Entity> extends EntityRenderer<T> {
     private final ResourceLocation texture;
     private final VehicleModels.Model model;
     private final float scale;
