@@ -56,6 +56,7 @@ public final class CareerService {
         data.hired = true;
         data.level = 1;
         data.points = 0;
+        Inbox.track(data, false);
         ItemMatch.give(player, new ItemStack(ModItems.COMPANY_PAGER.get()), 1);
         Achievements.career(player, 1);
         ItemMatch.give(player, new ItemStack(ModItems.EMPLOYEE_HANDBOOK.get()), 1);
@@ -76,6 +77,7 @@ public final class CareerService {
     public static void tick(ServerPlayer player, CareerData data) {
         if (!data.hired) return;
         long day = Days.gameDay(player.server);
+        Inbox.track(data, true);   // employees from before inbox tracking: their old mail counts as read
         if (data.boardDay != day) {
             refreshBoard(player, data, false);
         }
@@ -150,7 +152,7 @@ public final class CareerService {
 
     public static void accept(ServerPlayer player, int slot) {
         CareerData data = get(player);
-        if (!data.hired || slot < 0 || slot >= data.board.size()) return;
+        if (!data.hired || slot < 0 || slot >= data.board.size() || unreadMail(player, data)) return;
         if (data.regularActiveCount() >= PromotionPerks.maxActiveTasks(data.level)) {
             say(player, Component.translatable("middlemanagement.msg.too_many_tasks", PromotionPerks.maxActiveTasks(data.level)).withStyle(ChatFormatting.RED));
             return;
@@ -168,10 +170,17 @@ public final class CareerService {
         sync(player);
     }
 
+    /** New memos come first: no new work until the inbox is read. Tells the player and returns true if mail is waiting. */
+    static boolean unreadMail(ServerPlayer player, CareerData data) {
+        int n = Inbox.unread(data);
+        if (n > 0) say(player, Component.translatable("middlemanagement.msg.unread_mail", n).withStyle(ChatFormatting.RED));
+        return n > 0;
+    }
+
     public static void acceptDirective(ServerPlayer player) {
         CareerData data = get(player);
         topUpDirectives(player, data);
-        if (data.directiveOffer == null || data.directiveCharges <= 0 || data.hasActiveDirective()) return;
+        if (data.directiveOffer == null || data.directiveCharges <= 0 || data.hasActiveDirective() || unreadMail(player, data)) return;
         data.active.add(data.directiveOffer);
         data.directiveOffer = null;
         data.directiveCharges--;
@@ -480,6 +489,7 @@ public final class CareerService {
             data.level = target;
         }
         data.points = 0;
+        Inbox.readAll(data);
         com.middlemanagement.keycard.KeycardService.matchCardsToLevel(player, data);
         sync(player);
     }

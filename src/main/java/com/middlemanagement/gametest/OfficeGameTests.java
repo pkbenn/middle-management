@@ -227,6 +227,21 @@ public final class OfficeGameTests {
     }
 
     @GameTest(template = "test_pad")
+    public static void unreadMemoBlocksNewWork(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 3);
+        CareerData data = CareerService.get(player);
+        data.level = 4;   // memo 4 just arrived
+        int before = data.active.size();
+        CareerService.accept(player, 0);
+        helper.assertValueEqual(data.active.size(), before, "unread memo blocks taking a task");
+        com.middlemanagement.career.Inbox.markRead(data, 4);
+        CareerService.accept(player, 0);
+        helper.assertValueEqual(data.active.size(), before + 1, "read it, task taken");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
     public static void rushJobRunsOutAndSurvivesSave(GameTestHelper helper) {
         ServerPlayer player = TestPlayers.mock(helper);
         CareerService.setLevel(player, 4);

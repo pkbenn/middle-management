@@ -19,6 +19,8 @@ public final class TerminalActions {
     public static final String ABANDON = "abandon";
     public static final String FILE = "file";
     public static final String PAPERWORK = "paperwork";
+    /** A memo was read to the end. number = memo id. */
+    public static final String READ_MEMO = "read_memo";
     /** The form screen opened: starts the paperwork clock. arg = task id. */
     public static final String FORM_OPEN = "form_open";
     public static final String REROLL = "reroll";
@@ -167,6 +169,10 @@ public final class TerminalActions {
             case ABANDON -> CareerService.abandon(player, p.arg());
             case FILE -> CareerService.fileTask(player, p.arg(), atOwnDesk || atChute || pocket);
             case FORM_OPEN -> Paperwork.opened(player.getUUID(), p.arg());
+            case READ_MEMO -> {
+                Inbox.markRead(CareerService.get(player), p.number());
+                CareerService.sync(player);
+            }
             case PAPERWORK -> {
                 // The typed code rides in "arg" after the task id: "<id>|<code>".
                 int bar = p.arg().indexOf('|');

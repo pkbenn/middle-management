@@ -98,6 +98,8 @@ public class DeskScreen extends TerminalScreen {
     private int shopPage;
     private int samplePage;
     private int memoOpen = -1;
+    /** Memos this screen already reported as read (the server's answer arrives with the next sync). */
+    private final java.util.Set<Integer> readSent = new java.util.HashSet<>();
     private int memoScroll;
 
     public DeskScreen(BlockPos source, boolean pager) {
@@ -155,6 +157,8 @@ public class DeskScreen extends TerminalScreen {
         for (Tab t : Tab.values()) {
             if (!tabShown(d, t)) continue;
             Component label = Component.translatable("middlemanagement.desk.tab." + t.name().toLowerCase(Locale.ROOT));
+            int unread = t == Tab.INBOX ? com.middlemanagement.career.Inbox.unread(d) : 0;
+            if (unread > 0) label = Component.translatable("middlemanagement.desk.tab.inbox_unread", unread);
             int w = font.width("[ ") + font.width(label) + font.width(" ]");
             if (x + w > rightEdge() && x > left + 10) {
                 x = left + 10;
@@ -310,7 +314,7 @@ public class DeskScreen extends TerminalScreen {
         // Round 16: after Herobrine is sent home the board's memo (13) sits on top of the company's.
         if (com.middlemanagement.union.Union.board(data())) {
             int board = com.middlemanagement.union.Union.BOARD_MEMO;
-            addRenderableWidget(new TerminalButton(left + 14, y, Component.translatable("middlemanagement.memo." + board + ".subject"), () -> {
+            addRenderableWidget(new TerminalButton(left + 14, y, subject(board), () -> {
                 memoOpen = board;
                 memoScroll = 0;
                 rebuildWidgets();
@@ -319,7 +323,7 @@ public class DeskScreen extends TerminalScreen {
         }
         for (int memo = level; memo >= 1; memo--) {
             int m = memo;
-            addRenderableWidget(new TerminalButton(left + 14, y + row * ROW, Component.translatable("middlemanagement.memo." + memo + ".subject"), () -> {
+            addRenderableWidget(new TerminalButton(left + 14, y + row * ROW, subject(memo), () -> {
                 memoOpen = m;
                 memoScroll = 0;
                 rebuildWidgets();
@@ -330,12 +334,18 @@ public class DeskScreen extends TerminalScreen {
         int mails = com.middlemanagement.union.Union.mail(data());
         for (int i = 0; i < mails; i++) {
             int m = com.middlemanagement.union.Union.MAIL_BASE + mails - i;
-            addRight(y + i * ROW, Component.translatable("middlemanagement.memo." + m + ".subject"), () -> {
+            addRight(y + i * ROW, subject(m), () -> {
                 memoOpen = m;
                 memoScroll = 0;
                 rebuildWidgets();
             });
         }
+    }
+
+    /** A memo's subject, flagged NEW until it's been read to the end. */
+    private Component subject(int memo) {
+        Component s = Component.translatable("middlemanagement.memo." + memo + ".subject");
+        return com.middlemanagement.career.Inbox.isRead(data(), memo) ? s : Component.translatable("middlemanagement.desk.memo_new", s);
     }
 
     private void initRewards(int y) {
@@ -1280,6 +1290,10 @@ public class DeskScreen extends TerminalScreen {
         for (int i = memoScroll; i < Math.min(lines.size(), memoScroll + maxLines); i++) {
             g.drawString(font, lines.get(i), x, ly, GREEN, false);
             ly += 10;
+        }
+        // Read once the last line has been on screen.
+        if (memoScroll + maxLines >= lines.size() && !com.middlemanagement.career.Inbox.isRead(data(), memoOpen) && readSent.add(memoOpen)) {
+            send(TerminalActions.READ_MEMO, "", memoOpen);
         }
     }
 
