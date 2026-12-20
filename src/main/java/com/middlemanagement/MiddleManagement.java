@@ -45,6 +45,7 @@ public class MiddleManagement {
         ModCreativeTabs.register(modEventBus);
         com.middlemanagement.town.MarketProfessions.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.SERVER, OfficeConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         com.middlemanagement.gear.Wearables.hookCurioDeathRules();
         // The handbook is defined in code (for its unlocking entries), on the client, before resources first load.
         if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT
