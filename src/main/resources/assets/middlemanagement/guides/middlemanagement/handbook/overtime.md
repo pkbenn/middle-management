@@ -69,6 +69,9 @@ first.
 
 Nothing down here can drop you in one hit: no single blow from any of them takes more than three hearts of a full health bar.
 
+If you do go down, you don't go down here. You fall back where you came in from (or the world spawn, if that's
+lost), and that's where your things land. Losing your way doesn't mean losing your stuff.
+
 Somewhere down here, the rooms turn white. Somebody was watching something. Read what they left.
 
 </Unlock>
