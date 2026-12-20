@@ -29,6 +29,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /** Getting into the Overtime and Home, and back to wherever you came from. */
@@ -182,6 +184,21 @@ public final class Travel {
                 if (standable(level, p)) return p;
             }
         return null;
+    }
+
+    /**
+     * Dying in the Overtime happens back where you came in from instead (or world spawn), so the grave and drops
+     * land somewhere you can walk back to. Same death, same killer, same message.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    static void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().dimension() != Places.OVERTIME) return;
+        player.setHealth(1.0F);
+        leave(player);
+        player.setHealth(0.0F);
+        if (player.level().dimension() == Places.OVERTIME) return; // another mod blocked the trip: die here as before
+        event.setCanceled(true);
+        player.die(event.getSource()); // fires LivingDeathEvent again, now outside the Overtime, so this returns early
     }
 
     /** Get stuck in a wall for long enough and you may slip through it. */
