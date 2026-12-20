@@ -20,6 +20,9 @@ Now and then a new hire wanders off on their first day and ends up far from any 
 you, catching up if you get far ahead. Bring them within about two dozen blocks of any branch and they head inside;
 HR credits you one assignment's pay for staff retention. Nothing out there can hurt an intern.
 
+Interns remember roughly where they last saw a branch. Their directions are off by up to 350 blocks either way, so
+the building is somewhere in a 700 by 700 block square around the spot they name.
+
 ## Courier Drones
 
 Company mail flies high between branches (or off toward the horizon from a branch on its own). Each drone carries a

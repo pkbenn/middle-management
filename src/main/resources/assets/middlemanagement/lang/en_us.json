@@ -2226,6 +2226,8 @@
   "middlemanagement.tooltip.company_parcel": "Not addressed to you. Use to open anyway.",
   "middlemanagement.courier.docked": "[Mailroom] A courier went down with your name on the incident report. %s credits deducted for lost mail.",
   "middlemanagement.intern.found": "Lost Intern: \"Oh thank goodness. Orientation was on the twelfth floor and I took a wrong turn. Three days ago. Can you take me back?\"",
+  "middlemanagement.intern.directions": "Lost Intern: \"The building was somewhere around X %s, Z %s. I think. Give or take a few hundred blocks. Everything looks the same out here.\"",
+  "middlemanagement.intern.no_directions": "Lost Intern: \"I honestly have no idea where the building is. Do you?\"",
   "middlemanagement.intern.home": "Lost Intern: \"I can see the building! Thank you!\" HR has credited you %s credits for staff retention.",
   "middlemanagement.intern.home_thanks": "Lost Intern: \"I can see the building! Thank you! I'll tell them you helped.\"",
   "item.middlemanagement.goop_moth_spawn_egg": "Goop Moth Spawn Egg",

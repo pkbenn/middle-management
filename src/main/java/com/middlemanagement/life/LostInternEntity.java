@@ -101,6 +101,11 @@ public class LostInternEntity extends PathfinderMob {
             leader = player.getUUID();
             if (player instanceof ServerPlayer sp) leaderRef = sp;
             player.sendSystemMessage(Component.translatable("middlemanagement.intern.found").withStyle(ChatFormatting.WHITE));
+            if (level() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+                BlockPos hint = roughBranch(level, blockPosition(), random);
+                player.sendSystemMessage((hint == null ? Component.translatable("middlemanagement.intern.no_directions")
+                        : Component.translatable("middlemanagement.intern.directions", hint.getX(), hint.getZ())).withStyle(ChatFormatting.GRAY));
+            }
         }
         return InteractionResult.sidedSuccess(level().isClientSide());
     }
@@ -130,6 +135,32 @@ public class LostInternEntity extends PathfinderMob {
             getNavigation().moveTo(player, 1.1);
         }
         if (tickCount % 20 == 0 && home(level, blockPosition())) arrive(level, player);
+    }
+
+    /** How far off an intern's directions can be on each axis: the branch is inside a 700 x 700 block square around the hint. */
+    public static final int HINT_SPREAD = 350;
+
+    /**
+     * Where the intern thinks the nearest branch was: a known tower or the nearest office tower the world will generate
+     * (the same search as /locate), nudged up to {@link #HINT_SPREAD} blocks each way and rounded to 50. Null if none.
+     */
+    @Nullable
+    public static BlockPos roughBranch(ServerLevel level, BlockPos from, net.minecraft.util.RandomSource random) {
+        BlockPos best = null;
+        for (TowerData.Tower t : TowerData.get(level).towers().values()) {
+            if (best == null || t.center().distSqr(from) < best.distSqr(from)) best = t.center();
+        }
+        var structure = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolder(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MiddleManagement.MODID, "office_tower"));
+        if (structure.isPresent()) {
+            var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                    net.minecraft.core.HolderSet.direct(structure.get()), from, 100, false);
+            if (found != null && (best == null || found.getFirst().distSqr(from) < best.distSqr(from))) best = found.getFirst();
+        }
+        if (best == null) return null;
+        int x = best.getX() + random.nextInt(HINT_SPREAD * 2 + 1) - HINT_SPREAD;
+        int z = best.getZ() + random.nextInt(HINT_SPREAD * 2 + 1) - HINT_SPREAD;
+        return new BlockPos(Math.round(x / 50f) * 50, 0, Math.round(z / 50f) * 50);
     }
 
     /** Within {@link #HOME} blocks of any branch's centre. */
