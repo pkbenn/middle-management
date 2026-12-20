@@ -9,7 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/** Small list of active tasks in the bottom-left corner (top-left if the client config says so). */
+/** Small list of active tasks in the top-left corner, under the JJK HUD if there is one (bottom-left by client config). */
 public final class TaskTrackerHud {
     private static final int GREEN = 0xFF33FF66;
     private static final int DIM = 0xFF1E9E44;
@@ -28,8 +28,8 @@ public final class TaskTrackerHud {
         }
         width = Math.max(width, font.width(Component.translatable(CareerLevels.titleKey(data.level))) + 30);
         int height = 12 + data.active.size() * 10;
-        // Bottom-left sits just above the hotbar line so it clears the chat input box.
-        int y = com.middlemanagement.ClientConfig.hudBottom() ? g.guiHeight() - height - 18 : 4;
+        // Top-left goes under the JJK sorcerer HUD when that's there; bottom-left sits just above the hotbar line.
+        int y = com.middlemanagement.ClientConfig.hudBottom() ? g.guiHeight() - height - 18 : Math.max(4, JjkHudSpot.bottom() + 6);
         g.fill(x - 2, y - 2, x + width + 4, y + height, 0x88000000);
         g.drawString(font, Component.translatable("middlemanagement.hud.header", data.level,
                 Component.translatable(CareerLevels.titleKey(data.level))), x, y, GREEN, false);
