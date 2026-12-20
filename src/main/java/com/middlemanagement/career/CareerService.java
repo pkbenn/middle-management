@@ -303,7 +303,9 @@ public final class CareerService {
         CareerData data = get(player);
         ActiveTask task = data.findActive(taskId).orElse(null);
         if (task == null || task.type != TaskType.PAPERWORK) return;
-        if (Paperwork.matches(task.code, typed)) {
+        if (!Paperwork.inTime(player.getUUID(), taskId)) {
+            say(player, Component.translatable("middlemanagement.msg.paperwork_slow", Paperwork.SECONDS).withStyle(ChatFormatting.RED));
+        } else if (Paperwork.matches(task.code, typed)) {
             complete(player, data, task);
         } else {
             say(player, Component.translatable("middlemanagement.msg.paperwork_wrong").withStyle(ChatFormatting.RED));

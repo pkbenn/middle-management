@@ -19,6 +19,8 @@ public final class TerminalActions {
     public static final String ABANDON = "abandon";
     public static final String FILE = "file";
     public static final String PAPERWORK = "paperwork";
+    /** The form screen opened: starts the paperwork clock. arg = task id. */
+    public static final String FORM_OPEN = "form_open";
     public static final String REROLL = "reroll";
     public static final String OVERTIME = "overtime";
     public static final String UNDO = "undo";
@@ -164,6 +166,7 @@ public final class TerminalActions {
             case ACCEPT_DIRECTIVE -> CareerService.acceptDirective(player);
             case ABANDON -> CareerService.abandon(player, p.arg());
             case FILE -> CareerService.fileTask(player, p.arg(), atOwnDesk || atChute || pocket);
+            case FORM_OPEN -> Paperwork.opened(player.getUUID(), p.arg());
             case PAPERWORK -> {
                 // The typed code rides in "arg" after the task id: "<id>|<code>".
                 int bar = p.arg().indexOf('|');

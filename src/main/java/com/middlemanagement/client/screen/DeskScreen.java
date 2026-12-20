@@ -90,6 +90,8 @@ public class DeskScreen extends TerminalScreen {
     private int seenVersion = -1;
     /** Paperwork form being filled in, or null. */
     private ActiveTask form;
+    /** When the open form appeared (its clock); see Paperwork.SECONDS. */
+    private long formOpenedAt;
     private EditBox formBox;
     private EditBox searchBox;
     private String search = "";
@@ -213,7 +215,7 @@ public class DeskScreen extends TerminalScreen {
         CareerData d = data();
         if (form != null) {
             formBox = new EditBox(font, left + 14, y + 40, PANEL_W - 28, 14, Component.empty());
-            formBox.setMaxLength(40);
+            formBox.setMaxLength(64);
             formBox.setTextColor(GREEN);
             formBox.setBordered(true);
             addRenderableWidget(formBox);
@@ -235,6 +237,8 @@ public class DeskScreen extends TerminalScreen {
             if (t.type == TaskType.PAPERWORK) {
                 addRight(y, Component.translatable("middlemanagement.desk.open_form"), () -> {
                     form = t;
+                    formOpenedAt = System.currentTimeMillis();
+                    send(TerminalActions.FORM_OPEN, t.id, 0);
                     rebuildWidgets();
                 });
             } else {
@@ -704,8 +708,18 @@ public class DeskScreen extends TerminalScreen {
         int x = left + 14;
         int textWidth = PANEL_W - 120;
         if (form != null) {
-            text(g, Component.translatable("middlemanagement.desk.form_instructions"), x, y, DIM);
+            long left = com.middlemanagement.career.Paperwork.SECONDS * 1000L - (System.currentTimeMillis() - formOpenedAt);
+            if (left <= 0) {
+                // Out of time: the form is pulled; open it again for another go.
+                form = null;
+                minecraft.player.displayClientMessage(Component.translatable("middlemanagement.msg.paperwork_slow",
+                        com.middlemanagement.career.Paperwork.SECONDS).withStyle(net.minecraft.ChatFormatting.RED), true);
+                rebuildWidgets();
+                return;
+            }
+            text(g, Component.translatable("middlemanagement.desk.form_instructions", com.middlemanagement.career.Paperwork.SECONDS), x, y, DIM);
             text(g, Component.literal(form.code + (cursorOn() ? "_" : "")), x, y + 16, AMBER);
+            text(g, Component.literal(String.format("TIME LEFT: %.1f", left / 1000.0)), x, y + 28, left < 5000 ? RED : AMBER);
             return;
         }
         text(g, Component.translatable("middlemanagement.desk.active", d.regularActiveCount(), com.middlemanagement.career.PromotionPerks.maxActiveTasks(d.level)), x - 4, y, DIM);
