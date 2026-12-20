@@ -204,7 +204,7 @@ public class SpeederEntity extends Entity {
         tag.putInt("fuel", fuel());
         savePickup(tag);
         item.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        if (!player.getInventory().add(item)) spawnAtLocation(item);
+        if (!player.getInventory().add(item)) player.drop(item, false);   // full: at their feet, like any item
         playSound(SoundEvents.ITEM_PICKUP, 0.6F, 0.8F);
         discard();
     }
@@ -275,6 +275,10 @@ public class SpeederEntity extends Entity {
             move(MoverType.SELF, velocity);
         }
         if (!level().isClientSide()) {
+            if (pocketFor != null) {
+                pocketAfterDismount();
+                if (isRemoved()) return;
+            }
             double moved = (getX() - lastX) * (getX() - lastX) + (getY() - lastY) * (getY() - lastY) + (getZ() - lastZ) * (getZ() - lastZ);
             lastX = getX();
             lastY = getY();
@@ -299,6 +303,23 @@ public class SpeederEntity extends Entity {
     protected Vec3 drift(Vec3 velocity, @Nullable LivingEntity rider) {
         velocity = velocity.scale(0.85);
         return rider != null && fuel() <= 0 ? velocity.add(0, -0.04, 0) : velocity;
+    }
+
+    /** The owner who just stepped off; the vehicle goes back in their pocket on the next tick if nobody else is aboard. */
+    @Nullable
+    private Player pocketFor;
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!level().isClientSide() && passenger instanceof Player p && (owner == null || owner.equals(p.getUUID()))) pocketFor = p;
+    }
+
+    /** Pockets the vehicle for {@link #pocketFor}: not if someone's still aboard, or they died or left. */
+    private void pocketAfterDismount() {
+        Player p = pocketFor;
+        pocketFor = null;
+        if (p != null && !isVehicle() && p.isAlive() && !p.isRemoved() && p.level() == level()) pickUp(p);
     }
 
     @Override
