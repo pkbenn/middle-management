@@ -252,7 +252,7 @@ public final class Benefits {
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     static void onDeathSettled(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !PENDING.remove(player.getUUID())) return;
-        if (event.isCanceled()) {
+        if (event.isCanceled() && !player.isDeadOrDying()) { // still dead: the death moved elsewhere, respawn restores
             // Something saved them after all: hand everything straight back and refund the policy.
             CareerData data = CareerService.get(player);
             restore(player, data);

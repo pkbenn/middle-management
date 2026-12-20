@@ -179,7 +179,9 @@ public final class PromotionPerks {
     /** Another mod cancelled the death after all: hand the kept items straight back. */
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     static void onDeathSettled(LivingDeathEvent event) {
-        if (event.isCanceled() && event.getEntity() instanceof ServerPlayer player) restoreHotbar(player);
+        // A death moved elsewhere (Overtime, JJK domains) cancels this one and dies again: the player is still dead
+        // here, and items put back into a dead player are gone. Leave them for the respawn.
+        if (event.isCanceled() && event.getEntity() instanceof ServerPlayer player && !player.isDeadOrDying()) restoreHotbar(player);
     }
 
     @SubscribeEvent
