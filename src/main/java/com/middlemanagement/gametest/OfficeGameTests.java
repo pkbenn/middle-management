@@ -33,13 +33,13 @@ public final class OfficeGameTests {
 
     @GameTest(template = "test_pad")
     public static void ladderNumbers(GameTestHelper helper) {
-        helper.assertValueEqual(CareerLevels.pointsToReach(2), 2, "points to reach level 2");
-        helper.assertValueEqual(CareerLevels.pointsToReach(4), 5, "points to reach level 4 (1.5x a level)");
-        helper.assertValueEqual(CareerLevels.pointsToReach(8), 23, "points to reach level 8");
-        helper.assertValueEqual(CareerLevels.pointsToReach(12), 24, "points to reach level 12 (capped)");
+        helper.assertValueEqual(CareerLevels.pointsToReach(2), 3, "points to reach level 2");
+        helper.assertValueEqual(CareerLevels.pointsToReach(4), 6, "points to reach level 4 (1.5x a level, +1)");
+        helper.assertValueEqual(CareerLevels.pointsToReach(8), 24, "points to reach level 8");
+        helper.assertValueEqual(CareerLevels.pointsToReach(12), 25, "points to reach level 12 (capped, +1)");
         int total = 0;
         for (int l = 2; l <= CareerLevels.MAX_LEVEL; l++) total += CareerLevels.pointsToReach(l);
-        helper.assertValueEqual(total, 161, "task points from hire to Level 12");
+        helper.assertValueEqual(total, 172, "task points from hire to Level 12");
         helper.assertValueEqual(CareerLevels.taskPay(2), 0L, "no credits before level 3");
         helper.assertValueEqual(CareerLevels.taskPay(4), 12_000L, "level 4 task pay");
         helper.assertValueEqual(CareerLevels.taskPay(12), 1_048_576L, "level 12 task pay is two stacks of diamonds");
@@ -257,7 +257,12 @@ public final class OfficeGameTests {
         helper.assertTrue(Math.abs(copy.rushLeft() - left) < 5_000, "clock survives a save");
         rush.deadline = System.currentTimeMillis() - 1;
         CareerService.tick(player, data);
-        helper.assertTrue(data.findActive(rush.id).isEmpty(), "late rush job is taken back");
+        helper.assertTrue(data.findActive(rush.id).isPresent(), "late rush job stays on the desk");
+        int points = data.points, level = data.level;
+        long credits = data.credits;
+        CareerService.complete(player, data, rush);
+        helper.assertTrue(data.credits > credits, "late rush job still pays credits");
+        helper.assertTrue(data.points == points && data.level == level, "late rush job earns no task credit");
         helper.succeed();
     }
 

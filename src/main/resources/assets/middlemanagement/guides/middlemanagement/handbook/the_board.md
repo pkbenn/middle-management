@@ -21,8 +21,11 @@ Your board refreshes every Minecraft day. A task you've accepted stays until you
 * **Raids** (Level 6): defend a partner village.
 
 **Rush jobs** are marked on the board with their time limit. The clock starts when you accept one and only runs while
-you're online. Finish on time for half again the pay. Miss it and the job is reassigned. Your task list shows the time
-left, and when the board next refreshes.
+you're online. Miss it and the job stays yours: finish it anyway for full pay, but a late job doesn't count toward your
+next promotion. Paperwork works the same way past its clock. Your task list shows the time left, and when the board
+next refreshes.
+
+Assignments grow as you climb: each level past the one where a job first appears asks about a quarter more of it.
 
 Finish two or more in a day for a bonus. Finish your whole board and overtime boards appear.
 

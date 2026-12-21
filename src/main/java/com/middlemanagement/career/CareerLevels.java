@@ -73,9 +73,8 @@ public final class CareerLevels {
 
     /**
      * Task points needed to go from {@code level - 1} to {@code level}. Each promotion asks half again as many as the one
-     * before (the person's call), capped so the last levels don't turn into a grind: 2, 3, 5, 7, 10, 15, 23, then 24 a
-     * level, 161 in all (the old flat ladder was 154). Fast early levels put the shop (Level 4) a couple of evenings in.
-     * Scaled by the server's pacing setting.
+     * before (the person's call), capped so the last levels don't turn into a grind, plus one more task each (0.9.4):
+     * 3, 4, 6, 8, 11, 16, 24, then 25 a level, 172 in all. Scaled by the server's pacing setting.
      */
     public static int pointsToReach(int level) {
         if (level <= 1 || level > MAX_LEVEL) {
@@ -83,7 +82,7 @@ public final class CareerLevels {
         }
         double raw = OfficeConfig.firstPromotion() * Math.pow(OfficeConfig.levelGrowth(), level - 2);
         double capped = Math.min(raw, OfficeConfig.maxPointsPerLevel());
-        return Math.max(1, (int) Math.round(capped * OfficeConfig.pacingMultiplier()));
+        return Math.max(1, (int) Math.round(capped * OfficeConfig.pacingMultiplier())) + 1;
     }
 
     public static long taskPay(int level) {

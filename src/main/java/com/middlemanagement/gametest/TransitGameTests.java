@@ -212,12 +212,15 @@ public final class TransitGameTests {
     }
 
     @GameTest(template = "test_pad")
-    public static void countsStayFlatInsideABand(GameTestHelper helper) {
+    public static void countsGrowInsideABand(GameTestHelper helper) {
         var zombies = new com.middlemanagement.career.TaskTemplate(com.middlemanagement.career.TaskType.SPECIMEN, 4, 6, "minecraft:zombie",
                 "", "", 8, "minecraft:rotten_flesh", 8, false, 10, "");
         helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 4).count, 8, "base count at the band's first level");
-        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 6).count, 8, "no longer grows with level");
-        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 6).deliverCount, 8, "nor does the delivery");
+        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 6).count, 12, "grows 25% a level");
+        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 6).deliverCount, 12, "and so does the delivery");
+        var boss = new com.middlemanagement.career.TaskTemplate(com.middlemanagement.career.TaskType.SPECIMEN, 1, 12, "minecraft:wither",
+                "", "", 1, "", 0, false, 10, "");
+        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("w", boss, "", 12).count, 1, "one boss stays one boss");
         helper.succeed();
     }
 
