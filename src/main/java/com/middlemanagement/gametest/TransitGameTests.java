@@ -212,12 +212,15 @@ public final class TransitGameTests {
     }
 
     @GameTest(template = "test_pad")
-    public static void countsStayFlatInsideABand(GameTestHelper helper) {
+    public static void countsGrowInsideABand(GameTestHelper helper) {
         var zombies = new com.middlemanagement.career.TaskTemplate(com.middlemanagement.career.TaskType.SPECIMEN, 4, 6, "minecraft:zombie",
                 "", "", 8, "minecraft:rotten_flesh", 8, false, 10, "");
         helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 4).count, 8, "base count at the band's first level");
-        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 6).count, 8, "no longer grows with level");
-        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 6).deliverCount, 8, "nor does the delivery");
+        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 6).count, 12, "grows 25% a level");
+        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("z", zombies, "", 6).deliverCount, 12, "and so does the delivery");
+        var boss = new com.middlemanagement.career.TaskTemplate(com.middlemanagement.career.TaskType.SPECIMEN, 1, 12, "minecraft:wither",
+                "", "", 1, "", 0, false, 10, "");
+        helper.assertValueEqual(com.middlemanagement.career.ActiveTask.fromTemplate("w", boss, "", 12).count, 1, "one boss stays one boss");
         helper.succeed();
     }
 
@@ -229,8 +232,10 @@ public final class TransitGameTests {
         long l8 = com.middlemanagement.economy.ShopRules.unitPrice(Items.ELYTRA, 8, elytra, samples);
         long l12 = com.middlemanagement.economy.ShopRules.unitPrice(Items.ELYTRA, 12, elytra, samples);
         double extra = com.middlemanagement.OfficeConfig.premium();
-        helper.assertValueEqual(l12, CareerLevels.price(12, elytra), "no premium at Level 12");
-        helper.assertTrue(Math.abs(l4 - CareerLevels.price(4, elytra) * (1 + extra)) <= 1, "Level 4 pays " + (1 + extra) + "x for an elytra: " + l4);
+        helper.assertValueEqual(l12, CareerLevels.price(12, elytra, true), "no premium at Level 12");
+        helper.assertValueEqual(CareerLevels.price(4, 100_000, true), 175_000L, "valuables carry ProjectE's 1.75x");
+        helper.assertValueEqual(CareerLevels.price(4, 100_000, false), 110_000L, "everything else ProjectE's 1.1x");
+        helper.assertTrue(Math.abs(l4 - CareerLevels.price(4, elytra, true) * (1 + extra)) <= 1, "Level 4 pays " + (1 + extra) + "x for an elytra: " + l4);
         helper.assertTrue(l4 > l8 && l8 > l12, "the premium shrinks as you rise");
         long diamond = com.middlemanagement.economy.ItemValues.get(Items.DIAMOND);
         helper.assertValueEqual(com.middlemanagement.economy.ShopRules.unitPrice(Items.DIAMOND, 4, diamond, samples), diamond,

@@ -25,12 +25,12 @@ public final class ActiveTask {
     public String code = "";
     /** Optional translation key for a flavor title. */
     public String title = "";
-    /** Rush task: real minutes allowed once accepted (0 = no timer). Pays {@link #RUSH_BONUS}% more. */
+    /** Rush task: real minutes allowed once accepted (0 = no timer). Late = full credits, no task credit. */
     public int rushMinutes;
     /** Rush deadline (this machine's clock, ms) once accepted; 0 on the board. Saved as time left, so offline time is free. */
     public long deadline;
-
-    public static final int RUSH_BONUS = 50;
+    /** Already told this rush job ran late (not saved; a restart repeats the note once). */
+    public boolean lateWarned;
 
     /** Real minutes for a rush version of this task: about 12 for 64 items, more for kills, 5 to 30. */
     public static int rushMinutesFor(ActiveTask t) {
@@ -50,11 +50,13 @@ public final class ActiveTask {
     private ActiveTask() {}
 
     /**
-     * Task counts used to grow 25% a level inside a task's band. They don't any more: pay already rises 1.75x a level,
-     * and a higher level shouldn't mean longer evenings. Kept as a hook so a datapack-driven curve can come back.
+     * Counts grow 25% for each level you are past the task's first level, up to 3x (0.9.4: the person wants work to get
+     * harder as you climb). Single-target jobs (one boss, one beacon) stay at one.
      */
     public static int scaled(int base, TaskTemplate t, int level) {
-        return base;
+        if (base <= 1) return base;
+        double factor = Math.min(3.0, 1.0 + 0.25 * Math.max(0, level - t.minLevel()));
+        return (int) Math.round(base * factor);
     }
 
     public static ActiveTask fromTemplate(String templateId, TaskTemplate t, String code) {

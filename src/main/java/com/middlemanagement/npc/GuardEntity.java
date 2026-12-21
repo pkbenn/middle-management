@@ -124,6 +124,7 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
             }
         });
         goalSelector.addGoal(2, new MoveTowardsRestrictionGoal(this, 1.0));
+        goalSelector.addGoal(3, new RoundsGoal());   // same priority as the walk home, so it can't cut a round short
         goalSelector.addGoal(3, new ReturnToStationGoal());
         goalSelector.addGoal(4, new HoldStationGoal());
         goalSelector.addGoal(4, new VillageDutyGoal());
@@ -288,6 +289,46 @@ public class GuardEntity extends PathfinderMob implements RangedAttackMob {
         @Override
         public void stop() {
             getNavigation().stop();
+        }
+    }
+
+    /**
+     * Rounds: every few minutes a posted guard walks a short beat (up to 10 blocks out), stops to look about, then
+     * the walk home brings it back. Never while it has a target, so a fight always comes first.
+     */
+    private class RoundsGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private int cooldown = 1200 + random.nextInt(2400);
+        private int linger;
+
+        RoundsGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (station == null || getTarget() != null || !atStation() || --cooldown > 0) return false;
+            cooldown = 2400 + random.nextInt(3600);   // 2 to 5 minutes between rounds (goals tick every other tick)
+            net.minecraft.world.phys.Vec3 spot = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPos(GuardEntity.this, 10, 2);
+            return spot != null && getNavigation().moveTo(spot.x, spot.y, spot.z, 0.6);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return getTarget() == null && (!getNavigation().isDone() || linger > 0);
+        }
+
+        @Override
+        public void start() {
+            linger = 60 + random.nextInt(60);
+        }
+
+        @Override
+        public void tick() {
+            if (!getNavigation().isDone()) return;
+            linger--;
+            if (linger % 30 == 0) {
+                getLookControl().setLookAt(getX() + random.nextGaussian() * 6, getEyeY(), getZ() + random.nextGaussian() * 6, 20F, 20F);
+            }
         }
     }
 

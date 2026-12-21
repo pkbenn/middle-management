@@ -16,7 +16,7 @@ public final class OfficeConfig {
 
     public static final ModConfigSpec.IntValue FIRST_PROMOTION = BUILDER
             .comment("Task points for the first promotion (Level 1 to 2). Each later promotion needs career.levelGrowth times",
-                    "the one before, up to career.maxPointsPerLevel. Defaults: 2, 3, 5, 7, 10, 15, 23, then 24 a level (161 in all).")
+                    "the one before, up to career.maxPointsPerLevel, plus one. Defaults: 3, 4, 6, 8, 11, 16, 24, then 25 a level (172 in all).")
             .defineInRange("career.firstPromotion", 2, 1, 1000);
 
     public static final ModConfigSpec.DoubleValue LEVEL_GROWTH = BUILDER

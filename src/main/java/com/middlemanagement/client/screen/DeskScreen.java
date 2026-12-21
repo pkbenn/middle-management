@@ -59,6 +59,7 @@ public class DeskScreen extends TerminalScreen {
     private final boolean pocket;
     private EditBox qtyBox;
     private String qty = "1";
+    private boolean typingQty;
     private Tab tab = Tab.TASKS;
 
     /** Opens on a given tab (used by the screenshot run). */
@@ -486,11 +487,13 @@ public class DeskScreen extends TerminalScreen {
         qtyBox.setResponder(s -> {
             if (!s.equals(qty)) {
                 qty = s;
+                typingQty = true; // the rebuilt box must keep focus, or the next keystroke lands in search
                 rebuildWidgets();
             }
         });
         addRenderableWidget(qtyBox);
-        if (!qtyBox.isFocused()) setInitialFocus(searchBox);
+        setInitialFocus(typingQty ? qtyBox : searchBox);
+        typingQty = false;
         if (!requisitionDesk) {
             TerminalButton mode = new TerminalButton(left + 66, top + PANEL_H - 16,
                     Component.translatable(catalog ? "middlemanagement.shop.mode_items" : "middlemanagement.shop.mode_books"), () -> {
@@ -719,17 +722,11 @@ public class DeskScreen extends TerminalScreen {
         int textWidth = PANEL_W - 120;
         if (form != null) {
             long left = com.middlemanagement.career.Paperwork.SECONDS * 1000L - (System.currentTimeMillis() - formOpenedAt);
-            if (left <= 0) {
-                // Out of time: the form is pulled; open it again for another go.
-                form = null;
-                minecraft.player.displayClientMessage(Component.translatable("middlemanagement.msg.paperwork_slow",
-                        com.middlemanagement.career.Paperwork.SECONDS).withStyle(net.minecraft.ChatFormatting.RED), true);
-                rebuildWidgets();
-                return;
-            }
             text(g, Component.translatable("middlemanagement.desk.form_instructions", com.middlemanagement.career.Paperwork.SECONDS), x, y, DIM);
             text(g, Component.literal(form.code + (cursorOn() ? "_" : "")), x, y + 16, AMBER);
-            text(g, Component.literal(String.format("TIME LEFT: %.1f", left / 1000.0)), x, y + 28, left < 5000 ? RED : AMBER);
+            // Past the clock the form still files, for credits only (no task credit).
+            text(g, left > 0 ? Component.literal(String.format("TIME LEFT: %.1f", left / 1000.0))
+                    : Component.translatable("middlemanagement.desk.form_late"), x, y + 28, left < 5000 ? RED : AMBER);
             return;
         }
         text(g, Component.translatable("middlemanagement.desk.active", d.regularActiveCount(), com.middlemanagement.career.PromotionPerks.maxActiveTasks(d.level)), x - 4, y, DIM);
@@ -1380,7 +1377,7 @@ public class DeskScreen extends TerminalScreen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // Don't let the inventory key close the screen while typing.
-        if ((form != null && formBox != null && formBox.isFocused()) || (tab == Tab.SHOP && searchBox != null && searchBox.isFocused())) {
+        if ((form != null && formBox != null && formBox.isFocused()) || (tab == Tab.SHOP && ((searchBox != null && searchBox.isFocused()) || (qtyBox != null && qtyBox.isFocused())))) {
             if (keyCode == 256) { // Escape
                 onClose();
                 return true;

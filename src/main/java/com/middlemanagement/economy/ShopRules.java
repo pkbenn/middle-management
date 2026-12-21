@@ -73,7 +73,7 @@ public final class ShopRules {
             double perItem = CareerLevels.samplePay(level) * sample.pay() / Math.max(1, sample.lot());
             return Math.max(value, (long) Math.ceil(perItem * SAMPLE_BUYBACK));
         }
-        long price = CareerLevels.price(level, value);
+        long price = CareerLevels.price(level, value, item.builtInRegistryHolder().is(ModTags.SHOP_VALUABLE));
         if (item.builtInRegistryHolder().is(ModTags.PREMIUM)) price = premium(price, level);
         return price;
     }

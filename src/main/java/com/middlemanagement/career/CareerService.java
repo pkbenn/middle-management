@@ -82,7 +82,7 @@ public final class CareerService {
             refreshBoard(player, data, false);
         }
         topUpDirectives(player, data);
-        expireRushes(player, data);
+        warnLateRushes(player, data);
     }
 
     public static void refreshBoard(ServerPlayer player, CareerData data, boolean force) {
@@ -217,7 +217,7 @@ public final class CareerService {
         sync(player);
     }
 
-    /** About one board task in three is a rush job: a real-time limit once accepted, and half again the pay. */
+    /** About one board task in three is a rush job: a real-time limit once accepted. Late ones still pay, but earn no task credit. */
     static void markRush(ServerPlayer player, CareerData data) {
         for (ActiveTask t : data.board) {
             boolean timeable = t.type == TaskType.SPECIMEN || t.type == TaskType.SUPPLY || t.type == TaskType.SURVEY || t.type == TaskType.PRODUCTION;
@@ -225,11 +225,11 @@ public final class CareerService {
         }
     }
 
-    /** Rush jobs past their deadline are taken back, like a dropped task. */
-    static void expireRushes(ServerPlayer player, CareerData data) {
-        for (ActiveTask t : List.copyOf(data.active)) {
-            if (t.rushLeft() != 0) continue;
-            abandon(player, t.id);
+    /** Rush jobs past their deadline stay on your desk, once told they now count for credits only. */
+    static void warnLateRushes(ServerPlayer player, CareerData data) {
+        for (ActiveTask t : data.active) {
+            if (t.rushLeft() != 0 || t.lateWarned) continue;
+            t.lateWarned = true;
             say(player, Component.translatable("middlemanagement.msg.rush_expired", Component.translatable(t.title.isEmpty()
                     ? "middlemanagement.task.type." + t.type.name().toLowerCase(java.util.Locale.ROOT) : t.title)).withStyle(ChatFormatting.RED));
         }
@@ -312,31 +312,29 @@ public final class CareerService {
         CareerData data = get(player);
         ActiveTask task = data.findActive(taskId).orElse(null);
         if (task == null || task.type != TaskType.PAPERWORK) return;
-        if (!Paperwork.inTime(player.getUUID(), taskId)) {
-            say(player, Component.translatable("middlemanagement.msg.paperwork_slow", Paperwork.SECONDS).withStyle(ChatFormatting.RED));
-        } else if (Paperwork.matches(task.code, typed)) {
+        if (Paperwork.matches(task.code, typed)) {
+            // Filed after the clock: full credits, but no task credit toward promotion.
+            if (!Paperwork.inTime(player.getUUID(), taskId)) task.deadline = 1;
             complete(player, data, task);
         } else {
             say(player, Component.translatable("middlemanagement.msg.paperwork_wrong").withStyle(ChatFormatting.RED));
         }
     }
 
-    static void complete(ServerPlayer player, CareerData data, ActiveTask task) {
+    public static void complete(ServerPlayer player, CareerData data, ActiveTask task) {
         data.active.remove(task);
         if (task.type == TaskType.OUTREACH) com.middlemanagement.outreach.AccessService.finished(player, task);
         data.tasksCompleted++;
         rollDay(data);
         data.completedToday++;
-        int points = task.directive ? CareerLevels.DIRECTIVE_POINTS : CareerLevels.NORMAL_TASK_POINTS;
+        boolean late = task.rushLeft() == 0;
+        int points = late ? 0 : task.directive ? CareerLevels.DIRECTIVE_POINTS : CareerLevels.NORMAL_TASK_POINTS;
         long base = task.directive ? CareerLevels.directivePay(data.level) : CareerLevels.taskPay(data.level);
         int bonus = CareerLevels.streakBonus(data.completedToday);
         long pay = base + base * bonus / 100;
         pay += pay * com.middlemanagement.company.EmployeeOfMonth.payBonusPercent(data) / 100;
         pay += pay * Shares.dividendPercent(data) / 100;
-        if (task.deadline > 0) {
-            pay += pay * ActiveTask.RUSH_BONUS / 100;
-            say(player, Component.translatable("middlemanagement.msg.rush_bonus", ActiveTask.RUSH_BONUS).withStyle(ChatFormatting.AQUA));
-        }
+        if (late) say(player, Component.translatable("middlemanagement.msg.late_no_credit").withStyle(ChatFormatting.GOLD));
         data.credits += pay;
         com.middlemanagement.company.EmployeeOfMonth.recordTask(player);
         if (bonus > 0) {
@@ -357,7 +355,7 @@ public final class CareerService {
             say(player, Component.translatable("middlemanagement.msg.task_done", points).withStyle(ChatFormatting.GREEN));
         }
         player.level().playSound(null, player.blockPosition(), com.middlemanagement.registry.ModSounds.TASK_FILED.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
-        addPoints(player, data, points);
+        if (points > 0) addPoints(player, data, points);
         Shares.add(player, task.directive ? Shares.DIRECTIVE : Shares.TASK);
         com.middlemanagement.company.TeamGoals.onTask(player, task.directive);
         com.middlemanagement.department.DepartmentService.onTaskDone(player, data, task);

@@ -22,10 +22,11 @@ Open the **SHOP** tab on your desk or your **Pocket Computer** (issued at Level 
 * Everyday items from this world are on the shelves from day one.
 * Anything unusual has to be [scanned](scanning.md) once first, at every level. No promotion skips the scan.
 * Items nothing can make are [requisitions](requisitions.md): no scan needed.
-* Prices carry a markup that shrinks as you rise, down to list price at Level 12.
+* Anything worth under 10,000 sells at its value. Pricier goods carry a markup: 75% on precious goods (metals, gems,
+  boss drops) and 10% on everything else. It shrinks from Level 9, down to list price at Level 12.
 * Below Level 8 there's a price limit on rare goods. Level 8 lifts it, for goods you've scanned.
 * The rarest goods carry a premium that also shrinks with seniority.
-* The shop sells goop, with a weekly allowance: 448 at Levels 4 to 7, 4,032 at 8 to 10, unlimited from 11.
+* The shop sells goop, with a weekly allowance: 448 at Levels 3 to 7, 4,032 at 8 to 10, unlimited from 11.
 
 Bought the wrong thing? Your last purchase can be refunded while the items are still in your inventory.
 

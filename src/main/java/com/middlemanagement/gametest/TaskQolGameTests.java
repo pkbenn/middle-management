@@ -101,7 +101,7 @@ public final class TaskQolGameTests {
         ServerPlayer player = TestPlayers.mock(helper);
         CareerService.setLevel(player, 3);
         CareerData data = CareerService.get(player);
-        var supply = new TaskTemplate(TaskType.SUPPLY, 1, 12, "", "", "", 0, "minecraft:oak_log", 4, false, 10, "");
+        var supply = new TaskTemplate(TaskType.SUPPLY, 3, 12, "", "", "", 0, "minecraft:oak_log", 4, false, 10, "");
         ActiveTask task = ActiveTask.fromTemplate("test_logs", supply, "", data.level);
         data.active.add(task);
         player.getInventory().clearContent();
