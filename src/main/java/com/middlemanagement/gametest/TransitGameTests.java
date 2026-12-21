@@ -232,8 +232,10 @@ public final class TransitGameTests {
         long l8 = com.middlemanagement.economy.ShopRules.unitPrice(Items.ELYTRA, 8, elytra, samples);
         long l12 = com.middlemanagement.economy.ShopRules.unitPrice(Items.ELYTRA, 12, elytra, samples);
         double extra = com.middlemanagement.OfficeConfig.premium();
-        helper.assertValueEqual(l12, CareerLevels.price(12, elytra), "no premium at Level 12");
-        helper.assertTrue(Math.abs(l4 - CareerLevels.price(4, elytra) * (1 + extra)) <= 1, "Level 4 pays " + (1 + extra) + "x for an elytra: " + l4);
+        helper.assertValueEqual(l12, CareerLevels.price(12, elytra, true), "no premium at Level 12");
+        helper.assertValueEqual(CareerLevels.price(4, 100_000, true), 175_000L, "valuables carry ProjectE's 1.75x");
+        helper.assertValueEqual(CareerLevels.price(4, 100_000, false), 110_000L, "everything else ProjectE's 1.1x");
+        helper.assertTrue(Math.abs(l4 - CareerLevels.price(4, elytra, true) * (1 + extra)) <= 1, "Level 4 pays " + (1 + extra) + "x for an elytra: " + l4);
         helper.assertTrue(l4 > l8 && l8 > l12, "the premium shrinks as you rise");
         long diamond = com.middlemanagement.economy.ItemValues.get(Items.DIAMOND);
         helper.assertValueEqual(com.middlemanagement.economy.ShopRules.unitPrice(Items.DIAMOND, 4, diamond, samples), diamond,

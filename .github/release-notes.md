@@ -1,22 +1,17 @@
-## What's new in 0.9.3: rush jobs, a keycard slot, and no more patrol lag
+## What's new in 0.9.4: harder work, fairer prices, memos that match
 
-- **Ornithopter patrols are gone.** They could pile up around towers and lag the area. Old patrols in your world delete themselves (and their crews) the first time they load. Company ornithopters now fly the same tower-to-tower routes as the cargo ships instead, landing on the dock pads. Your own ornithopter is unchanged.
-- **Rush jobs.** About one board task in three is a rush job, marked with its time limit (5 to 30 real minutes, about 12 for 64 items). The clock starts when you accept it and only runs while you're online. Finish on time for +50% pay. Miss it and the job is taken back.
-- **Task tracker:** shows each rush job's countdown and "New tasks in m:ss" until the board refreshes. It now sits under the JJK sorcerer HUD when there is one (top-left otherwise). Players can move it to the bottom-left in `config/middlemanagement-client.toml`.
-- **Paperwork is a challenge now:** form codes are about 40 characters, and you have 20 seconds to type them. Run out and the form is pulled. Open it again for another go.
-- **Read your mail.** New memos (promotions, the board, Dr. Pike) must be read to the last line before you can take new tasks or directives. The inbox shows "(N NEW)". Mail already in someone's inbox before this update counts as read.
-- **"Are you sure?"** before dropping a task.
-- **Keycard slot:** the keycard has its own Curios slot. It opens doors, readers, pads and cabinets from there, it's raised at the lobby terminal there, and it stays put when you die.
-- **Vehicles pocket themselves:** step off your own vehicle with nobody else aboard and it goes back into your inventory (at your feet if you're full).
-- **Lost Interns give directions:** they now tell you roughly where the nearest branch is. It's within 350 blocks of the spot they name, so you're searching a 700 by 700 block square.
-- **Guards leave JJK curses alone** (the server add-on makes curses leave guards and villagers alone in return).
-- Keycard reader and Company Door beeps are half as loud.
+- **Memos match what you get.** The credit account, shop, Biodiversity Program, Pocket Computer and Scanner all arrive at Level 3, so the "first paycheck" memo is now Level 3's. Level 4's memo covers what really opens there (benefits, R&D, your new manager). Levels 10 and 11 no longer announce things you got at Level 9.
+- **Promotions take one more task each:** 3, 4, 6, 8, 11, 16, 24, then 25 a level (172 from hire to Level 12, was 161).
+- **Assignments get harder as you climb.** Each level past where a job first appears asks about a quarter more of it, up to 3x. Single-target jobs (one boss, one beacon) stay at one.
+- **Late jobs still pay.** A rush job past its clock stays on your desk: finish it for full credits, but it won't count toward your promotion. Paperwork works the same way after its 20 seconds. There's no bonus for finishing early any more (rush jobs used to pay +50%).
+- **Shop prices follow the pack's ProjectE.** About 95 item values now match ProjectE's (smithing templates, music discs, coral, stone variants, echo shards, modded gems and uranium, and more). Goods worth under 10,000 still sell at value, so a Level 4 task still buys more than a diamond. Above that, precious goods (metals, gems, boss drops) carry ProjectE's 75% markup and everything else its 10% (it used to be 50% on everything). The markup still shrinks from Level 9 and is gone at Level 12. Emeralds stay cheap (ProjectE prices them at 16,384, which would make villager emeralds a goop farm).
+- **Shop quantity box fixed:** typing a number no longer jumps you to the search box after each digit.
+- **Guards do rounds.** Every few minutes a posted guard walks a short beat, looks around, and goes back to its post. Fights always come first.
+- **Ships fly over hills.** Cargo ships and company ornithopters climb over terrain on the way in and out instead of flying through it.
 
 ## Is it safe on an existing world?
 
-Yes. Back up first, as always. Levels, credits, desks, towers and tasks carry over. Old ornithopter patrols vanish on their own. Tasks already on boards or in progress have no rush timer. Paperwork codes already issued stay short.
-
-Server owners: also run `/gamerule mobExplosionDropDecay false` once if you want creeper blasts to drop every block they break.
+Yes. Back up first, as always. Levels, credits and tasks carry over. Points toward your next promotion are kept, but the next promotion needs one more. Tasks already on boards keep their old size; new ones are sized for your level.
 
 Full guide: [Middle Management wiki](https://claude.ai/artifact/Ts9mjrcMW3Xc9rQsVEwL3X)
 

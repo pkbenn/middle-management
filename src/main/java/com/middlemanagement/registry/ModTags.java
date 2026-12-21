@@ -17,6 +17,8 @@ public final class ModTags {
     public static final TagKey<Item> COMPANY_STORE = item("company_store");
     /** Endgame items that cost extra at low levels (see OfficeConfig.premium). */
     public static final TagKey<Item> PREMIUM = item("premium");
+    /** ProjectE's "valuable" list (ingots, gems, ores, boss drops...): the higher shop markup, like ProjectE's 1.75x. */
+    public static final TagKey<Item> SHOP_VALUABLE = item("shop_valuable");
     /** Other mods' items sold without a scan first (you can't scan an ATM Star you can't get). Still gated. */
     public static final TagKey<Item> NO_SCAN = item("no_scan");
     /** What the speeder burns. */

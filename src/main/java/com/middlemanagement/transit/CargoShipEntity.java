@@ -156,7 +156,9 @@ public class CargoShipEntity extends Entity {
                 Vec3 above = new Vec3(pad.x, cruiseY, pad.z);
                 Vec3 flat = new Vec3(above.x - pos.x, 0, above.z - pos.z);
                 double dist = flat.length();
-                double dy = Mth.clamp(above.y - pos.y, -CLIMB_SPEED, CLIMB_SPEED);
+                // Over the pad, cruise height; on the way in, climb over hills instead of flying through them.
+                double wantY = dist < 0.8 ? above.y : clearY(level, pos, flat.scale(1 / Math.max(dist, 1.0E-3)));
+                double dy = Mth.clamp(wantY - pos.y, -CLIMB_SPEED, CLIMB_SPEED);
                 if (dist < 0.8) {
                     motion = new Vec3(flat.x, dy, flat.z);
                     if (Math.abs(above.y - pos.y) < 0.5) phase = Phase.DESCENDING;
@@ -185,7 +187,8 @@ public class CargoShipEntity extends Entity {
             case DEPARTING -> {
                 double flown = new Vec3(pos.x - pad.x, 0, pos.z - pad.z).length();
                 double speed = flyover ? CRUISE_SPEED : Math.min(CRUISE_SPEED, 0.1 + flown / 25.0);
-                motion = heading.scale(speed);
+                double dy = clearY(level, pos, heading) - pos.y;
+                motion = heading.scale(speed).add(0, Mth.clamp(dy, -CLIMB_SPEED, CLIMB_SPEED), 0);
                 BlockPos ahead = BlockPos.containing(pos.add(heading.scale(24)));
                 if (flown > (flyover ? FLYOVER_DISTANCE : LEAVE_DISTANCE) || !level.isPositionEntityTicking(ahead)) {
                     discard();
@@ -199,5 +202,22 @@ public class CargoShipEntity extends Entity {
         }
         setDeltaMovement(motion);
         setPos(pos.add(motion));
+    }
+
+    /** Blocks of air kept between a ship and the ground (or treetops) under and ahead of it. */
+    private static final int TERRAIN_GAP = 10;
+
+    /**
+     * Height to fly at here: cruise height, or higher where the ground under or up to 48 blocks ahead rises. Only reads
+     * chunks that are already loaded, so a ship never loads terrain.
+     */
+    private double clearY(ServerLevel level, Vec3 pos, Vec3 dir) {
+        double y = cruiseY;
+        for (int d = 0; d <= 48; d += 16) {
+            BlockPos p = BlockPos.containing(pos.x + dir.x * d, 0, pos.z + dir.z * d);
+            if (!level.hasChunkAt(p)) continue;
+            y = Math.max(y, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()) + TERRAIN_GAP);
+        }
+        return y;
     }
 }

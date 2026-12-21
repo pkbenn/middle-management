@@ -125,23 +125,32 @@ public final class CareerLevels {
         return GUARDS[clamp(highestLevel)];
     }
 
-    /** Price multiplier. Cheap items (value under 10,000) are sold at value; pricier ones carry a markup. */
-    public static double markup(int level, long value) {
+    /**
+     * Price multiplier, matched to the pack's ProjectE costs (0.9.4): cheap items (value under 10,000) sell at value so a
+     * Level 4 task still buys more than a diamond; pricier ones carry ProjectE's markup, 1.75x for valuables (metals,
+     * gems, boss drops) and 1.1x for everything else. Levels 9 to 11 shave it down; Level 12 pays list price.
+     */
+    public static double markup(int level, long value, boolean valuable) {
         if (value < 10_000) {
             return 1.0;
         }
-        return switch (clamp(level)) {
-            case 9 -> 1.4;
-            case 10 -> 1.3;
-            case 11 -> 1.2;
-            case 12 -> 1.0; // the Regional Executive pays list price
-            default -> 1.5;
+        double share = switch (clamp(level)) {
+            case 9 -> 0.8;
+            case 10 -> 0.6;
+            case 11 -> 0.4;
+            case 12 -> 0.0; // the Regional Executive pays list price
+            default -> 1.0;
         };
+        return 1.0 + (valuable ? 0.75 : 0.10) * share;
     }
 
     public static long price(int level, long value) {
+        return price(level, value, false);
+    }
+
+    public static long price(int level, long value, boolean valuable) {
         // Whole-number percent math, so 100,000 x 1.1 is exactly 110,000 (doubles would give 110,000.0000001).
-        long percent = Math.round(markup(level, value) * 100);
+        long percent = Math.round(markup(level, value, valuable) * 100);
         return (value * percent + 99) / 100;
     }
 
