@@ -1,6 +1,7 @@
 package com.middlemanagement.goop;
 
 import com.middlemanagement.OfficeConfig;
+import com.middlemanagement.registry.ModBlocks;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,6 +26,8 @@ import java.util.Map;
  * <p>Breaking a goop block and putting it back empties it (the person's call: a player who tends the farm gets more
  * out of it than one who leaves it running overnight).
  *
+ * <p>Enriched Goop Blocks never get full (the person's call: same goop per mob, but made for farms left running).
+ *
  * <p>Kept in memory only: a full block empties within the hour anyway, so a restart just counts as a reset.
  */
 public final class GoopAppetite {
@@ -39,6 +42,10 @@ public final class GoopAppetite {
     /** What one block can hold, and pay, in an hour, in blobs. 0 = no limit. */
     public static double capacity() {
         return OfficeConfig.goopBlockAppetitePerHour() * 9.0;
+    }
+
+    public static boolean neverFull(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).is(ModBlocks.ENRICHED_GOOP_BLOCK.get());
     }
 
     private static double[] belly(ServerLevel level, BlockPos pos, boolean create) {
@@ -61,7 +68,7 @@ public final class GoopAppetite {
     /** Blobs a meal of {@code blobs} actually pays on the block at {@code pos}; the block eats the rest. */
     public static double digest(ServerLevel level, BlockPos pos, double blobs) {
         double cap = capacity() * com.middlemanagement.department.DepartmentService.farmCapFactor(level, pos);
-        if (cap <= 0 || blobs <= 0) return blobs;
+        if (cap <= 0 || blobs <= 0 || neverFull(level, pos)) return blobs;
         sweep(level);
         double[] b = belly(level, pos, true);
         double paid = Math.min(blobs, cap - b[0]);
@@ -77,7 +84,7 @@ public final class GoopAppetite {
     /** Share of the block's hourly room left, 0 to 1 (1 = empty and hungry). For the look-at overlay. */
     public static double appetite(ServerLevel level, BlockPos pos) {
         double cap = capacity();
-        if (cap <= 0) return 1;
+        if (cap <= 0 || neverFull(level, pos)) return 1;
         double[] b = belly(level, pos, false);
         return b == null ? 1 : Math.max(0, (cap - b[0]) / cap);
     }

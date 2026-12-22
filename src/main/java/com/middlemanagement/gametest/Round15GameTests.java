@@ -53,6 +53,18 @@ public final class Round15GameTests {
     // ---- Goop appetite -------------------------------------------------------------------------------------------
 
     @GameTest(template = "test_pad")
+    public static void enrichedGoopBlocksNeverGetFull(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        helper.setBlock(at, ModBlocks.ENRICHED_GOOP_BLOCK.get());
+        BlockPos pos = helper.absolutePos(at);
+        for (int i = 0; i < 3; i++) {
+            helper.assertTrue(GoopAppetite.digest(helper.getLevel(), pos, 9_000) == 9_000, "always pays in full");
+        }
+        helper.assertTrue(GoopAppetite.appetite(helper.getLevel(), pos) == 1, "still hungry");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
     public static void goopBlocksGetFull(GameTestHelper helper) {
         double cap = GoopAppetite.capacity();
         helper.assertTrue(Math.abs(cap - 256 * 9) < 1e-6, "a block pays four stacks of goop an hour: " + cap + " blobs");

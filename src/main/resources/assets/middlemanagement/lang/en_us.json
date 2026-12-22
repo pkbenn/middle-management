@@ -582,7 +582,7 @@
   "middlemanagement.tooltip.goop_enricher1": "Pipes can drain finished Enriched Goop as a liquid.",
   "middlemanagement.tooltip.goop_bucket": "8 goop. Fits any tank that holds liquids. Craft it to get the goop back.",
   "middlemanagement.tooltip.enriched_goop_bucket": "8 Enriched Goop. Fits any tank that holds liquids. Craft it to get them back.",
-  "middlemanagement.tooltip.enriched_goop_block": "9 Enriched Goop, stored. Sticky, like a Goop Block.",
+  "middlemanagement.tooltip.enriched_goop_block": "9 Enriched Goop, stored. Digests mobs like a Goop Block, for the same goop, but never gets full.",
   "middlemanagement.tooltip.privacy_module": "Use on a Transit Pad you placed. The pad then needs a code and only lists that code's pads.",
   "middlemanagement.canister.status": "Goop Canister: %s / %s goop",
   "middlemanagement.transit.title": "TRANSIT PAD",

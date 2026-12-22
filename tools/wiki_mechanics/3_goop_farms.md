@@ -46,5 +46,6 @@ settles.
 - A huge farm needs a wider kill floor (more blocks, more bellies) or a player tending it.
 - Breaking a goop block and putting it back empties its belly.
 - Bosses skip the cap.
+- **Enriched Goop Blocks have no cap.** They pay the same goop per mob and never get full, so use them for a farm you leave running.
 - Facilities department members raise it to 5 stacks an hour for goop blocks within 48 blocks of them.
 - The cap is kept in memory only, so a server restart counts as a reset.

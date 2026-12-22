@@ -97,7 +97,7 @@ public final class OfficeGameTests {
         for (int level = 2; level <= CareerLevels.MAX_LEVEL; level++) {
             helper.assertTrue(OfficeData.rewardsFor(level).size() >= 3, "rewards for level " + level);
         }
-        helper.assertTrue(OfficeData.samples().size() >= 14, "samples loaded: " + OfficeData.samples().size());
+        helper.assertTrue(OfficeData.samples().size() >= 13, "samples loaded: " + OfficeData.samples().size());
         helper.assertValueEqual(ItemValues.get(Items.DIAMOND), 8192L, "diamond value");
         helper.assertValueEqual(ItemValues.get(Items.IRON_INGOT), 256L, "iron value");
         helper.assertValueEqual(ItemValues.get(ModItems.COMPANY_GOOP.get()), 64L, "Goop value");

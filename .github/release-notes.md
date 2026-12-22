@@ -23,6 +23,7 @@
 - **Credits only come from work.** Mob drops now pay Goop Blobs instead of credits, with no weekly limit: at the SAMPLES tab, in a Drop Box, or with Direct Deposit.
 - **The Synthesizer makes anything you've unlocked in the store**, for 15% less than your store price. It takes blobs, goop, Goop Blocks and Enriched Goop.
 - **Store goop in the Synthesizer, with no limit.** Drop it in by hand or pump it in with pipes and hoppers. The machine spins, processes it and saves the value to your account, and any Synthesizer can spend it later. Goop from pipes goes to whoever placed the machine, even while they're offline. Synthesizers you already have belong to the first person who uses them. Stored goop can't be taken back out.
+- **Enriched Goop Blocks never get full.** They pay the same goop per mob as a Goop Block, with no hourly limit, so they suit AFK farms.
 - String, gunpowder and a few other things machines make from next to nothing no longer turn into goop as loose items. Mobs killed on goop or with Direct Deposit still pay in full.
 - Mekanism's infuser now needs 4 goop for an Enriched Goop (was 3), like the Goop Enricher.
 

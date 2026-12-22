@@ -52,7 +52,7 @@ public final class OfficeConfig {
     public static final ModConfigSpec.IntValue BLOCK_APPETITE = BUILDER
             .comment("Mob farms: how much goop one goop block can pay out in an hour (256 = four stacks).",
                     "A block holds an hour's worth: once it's full it only pays as fast as it settles. Breaking and",
-                    "replacing the block empties it. Bosses ignore this. 0 = no limit.")
+                    "replacing the block empties it. Bosses and Enriched Goop Blocks ignore this. 0 = no limit.")
             .defineInRange("goop.blockAppetitePerHour", 256, 0, 1_000_000);
 
     public static final ModConfigSpec.IntValue SYNTH_FE = BUILDER
