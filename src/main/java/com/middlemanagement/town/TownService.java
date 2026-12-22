@@ -403,7 +403,7 @@ public final class TownService {
         long day = Days.gameDay(server);
         for (TownData.Town town : data.towns) {
             TerritoryData.Village v = town.partner(server);
-            if (v == null || v.liberated || v.by == null || town.dividendDay >= day) continue;
+            if (v == null || v.liberated || v.by == null || town.dividendDay == day) continue; // not >=: "/time set day" turns the count back
             town.dividendDay = day;
             data.setDirty();
             ServerPlayer owner = server.getPlayerList().getPlayer(v.by);

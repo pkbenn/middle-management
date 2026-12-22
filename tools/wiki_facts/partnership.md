@@ -36,4 +36,4 @@
 | 8 Grand | 1.6 | 3 hours |
 | 15 Grand | 3 | 1 hour 40 minutes |
 
-A Minecraft day is 20 minutes. You have to be online when the day changes, and missed days pay nothing. [Prosperity](#villages-prosperity) explains how to get a village to Thriving.
+A Minecraft day is 20 minutes, or less if you sleep through the night. You have to be online when the day changes, and missed days pay nothing. [Prosperity](#villages-prosperity) explains how to get a village to Thriving.

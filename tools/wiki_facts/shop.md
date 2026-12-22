@@ -7,6 +7,8 @@
 | Goop | 2x value | 2x value | 2x value |
 | Example: a diamond | 16,384 | 12,288 | 8,192 |
 
+Level 12 is the top, so ultra-rares that open at 11 stop at 3x and the ones that open at 12 stay at 4x.
+
 An item's value is its EMC if ProjectE is installed, unless the company values it higher.
 
 **What opens at each level**
