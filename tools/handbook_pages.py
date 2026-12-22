@@ -522,7 +522,7 @@ Pipes can pull finished Enriched Goop out as a liquid, and an empty bucket takes
 [Liquid Goop](liquid_goop.md).
 
 Got an infusing machine that works with carbon? Three goop and one coal's worth of carbon make an Enriched Goop there:
-a quarter less goop than the Enricher, if you've built the factory for it.
+the same goop as the Enricher, if you've built the factory for it.
 
 <RecipeFor id="middlemanagement:goop_enricher" />
 """)

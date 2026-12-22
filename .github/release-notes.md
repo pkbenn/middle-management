@@ -8,7 +8,7 @@
 - **Everything priced or paid in "assignments" moves too:** guard contracts, benefits, modules, travel, and special projects are all a quarter lower.
 - Levels 1 and 2 still get a little extra goop for a busy day, since credits aren't open yet.
 
-- **Two side incomes have a limit now.** Partner villages pay each Minecraft day, but only while you're online, and all of yours together pay at most three assignments' worth per real day. With more than three thriving villages the limit is one assignment for each, up to eight. R&D's scan bounty pays for 10 scans per Minecraft day.
+- **Two side incomes have a limit now.** Partner villages pay each Minecraft day, but only while you're online, and all of yours together pay at most 14 assignments' worth per real day, however many you have. R&D's scan bounty pays for 10 scans per Minecraft day.
 
 ### The company store
 

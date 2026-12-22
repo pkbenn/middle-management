@@ -362,6 +362,19 @@ def read_pages():
     return pages
 
 
+FACTS = ROOT / "tools/wiki_facts"
+
+
+def facts_html(stem):
+    """The "At a glance" panel on top of a handbook page (the person's ask, 0.9.5): the numbers first. Wiki only."""
+    f = FACTS / f"{stem}.md"
+    if not f.exists():
+        return ""
+    h = markdown.markdown(f.read_text(), extensions=["tables", "sane_lists"])
+    h = h.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+    return f'<section class="facts"><h2>At a glance</h2>{h}</section><h2>From the handbook</h2>'
+
+
 class Page:
     pass
 
@@ -965,7 +978,7 @@ def main():
     articles, toc, search = [], [], []
 
     def add(p, cat, cat_id, spoil=False, extra_html=""):
-        body = render_body(p, pages, where, recipes)
+        body = facts_html(p["stem"]) + render_body(p, pages, where, recipes)
         badge = unlock_text(p["when"]) if p["when"] and not spoil else ""
         kids_of = [c for c in pages.values() if c["parent"] == p["stem"]]
         head_icon = icon(p["icon"], where, 64, False) if p["icon"] else ""
@@ -983,6 +996,8 @@ def main():
         search.append({"id": p["id"], "t": p["title"], "c": cat, "x": "" if spoil else plain[:4000], "s": 1 if spoil else 0})
         _ = kids_of
 
+    unused = {f.stem for f in FACTS.glob("*.md")} - set(pages)
+    assert not unused, f"wiki_facts without a handbook page: {unused}"
     for ch in chapters:
         kids = sorted([c for c in pages.values() if c["parent"] == ch["stem"]], key=lambda c: c["pos"])
         add(ch, ch["title"], ch["id"], extra_html=gallery_html(ch["stem"], out))

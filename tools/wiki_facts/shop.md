@@ -1,0 +1,27 @@
+**To buy something you need three things:** the right level, the credits and, for other mods' items, one [scan](#scanning).
+
+| | When it unlocks | One level later | After that |
+|---|---|---|---|
+| Most items | 2x value | 1.5x value | 1x value |
+| Ultra-rare items | 4x value | 3x value | 2x value |
+| Goop | 2x value | 2x value | 2x value |
+| Example: a diamond | 16,384 | 12,288 | 8,192 |
+
+An item's value is its EMC if ProjectE is installed, unless the company values it higher.
+
+**What opens at each level**
+
+| Level | New on the shelves |
+|---|---|
+| 3 | The basics: wood, stone, food, iron, copper, tools, building blocks, goop |
+| 4 | Lapis, ender pearls, amethyst, slime, Riot Gear, Company Alloy |
+| 5 | Redstone, quartz, obsidian, Nether plants, Enriched Goop |
+| 6 | **Diamonds**, emeralds, blaze rods, prismarine, enchanted books |
+| 7 | **Gold and netherite**, hoppers, tridents, wither skulls, the Synthesizer |
+| 8 | **The End**: elytra, shulker boxes, end crystals. Mending. |
+| 9 | Totem of Undying, Elder Worm Tooth |
+| 10 | Nether Star, Beacon, Enchanted Golden Apple |
+| 11 | Mace, Heavy Core |
+| 12 | Dragon Egg, Dragon Head, Mother Goop |
+
+**Never sold:** creative items, spawn eggs, nuclear weapons, Lifeblood Vials and serum, potions, story items and quest rewards.

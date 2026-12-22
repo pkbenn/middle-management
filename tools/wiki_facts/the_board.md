@@ -1,0 +1,9 @@
+| | |
+|---|---|
+| Tasks on the board | 3, or 4 from Level 8 |
+| New board | Every Minecraft day (20 minutes) |
+| Pay | The same for every task. See [pay by level](#credits). |
+| Promotion points | 1 for a task, 3 for a directive |
+| Late rush job | Full pay, but no promotion point |
+| Reroll | Once a day from Level 3 |
+| Overtime boards | A weekly pool of 21, once your board is clear |

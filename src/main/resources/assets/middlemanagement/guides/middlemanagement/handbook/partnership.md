@@ -41,8 +41,7 @@ The contractor prefers not to be disturbed.
 
 **Community dividend.** Each day you're online, a partner village pays the employee who signed it a share of one
 assignment's pay: 5% when Steady, 10% when Thriving, 20% when Grand. Days you miss pay nothing. All your villages together
-pay at most three assignments' worth per real day. With more than three Thriving or Grand villages the limit is one
-assignment for each, up to eight. Look after your villages and they look after you.
+pay at most 14 assignments' worth per real day, however many you have. Look after your villages and they look after you.
 
 </Unlock>
 
