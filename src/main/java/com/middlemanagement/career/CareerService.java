@@ -265,7 +265,7 @@ public final class CareerService {
                 && overtimeUsed(data) < overtimeAllowance(data);
     }
 
-    /** Finished everything on the board? Ask for more. Each extra board keeps the day's bonus climbing. */
+    /** Finished everything on the board? Ask for more. */
     public static void requestOvertime(ServerPlayer player) {
         CareerData data = get(player);
         rollDay(data);
@@ -330,24 +330,18 @@ public final class CareerService {
         boolean late = task.rushLeft() == 0;
         int points = late ? 0 : task.directive ? CareerLevels.DIRECTIVE_POINTS : CareerLevels.NORMAL_TASK_POINTS;
         long base = task.directive ? CareerLevels.directivePay(data.level) : CareerLevels.taskPay(data.level);
-        int bonus = CareerLevels.streakBonus(data.completedToday);
-        long pay = base + base * bonus / 100;
+        long pay = base;
         pay += pay * com.middlemanagement.company.EmployeeOfMonth.payBonusPercent(data) / 100;
         pay += pay * Shares.dividendPercent(data) / 100;
         if (late) say(player, Component.translatable("middlemanagement.msg.late_no_credit").withStyle(ChatFormatting.GOLD));
         data.credits += pay;
         com.middlemanagement.company.EmployeeOfMonth.recordTask(player);
-        if (bonus > 0) {
-            if (base > 0) {
-                say(player, Component.translatable("middlemanagement.msg.streak_bonus", data.completedToday, bonus)
-                        .withStyle(ChatFormatting.AQUA));
-            } else {
-                // Before credits unlock, a busy day pays in Goop instead.
-                int goop = Math.min(8, data.completedToday - 1);
-                ItemMatch.give(player, new ItemStack(ModItems.COMPANY_GOOP.get()), goop);
-                say(player, Component.translatable("middlemanagement.msg.streak_goop", data.completedToday, goop)
-                        .withStyle(ChatFormatting.AQUA));
-            }
+        if (base == 0 && data.completedToday > 1) {
+            // Before credits unlock, a busy day pays in Goop.
+            int goop = Math.min(8, data.completedToday - 1);
+            ItemMatch.give(player, new ItemStack(ModItems.COMPANY_GOOP.get()), goop);
+            say(player, Component.translatable("middlemanagement.msg.streak_goop", data.completedToday, goop)
+                    .withStyle(ChatFormatting.AQUA));
         }
         if (pay > 0) {
             say(player, Component.translatable("middlemanagement.msg.task_done_paid", points, String.format("%,d", pay)).withStyle(ChatFormatting.GREEN));

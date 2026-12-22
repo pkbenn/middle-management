@@ -31,21 +31,10 @@ public final class CareerLevels {
 
     /**
      * Credits for one normal task, by level. Index = level. Zero below Level 3.
-     * Grows about 1.75x a level, from under a diamond at Level 3 and 1.5 at Level 4 to two stacks of diamonds (128 x 8,192) at Level 12.
+     * Grows about 1.75x a level, from under a diamond at Level 3 and just over one at Level 4 to a stack and a half (96 x 8,192) at Level 12.
+     * 0.9.5: 75% of the old pay (the person's call). The Level 4 floor is one diamond, so don't go much lower.
      */
-    private static final long[] TASK_PAY = {0, 0, 0, 7_000, 12_000, 21_000, 36_000, 64_000, 112_000, 196_000, 344_000, 600_000, 1_048_576};
-
-    /** Each task after the first in a real day pays this much more, up to {@link #MAX_STREAK_BONUS}. */
-    public static final int STREAK_BONUS_PERCENT = 10;
-    public static final int MAX_STREAK_BONUS = 100;
-
-    /**
-     * Bonus percent for the {@code n}th task finished today: 0 for the first, +10% for the second, +20% for the third
-     * ... up to +100% from the eleventh on.
-     */
-    public static int streakBonus(int n) {
-        return Math.max(0, Math.min(MAX_STREAK_BONUS, (n - 1) * STREAK_BONUS_PERCENT));
-    }
+    private static final long[] TASK_PAY = {0, 0, 0, 5_250, 9_000, 15_750, 27_000, 48_000, 84_000, 147_000, 258_000, 450_000, 786_432};
 
     /** Mob drop sales stop growing at this level, so a lot of rotten flesh never pays like a Level 12 task. */
     public static final int SAMPLE_PAY_LEVEL = 7;

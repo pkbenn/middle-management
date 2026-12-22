@@ -770,8 +770,7 @@ public class DeskScreen extends TerminalScreen {
         long today = java.time.LocalDate.now().toEpochDay();
         int doneToday = d.completedDay == today ? d.completedToday : 0;
         if (doneToday > 0) {
-            Component streak = Component.translatable("middlemanagement.desk.streak", doneToday,
-                    com.middlemanagement.career.CareerLevels.streakBonus(doneToday + 1));
+            Component streak = Component.translatable("middlemanagement.desk.streak", doneToday);
             text(g, streak, left + PANEL_W - 10 - font.width(streak), top + PANEL_H - (pager ? 27 : 15), AMBER);
         }
         if (pager && !chute && !pocket) {

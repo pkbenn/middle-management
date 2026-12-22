@@ -41,11 +41,8 @@ public final class OfficeGameTests {
         for (int l = 2; l <= CareerLevels.MAX_LEVEL; l++) total += CareerLevels.pointsToReach(l);
         helper.assertValueEqual(total, 172, "task points from hire to Level 12");
         helper.assertValueEqual(CareerLevels.taskPay(2), 0L, "no credits before level 3");
-        helper.assertValueEqual(CareerLevels.taskPay(4), 12_000L, "level 4 task pay");
-        helper.assertValueEqual(CareerLevels.taskPay(12), 1_048_576L, "level 12 task pay is two stacks of diamonds");
-        helper.assertValueEqual(CareerLevels.streakBonus(1), 0, "first task of the day has no bonus");
-        helper.assertValueEqual(CareerLevels.streakBonus(2), 10, "second task of the day +10%");
-        helper.assertValueEqual(CareerLevels.streakBonus(30), 100, "streak bonus caps at +100%");
+        helper.assertValueEqual(CareerLevels.taskPay(4), 9_000L, "level 4 task pay");
+        helper.assertValueEqual(CareerLevels.taskPay(12), 786_432L, "level 12 task pay is a stack and a half of diamonds");
         helper.assertValueEqual(CareerLevels.samplePay(12), CareerLevels.taskPay(7), "mob drop sales stop growing at level 7");
         helper.assertValueEqual(CareerLevels.price(4, 8192), 8192L, "cheap items have no markup");
         helper.assertValueEqual(CareerLevels.price(12, 100_000), 100_000L, "Level 12 pays list price");
@@ -263,6 +260,22 @@ public final class OfficeGameTests {
         CareerService.complete(player, data, rush);
         helper.assertTrue(data.credits > credits, "late rush job still pays credits");
         helper.assertTrue(data.points == points && data.level == level, "late rush job earns no task credit");
+        helper.succeed();
+    }
+
+    /** 0.9.5: the second task of a day pays the same as the first, and a directive pays ten. */
+    @GameTest(template = "test_pad")
+    public static void everyTaskOfTheDayPaysTheSame(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 4);
+        CareerData data = CareerService.get(player);
+        for (int i = 1; i <= 3; i++) {
+            com.middlemanagement.career.ActiveTask task = data.board.get(0);
+            task.directive = i == 3;
+            long before = data.credits;
+            CareerService.complete(player, data, task);
+            helper.assertValueEqual(data.credits - before, CareerLevels.taskPay(4) * (i == 3 ? 10 : 1), "pay for task " + i);
+        }
         helper.succeed();
     }
 

@@ -27,7 +27,8 @@ next refreshes.
 
 Assignments grow as you climb: each level past the one where a job first appears asks about a quarter more of it.
 
-Finish two or more in a day for a bonus. Finish your whole board and overtime boards appear.
+Every assignment pays the same, however many you do in a day. (Before credits open at Level 3, a busy day earns a little
+extra goop instead.) Finish your whole board and overtime boards appear.
 
 * **Level 3:** reroll the board once a day.
 * **Level 8:** four tasks on the board, and you can hold four at once.
