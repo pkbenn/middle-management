@@ -327,7 +327,7 @@
 		}
 		{
 			dependencies: ["4D4D4D2F6F3223F4"]
-			description: ["Turns goop (and power) back into useful materials, from level 7. Common metals first; each level up to 12 adds rarer ones."]
+			description: ["Turns goop (and power) into anything your company shop has unlocked, from level 7, for 15% less. Drop goop in or pipe it in to store as much as you like."]
 			id: "4D4D4D6B71A7B9A5"
 			rewards: [
 				{
@@ -362,7 +362,7 @@
 		}
 		{
 			dependencies: ["4D4D4D703F5FDA3F"]
-			description: ["Everything from the base game is in the company shop. Items from elsewhere have to be scanned once before the shop sells them. &eScanning an item adds it to your company credit store&r: the scanner reads it and hands it straight back, and one scan files the whole material (ingot, ore, nugget, dust, block).", "", "The &ePocket Scanner&r also scans creatures, for Field Scan tasks."]
+			description: ["Everything from the base game is in the company shop. Items from elsewhere have to be scanned once before the shop sells them. &eScanning an item adds it to your company credit store&r: the scanner reads it and hands it straight back, and one scan files that exact item.", "", "The &ePocket Scanner&r also scans creatures, for Field Scan tasks."]
 			id: "4D4D4DA4FA254FC5"
 			rewards: [
 				{
@@ -1795,40 +1795,6 @@
 			title: "Suit Power"
 			x: 16.5d
 			y: 2.5d
-		}
-		{
-			dependencies: ["4D4D4D009FC6ADB8"]
-			description: ["Some things can't be made by anyone. Those are &erequisitions&r: no scan needed. Order them from your desk or Pocket Computer (search &e@req&r), or at the Hiring Terminal in any branch lobby from level 3."]
-			icon: {
-				id: "middlemanagement:hiring_terminal"
-			}
-			id: "4D4D4D02AA406424"
-			rewards: [
-				{
-					id: "4D4D4DAC3D9006B8"
-					type: "xp"
-					xp: 50
-				}
-				{
-					count: 2
-					id: "4D4D4DEB78AC74A0"
-					item: {
-						count: 1
-						id: "middlemanagement:company_goop"
-					}
-					type: "item"
-				}
-			]
-			subtitle: "Order the unmakeable"
-			tasks: [
-				{
-					id: "4D4D4DB8A1B8AB86"
-					type: "checkmark"
-				}
-			]
-			title: "Requisitions"
-			x: 10.0d
-			y: 4.5d
 		}
 		{
 			dependencies: ["4D4D4D703F5FDA3F"]
