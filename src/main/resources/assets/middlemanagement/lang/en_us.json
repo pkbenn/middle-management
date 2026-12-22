@@ -1866,7 +1866,7 @@
   "middlemanagement.department.security": "Security",
   "middlemanagement.department.logistics": "Logistics",
   "middlemanagement.department.facilities": "Facilities",
-  "middlemanagement.department.rd.perk": "Filing a new scan pays a small bounty, and Dr. Pike's spare modules cost 20% less.",
+  "middlemanagement.department.rd.perk": "Filing a new scan pays a small bounty (10 a day), and Dr. Pike's spare modules cost 20% less.",
   "middlemanagement.department.security.perk": "Guard Contracts cost 15% less, and hostiles you remove on company grounds pay a small bounty (25 a day).",
   "middlemanagement.department.logistics.perk": "Company vehicles burn a quarter less fuel, and public Transit Pads take no goop.",
   "middlemanagement.department.facilities.perk": "Goop farms near you hold a quarter more per block each hour.",

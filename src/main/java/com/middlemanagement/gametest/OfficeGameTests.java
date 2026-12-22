@@ -448,10 +448,10 @@ public final class OfficeGameTests {
             "exit_door", "falsified_expense_report", "field_drone", "frequent_flyer_card", "goop_blob", "goop_bucket",
             "goop_dispenser", "goop_grass", "goop_husk", "goop_nest", "goop_portal", "goop_residue", "goop_shard",
             "guard_bolt", "guard_contract", "hazmat_badge", "hiring_terminal", "home_office_bond", "home_record",
-            "interoffice_package", "key_to_the_village", "keycard", "module_career_ladder", "module_executive_flight",
+            "interoffice_package", "key_to_the_village", "keycard", "lifeblood_serum", "lifeblood_vial", "module_career_ladder", "module_executive_flight",
             "module_fast_track", "module_golden_parachute", "module_hazard_pay", "module_liability_shield",
             "module_night_shift", "module_rebreather", "module_risk_assessment", "module_upward_mobility",
-            "noise_cancelling_headphones", "observation_log", "pale_wheat", "partnership_charter", "pink_slip",
+            "noise_cancelling_headphones", "observation_log", "pale_wheat", "partial_lifeblood_vial", "partnership_charter", "pink_slip",
             "staff_directory", "synergy_boots", "synergy_chestplate", "synergy_helmet", "synergy_leggings", "tenure_goop",
             "union_card", "uplink", "world_seed");
 

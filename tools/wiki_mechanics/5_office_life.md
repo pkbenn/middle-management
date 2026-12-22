@@ -27,7 +27,7 @@ you finish adds a point to that department's budget at your tower (funded buildi
 
 | Department | Perk |
 |---|---|
-| R&D | Each new item scanned pays 5% of an assignment. Dr. Pike's spare modules cost 20% less. |
+| R&D | Each new item scanned pays 5% of an assignment, for 10 scans per Minecraft day. Dr. Pike's spare modules cost 20% less. |
 | Security | Guard contracts cost 15% less. Each hostile mob killed within 64 blocks of a tower pays 1/50 of an assignment, up to 25 a day. |
 | Logistics | Company vehicles burn 25% less fuel. Transit pads cost no goop. |
 | Facilities | Goop blocks within 48 blocks of a Facilities member pay up to 5 stacks an hour instead of 4. |

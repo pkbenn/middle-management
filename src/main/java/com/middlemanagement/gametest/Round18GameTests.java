@@ -475,6 +475,8 @@ public final class Round18GameTests {
         helper.assertTrue(DepartmentService.modulePrice(d, 1000) == 800 && DepartmentService.contractPrice(d, 1000) == 1000, "R&D: cheaper modules");
         long before = d.credits;
         helper.assertTrue(DepartmentService.onScan(p) > 0 && d.credits > before, "R&D: scan bounty");
+        for (int i = 1; i < DepartmentService.RD_BOUNTIES_PER_DAY; i++) helper.assertTrue(DepartmentService.onScan(p) > 0, "R&D: bounty " + (i + 1));
+        helper.assertTrue(DepartmentService.onScan(p) == 0, "R&D: the day's bounties run out");
         DepartmentService.pick(p, "security");
         helper.assertTrue(DepartmentService.modulePrice(d, 1000) == 1000 && DepartmentService.contractPrice(d, 1000) == 850, "Security: cheaper contracts");
         helper.assertTrue(DepartmentService.onScan(p) == 0, "no scan bounty outside R&D");

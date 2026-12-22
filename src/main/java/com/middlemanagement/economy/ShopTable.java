@@ -44,6 +44,8 @@ public final class ShopTable {
     private static final long[] BANDS = {1_024, 4_096, 8_192, 57_344, 131_072, 1_048_576, 4_194_304, 16_777_216, 33_554_432};
     /** Stand-in for an item with no price that nothing makes, and for a rare or epic one. */
     public static final long FOUND_PRICE = 262_144, FOUND_RARE_PRICE = 1_048_576;
+    /** Dearer than this isn't sold: nobody could pay it, and a full inventory's price would overflow into a refund. */
+    static final long MAX_BASE = 1_000_000_000_000L;
     private static final int FOUND_LEVEL = 8, FOUND_RARE_LEVEL = 10;
     /** From this level up, other mods' items count as ultra-rare. */
     private static final int ULTRA_LEVEL = 9;
@@ -85,6 +87,7 @@ public final class ShopTable {
         for (Item item : BuiltInRegistries.ITEM) {
             if (item == Items.AIR || ShopRules.neverSold(item)) continue;
             long base = Math.max(shopPrices.getOrDefault(item, 0L), Math.max(values.getOrDefault(item, 0L), emc.of(item)));
+            if (base > MAX_BASE) continue;
             if (!ShopRules.needsScan(item)) {
                 int level = tagged(item, ModTags.SHOP_LEVELS);
                 if (level > 0 && base > 0) out.put(item, new Entry(base, level, item.builtInRegistryHolder().is(ModTags.SHOP_ULTRA)));

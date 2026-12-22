@@ -266,8 +266,8 @@ public class SynthesizerBlockEntity extends BlockEntity {
         if (spinning && now % SPIN_DOWN == 0) {
             level.playSound(null, worldPosition, ModSounds.SYNTHESIZER_RUN.get(), SoundSource.BLOCKS, 0.4F, 0.9F);
         }
-        if (now % 20 == 0) {
-            // Only people standing at the machine need the new balance now; any desk they open later sends it anyway.
+        if (now % 100 == 0) {
+            // The whole career record goes out, so not every second. Only people standing at the machine need the new balance now; any desk they open later sends it anyway.
             for (UUID id : paid) {
                 if (level.getPlayerByUUID(id) instanceof ServerPlayer p && p.blockPosition().closerThan(worldPosition, 16)) CareerService.sync(p);
             }

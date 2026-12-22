@@ -113,7 +113,8 @@ public final class SynthesisService {
         accounts.add(player.getUUID(), -fromAccount);
         if (fromAccount < blobs) GoopWallet.takeBlobs(player, blobs - fromAccount);
         ItemMatch.give(player, new ItemStack(item), count);
-        UndoService.record(data, new Transaction("goop", BuiltInRegistries.ITEM.getKey(ModItems.GOOP_BLOB.get()).toString(),
+        // An undo holds its count as an int: a bill past that can't be taken back, rather than paid back wrong.
+        UndoService.record(data, blobs > Integer.MAX_VALUE ? null : new Transaction("goop", BuiltInRegistries.ITEM.getKey(ModItems.GOOP_BLOB.get()).toString(),
                 (int) blobs, itemId, count, 0, false, Days.realDay()));
         player.level().playSound(null, machine.getBlockPos(), com.middlemanagement.registry.ModSounds.SYNTHESIZER_RUN.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
         player.sendSystemMessage(Component.translatable("middlemanagement.synth.made", count, new ItemStack(item).getHoverName(), String.format("%,d", blobs))

@@ -40,7 +40,8 @@ village is Steady or better, and puts up something new: a house with a bed and a
 The contractor prefers not to be disturbed.
 
 **Community dividend.** Each day a partner village pays the employee who signed it a share of one assignment's pay:
-5% when Steady, 10% when Thriving, 20% when Grand. If you're away, it waits for you, up to a week. Look after your
+5% when Steady, 10% when Thriving, 20% when Grand. If you're away, it waits for you, up to a week. All your
+villages together pay at most three assignments' worth per real day; anything past that waits for the next. Look after your
 villages and they look after you.
 
 </Unlock>

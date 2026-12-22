@@ -61,6 +61,9 @@ public final class TownService {
     public static final int STEADY = 25, THRIVING = 50, GRAND = 75;
     private static final Map<Integer, Long> LAST_SCORED = new HashMap<>();
 
+    /** Most that all of a partner's villages together pay in one real day, in percent of a task's pay. */
+    public static final long DIVIDEND_CAP = 300;
+
     public static int tier(int prosperity) {
         return prosperity >= GRAND ? 3 : prosperity >= THRIVING ? 2 : prosperity >= STEADY ? 1 : 0;
     }
@@ -367,6 +370,19 @@ public final class TownService {
 
     // ------------------------------------------------------------------ dividends
 
+    /** How much of {@code owed} (percent of a task's pay) today's cap still lets through; counts it as paid. */
+    public static long takeShare(CareerData career, long owed) {
+        long today = Days.realDay();
+        if (career.extras.getLong("dividendDay") != today) {
+            career.extras.putLong("dividendDay", today);
+            career.extras.putLong("dividendPercent", 0);
+        }
+        long paid = career.extras.getLong("dividendPercent");
+        long share = Math.min(owed, DIVIDEND_CAP - paid);
+        career.extras.putLong("dividendPercent", paid + share);
+        return share;
+    }
+
     /**
      * Once a Minecraft day, each partner village owes the player who signed it a share of one task's pay by its tier
      * (5%, 10% or 20%). It's paid when they're online; up to a week of it waits for them.
@@ -387,8 +403,10 @@ public final class TownService {
             if (owner != null && town.owed > 0) {
                 CareerData career = CareerService.get(owner);
                 if (!career.hired) continue;
-                long pay = CareerLevels.taskPay(career.level) * town.owed / 100;
-                town.owed = 0;
+                long share = takeShare(career, town.owed);
+                if (share <= 0) continue;
+                long pay = CareerLevels.taskPay(career.level) * share / 100;
+                town.owed -= share;
                 data.setDirty();
                 if (pay <= 0) continue;
                 career.credits += pay;

@@ -8,6 +8,8 @@
 - **Everything priced or paid in "assignments" moves too:** guard contracts, benefits, modules, travel, and special projects are all a quarter lower.
 - Levels 1 and 2 still get a little extra goop for a busy day, since credits aren't open yet.
 
+- **Two side incomes have a limit now.** Partner villages together pay at most three assignments' worth per real day (the rest waits), and R&D's scan bounty pays for 10 scans per Minecraft day.
+
 ### The company store
 
 - **Your level decides what's on the shelves.** Basics at Level 3, diamonds at 6, gold and netherite at 7, End items at 8. Only ultra-rares wait for 9 to 12.
@@ -15,6 +17,7 @@
 - **One scan, one item.** Other mods' items need one scan each, and a scan no longer stocks the whole material. **Everyone's scans start over**, once, the first time they log in after the update.
 - **Requisitions are gone.** Items nothing can make are sold like everything else once you've scanned one.
 - **The Enchantment Catalog opens at Level 6**, top tiers at 7, Mending and other rare books at 8.
+- **Lifeblood isn't for sale.** The company pays ten assignments for a vial, so it won't sell you one. Worms still drop it.
 - Nuclear weapons from HBM are never sold.
 - Enriched Goop and its block are now for sale, from Level 5.
 
