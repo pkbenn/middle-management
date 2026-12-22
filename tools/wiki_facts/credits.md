@@ -6,7 +6,7 @@
 | [Daily Directive](#directives) | 10 tasks' pay | 1 a real day. Up to 7 wait for you. |
 | [Team Directive](#team-directive) | 10 tasks' pay for each person who helped | 1 a real week |
 | [Special Projects](#special-projects) | A one-time bonus each | Once each |
-| [Partner villages](#partnership) | 5%, 10% or 20% of a task per village, each Minecraft day you're online | 14 tasks' pay a real day for all your villages together |
+| [Partner villages](#partnership) | 5%, 10% or 20% of a task per village, each Minecraft day you're online | 14 tasks' pay a real day for all your villages together. Past Level 8 they pay Level 8 rates. |
 | [Lifeblood Vial](#desert) at your desk | 10 tasks' pay (5 for a serum) | 4 vials' worth a real week |
 | [R&D scan bounty](#departments) | 5% of a task per new item | 10 a Minecraft day |
 | [Security bounty](#departments) | 2% of a task per hostile on company grounds | 25 a Minecraft day |

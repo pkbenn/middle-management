@@ -16,7 +16,18 @@
 | Thriving | 10% of one task's pay |
 | Grand | 20% of one task's pay |
 
-**There's no limit on how many villages pay you.** All of them together can pay up to 14 tasks' pay in a real day.
+**There's no limit on how many villages pay you.** All of them together can pay up to 14 tasks' pay in a real day. That's one directive and one full board, a Level 8 employee's day.
+
+| Your level | A Grand village, each Minecraft day | Most from all villages in a real day |
+|---|---|---|
+| 5 | 3,150 | 220,500 |
+| 6 | 5,400 | 378,000 |
+| 7 | 9,600 | 672,000 |
+| 8 to 12 | 16,800 | 1,176,000 |
+
+**From Level 8 up, villages keep paying Level 8 rates.** They're a steady extra, and tasks stay your main income.
+
+**More villages, and happier ones, get you to the limit sooner**
 
 | Your villages | Tasks' pay each Minecraft day | Time online to reach the limit |
 |---|---|---|

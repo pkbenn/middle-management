@@ -66,6 +66,13 @@ public final class TownService {
      * employee's day, one directive (ten tasks) and a full board of four. Any number of villages counts toward it.
      */
     public static final long DIVIDEND_CAP = 1_400;
+    /** Villages pay by the partner's level up to this one, and no more past it (the person's call): it's passive income. */
+    public static final int DIVIDEND_LEVEL = 8;
+
+    /** Credits for {@code share} percent of a task's pay, for a partner at {@code level}. */
+    public static long dividend(int level, long share) {
+        return CareerLevels.taskPay(Math.min(level, DIVIDEND_LEVEL)) * share / 100;
+    }
 
     public static int tier(int prosperity) {
         return prosperity >= GRAND ? 3 : prosperity >= THRIVING ? 2 : prosperity >= STEADY ? 1 : 0;
@@ -404,7 +411,7 @@ public final class TownService {
             CareerData career = CareerService.get(owner);
             if (!career.hired) continue;
             long share = takeShare(career, dividendPercent(tier(town.prosperity)));
-            long pay = CareerLevels.taskPay(career.level) * share / 100;
+            long pay = dividend(career.level, share);
             if (pay <= 0) continue;
             career.credits += pay;
             CareerService.sync(owner);

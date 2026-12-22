@@ -77,7 +77,7 @@ Every village is scored 0 to 100, every 30 seconds while a player is near:
 Struggling below 25, Steady from 25, Thriving from 50, Grand from 75. Prosperity decides what villagers say about their
 village, whether it sends caravans (Steady or better), whether a partner village keeps growing, and the **community
 dividend**: each Minecraft day a partner village pays the player who signed it 5% (Steady), 10% (Thriving) or 20%
-(Grand) of one task's pay at their level, only if they're online that day (`villages.dividends`). All your villages together pay at most 14 tasks' worth per real day, however many you have.
+(Grand) of one task's pay at their level, only if they're online that day (`villages.dividends`). All your villages together pay at most 14 tasks' worth per real day, however many you have. From Level 8 up, "a task" here is always a Level 8 task (84,000 credits), so the most is 1,176,000 a day.
 
 ## News that travels
 
