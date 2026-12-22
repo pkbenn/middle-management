@@ -131,10 +131,10 @@ quest('reclamation', 6, 1.5, 'Reclamation Unit',
       ['Turns items you don\'t need into goop, at a tenth of their value. Works from level 2. Hoppers can feed it.'],
       item='reclamation_unit', deps=['desk'], subtitle='Items into goop')
 quest('synthesizer', 8, 1.5, 'Synthesizer',
-      ['Turns goop (and power) back into useful materials, from level 7. Common metals first; each level up to 12 adds rarer ones.'],
+      ['Turns goop (and power) into anything your company shop has unlocked, from level 7, for 15% less. Drop goop in or pipe it in to store as much as you like.'],
       item='synthesizer', deps=['reclamation'], subtitle='Goop into materials')
 quest('scanner', 6, 3, 'Company Scanner',
-      ['Everything from the base game is in the company shop. Items from elsewhere have to be scanned once before the shop sells them. &eScanning an item adds it to your company credit store&r: the scanner reads it and hands it straight back, and one scan files the whole material (ingot, ore, nugget, dust, block).',
+      ['Everything from the base game is in the company shop. Items from elsewhere have to be scanned once before the shop sells them. &eScanning an item adds it to your company credit store&r: the scanner reads it and hands it straight back, and one scan files that exact item.',
        '', 'The &ePocket Scanner&r also scans creatures, for Field Scan tasks.'],
       item='company_scanner', deps=['desk'], subtitle='Unlock items for the shop')
 quest('pocket', 8, 3, 'Pocket Computer',
@@ -291,9 +291,6 @@ quest('suit_power', 16.5, 2.5, 'Suit Power',
       ['Modules run on charge: 1 a minute each, 4 a minute for flight while flying. Each piece holds 240.',
        '', 'Fuel, cheapest first: &eEnriched Goop&r (40 charge), goop (5), bio fuel (0.5), then credits (300 CR a charge, billed when a piece runs dry). Switch credit backup off at the station if you\'d rather the modules just stop. Armor protection never needs charge.'],
       item='enriched_goop', deps=['armor_station'], subtitle='Keep it charged')
-quest('requisitions', 10, 4.5, 'Requisitions',
-      ['Some things can\'t be made by anyone. Those are &erequisitions&r: no scan needed. Order them from your desk or Pocket Computer (search &e@req&r), or at the Hiring Terminal in any branch lobby from level 3.'],
-      icon='hiring_terminal', check=True, deps=['pocket'], subtitle='Order the unmakeable')
 quest('projects', 12, 3.5, 'Special Projects',
       ['The &eSPECIAL&r tab on your desk lists one-time bonuses for remarkable feats: defeating the Ender Dragon, the Wither or a Warden, defending a village, opening an ominous vault, finding an elytra and more.',
        '', 'Bonuses pay out automatically, and feats you did before you were hired still count.'],

@@ -15,10 +15,8 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -88,34 +86,8 @@ public final class CareerData implements INBTSerializable<CompoundTag> {
     /** Minecraft day of the last Goop ration. */
     public long rationDay = -1;
 
-    /**
-     * Biodiversity Program, counted per real week: for each sample type, {@code week * 100 + lots sold that week}
-     * (read it with {@link #sampleLotsThisWeek}); every type ever sold; the week of {@link #sampleCreditsToday}, which
-     * holds the credits earned from samples that week. (Field names are from when this was daily.)
-     */
-    public final Map<String, Long> sampleSoldDay = new HashMap<>();
+    /** Every mob drop type ever handed to the Biodiversity Program (the first lot of a type pays double). */
     public final Set<String> samplesEverSold = new HashSet<>();
-    public long sampleCapDay = -1;
-    public long sampleCreditsToday;
-
-    /** Lots of one sample type a week, the same total the old one-a-day rule allowed. */
-    public static final int SAMPLE_LOTS_PER_WEEK = 7;
-
-    public int sampleLotsThisWeek(String item) {
-        long v = sampleSoldDay.getOrDefault(item, -1L);
-        long week = com.middlemanagement.util.Days.realWeek();
-        return v >= 0 && v / 100 == week ? (int) (v % 100) : 0;
-    }
-
-    public void setSampleLots(String item, int lots) {
-        if (lots <= 0) sampleSoldDay.remove(item);
-        else sampleSoldDay.put(item, com.middlemanagement.util.Days.realWeek() * 100 + lots);
-    }
-
-    /** Credits earned from samples this real week. */
-    public long sampleCreditsThisWeek() {
-        return sampleCapDay == com.middlemanagement.util.Days.realWeek() ? sampleCreditsToday : 0;
-    }
 
     @Nullable
     public BlockPos tower;
@@ -193,14 +165,9 @@ public final class CareerData implements INBTSerializable<CompoundTag> {
         tag.putInt("completedToday", completedToday);
         tag.putLong("completedDay", completedDay);
         tag.putInt("overtimeRounds", overtimeRounds);
-        CompoundTag sold = new CompoundTag();
-        sampleSoldDay.forEach(sold::putLong);
-        tag.put("sampleSoldDay", sold);
         ListTag ever = new ListTag();
         samplesEverSold.forEach(s -> ever.add(StringTag.valueOf(s)));
         tag.put("samplesEverSold", ever);
-        tag.putLong("sampleCapDay", sampleCapDay);
-        tag.putLong("sampleCreditsToday", sampleCreditsToday);
         if (tower != null) {
             tag.put("tower", NbtUtils.writeBlockPos(tower));
         }
@@ -249,17 +216,10 @@ public final class CareerData implements INBTSerializable<CompoundTag> {
         completedToday = tag.getInt("completedToday");
         completedDay = tag.contains("completedDay") ? tag.getLong("completedDay") : -1;
         overtimeRounds = tag.getInt("overtimeRounds");
-        sampleSoldDay.clear();
-        CompoundTag sold = tag.getCompound("sampleSoldDay");
-        for (String key : sold.getAllKeys()) {
-            sampleSoldDay.put(key, sold.getLong(key));
-        }
         samplesEverSold.clear();
         for (Tag t : tag.getList("samplesEverSold", Tag.TAG_STRING)) {
             samplesEverSold.add(t.getAsString());
         }
-        sampleCapDay = tag.contains("sampleCapDay") ? tag.getLong("sampleCapDay") : -1;
-        sampleCreditsToday = tag.getLong("sampleCreditsToday");
         tower = NbtUtils.readBlockPos(tag, "tower").orElse(null);
         desk = NbtUtils.readBlockPos(tag, "desk").orElse(null);
         extras = tag.getCompound("extras").copy();

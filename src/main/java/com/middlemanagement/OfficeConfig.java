@@ -214,12 +214,6 @@ public final class OfficeConfig {
                     "metal template each when that mod is installed) in place of their usual master trades.")
             .define("villages.smithTemplates", true);
 
-    public static final ModConfigSpec.DoubleValue PREMIUM = BUILDER
-            .comment("Extra price on endgame items (tag middlemanagement:premium: elytra, nether star, netherite, totems...).",
-                    "Price x (1 + this x (12 - level) / 8): 3 means 4x at Level 4, 2.5x at Level 8, normal price at Level 12.",
-                    "Lets new employees buy the cool stuff early, but not cheaply.")
-            .defineInRange("shop.premium", 3.0, 0.0, 50.0);
-
     public static final ModConfigSpec.BooleanValue EMPLOYEES = BUILDER
             .comment("Whether company employees turn up out in the world near office towers (busy 9 to 5, trading after hours).")
             .define("employees.enabled", true);
@@ -386,10 +380,6 @@ public final class OfficeConfig {
             .define("map.waypoints", true);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
-
-    public static double premium() {
-        return SPEC.isLoaded() ? PREMIUM.get() : 3.0;
-    }
 
     public static boolean mapWaypoints() {
         return !SPEC.isLoaded() || MAP_WAYPOINTS.get();

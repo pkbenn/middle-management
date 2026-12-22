@@ -20,11 +20,12 @@ item_ids:
   <ItemImage id="middlemanagement:pocket_scanner" scale="2" />
 </Row>
 
-**Scanning an item adds it to your company credit store.** Hold the item and use the Company Scanner, and from then on
-you can buy it with credits from any desk or your Pocket Computer. The scanner reads the item and hands it straight
+**Scanning an item adds it to your company credit store.** Hold the item and use the Company Scanner, and once
+your level allows it you can buy it with credits from any desk or your Pocket Computer. The scanner reads the item and hands it straight
 back.
 
-One scan files the whole material: scan an ingot and its ore, nuggets, dust and block are stocked too.
+One scan stocks that exact item and nothing else: scan an ingot and you can buy the ingot, not its ore or its block. You
+only ever scan an item once. If it needs a higher level, it waits on file and appears when you get there.
 
 The **Pocket Scanner** does the same job out in the field: hold it in one hand and the item in the other, then use it.
 Use it on a creature to file a field scan, which some assignments ask for.

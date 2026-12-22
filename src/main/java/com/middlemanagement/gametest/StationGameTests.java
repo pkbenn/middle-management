@@ -3,7 +3,6 @@ package com.middlemanagement.gametest;
 import com.middlemanagement.MiddleManagement;
 import com.middlemanagement.career.CareerData;
 import com.middlemanagement.career.CareerService;
-import com.middlemanagement.economy.Requisitions;
 import com.middlemanagement.gear.ArmorStationBlockEntity;
 import com.middlemanagement.gear.ArmorStationMenu;
 import com.middlemanagement.gear.GearItems;
@@ -25,7 +24,7 @@ import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Round 11: the Armor Station (infusion, modules, fuel), suit billing, requisitions. */
+/** Round 11: the Armor Station (infusion, modules, fuel), suit billing. */
 @GameTestHolder(MiddleManagement.MODID)
 @PrefixGameTestTemplate(false)
 public final class StationGameTests {
@@ -179,21 +178,6 @@ public final class StationGameTests {
         SuitPower.setCharge(player.getItemBySlot(EquipmentSlot.FEET), SuitPower.UNITS);
         GearService.refresh(player);
         helper.assertTrue(GearService.modules(player).contains(Module.UPWARD_MOBILITY), "back online with charge");
-        helper.succeed();
-    }
-
-    @GameTest(template = "test_pad")
-    public static void requisitionsCoverUncraftables(GameTestHelper helper) {
-        if (net.neoforged.fml.ModList.get().isLoaded("mekanism")) {
-            // Mekanism's Combiner makes ores (diamonds + cobblestone), so in a pack with it they come from a recipe instead.
-            helper.assertTrue(!Requisitions.contains(Items.DIAMOND_ORE), "diamond ore: Mekanism makes it, so it isn't a requisition");
-        } else {
-            helper.assertTrue(Requisitions.contains(Items.DIAMOND_ORE), "diamond ore: nothing makes it, so it's a requisition");
-        }
-        helper.assertTrue(!Requisitions.contains(Items.DIAMOND), "diamonds come out of a recipe (the block), so they aren't");
-        helper.assertTrue(!Requisitions.contains(GearItems.SYNERGY_CHESTPLATE.get()), "company property is never a requisition");
-        helper.assertValueEqual(Requisitions.buyValue(Items.DIAMOND_ORE, 8192), 8192L, "a real value wins over a stand-in");
-        helper.assertValueEqual(Requisitions.standIn(Items.DIAMOND_ORE), 4_096L, "ores never get the cheap block price");
         helper.succeed();
     }
 

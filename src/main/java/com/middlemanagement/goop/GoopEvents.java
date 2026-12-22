@@ -44,7 +44,8 @@ public final class GoopEvents {
     /** Company value of one experience point. */
     public static final double XP_VALUE = 8.0;
     /** One blob is a ninth of a 64-value Goop. */
-    public static final double BLOB_VALUE = 64.0 / 9.0;
+    public static final long GOOP_VALUE = 64;
+    public static final double BLOB_VALUE = GOOP_VALUE / 9.0;
 
     private GoopEvents() {}
 

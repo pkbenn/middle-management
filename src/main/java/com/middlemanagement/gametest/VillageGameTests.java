@@ -6,7 +6,6 @@ import com.middlemanagement.career.CareerData;
 import com.middlemanagement.career.CareerService;
 import com.middlemanagement.career.TaskTemplate;
 import com.middlemanagement.career.TaskType;
-import com.middlemanagement.economy.ShopRules;
 import com.middlemanagement.outreach.AccessService;
 import com.middlemanagement.outreach.MayorService;
 import com.middlemanagement.outreach.TerritoryData;
@@ -169,9 +168,7 @@ public final class VillageGameTests {
     }
 
     @GameTest(template = "test_pad")
-    public static void premiumsAndScrambledNames(GameTestHelper helper) {
-        helper.assertTrue(ShopRules.premium(1000, 8) == 2500, "premium is 2.5x at Level 8");
-        helper.assertTrue(ShopRules.premium(1000, 12) == 1000, "and gone at Level 12");
+    public static void scrambledNames(GameTestHelper helper) {
         Component name = LocatorService.scrambled(8, 42L);
         helper.assertValueEqual(name.getString().length(), 8, "a scrambled name keeps the name's length");
         helper.assertFalse(name.getString().equals(LocatorService.scrambled(8, 43L).getString()), "and changes with every viewing");

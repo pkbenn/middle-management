@@ -7,6 +7,10 @@
     {
       "id": "allthetweaks:atm_star_shard",
       "required": false
+    },
+    {
+      "id": "mysticalagradditions:dragon_egg_chunk",
+      "required": false
     }
   ]
 }

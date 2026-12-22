@@ -225,24 +225,10 @@ public final class TransitGameTests {
     }
 
     @GameTest(template = "test_pad")
-    public static void endgameItemsCostMoreEarly(GameTestHelper helper) {
-        var samples = java.util.Map.<String, com.middlemanagement.economy.SampleEntry>of();
-        long elytra = com.middlemanagement.economy.ItemValues.get(Items.ELYTRA);
-        long l4 = com.middlemanagement.economy.ShopRules.unitPrice(Items.ELYTRA, 4, elytra, samples);
-        long l8 = com.middlemanagement.economy.ShopRules.unitPrice(Items.ELYTRA, 8, elytra, samples);
-        long l12 = com.middlemanagement.economy.ShopRules.unitPrice(Items.ELYTRA, 12, elytra, samples);
-        double extra = com.middlemanagement.OfficeConfig.premium();
-        helper.assertValueEqual(l12, CareerLevels.price(12, elytra, true), "no premium at Level 12");
-        helper.assertValueEqual(CareerLevels.price(4, 100_000, true), 175_000L, "valuables carry ProjectE's 1.75x");
-        helper.assertValueEqual(CareerLevels.price(4, 100_000, false), 110_000L, "everything else ProjectE's 1.1x");
-        helper.assertTrue(Math.abs(l4 - CareerLevels.price(4, elytra, true) * (1 + extra)) <= 1, "Level 4 pays " + (1 + extra) + "x for an elytra: " + l4);
-        helper.assertTrue(l4 > l8 && l8 > l12, "the premium shrinks as you rise");
-        long diamond = com.middlemanagement.economy.ItemValues.get(Items.DIAMOND);
-        helper.assertValueEqual(com.middlemanagement.economy.ShopRules.unitPrice(Items.DIAMOND, 4, diamond, samples), diamond,
-                "diamonds stay at value, so one Level 4 task still buys more than one");
-        helper.assertTrue(CareerLevels.taskPay(4) > diamond, "a Level 4 task pays more than a diamond");
+    public static void emeraldsStayCheapGoop(GameTestHelper helper) {
         helper.assertTrue(com.middlemanagement.economy.ItemValues.get(Items.EMERALD) <= 2048,
                 "emeralds are cheap to get from villagers, so they aren't worth a diamond's Goop");
+        helper.assertTrue(com.middlemanagement.economy.ShopTable.get(Items.EMERALD).base() >= 16_384, "but the store asks full price");
         helper.succeed();
     }
 }

@@ -2,7 +2,7 @@ package com.middlemanagement.economy;
 
 import com.middlemanagement.career.CareerData;
 import com.middlemanagement.career.CareerService;
-import com.middlemanagement.util.Days;
+import com.middlemanagement.registry.ModItems;
 import com.middlemanagement.util.ItemMatch;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,14 +44,11 @@ public final class UndoService {
         }
         if (got != null && tx.gotCount() > 0) removePristine(player, got, tx.gotCount());
         Item paid = item(tx.paidItem());
-        if (paid != null && tx.paidCount() > 0) ItemMatch.give(player, new ItemStack(paid), tx.paidCount());
+        // A big Synthesizer bill is thousands of blobs, so it goes back to the goop account.
+        if (paid == ModItems.GOOP_BLOB.get()) GoopAccounts.get(player.server).add(player.getUUID(), tx.paidCount());
+        else if (paid != null && tx.paidCount() > 0) ItemMatch.give(player, new ItemStack(paid), tx.paidCount());
         data.credits -= tx.creditsDelta();
-        if (tx.kind().equals("sell_sample") && tx.day() / 7 == Days.realWeek()) {
-            // Give back the week's lot and room under the cap.
-            data.setSampleLots(tx.paidItem(), data.sampleLotsThisWeek(tx.paidItem()) - 1);
-            if (data.sampleCapDay == Days.realWeek()) data.sampleCreditsToday = Math.max(0, data.sampleCreditsToday - tx.creditsDelta());
-            if (tx.discovery()) data.samplesEverSold.remove(tx.paidItem());
-        }
+        if (tx.kind().equals("sell_sample") && tx.discovery()) data.samplesEverSold.remove(tx.paidItem());
         data.lastTransaction = null;
         player.sendSystemMessage(Component.translatable("middlemanagement.undo.done").withStyle(ChatFormatting.GREEN));
         CareerService.sync(player);

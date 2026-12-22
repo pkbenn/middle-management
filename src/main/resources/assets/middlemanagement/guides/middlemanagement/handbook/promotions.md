@@ -22,11 +22,11 @@ day one; pages are marked with the level they apply to. A rough guide to what op
 | 5 | Carrier, Partnership Charters, no fall damage on company grounds, Wristwatch |
 | 6 | Freighter, Seniority, the branch safety project, raids |
 | 7 | Synthesizer, night vision on company grounds, Asset Protection, Pocket Protector |
-| 8 | No price limit on scanned goods, endgame metals, four tasks at once |
+| 8 | Goods from the End in the shop, four tasks at once |
 | 9 | Locator, company property stays with you when you die, Home, Tenure Goop, Executive Cufflinks |
 | 10 | R&D's final field test, then Mother Goop |
 | 11 | No weekly goop limit |
-| 12 | Flight on company grounds, list prices, the corner office |
+| 12 | Flight on company grounds, the last ultra-rare goods, the corner office |
 
 There's no demotion, and nobody is ever let go.
 

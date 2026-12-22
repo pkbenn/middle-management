@@ -17,7 +17,7 @@ public final class ClientPayloadHandler {
 
     public static void valuesSync(ValuesSyncPayload payload) {
         ClientValues.update(payload.values(), payload.samples());
-        com.middlemanagement.economy.Requisitions.load(payload.requisitions());
+        com.middlemanagement.economy.ShopTable.load(payload.shop());
     }
 
     public static void openScreen(OpenScreenPayload payload) {
@@ -39,7 +39,6 @@ public final class ClientPayloadHandler {
             case OpenScreenPayload.STATIC -> mc.setScreen(new com.middlemanagement.client.screen.StaticScreen(payload.pos().getX()));
             case OpenScreenPayload.HANDBOOK -> mc.setScreen(com.middlemanagement.client.screen.HandbookBook.screen());
             case OpenScreenPayload.RESEARCH -> mc.setScreen(new com.middlemanagement.client.screen.ResearchScreen(payload.pos().getX()));
-            case OpenScreenPayload.REQUISITION -> mc.setScreen(new DeskScreen(payload.pos(), false).requisitions());
             case OpenScreenPayload.NOTICE_BOARD -> mc.setScreen(new com.middlemanagement.client.screen.NoticeBoardScreen(payload.pos()));
             default -> { }
         }

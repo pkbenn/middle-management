@@ -481,6 +481,7 @@ public final class QaGameTests {
         takeover.ticks = 12_345;
         String[][] files = {
                 {"com.middlemanagement.machine.MachineLimits", "server"},
+                {"com.middlemanagement.economy.GoopAccounts", "server"},
                 {"com.middlemanagement.outreach.TerritoryData", "server"},
                 {"com.middlemanagement.outreach.CameraData", "server"},
                 {"com.middlemanagement.company.EmployeeOfMonth$Data", "server"},

@@ -6,6 +6,7 @@ navigation:
   position: 1
 item_ids:
   - middlemanagement:keycard
+  - middlemanagement:hiring_terminal
   - middlemanagement:desk_pad
 ---
 

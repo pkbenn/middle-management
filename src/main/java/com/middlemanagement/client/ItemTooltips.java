@@ -44,7 +44,8 @@ public final class ItemTooltips {
         long value = ClientValues.values().getOrDefault(item, 0L);
         var samples = ClientValues.sampleMap();
         var sample = samples.get(id);
-        if (value <= 0 && sample == null) return;
+        var entry = com.middlemanagement.economy.ShopTable.get(item);
+        if (value <= 0 && sample == null && entry == null) return;
         var lines = event.getToolTip();
         if (!forceShift && !net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
             lines.add(Component.translatable("middlemanagement.value.hint").withStyle(ChatFormatting.DARK_GRAY));
@@ -61,29 +62,28 @@ public final class ItemTooltips {
             }
         }
         int level = d.shopLevel();
-        var verdict = com.middlemanagement.economy.ShopRules.check(item, level, value, samples, d.scanned);
+        var verdict = com.middlemanagement.economy.ShopRules.check(item, level, d.scanned);
         Component shop = switch (verdict) {
             case OK -> Component.translatable("middlemanagement.value.shop",
-                    credits(com.middlemanagement.economy.ShopRules.unitPrice(item, level, value, samples)));
+                    credits(com.middlemanagement.economy.ShopRules.unitPrice(item, level)));
             case UNSCANNED -> Component.translatable("middlemanagement.value.unscanned");
-            case GATED -> Component.translatable("middlemanagement.value.gated");
-            case OVER_CAP -> Component.translatable("middlemanagement.value.over_cap");
+            case GATED -> Component.translatable("middlemanagement.value.gated", entry.level());
             case NO_SHOP -> Component.translatable("middlemanagement.value.no_shop", com.middlemanagement.career.CareerLevels.CREDITS_LEVEL);
             default -> null;
         };
+        if (com.middlemanagement.machine.SynthesisService.canMake(item, level, d.scanned)) {
+            lines.add(Component.translatable("middlemanagement.value.synth",
+                    credits(com.middlemanagement.machine.SynthesisService.blobCost(item, level, 1, value))).withStyle(ChatFormatting.GRAY));
+        }
         if (shop != null) lines.add(shop.copy().withStyle(ChatFormatting.GRAY));
         if (sample != null && d.level >= com.middlemanagement.career.CareerLevels.CREDITS_LEVEL) {
-            long pay = (long) (com.middlemanagement.career.CareerLevels.samplePay(d.level) * sample.pay());
+            long pay = com.middlemanagement.economy.EconomyService.lotBlobs(sample, value);
             lines.add(Component.translatable("middlemanagement.value.sample", credits(pay), sample.lot()).withStyle(ChatFormatting.GREEN));
         }
     }
 
     private static boolean reclaimable(net.minecraft.world.item.ItemStack stack) {
-        if (stack.is(com.middlemanagement.registry.ModItems.COMPANY_GOOP.get()) || stack.is(com.middlemanagement.registry.ModItems.GOOP_BLOCK.get())
-                || stack.is(com.middlemanagement.registry.ModItems.GOOP_BLOB.get()) || stack.is(com.middlemanagement.registry.ModItems.KEYCARD.get())) {
-            return false;
-        }
-        return !com.middlemanagement.economy.ShopRules.isExcluded(stack.getItem());
+        return com.middlemanagement.machine.ReclamationBlockEntity.accepts(new net.minecraft.world.item.ItemStack(stack.getItem()));
     }
 
     private static String credits(long amount) {

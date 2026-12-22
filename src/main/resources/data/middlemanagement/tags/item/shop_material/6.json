@@ -1,0 +1,140 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:ores/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:plates/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:rods/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:gears/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:gems/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:wires/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:shards/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/diamond",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:ores/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:plates/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:rods/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:gears/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:gems/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:wires/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:shards/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/emerald",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/emerald",
+      "required": false
+    }
+  ]
+}

@@ -495,7 +495,6 @@ final class FlightQa {
         screen(list, "Pager task list", () -> new com.middlemanagement.client.screen.DeskScreen(desk, true), "87_qa_pager");
         screen(list, "Pocket Computer", () -> new com.middlemanagement.client.screen.DeskScreen(desk, true, false, true), null);
         screen(list, "Inbox Chute", () -> new com.middlemanagement.client.screen.DeskScreen(desk, true, true), null);
-        screen(list, "Requisitions (Hiring Terminal)", () -> new com.middlemanagement.client.screen.DeskScreen(desk, false).requisitions(), "88_qa_requisitions");
         screen(list, "Synthesizer", () -> new com.middlemanagement.client.screen.SynthScreen(origin), "89_qa_synthesizer");
         screen(list, "Company Access Terminal", () -> new com.middlemanagement.client.screen.AccessScreen(origin), "90_qa_access_terminal");
         screen(list, "Jammed camera static", () -> new com.middlemanagement.client.screen.StaticScreen(0), null);

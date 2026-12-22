@@ -1,0 +1,120 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:ores/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:plates/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:rods/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:gears/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:gems/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:wires/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:shards/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/unobtainium",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/unobtainium",
+      "required": false
+    },
+    {
+      "id": "allthemodium:unobtainium_allthemodium_alloy_dust",
+      "required": false
+    },
+    {
+      "id": "allthemodium:unobtainium_vibranium_alloy_dust",
+      "required": false
+    },
+    {
+      "id": "allthemodium:raw_unobtainium_block",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_unobtainium_block_1x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_unobtainium_block_2x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_unobtainium_block_3x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_unobtainium_block_4x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_unobtainium_block_5x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_unobtainium_block_6x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_unobtainium_block_7x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_unobtainium_block_8x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_unobtainium_block_9x",
+      "required": false
+    }
+  ]
+}

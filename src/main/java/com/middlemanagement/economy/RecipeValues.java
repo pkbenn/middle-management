@@ -14,8 +14,10 @@ import net.minecraft.world.item.crafting.SingleItemRecipe;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Prices every item the hand-written tables miss by working through crafting, smelting and stonecutting recipes
@@ -32,7 +34,7 @@ public final class RecipeValues {
 
     private record Simple(Item output, int count, List<Ingredient> inputs) {}
 
-    public static Map<Item, Long> derive(RecipeManager recipes, RegistryAccess access, Map<Item, Long> known) {
+    private static List<Simple> read(RecipeManager recipes, RegistryAccess access) {
         List<Simple> list = new ArrayList<>();
         for (RecipeHolder<?> holder : recipes.getRecipes()) {
             Recipe<?> recipe = holder.value();
@@ -54,6 +56,31 @@ public final class RecipeValues {
             if (inputs.isEmpty()) continue;
             list.add(new Simple(out.getItem(), out.getCount(), inputs));
         }
+        return list;
+    }
+
+    /** Items packed from 4 or 9 of one thing that unpack again, with what's inside. */
+    static Map<Item, Set<Item>> packs(RecipeManager recipes, RegistryAccess access) {
+        List<Simple> list = read(recipes, access);
+        Map<Item, Set<Item>> unpacks = new HashMap<>();
+        for (Simple r : list) {
+            if (r.inputs().size() != 1 || (r.count() != 4 && r.count() != 9)) continue;
+            for (ItemStack in : r.inputs().get(0).getItems()) unpacks.computeIfAbsent(in.getItem(), k -> new HashSet<>()).add(r.output());
+        }
+        Map<Item, Set<Item>> packs = new HashMap<>();
+        for (Simple r : list) {
+            Set<Item> inside = unpacks.get(r.output());
+            if (inside == null || r.count() != 1 || (r.inputs().size() != 4 && r.inputs().size() != 9)
+                    || r.inputs().stream().distinct().count() != 1) continue;
+            for (ItemStack in : r.inputs().get(0).getItems()) {
+                if (inside.contains(in.getItem())) packs.computeIfAbsent(r.output(), k -> new HashSet<>()).add(in.getItem());
+            }
+        }
+        return packs;
+    }
+
+    public static Map<Item, Long> derive(RecipeManager recipes, RegistryAccess access, Map<Item, Long> known) {
+        List<Simple> list = read(recipes, access);
 
         Map<Item, Long> values = new HashMap<>(known);
         Map<Item, Long> derived = new HashMap<>();

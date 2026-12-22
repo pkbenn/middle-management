@@ -92,8 +92,15 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         List<SynthRecipe> synth = new ArrayList<>();
-        for (Map.Entry<Item, Integer> e : SynthesisService.available(12).entrySet()) {
-            synth.add(new SynthRecipe(e.getKey(), e.getValue()));
+        // Other mods' items are left out: whether you can make one depends on your own scans.
+        for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            int level = com.middlemanagement.economy.ShopTable.tagged(item, com.middlemanagement.registry.ModTags.SHOP_LEVELS);
+            if (level > 0 && com.middlemanagement.economy.EconomyService.goopIn(item) == 0) {
+                synth.add(new SynthRecipe(item, Math.max(level, SynthesisService.FIRST_TIER)));
+            }
+        }
+        for (Map.Entry<Item, Integer> e : SynthesisService.exclusives(12).entrySet()) {
+            if (synth.stream().noneMatch(r -> r.item() == e.getKey())) synth.add(new SynthRecipe(e.getKey(), e.getValue()));
         }
         synth.sort((a, b) -> a.level() != b.level() ? Integer.compare(a.level(), b.level())
                 : a.item().getDescriptionId().compareTo(b.item().getDescriptionId()));
@@ -210,7 +217,7 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, SynthRecipe recipe, IFocusGroup focuses) {
             builder.addSlot(RecipeIngredientRole.INPUT, 5, 5).setBackground(gui.getSlotDrawable(), -1, -1)
-                    .addItemStack(new ItemStack(ModItems.COMPANY_GOOP.get()));
+                    .addItemStack(new ItemStack(ModItems.GOOP_BLOB.get()));
             builder.addSlot(RecipeIngredientRole.OUTPUT, 55, 5).setBackground(gui.getSlotDrawable(), -1, -1)
                     .addItemStack(new ItemStack(recipe.item()));
         }
@@ -220,10 +227,11 @@ public class MiddleManagementJeiPlugin implements IModPlugin {
             var font = Minecraft.getInstance().font;
             arrow(g, 30, 9);
             g.drawString(font, Component.translatable("middlemanagement.jei.level", recipe.level()), 78, 9, com.middlemanagement.client.screen.TerminalScreen.AMBER, false);
-            Long value = ClientValues.values().get(recipe.item());
-            Component cost = value == null || value <= 0
+            long blobs = SynthesisService.blobCost(recipe.item(), Math.max(recipe.level(), com.middlemanagement.client.ClientCareer.get().shopLevel()), 1,
+                    ClientValues.values().getOrDefault(recipe.item(), 0L));
+            Component cost = blobs <= 0
                     ? Component.translatable("middlemanagement.jei.cost_unknown")
-                    : Component.translatable("middlemanagement.jei.goop_each", n(SynthesisService.goopCost(value)));
+                    : Component.translatable("middlemanagement.jei.goop_each", n(blobs));
             g.drawString(font, cost, 5, 28, com.middlemanagement.client.screen.TerminalScreen.GREEN, false);
         }
     }

@@ -3,8 +3,11 @@
 Versions marked **unofficial** are built and tested on a branch but not published as a GitHub release yet.
 The owner decides when a version goes official; until then its notes live in `.github/release-notes.md`.
 
-## 0.9.5 (unofficial)
+## 0.9.5 (official)
 See `.github/release-notes.md`. Task pay is 75% of what it was, no more bonus for extra tasks in a day, no daily cap.
+The store unlocks by level with a 2x / 1.5x / 1x price, one scan stocks one exact item, mob drops pay goop instead of credits,
+and the Synthesizer makes anything unlocked for 15% less, paid from an unlimited goop
+account fed by hand or pipe. Every player's scans are cleared once.
 
 ## 0.9.4 (official, released 2026-12-21)
 Memos match unlock levels, +1 task per promotion, tasks scale with level, late jobs pay

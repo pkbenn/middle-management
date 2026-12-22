@@ -72,6 +72,330 @@
     {
       "id": "middlemanagement:tenure_goop",
       "required": false
+    },
+    {
+      "id": "hbmsntm:crashed_bomb",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:det_nuke",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:emp_bomb",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:fissure_bomb",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_custom",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_fat_man",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_fleija",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_fstbmb",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_gadget",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_ivy_mike",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_little_boy",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_n2",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_prototype",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_solinium",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:nuke_tsar_bomba",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:bomb_caller",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_anti_ballistic",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_antimatter",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_assembly",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_bhole",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_burst",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_buster",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_buster_strong",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_cluster",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_cluster_strong",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_custom",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_decoy",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_doomsday",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_doomsday_rusted",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_drill",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_emp",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_emp_strong",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_generic",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_incendiary",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_incendiary_strong",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_inferno",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_micro",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_nuclear",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_nuclear_cluster",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_rain",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_schrabidium",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_shuttle",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_soyuz",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_stealth",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_strong",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_taint",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:missile_volcano",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_10_buster",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_10_cloud",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_10_he",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_10_incendiary",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_10_nuclear",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_10_nuclear_large",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_10_taint",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_antimatter",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_balefire",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_boxcar",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_he",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_incendiary",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_n2",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_nuclear",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_nuclear_mimi",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_nuclear_shark",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:mp_warhead_15_turbine",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:tsar_bomba_core",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_antimatter",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_buster_large",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_buster_medium",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_buster_small",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_cluster_large",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_cluster_medium",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_cluster_small",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_generic_large",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_generic_medium",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_generic_small",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_incendiary_large",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_incendiary_medium",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_incendiary_small",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_mirv",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_nuclear",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:warhead_volcano",
+      "required": false
     }
   ]
 }

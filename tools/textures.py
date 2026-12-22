@@ -608,6 +608,32 @@ def synthesizer_front():
     t.save('block/synthesizer_front.png')
 
 
+def synthesizer_front_on():
+    """The front while it processes goop: goop swirls around the porthole, 8 frames for a half turn."""
+    frames = 8
+    t = Tex(16, 16 * frames, seed=905)
+    cx, cy = 7.5, 7.0
+    for f in range(frames):
+        still = casing(16, DARK_STEEL, brushed=True)
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - cx, y - cy)
+                if 4.2 <= d < 5.6:
+                    c = lit(STEEL, int(20 * ((cy - y) / 5.6)))
+                elif d < 4.2:
+                    # Two arms, so half a turn loops cleanly.
+                    arm = math.cos(2 * (math.atan2(y - cy, x - cx) - math.pi * f / frames) + d * 1.1)
+                    c = mix((10, 70, 80), GOOP, clamp(int(255 * (0.55 + 0.45 * arm))) / 255.0)
+                else:
+                    c = still.get(x, y)[:3]
+                t.set(x, 16 * f + y, c)
+        for i, x in enumerate((4, 6, 8, 10, 12)):
+            t.set(x, 16 * f + 14, TEAL if (f // 2) % 5 == i else BLACK)
+    t.save('block/synthesizer_front_on.png')
+    with open(os.path.join(ROOT, 'block', 'synthesizer_front_on.png.mcmeta'), 'w') as out:
+        out.write('{\n  "animation": {\n    "frametime": 2\n  }\n}\n')
+
+
 def pad_top(name, ring, icon):
     t = casing(18 if name == 'transit_pad_top' else 19, STEEL, brushed=True)
     cx = cy = 7.5
@@ -6495,7 +6521,7 @@ def round24():
 def main():
     for f in (terminal_side, terminal_top, desk_computer_front, hiring_terminal_front, goop_dispenser_front,
               goop_block, filing_cabinet_front, filing_cabinet_side, filing_cabinet_top, elevator_top,
-              elevator_side, inbox_chute_front, reclamation_unit_front, reclamation_unit_top, synthesizer_front,
+              elevator_side, inbox_chute_front, reclamation_unit_front, reclamation_unit_top, synthesizer_front, synthesizer_front_on,
               synthesizer_top, company_scanner_front, company_scanner_top,
               company_goop, goop_blob, company_pager, keycard_item, guard_bolt, speeder_item, pocket_computer,
               pocket_scanner, speeder_entity, cargo_ship_entity, guard_entity):

@@ -30,9 +30,8 @@ public final class ModEnchantments {
     /** Weapons: kills drop Goop Blobs on top of their loot (I-III). */
     public static final ResourceKey<Enchantment> GOOP_DROPS = key("goop_drops");
 
-    /** Catalog level each one is sold from. */
-    public static final Map<ResourceKey<Enchantment>, Integer> CATALOG_LEVEL = Map.of(
-            DIRECT_DEPOSIT, 4, GOOP_DROPS, 4, RECLAMATION, 5, SENIORITY, 6, PAID_LEAVE, 8);
+    /** Company enchantments the catalog holds back past its own levels (see ShopRules.bookLevel). */
+    public static final Map<ResourceKey<Enchantment>, Integer> CATALOG_LEVEL = Map.of(PAID_LEAVE, 8);
 
     private ModEnchantments() {}
 

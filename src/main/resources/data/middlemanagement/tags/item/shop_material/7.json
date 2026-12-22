@@ -1,0 +1,160 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots/gold",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/gold",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/gold",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/gold",
+      "required": false
+    },
+    {
+      "id": "#c:ores/gold",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/gold",
+      "required": false
+    },
+    {
+      "id": "#c:plates/gold",
+      "required": false
+    },
+    {
+      "id": "#c:rods/gold",
+      "required": false
+    },
+    {
+      "id": "#c:gears/gold",
+      "required": false
+    },
+    {
+      "id": "#c:gems/gold",
+      "required": false
+    },
+    {
+      "id": "#c:wires/gold",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/gold",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/gold",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/gold",
+      "required": false
+    },
+    {
+      "id": "#c:shards/gold",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/gold",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/gold",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:ores/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:plates/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:rods/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:gears/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:gems/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:wires/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:shards/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/netherite",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/osmium",
+      "required": false
+    },
+    {
+      "id": "reliquary:withered_rib",
+      "required": false
+    },
+    {
+      "id": "reliquary:catalyzing_gland",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:wire_gold",
+      "required": false
+    },
+    {
+      "id": "hbmsntm:powder_gold",
+      "required": false
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
 import com.middlemanagement.goop.GoopEvents;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -43,9 +44,10 @@ public final class OfficeGameTests {
         helper.assertValueEqual(CareerLevels.taskPay(2), 0L, "no credits before level 3");
         helper.assertValueEqual(CareerLevels.taskPay(4), 9_000L, "level 4 task pay");
         helper.assertValueEqual(CareerLevels.taskPay(12), 786_432L, "level 12 task pay is a stack and a half of diamonds");
-        helper.assertValueEqual(CareerLevels.samplePay(12), CareerLevels.taskPay(7), "mob drop sales stop growing at level 7");
-        helper.assertValueEqual(CareerLevels.price(4, 8192), 8192L, "cheap items have no markup");
-        helper.assertValueEqual(CareerLevels.price(12, 100_000), 100_000L, "Level 12 pays list price");
+        helper.assertValueEqual(CareerLevels.markupPercent(6, 6), 200, "double at the level it unlocks");
+        helper.assertValueEqual(CareerLevels.markupPercent(7, 6), 150, "1.5x a level later");
+        helper.assertValueEqual(CareerLevels.markupPercent(8, 6), 100, "base price after that");
+        helper.assertValueEqual(CareerLevels.markupPercent(12, 6), 100, "and never less");
         helper.succeed();
     }
 
@@ -67,10 +69,6 @@ public final class OfficeGameTests {
 
         helper.assertValueEqual(CareerLevels.MAX_BANKED_DIRECTIVES, 7, "a week of directives can bank");
         helper.assertValueEqual(CareerService.overtimeAllowance(new CareerData()), 21, "21 overtime boards a week");
-        helper.assertValueEqual(CareerLevels.sampleWeeklyCap(12), 7 * CareerLevels.directivePay(7), "weekly sample budget");
-        CareerData fresh = new CareerData();
-        fresh.setSampleLots("minecraft:bone", 3);
-        helper.assertValueEqual(fresh.sampleLotsThisWeek("minecraft:bone"), 3, "lots counted per week");
 
         com.middlemanagement.company.Benefits.buy(player, "wellness");
         long until = data.extras.getLong("perk_wellness");
@@ -322,12 +320,106 @@ public final class OfficeGameTests {
     }
 
     @GameTest(template = "test_pad")
-    public static void synthesisCosts(GameTestHelper helper) {
-        helper.assertValueEqual(com.middlemanagement.machine.SynthesisService.goopCost(ItemValues.get(Items.IRON_INGOT)), 4L, "iron = 4 Goop");
-        helper.assertValueEqual(com.middlemanagement.machine.SynthesisService.goopCost(ItemValues.get(Items.DIAMOND)), 128L, "diamond = 128 Goop");
-        helper.assertTrue(com.middlemanagement.machine.SynthesisService.available(7).containsKey(Items.IRON_INGOT), "iron at level 7");
-        helper.assertTrue(!com.middlemanagement.machine.SynthesisService.available(7).containsKey(Items.DIAMOND), "no diamonds at level 7");
-        helper.assertTrue(com.middlemanagement.machine.SynthesisService.available(8).containsKey(Items.DIAMOND), "diamonds at level 8");
+    public static void synthesisFollowsTheStore(GameTestHelper helper) {
+        var none = java.util.Set.<String>of();
+        for (Item item : new Item[]{Items.IRON_INGOT, Items.DIAMOND, Items.NETHERITE_INGOT}) {
+            for (int level = 7; level <= 12; level++) {
+                double store = com.middlemanagement.economy.ShopRules.unitPrice(item, level);
+                long blobs = com.middlemanagement.machine.SynthesisService.blobCost(item, level, 1, 0);
+                helper.assertTrue(blobs >= store * 0.85 * 9 / 64 && blobs < store * 0.85 * 9 / 64 + 1, item + " at " + level + " costs 15% under the store: " + blobs);
+            }
+        }
+        helper.assertValueEqual(com.middlemanagement.machine.SynthesisService.blobCost(Items.DIAMOND, 7, 1, 0), 1_469L, "a diamond at Level 7");
+        helper.assertTrue(com.middlemanagement.machine.SynthesisService.canMake(Items.DIAMOND, 7, none), "whatever the store has unlocked");
+        helper.assertTrue(!com.middlemanagement.machine.SynthesisService.canMake(Items.IRON_INGOT, 6, none), "not before Level 7");
+        helper.assertTrue(!com.middlemanagement.machine.SynthesisService.canMake(Items.ELYTRA, 7, none), "nor what the store hasn't");
+        helper.assertTrue(!com.middlemanagement.machine.SynthesisService.canMake(ModItems.COMPANY_GOOP.get(), 12, none), "goop isn't made of goop");
+        // Goop bought with credits must never beat the store, or the discount is free money.
+        for (int level = 7; level <= 12; level++) {
+            double creditsPerBlob = com.middlemanagement.economy.ShopRules.unitPrice(ModItems.COMPANY_GOOP.get(), level) / 9.0;
+            double enriched = com.middlemanagement.economy.ShopRules.unitPrice(ModItems.ENRICHED_GOOP.get(), level) / 36.0;
+            long blobs = com.middlemanagement.machine.SynthesisService.blobCost(Items.DIAMOND, level, 1, 0);
+            helper.assertTrue(blobs * Math.min(creditsPerBlob, enriched) > com.middlemanagement.economy.ShopRules.unitPrice(Items.DIAMOND, level), "bought goop costs more at " + level);
+        }
+        // Any goop pays, change included.
+        ServerPlayer player = TestPlayers.mock(helper);
+        player.getInventory().clearContent();
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.GOOP_BLOB.get(), 5));
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.ENRICHED_GOOP_BLOCK.get(), 1));
+        helper.assertValueEqual(com.middlemanagement.economy.GoopWallet.heldBlobs(player), 329L, "5 blobs + a block of 324");
+        helper.assertTrue(com.middlemanagement.economy.GoopWallet.takeBlobs(player, 100), "paid");
+        helper.assertValueEqual(com.middlemanagement.economy.GoopWallet.heldBlobs(player), 229L, "change to the blob");
+        helper.assertTrue(!com.middlemanagement.economy.GoopWallet.takeBlobs(player, 230), "can't overspend");
+        helper.succeed();
+    }
+
+    /** Goop put into the Synthesizer by hand or pipe is processed with power, saved, spent first and refunded. */
+    @GameTest(template = "test_pad")
+    public static void goopAccount(GameTestHelper helper) {
+        ServerPlayer owner = TestPlayers.mock(helper);
+        ServerPlayer friend = TestPlayers.mock(helper);
+        CareerService.setLevel(owner, 7);
+        CareerService.setLevel(friend, 7);
+        var accounts = com.middlemanagement.economy.GoopAccounts.get(helper.getLevel().getServer());
+        BlockPos at = new BlockPos(1, 2, 1);
+        helper.setBlock(at, com.middlemanagement.registry.ModBlocks.SYNTHESIZER.get());
+        var synth = (com.middlemanagement.machine.SynthesizerBlockEntity) helper.getBlockEntity(at);
+        var blocks = new net.minecraft.world.item.ItemStack(ModItems.GOOP_BLOCK.get(), 64);
+        helper.assertValueEqual(synth.input.insertItem(0, blocks, false).getCount(), 64, "no owner yet, pipes wait");
+        synth.claim(owner);
+        synth.claim(friend);
+        helper.assertValueEqual(synth.input.insertItem(0, blocks, true).getCount(), 0, "a stack fits");
+        helper.assertValueEqual(synth.queued(), 0L, "simulating takes nothing");
+        synth.input.insertItem(0, blocks, false);
+        var fluid = net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+        helper.assertValueEqual(synth.liquid.fill(com.middlemanagement.goop.GoopFluids.goop(8), fluid), 1_000, "a bucket of Liquid Goop");
+        helper.assertValueEqual(synth.input.insertItem(0, new net.minecraft.world.item.ItemStack(Items.DIRT), false).getCount(), 1, "goop only");
+        helper.assertValueEqual(synth.input.insertItem(0, new net.minecraft.world.item.ItemStack(ModItems.ENRICHED_GOOP_BLOCK.get(), 64), false).getCount(), 17, "pipes wait at the limit");
+        friend.getInventory().clearContent();
+        friend.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.GOOP_BLOB.get(), 50));
+        friend.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.GOOP_BLOCK.get(), 2));
+        synth.depositAll(friend);
+        helper.assertValueEqual(com.middlemanagement.economy.GoopWallet.heldBlobs(friend), 0L, "hands always fit");
+        synth.serverTick();
+        helper.assertValueEqual(accounts.balance(owner.getUUID()), 0L, "nothing without power");
+        while (synth.stored() < 3_000_000) synth.energy.receiveEnergy(40_000, false);
+        for (int i = 0; i < 300 && synth.queued() > 0; i++) synth.serverTick();
+        long piped = 64 * 81 + 8 * 9 + 47 * 324;
+        helper.assertValueEqual(accounts.balance(owner.getUUID()), piped, "pipes pay the owner");
+        helper.assertValueEqual(accounts.balance(friend.getUUID()), 212L, "hands pay whoever dropped it in");
+        helper.assertTrue(synth.getBlockState().getValue(com.middlemanagement.machine.SynthesizerBlock.LIT), "running");
+
+        // Spent from the account before the inventory, and undo puts it back.
+        friend.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.COMPANY_GOOP.get(), 64));
+        long cost = com.middlemanagement.machine.SynthesisService.blobCost(Items.IRON_INGOT, 12, 9, 0); // mock players are creative: Level 12
+        helper.assertTrue(cost > 212 && cost < 212 + 576, "test needs a price between the two, got " + cost);
+        com.middlemanagement.machine.SynthesisService.synthesize(friend, synth, "minecraft:iron_ingot", 9);
+        helper.assertValueEqual(friend.getInventory().countItem(Items.IRON_INGOT), 9, "made");
+        helper.assertValueEqual(accounts.balance(friend.getUUID()), 0L, "account first");
+        helper.assertValueEqual(com.middlemanagement.economy.GoopWallet.heldBlobs(friend), 212 + 576 - cost, "the rest from the inventory");
+        com.middlemanagement.economy.UndoService.undo(friend);
+        helper.assertValueEqual(accounts.balance(friend.getUUID()), cost, "undo refunds the account");
+
+        // Breaking it mid-job loses nothing.
+        synth.input.insertItem(0, new net.minecraft.world.item.ItemStack(ModItems.COMPANY_GOOP.get(), 10), false);
+        helper.setBlock(at, net.minecraft.world.level.block.Blocks.AIR);
+        helper.assertValueEqual(accounts.balance(owner.getUUID()), piped + 90, "still paid");
+        helper.succeed();
+    }
+
+    /** The one-time 0.9.5 store reset: scans go once, new ones stay. */
+    @GameTest(template = "test_pad")
+    public static void storeResetsOnce(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerData data = CareerService.get(player);
+        data.scanned.add("othermod:thing");
+        data.credits = 500;
+        var login = new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(player);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(login);
+        helper.assertTrue(data.scanned.contains("othermod:thing"), "already reset, scans stay");
+        data.extras.remove("storeReset");
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(login);
+        helper.assertTrue(data.scanned.isEmpty() && data.credits == 500, "scans cleared, credits kept");
         helper.succeed();
     }
 
@@ -349,20 +441,82 @@ public final class OfficeGameTests {
         helper.succeed();
     }
 
+    /** Company items the store never sells: story items, cash, quest rewards, building blocks of the towers, loose goop. */
+    private static final java.util.Set<String> NOT_SOLD = java.util.Set.of(
+            "after_hours_terminal", "branch_charter", "community_liaison_pin", "company_card", "company_parcel",
+            "desk_computer", "desk_pad", "dosimeter_badge", "enlistment_terminal", "enriched_goop_bucket", "eotm_plaque",
+            "exit_door", "falsified_expense_report", "field_drone", "frequent_flyer_card", "goop_blob", "goop_bucket",
+            "goop_dispenser", "goop_grass", "goop_husk", "goop_nest", "goop_portal", "goop_residue", "goop_shard",
+            "guard_bolt", "guard_contract", "hazmat_badge", "hiring_terminal", "home_office_bond", "home_record",
+            "interoffice_package", "key_to_the_village", "keycard", "module_career_ladder", "module_executive_flight",
+            "module_fast_track", "module_golden_parachute", "module_hazard_pay", "module_liability_shield",
+            "module_night_shift", "module_rebreather", "module_risk_assessment", "module_upward_mobility",
+            "noise_cancelling_headphones", "observation_log", "pale_wheat", "partnership_charter", "pink_slip",
+            "staff_directory", "synergy_boots", "synergy_chestplate", "synergy_helmet", "synergy_leggings", "tenure_goop",
+            "union_card", "uplink", "world_seed");
+
     @GameTest(template = "test_pad")
-    public static void shopRulesAndScanning(GameTestHelper helper) {
-        java.util.Map<String, com.middlemanagement.economy.SampleEntry> samples = com.middlemanagement.economy.EconomyService.sampleMap();
-        java.util.Set<String> none = java.util.Set.of();
+    public static void storeLevels(GameTestHelper helper) {
+        var none = java.util.Set.<String>of();
         var ok = com.middlemanagement.economy.ShopRules.Verdict.OK;
-        // Vanilla: everything with a value, no price cap, from the first shop level.
-        helper.assertTrue(com.middlemanagement.economy.ShopRules.check(Items.NETHERITE_INGOT, 4, ItemValues.get(Items.NETHERITE_INGOT), samples, none) == ok,
-                "netherite buyable at level 4");
-        helper.assertTrue(com.middlemanagement.economy.ShopRules.check(Items.ROTTEN_FLESH, 4, ItemValues.get(Items.ROTTEN_FLESH), samples, none) == ok,
-                "mob drops buyable");
-        long sell = Math.round(CareerLevels.samplePay(4) * samples.get("minecraft:rotten_flesh").pay()) / samples.get("minecraft:rotten_flesh").lot();
-        long buy = com.middlemanagement.economy.ShopRules.unitPrice(Items.ROTTEN_FLESH, 4, ItemValues.get(Items.ROTTEN_FLESH), samples);
-        helper.assertTrue(buy > sell, "mob drops cost more than they sell for: buy " + buy + " sell " + sell);
-        helper.assertTrue(ItemValues.get(Items.WATER_BUCKET) > 0 && ItemValues.get(Items.STRIPPED_OAK_LOG) > 0, "extra vanilla values loaded");
+        var gated = com.middlemanagement.economy.ShopRules.Verdict.GATED;
+        java.util.Map<Item, Integer> anchors = java.util.Map.of(Items.IRON_INGOT, 3, Items.DIAMOND, 6, Items.GOLD_INGOT, 7,
+                Items.NETHERITE_INGOT, 7, Items.ELYTRA, 8, Items.SHULKER_SHELL, 8, Items.TOTEM_OF_UNDYING, 9, Items.NETHER_STAR, 10, Items.DRAGON_EGG, 12);
+        anchors.forEach((item, level) -> {
+            helper.assertValueEqual(com.middlemanagement.economy.ShopRules.check(item, level, none), ok, item + " at " + level);
+            var before = com.middlemanagement.economy.ShopRules.check(item, level - 1, none);
+            helper.assertTrue(before == (level == 3 ? com.middlemanagement.economy.ShopRules.Verdict.NO_SHOP : gated), item + " not at " + (level - 1) + ": " + before);
+        });
+        helper.assertValueEqual(com.middlemanagement.economy.ShopRules.unitPrice(Items.DIAMOND, 6), 16_384L, "a new diamond is 2x");
+        helper.assertValueEqual(com.middlemanagement.economy.ShopRules.unitPrice(Items.DIAMOND, 8), 8_192L, "and 1x two levels on");
+        long star = com.middlemanagement.economy.ShopTable.get(Items.NETHER_STAR).base();
+        helper.assertValueEqual(com.middlemanagement.economy.ShopRules.unitPrice(Items.NETHER_STAR, 10), 4 * star, "ultra-rares start at 4x");
+        helper.assertValueEqual(com.middlemanagement.economy.ShopRules.unitPrice(Items.NETHER_STAR, 12), 2 * star, "and stop at 2x");
+        // Every item is placed on purpose: a new one fails here until it has a shop_level tag or is listed as not sold.
+        java.util.List<String> wrong = new java.util.ArrayList<>();
+        for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+            int tags = 0;
+            for (var tag : com.middlemanagement.registry.ModTags.SHOP_LEVELS) if (item.builtInRegistryHolder().is(tag)) tags++;
+            if (tags > 1) wrong.add(id + " is in " + tags + " levels");
+            if (tags == 1 && com.middlemanagement.economy.ShopTable.get(item) == null) wrong.add(id + " has a level but no price");
+            if (id.getNamespace().equals("middlemanagement") && !id.getPath().endsWith("_spawn_egg")
+                    && (tags == 1) == NOT_SOLD.contains(id.getPath())) wrong.add(id + " needs a level or a place on NOT_SOLD");
+        }
+        helper.assertTrue(wrong.isEmpty(), "store lists: " + wrong);
+        helper.succeed();
+    }
+
+    /** Mob drops pay goop, never credits, and never enough to buy the same drops back. */
+    @GameTest(template = "test_pad")
+    public static void mobDropsPayGoop(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 12);
+        CareerData data = CareerService.get(player);
+        long credits = data.credits;
+        var samples = com.middlemanagement.economy.EconomyService.sampleMap();
+        for (var entry : samples.values()) {
+            Item item = com.middlemanagement.util.ItemMatch.displayStack(entry.item()).getItem();
+            long pay = com.middlemanagement.economy.EconomyService.lotBlobs(entry, ItemValues.get(item));
+            for (int level = 7; level <= 12; level++) {
+                long back = com.middlemanagement.machine.SynthesisService.blobCost(item, level, entry.lot(), 0);
+                helper.assertTrue(pay < back, entry.item() + " pays " + pay + " blobs and costs " + back + " at " + level);
+            }
+        }
+        player.getInventory().clearContent();
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(Items.ENDER_PEARL, 16));
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(Items.ENDER_PEARL, 16));
+        com.middlemanagement.economy.EconomyService.sellSample(player, "minecraft:ender_pearl");
+        com.middlemanagement.economy.EconomyService.sellSample(player, "minecraft:ender_pearl");
+        long lot = com.middlemanagement.economy.EconomyService.lotBlobs(samples.get("minecraft:ender_pearl"), ItemValues.get(Items.ENDER_PEARL));
+        helper.assertValueEqual(com.middlemanagement.economy.GoopWallet.heldBlobs(player), 3 * lot, "the first lot pays double");
+        // Gunpowder comes out of a crusher as easily as out of a creeper: only a kill pays.
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(Items.GUNPOWDER, 16));
+        com.middlemanagement.economy.EconomyService.sellSample(player, "minecraft:gunpowder");
+        helper.assertValueEqual(player.getInventory().countItem(Items.GUNPOWDER), 16, "loose gunpowder is refused");
+        helper.assertTrue(!com.middlemanagement.upkeep.DropBoxBlockEntity.accepts(new net.minecraft.world.item.ItemStack(Items.GUNPOWDER)), "by the Drop Box too");
+        helper.assertTrue(com.middlemanagement.economy.EconomyService.deposit(player, samples.get("minecraft:gunpowder"), 16), "Direct Deposit takes it");
+        helper.assertValueEqual(data.credits, credits, "no credits for any of it");
         helper.succeed();
     }
 
@@ -534,9 +688,9 @@ public final class OfficeGameTests {
 
         // Tenure Goop: Synthesizer from Level 9 at 4,096 Goop; the anvil result is unbreakable.
         var tenure = com.middlemanagement.registry.ModItems.TENURE_GOOP.get();
-        helper.assertTrue(com.middlemanagement.machine.SynthesisService.available(9).containsKey(tenure), "Tenure Goop at Level 9");
-        helper.assertTrue(!com.middlemanagement.machine.SynthesisService.available(8).containsKey(tenure), "not at Level 8");
-        helper.assertValueEqual(com.middlemanagement.machine.SynthesisService.goopCost(com.middlemanagement.economy.ItemValues.get(tenure)), 4096L, "4,096 Goop");
+        helper.assertTrue(com.middlemanagement.machine.SynthesisService.canMake(tenure, 9, java.util.Set.of()), "Tenure Goop at Level 9");
+        helper.assertTrue(!com.middlemanagement.machine.SynthesisService.canMake(tenure, 8, java.util.Set.of()), "not at Level 8");
+        helper.assertValueEqual(com.middlemanagement.machine.SynthesisService.blobCost(tenure, 9, 1, com.middlemanagement.economy.ItemValues.get(tenure)), 4096L * 9, "4,096 Goop");
         net.minecraft.world.item.ItemStack sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
         sword.setDamageValue(100);
         net.minecraft.world.item.ItemStack forever = com.middlemanagement.upkeep.TenureGoop.tenured(sword);
@@ -553,9 +707,9 @@ public final class OfficeGameTests {
         box.setOwner(player);
         helper.assertValueEqual(box.insert(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 8), false).getCount(), 8, "refuses dirt");
         helper.assertValueEqual(box.insert(new net.minecraft.world.item.ItemStack(drop, sample.getValue().lot()), false).getCount(), 0, "takes a lot of " + sample.getKey());
-        long before = data.credits;
+        long before = com.middlemanagement.economy.GoopWallet.heldBlobs(player);
         box.sellTo(player);
-        helper.assertTrue(data.credits > before, "the lot sold");
+        helper.assertTrue(com.middlemanagement.economy.GoopWallet.heldBlobs(player) > before, "the lot paid goop");
         helper.assertValueEqual(box.total(), 0, "box emptied");
 
         // Last Known Position: first trip each day is free.

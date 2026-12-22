@@ -37,12 +37,8 @@ public class HiringTerminalBlock extends TerminalBlock {
                 if (com.middlemanagement.worldgen.TowerService.transfer(serverPlayer, data, pos)) {
                     CareerService.sync(serverPlayer);
                 } else {
-                    // Our own branch: print or upgrade the employee's keycard, then the requisition window (Level 4+).
+                    // Our own branch: print or upgrade the employee's keycard.
                     com.middlemanagement.keycard.KeycardService.serviceAtTerminal(serverPlayer);
-                    if (com.middlemanagement.career.CareerLevels.hasShop(data.level)) {
-                        CareerService.sync(serverPlayer);
-                        Net.send(serverPlayer, new OpenScreenPayload(OpenScreenPayload.REQUISITION, pos));
-                    }
                 }
             } else {
                 Net.send(serverPlayer, new OpenScreenPayload(OpenScreenPayload.HIRING, pos));
