@@ -2,7 +2,7 @@
 
 | Goop | Blobs | How you get it |
 |---|---|---|
-| Goop Blob | 1 | Mobs that die on goop blocks, mob drops |
+| Goop Blob | 1 | Anything that dies on a goop block (its drops are lost), mob drops |
 | Company Goop | 9 | 9 blobs |
 | Enriched Goop | 36 | 4 Company Goop in a [Goop Enricher](#goop-enricher) |
 | Goop Block | 81 | 9 Company Goop |

@@ -3,6 +3,11 @@
 Versions marked **unofficial** are built and tested on a branch but not published as a GitHub release yet.
 The owner decides when a version goes official; until then its notes live in `.github/release-notes.md`.
 
+## 0.9.9
+
+- Anything that dies on a goop block leaves only goop, whoever lands the last hit: its drops and experience are gone,
+  bosses included, and so is loot another mod drops by hand as it dies. Players and the Founder are spared.
+
 ## 0.9.8
 
 - Handbook: every 0.9.7 change spelled out (cabinet and modules, goop farm power, safety project, standing orders, incidents, the lawn).

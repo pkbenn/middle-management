@@ -24,6 +24,9 @@ item_ids:
 * Nine make a **Goop Block**, which behaves like honey: sticky, slow and soft to land on.
 * Creatures standing on Goop Blocks are gently digested into **Goop Blobs**. A hopper underneath collects them. Bigger
   creatures make more. Players are never digested.
+* **Anything that dies on a Goop Block leaves only goop**, whoever lands the last hit. Its drops and experience are
+  gone, bosses included. The goop doesn't hurt a boss, but it keeps what's left of one. Fight what you want to loot
+  somewhere else.
 * Blobs combine back into goop.
 
 There's no cheap way to make goop from scratch. That's what makes it valuable.
