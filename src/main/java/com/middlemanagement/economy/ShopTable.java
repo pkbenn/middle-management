@@ -160,6 +160,8 @@ public final class ShopTable {
                 }
                 int inside = p.getValue().stream().map(out::get).filter(Objects::nonNull).mapToInt(Entry::level).min().orElse(old.level());
                 inside = Math.max(inside, tagged(p.getKey(), ModTags.SHOP_MATERIALS));
+                Entry ingot = ingot(p.getKey(), cheapest);
+                if (ingot != null) inside = Math.max(inside, ingot.level());
                 if (inside >= old.level()) continue;
                 out.put(p.getKey(), new Entry(old.base(), inside, inside >= ULTRA_LEVEL));
                 changed = true;
