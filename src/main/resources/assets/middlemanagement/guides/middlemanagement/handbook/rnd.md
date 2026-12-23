@@ -7,9 +7,9 @@ navigation:
 
 # Research and Development
 
-<Unlock when="level:4">
+<Unlock when="level:6">
 
-*Clearance: Level 4*
+*Clearance: Level 6*
 
 <Row>
   <ItemImage id="middlemanagement:synergy_helmet" scale="2" />

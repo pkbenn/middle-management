@@ -69,6 +69,12 @@ public class DeskScreen extends TerminalScreen {
         return withTab(Tab.SHOP);
     }
 
+    /** Opens the shop with a search typed in (screenshots). */
+    public DeskScreen withSearch(String text) {
+        search = text;
+        return withTab(Tab.SHOP);
+    }
+
     /** Opens the shop on the standing orders (screenshots). */
     public DeskScreen withOrders() {
         standing = true;

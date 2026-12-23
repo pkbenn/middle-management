@@ -10,9 +10,9 @@ item_ids:
 
 # Suit Power
 
-<Unlock when="level:4">
+<Unlock when="level:6">
 
-*Clearance: Level 4*
+*Clearance: Level 6*
 
 Modules run on **charge**. Each Synergy piece holds up to 240 charge, filled at an Armor Station.
 

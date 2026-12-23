@@ -1033,8 +1033,10 @@ public final class ScreenshotDirector {
                         () -> new com.middlemanagement.client.screen.ResearchScreen(researcherId), 2,
                         server -> {
                             com.middlemanagement.career.CareerData d = CareerService.get(viewer(server));
-                            d.extras.putInt(com.middlemanagement.research.ResearchService.STEP, 1);
-                            d.extras.putInt(com.middlemanagement.research.ResearchService.KILLS_KEY, 12);
+                            // Test 3: two of its three Elder Guardians, none of its Withers.
+                            d.extras.putInt(com.middlemanagement.research.ResearchService.STEP, 2);
+                            d.extras.putInt(com.middlemanagement.research.ResearchService.NAMED + 0, 2);
+                            com.middlemanagement.research.ResearchService.fileStore(d);
                             CareerService.sync(viewer(server));
                         }, false, SETTLE_TICKS),
                 // 0.9.7: Dr. Pike's filing cabinet project, the opened-up drawer and standing orders.
@@ -1062,6 +1064,13 @@ public final class ScreenshotDirector {
                         }, false, SETTLE_TICKS),
                 new Shot("61e_standing_orders", at(20, 2.7, 36), at(20, 2, 31),
                         () -> new DeskScreen(BlockPos.ZERO, false).withOrders(), 2, null, false, SETTLE_TICKS),
+                // 0.10.0: locked items stay on the store's list, greyed out, with the level that opens them.
+                new Shot("61h_shop_locked", at(20, 2.7, 36), at(20, 2, 31),
+                        () -> new DeskScreen(BlockPos.ZERO, false).withSearch("diamond"), 2,
+                        server -> CareerService.setLevel(viewer(server), 5), false, SETTLE_TICKS),
+                new Shot("61i_shop_synergy", at(20, 2.7, 36), at(20, 2, 31),
+                        () -> new DeskScreen(BlockPos.ZERO, false).withSearch("synergy"), 2,
+                        server -> CareerService.setLevel(viewer(server), 9), false, SETTLE_TICKS),
                 new Shot("62_research_cafeteria", at(15.5, 2.8, 27.5), at(12, 1.4, 22), null),
                 new Shot("63_gear_showroom", Vec3.atLowerCornerOf(gear()).add(9.5, 3.2, 11), Vec3.atLowerCornerOf(gear()).add(9.5, 2.0, 0), null),
                 // Round 11: the Armor Station, the illustrated handbook, former employees' notes.

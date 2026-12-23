@@ -1566,7 +1566,7 @@ BOOTS = ["", "", "", "", "", "...###....###...", "...###....###...", "...###....
 VISOR_HELMET = ["", "", ".....######.....", "....########....", "...##########...", "..############..",
                 "..############..", "..############..", "..############..", "..############..", "..####....####..",
                 "...###....###..."]
-ARMOR_VISOR = {'riot': (92, 128, 170), 'asset_protection': (210, 44, 54), 'synergy': (60, 210, 200),
+ARMOR_VISOR = {'riot': (92, 128, 170), 'asset_protection': (210, 44, 54), 'synergy': (70, 170, 255),
                'company_alloy': (120, 190, 226)}
 
 ARMOR_LINES = {
@@ -1574,10 +1574,12 @@ ARMOR_LINES = {
     'security': ((44, 54, 82), COMPANY, (232, 196, 80)),
     'riot': ((72, 76, 86), (24, 24, 28), HAZARD),
     'asset_protection': ((38, 38, 44), (210, 170, 60), (180, 40, 50)),
-    'synergy': ((222, 228, 238), TEAL, COMPANY),
+    # white plate over a navy undersuit, cobalt trim, and lines that glow: the best alloy there is, finished by someone not from here
+    'synergy': ((236, 240, 248), (44, 88, 204), (120, 225, 255)),
     'company_alloy': ((206, 202, 190), (150, 205, 228), (250, 250, 246)),
 }
 
+SYN, NAVY = (110, 220, 255), (26, 38, 84)   # Synergy's glow and its undersuit
 
 MODULE_COLORS = {
     'night_shift': (110, 100, 220), 'risk_assessment': (230, 70, 60), 'rebreather': (60, 170, 230),
@@ -2975,7 +2977,7 @@ def armor_icon(line, piece):
                     put(x, 10, (30, 30, 34)); put(x + 1, 10, (30, 30, 34))        # breathing grille
                 put(7, 10, (30, 30, 34)); put(8, 10, lit(base, -10))
             if line == 'synergy':
-                t.glow(7.5, 8.5, 3.2, TEAL, 0.35)
+                t.glow(7.5, 8.5, 3.2, SYN, 0.35)
             if line == 'asset_protection':
                 for x in range(3, 13):
                     put(x, 6, lit(trim, 14 - (x - 3) * 3))                        # gold band
@@ -3003,9 +3005,9 @@ def armor_icon(line, piece):
             put(7, 5, accent); put(8, 5, lit(accent, -30))
         if line == 'synergy':
             for y in range(3, 11):
-                put(5, y, lit(TEAL, 10 - y)); put(10, y, lit(TEAL, -y))
+                put(5, y, lit(SYN, 10 - y)); put(10, y, lit(SYN, -y))
             put(7, 4, (240, 255, 255)); put(8, 4, (200, 250, 250))
-            t.glow(7.5, 4.5, 2.6, TEAL, 0.35)
+            t.glow(7.5, 4.5, 2.6, SYN, 0.35)
         if line == 'company_alloy':
             for x in range(4, 12):
                 t.blend(x, 3, ALLOY_SHEEN, 0.6)
@@ -3026,7 +3028,7 @@ def armor_icon(line, piece):
             put(4, 6, lit(base, -18)); put(5, 6, lit(base, -18)); put(11, 6, lit(base, -18))
         if line == 'synergy':
             for y in range(5, 12):
-                put(4, y, lit(TEAL, -y)); put(11, y, lit(TEAL, -y))
+                put(4, y, lit(SYN, -y)); put(11, y, lit(SYN, -y))
         if line == 'asset_protection':
             put(4, 8, trim); put(11, 8, trim)
         if line == 'company_alloy':
@@ -3040,10 +3042,37 @@ def armor_icon(line, piece):
             put(x, 12, lit(base, -44)); put(x, 11, lit(base, -6))                 # soles
             put(x, 5, lit(trim, 10)); put(x, 6, lit(trim, -14))                   # cuffs
         put(2, 11, lit(base, 34)); put(1, 11, lit(base, 20)); put(11, 11, lit(base, 34)); put(10, 11, lit(base, 20))   # toe caps
-        detail = TEAL if line == 'synergy' else (HAZARD if line == 'riot' else trim)
+        detail = SYN if line == 'synergy' else (HAZARD if line == 'riot' else trim)
         for y in (8, 9):
             put(4, y, lit(detail, -6 * (y - 8))); put(12, y, lit(detail, -6 * (y - 8)))
 
+    if line == 'synergy':
+        # Not company work: undersuit showing at the joints, and a script of dots and dashes nobody here can read.
+        if piece == 'helmet':
+            for y in range(2, 8):
+                put(7, y, lit(SYN, 30 - y * 6)); put(8, y, lit(trim, 10 - y * 4))     # a lit seam down the crown
+            for x in (3, 4, 11, 12):
+                put(x, 9, NAVY); put(x, 10, lit(NAVY, 10))                            # undersuit at the jaw
+            put(2, 5, SYN); put(3, 4, lit(SYN, -30)); put(13, 5, lit(SYN, -20)); put(12, 4, lit(SYN, -50))
+        elif piece == 'chestplate':
+            for x in range(3, 13):
+                put(x, 6, NAVY); put(x, 9, lit(NAVY, 8))                              # undersuit between the plates
+            for x, y in ((6, 4), (9, 4), (7, 3), (8, 3), (7, 5), (8, 5)):
+                put(x, y, lit(trim, 20))                                              # the core's cobalt housing
+            put(7, 4, (240, 255, 255)); put(8, 4, (190, 240, 255))
+            for x, y in ((3, 3), (4, 4), (3, 5), (12, 3), (11, 4), (12, 5), (4, 7), (4, 8), (11, 7), (6, 10), (9, 10), (10, 10)):
+                put(x, y, lit(SYN, -8 * (y - 3)))                                     # the script
+            t.glow(7.5, 4.5, 3.0, SYN, 0.4)
+        elif piece == 'leggings':
+            for x in (3, 4, 5, 10, 11, 12):
+                put(x, 6, NAVY); put(x, 9, lit(NAVY, 8))                              # undersuit behind the knee
+            for x, y in ((5, 4), (10, 4), (5, 10), (10, 11), (6, 5), (9, 5)):
+                put(x, y, lit(SYN, -6 * (y - 4)))
+        else:
+            for x in range(16):
+                put(x, 7, NAVY)                                                       # undersuit at the ankle
+            for x, y in ((3, 9), (5, 10), (11, 9), (13, 10), (2, 10), (10, 10)):
+                put(x, y, lit(SYN, -10 * (y - 9)))
     edge_outline(t, lit(base, -96) if sum(base) > 200 else (14, 14, 18))
     t.save('item/%s_%s.png' % ('riot' if line == 'riot' else line, piece))
 
@@ -3131,8 +3160,8 @@ def armor_layers(line):
                 p.px('body', 'front', 2, 3, accent); p.px('body', 'front', 2, 4, lit(accent, -40))
             if line == 'synergy':
                 for j in range(2, 10):
-                    p.px('body', 'front', 1, j, lit(TEAL, 10 - j)); p.px('body', 'front', 6, j, lit(TEAL, -j))
-                p.t.glow(20 + 3.5, 20 + 3.5, 2.4, TEAL, 0.45)
+                    p.px('body', 'front', 1, j, lit(SYN, 10 - j)); p.px('body', 'front', 6, j, lit(SYN, -j))
+                p.t.glow(20 + 3.5, 20 + 3.5, 2.4, SYN, 0.45)
                 p.px('body', 'front', 3, 3, (240, 255, 255)); p.px('body', 'front', 4, 3, (200, 250, 250))
             if line == 'company_alloy':
                 for i in range(1, 7):
@@ -3146,7 +3175,7 @@ def armor_layers(line):
                 p.px('body', 'front', 3, 6, ALLOY_SHEEN); p.px('body', 'front', 4, 6, lit(ALLOY_SHEEN, -30))   # core light
             if line == 'synergy':
                 for j in range(2, 8):
-                    p.px('body', 'back', 2, j, lit(TEAL, -6 - j)); p.px('body', 'back', 5, j, lit(TEAL, -6 - j))   # power pack
+                    p.px('body', 'back', 2, j, lit(SYN, -6 - j)); p.px('body', 'back', 5, j, lit(SYN, -6 - j))   # power pack
             # Arms: shoulder pads, forearm guards.
             p.fill('rarm', base, mat)
             p.fill('rarm', lit(trim, -6), mat, rows=(0, 2), ends=False)
@@ -3159,7 +3188,7 @@ def armor_layers(line):
             else:
                 p.row('rarm', 6, d=-12); p.row('rarm', 9, c=lit(trim, -10))
                 if line == 'synergy':
-                    p.row('rarm', 7, c=TEAL)
+                    p.row('rarm', 7, c=SYN)
                 if line == 'riot':
                     p.fill('rarm', (34, 34, 40), 'leather', rows=(10, 11), ends=False)
             # Boots: only the bottom five rows of the leg.
@@ -3172,9 +3201,9 @@ def armor_layers(line):
             p.adj('rleg', 'front', 1, 9, 22); p.adj('rleg', 'front', 2, 9, 12)
             for i in range(4):
                 p.adj('rleg', 'front', i, 10, 10)                                                       # toe cap
-            p.row('rleg', 8, c=TEAL if line == 'synergy' else (HAZARD if line == 'riot' else trim), d=-10, faces=('left', 'right'))
+            p.row('rleg', 8, c=SYN if line == 'synergy' else (HAZARD if line == 'riot' else trim), d=-10, faces=('left', 'right'))
             if line == 'synergy':
-                p.px('rleg', 'front', 1, 8, TEAL); p.px('rleg', 'front', 2, 8, TEAL)
+                p.px('rleg', 'front', 1, 8, SYN); p.px('rleg', 'front', 2, 8, SYN)
         else:
             # Leggings: the waist, then the legs down to the top of the boots.
             p.fill('body', base, mat)
@@ -3204,9 +3233,40 @@ def armor_layers(line):
                 p.adj('rleg', 'right', 1, 3, 12); p.adj('rleg', 'right', 2, 3, 12); p.adj('rleg', 'right', 1, 5, -14); p.adj('rleg', 'right', 2, 5, -14)
             if line == 'synergy':
                 for j in range(1, 7):
-                    p.px('rleg', 'front', 1, j, lit(TEAL, -j))
+                    p.px('rleg', 'front', 1, j, lit(SYN, -j))
             if line == 'asset_protection':
                 p.row('rleg', 5, c=trim)
+        if line == 'synergy':
+            if layer == 1:
+                for i in range(8):
+                    p.px('head', 'top', 3, i, lit(SYN, 20 - i * 5)); p.px('head', 'top', 4, i, lit(trim, 10 - i * 3))   # lit seam over the crown
+                p.px('head', 'front', 3, 0, lit(SYN, 10)); p.px('head', 'front', 3, 1, lit(SYN, -10)); p.px('head', 'front', 4, 1, lit(trim, 0))
+                for f in ('left', 'right', 'back'):
+                    p.row('head', 7, c=NAVY, faces=(f,))                                                 # undersuit at the neck
+                    for i, j in ((1, 1), (2, 1), (4, 1), (6, 2), (5, 5), (2, 5), (1, 4)):
+                        p.px('head', f, i, j, lit(SYN, -8 * j))                                          # the script
+                for f in SIDES:
+                    p.row('body', 5, c=NAVY, faces=(f,)); p.row('body', 8, c=lit(NAVY, 8), faces=(f,))   # undersuit between the plates
+                for i, j in ((2, 2), (5, 2), (2, 4), (5, 4), (3, 2), (4, 2), (3, 4), (4, 4)):
+                    p.px('body', 'front', i, j, lit(trim, 16))                                           # the core's cobalt housing
+                p.px('body', 'front', 3, 3, (240, 255, 255)); p.px('body', 'front', 4, 3, (190, 240, 255))
+                p.px('body', 'front', 2, 3, lit(SYN, 10)); p.px('body', 'front', 5, 3, lit(SYN, -10))
+                for i, j in ((0, 1), (7, 2), (0, 6), (1, 7), (6, 7), (7, 9), (2, 10), (5, 10)):
+                    p.px('body', 'front', i, j, lit(SYN, -5 * j))
+                for j in range(1, 11):
+                    p.px('body', 'back', 3, j, lit(SYN, 16 - j * 4) if j % 3 else (240, 255, 255))        # a lit spine with nodes
+                    p.px('body', 'back', 4, j, lit(trim, -j * 2))
+                for i, j in ((1, 1), (6, 1), (0, 4), (7, 4), (1, 9), (6, 9)):
+                    p.px('body', 'back', i, j, lit(SYN, -6 * j))
+                p.row('rarm', 3, c=NAVY); p.row('rarm', 8, c=lit(NAVY, 8))                               # undersuit at shoulder and elbow
+                for i, j in ((1, 5), (2, 5), (1, 10), (2, 11), (3, 10)):
+                    p.px('rarm', 'right', i, j, lit(SYN, -4 * j)); p.px('rarm', 'front', i, j, lit(SYN, -4 * j - 10))
+                p.row('rleg', 7, c=NAVY)
+                p.px('rleg', 'right', 1, 9, SYN); p.px('rleg', 'right', 2, 10, lit(SYN, -20)); p.px('rleg', 'back', 1, 9, lit(SYN, -10))
+            else:
+                p.row('rleg', 3, c=NAVY); p.row('rleg', 6, c=lit(NAVY, 8))                               # undersuit above and below the knee
+                for i, j in ((2, 1), (3, 2), (2, 7), (0, 7)):
+                    p.px('rleg', 'right', i, j, lit(SYN, -5 * j)); p.px('rleg', 'back', i, j, lit(SYN, -5 * j - 10))
         p.save('models/armor/%s_layer_%d.png' % (tex_name, layer))
 
 

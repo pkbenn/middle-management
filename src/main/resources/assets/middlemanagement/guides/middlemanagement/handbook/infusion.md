@@ -8,9 +8,9 @@ navigation:
 
 # Infusion
 
-<Unlock when="level:4">
+<Unlock when="level:6">
 
-*Clearance: Level 4*
+*Clearance: Level 6*
 
 <Row>
   <ItemImage id="minecraft:diamond_chestplate" scale="2" />
@@ -22,7 +22,13 @@ donor armor piece for the same slot in the station and press **INFUSE**:
 
 * The donor is **absorbed** (used up).
 * The Synergy piece takes on the donor's armor, toughness and knockback resistance, on top of the frame's own.
-* Any armor works: iron, diamond, netherite, company armor, or anything else you find out there.
+* Any armor works, once R&D has cleared its strength:
+
+| Donor armor | Cleared by |
+| --- | --- |
+| Up to diamond strength | The Synergy Boots (test 1) |
+| Up to netherite strength | The Synergy Helmet (test 3) |
+| Anything stronger | The Synergy Chestplate (test 4) |
 * A new infusion **replaces** the old one. Two diamond chestplates still make a diamond-strength Synergy chestplate,
   never double. Upgrading is easy: infuse something better.
 * Pieces with no protection at all, like an elytra, are refused.

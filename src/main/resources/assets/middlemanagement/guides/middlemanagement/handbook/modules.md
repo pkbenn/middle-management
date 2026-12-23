@@ -19,9 +19,9 @@ item_ids:
 
 # Modules
 
-<Unlock when="level:4">
+<Unlock when="level:6">
 
-*Clearance: Level 4*
+*Clearance: Level 6*
 
 Each Synergy piece holds **two** modules. Install them at the Armor Station, which asks you to remove one first when
 the piece is full. Or use a module while wearing the matching piece: on a full piece, that hands back the oldest module
@@ -41,5 +41,20 @@ to make room.
 | Boots | Upward Mobility | Step up full blocks, move freely in water |
 
 Modules run on [suit power](suit_power.md). Armor protection never does.
+
+## Where each one comes from
+
+| Module | Earned by |
+| --- | --- |
+| Golden Parachute, Fast Track, Night Shift, Hazard Pay | Come with the boots, leggings, helmet and chestplate |
+| Executive Flight | Field test 5: the Founder, in the full suit |
+| Upward Mobility | Special project: the Ender Dragon |
+| Risk Assessment | Special project: a Warden |
+| Rebreather | Special project: an Elder Guardian |
+| Career Ladder | Special project: open a trial vault with an ominous key |
+| Liability Shield | Special project: defeat one of every hostile creature |
+
+Dr. Pike sells a **spare** of a module only after you've earned it once and own the piece it fits, for 3 task pays.
+Executive Flight is never sold.
 
 </Unlock>

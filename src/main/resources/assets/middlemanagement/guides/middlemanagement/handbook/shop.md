@@ -19,6 +19,11 @@ item_ids:
 Open the **SHOP** tab on your desk or your **Pocket Computer** (issued at Level 3). Type a quantity and buy.
 
 * Search by name, or type **@** and a name to search by maker.
+* **Locked items are listed too, greyed out**, with the level that unlocks them in place of the price. Pressing BUY on
+  one tells you the level. Things you can buy come first, then locked ones in the order they open. Items from
+  elsewhere appear only once you've scanned them, locked or not.
+* A Synergy Suit piece shows **R&D TEST** until you've passed its [field test](field_tests.md). After that the store
+  sells you replacements.
 * Your level decides what's on the shelves: everyday basics at Level 3, diamonds at 6, gold and netherite at 7, goods
   from the End at 8. A handful of ultra-rare things wait for Levels 9 to 12.
 * Raw food is there from Level 3, food you eat as it comes (apples, bread) from 5, and cooked food from 7.

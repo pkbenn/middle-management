@@ -263,28 +263,28 @@ quest('asset', 15, 0, 'Asset Protection',
       ['Netherite-strength company armor, fire resistant, in the shop from level 7.'],
       item='asset_protection_chestplate', deps=['riot'], subtitle='Level 7')
 quest('synergy_boots', 13.5, 1.5, 'Prototype Program',
-      ['From level 4, Research & Development in the tower cafeteria runs five field tests. Each one earns a piece of the &eSynergy Suit&r: a light frame that never breaks, holds two modules and takes on the protection of any armor you infuse into it.',
-       '', 'The first test: wear four pieces of company armor and talk to R&D.'],
+      ['From level 6, Research & Development in the tower cafeteria runs five field tests. Each one earns a piece of the &eSynergy Suit&r: a light frame that never breaks, holds two modules and takes on the protection of armor you infuse into it. A piece comes only from its own test.',
+       '', 'Field test 1 (level 6): in four pieces of company armor, defeat 200 hostile creatures. Bring 8 Echo Shards and a Heart of the Sea. Talk to R&D to see everything the test takes.'],
       item='synergy_boots', deps=['security'], subtitle='Talk to R&D', shape='gear')
 quest('synergy_leggings', 15, 1.5, 'Synergy Leggings',
-      ['Field test 2 (level 5): defeat 30 hostile creatures while wearing the Synergy Boots.'],
+      ['Field test 2 (level 7): defeat 3 Wardens while wearing the Synergy Boots, and bring 2 Dragon Heads. A teammate\'s kill nearby counts.'],
       item='synergy_leggings', deps=['synergy_boots'], subtitle='Test 2')
 quest('synergy_helmet', 16.5, 1.5, 'Synergy Helmet',
-      ['Field test 3 (level 6): bring R&D an Echo Shard and a Heart of the Sea.'],
+      ['Field test 3 (level 8): defeat 3 Elder Guardians and 3 Withers in two Synergy pieces, and hand over a Nether Star.'],
       item='synergy_helmet', deps=['synergy_leggings'], subtitle='Test 3')
 quest('synergy_chestplate', 18, 1.5, 'Synergy Chestplate',
-      ['Field test 4 (level 8): defeat an Elder Guardian while wearing three Synergy pieces. A teammate\'s kill nearby counts.'],
+      ['Field test 4 (level 10): defeat the Ender Dragon and the Elder Worm in three Synergy pieces, and bring 4 Elder Worm Teeth.'],
       item='synergy_chestplate', deps=['synergy_helmet'], subtitle='Test 4')
 quest('flight', 19.5, 1.5, 'Executive Flight',
-      ['Field test 5 (level 10): defeat the Wither in the full suit. The reward is a module that lets you fly. Flight draws 4 charge a minute, only while you\'re in the air.',
-       '', 'Modules fit two to a piece: install them at the Armor Station, or use one while wearing the matching piece. R&D sells spares.'],
+      ['Field test 5 (level 12): send the Founder home while wearing the full suit. The reward is a module that lets you fly. Flight draws 4 charge a minute, only while you\'re in the air.',
+       '', 'Modules fit two to a piece: install them at the Armor Station, or use one while wearing the matching piece. R&D sells a spare of any module you\'ve earned once.'],
       item='module_executive_flight', deps=['synergy_chestplate'], subtitle='Test 5', xp=500, shape='hexagon')
 quest('armor_station', 13.5, 2.5, 'Armor Station',
       ['R&D hands you an &eArmor Station&r with the boots (you can build more). It needs no power.',
        '', 'Slots for a Synergy piece, donor armor, a module and fuel. Fuel burns into the station\'s tank, and the tank charges the piece.'],
       item='armor_station', deps=['synergy_boots'], subtitle='Suit service')
 quest('infusion', 15, 2.5, 'Infusion',
-      ['Put a Synergy piece and any armor piece for the same slot in the Armor Station and press &eINFUSE&r. The donor is used up and the Synergy piece takes on its armor and toughness, on top of the frame.',
+      ['Put a Synergy piece and any armor piece for the same slot in the Armor Station and press &eINFUSE&r (diamond strength at first; netherite after the helmet test, anything stronger after the chestplate test). The donor is used up and the Synergy piece takes on its armor and toughness, on top of the frame.',
        '', 'A new infusion replaces the old one, so two diamond chestplates still make a diamond-strength piece. Infuse netherite and you beat netherite.'],
       icon='synergy_chestplate', check=True, deps=['armor_station'], subtitle='Make it tough')
 quest('suit_power', 16.5, 2.5, 'Suit Power',
