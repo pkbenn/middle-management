@@ -3,7 +3,7 @@
 Versions marked **unofficial** are built and tested on a branch but not published as a GitHub release yet.
 The owner decides when a version goes official; until then its notes live in `.github/release-notes.md`.
 
-## 0.10.1 (unofficial)
+## 0.10.1
 
 - Every task has its own pay, one amount per level it is offered at (`pay` in the task files), priced from the level's
   standard rate by travel, danger and count. A task without one pays the standard rate.
