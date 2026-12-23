@@ -147,11 +147,13 @@ public final class DesertGameTests {
             // Pads sit side by side, so a neighbouring test's lights can reach the dark spot: judge it by its real light.
             BlockPos d = helper.absolutePos(dark);
             boolean darkIsDark = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, d.above()) < 8;
-            var worms = level.getEntitiesOfClass(VeinwormEntity.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(12));
-            helper.assertTrue(worms.stream().noneMatch(w -> w.blockPosition().getX() == helper.absolutePos(lit).getX()), "nothing under the lit spot");
-            helper.assertValueEqual(worms.size(), darkIsDark ? 1 : 0, "a worm only under the dark spot, if it is dark");
-            worms.forEach(VeinwormEntity::discard);
-            helper.succeed();
+            // A new worm can't be found until the pad's entities have finished loading, so keep looking for a bit.
+            helper.succeedWhen(() -> {
+                var worms = level.getEntitiesOfClass(VeinwormEntity.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(12));
+                helper.assertTrue(worms.stream().noneMatch(w -> w.blockPosition().getX() == helper.absolutePos(lit).getX()), "nothing under the lit spot");
+                helper.assertValueEqual(worms.size(), darkIsDark ? 1 : 0, "a worm only under the dark spot, if it is dark");
+                worms.forEach(VeinwormEntity::discard);
+            });
         });
     }
 
