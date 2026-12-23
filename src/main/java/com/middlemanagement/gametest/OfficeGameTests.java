@@ -185,6 +185,35 @@ public final class OfficeGameTests {
         });
     }
 
+    /** Whoever lands the last hit, a mob that dies on goop leaves only goop: its own loot and loot spawned by hand at its death. */
+    @GameTest(template = "test_pad", timeoutTicks = 60)
+    public static void anythingDyingOnGoopBecomesGoop(GameTestHelper helper) {
+        BlockPos mid = new BlockPos(2, 2, 2);
+        for (int x = 1; x <= 3; x++) for (int z = 1; z <= 3; z++) helper.setBlock(new BlockPos(x, 1, z), ModBlocks.GOOP_BLOCK.get());
+        var level = helper.getLevel();
+        var at = helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(mid));
+        // Loose loot with no death beside it is left alone.
+        level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z, new net.minecraft.world.item.ItemStack(Items.EMERALD)));
+        helper.assertItemEntityPresent(Items.EMERALD, mid, 2.0);
+        // A wither is a boss, so the goop never hurts it: it still pays goop when something else kills it there.
+        var wither = helper.spawn(EntityType.WITHER, mid);
+        wither.setNoAi(true);
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(GoopEvents.onGoop(wither), "wither is on the goop");
+            wither.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+            helper.assertTrue(!wither.isAlive(), "wither died");
+            // What another mod would do in its own death handler: drop its loot straight into the world.
+            level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z, new net.minecraft.world.item.ItemStack(Items.DIAMOND, 4)));
+        });
+        helper.runAfterDelay(40, () -> {
+            helper.assertItemEntityNotPresent(Items.NETHER_STAR, mid, 4.0);
+            helper.assertItemEntityNotPresent(Items.DIAMOND, mid, 4.0);
+            helper.assertItemEntityPresent(ModItems.COMPANY_GOOP.get(), mid, 4.0);
+            helper.assertItemEntityPresent(Items.EMERALD, mid, 4.0);
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "test_pad")
     public static void goopFarmsScaleWithTheMob(GameTestHelper helper) {
         net.minecraft.server.level.ServerLevel level = helper.getLevel();

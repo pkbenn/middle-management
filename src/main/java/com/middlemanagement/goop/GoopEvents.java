@@ -18,11 +18,16 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 
 /**
- * A mob that dies to Goop digestion drops Goop Blobs instead of its normal loot and experience.
+ * Anything that dies on a goop block (digested or killed there some other way, bosses included) leaves Goop Blobs
+ * instead of its normal loot and experience. Players and the Founder, whose fight is on a goop pyramid, are spared.
  *
  * How many blobs depends on the mob. We add up what the mob was worth:
  * <ul>
@@ -51,6 +56,71 @@ public final class GoopEvents {
 
     private static boolean wasDigested(DamageSource source) {
         return source != null && source.is(ModDamageTypes.DIGESTED);
+    }
+
+    /** Other mods can read this off a dying mob (a game time): its death belongs to the goop, so hand out nothing. */
+    public static final String GOOP_DEATH = "middlemanagement_goop_death";
+    // The mob dying on goop this tick, so loot other mods spawn by hand at its death is caught too.
+    private static LivingEntity dying;
+    private static long dyingAt;
+
+    /** True if this mob's remains belong to the goop: it's touching a goop block, whoever landed the last hit. */
+    public static boolean onGoop(LivingEntity entity) {
+        if (entity instanceof Player || entity instanceof com.middlemanagement.ending.BrianEntity
+                || entity instanceof com.middlemanagement.ending.LivingGoopEntity   // goop is already goop
+                || com.middlemanagement.goopified.Goopified.is(entity)) {
+            return false;
+        }
+        AABB feet = entity.getBoundingBox();
+        feet = new AABB(feet.minX, feet.minY - 0.1, feet.minZ, feet.maxX, feet.minY + 0.1, feet.maxZ);
+        return entity.level().getBlockStates(feet).anyMatch(state -> state.getBlock() instanceof GoopBlock);
+    }
+
+    private static boolean goopDeath(LivingEntity entity) {
+        return entity.getPersistentData().getLong(GOOP_DEATH) == entity.level().getGameTime()
+                && entity.getPersistentData().contains(GOOP_DEATH);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    static void onDeath(LivingDeathEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide || !(wasDigested(event.getSource()) || onGoop(entity))) {
+            return;
+        }
+        entity.getPersistentData().putLong(GOOP_DEATH, entity.level().getGameTime());
+        dying = entity;
+        dyingAt = entity.level().getGameTime();
+    }
+
+    /** Loot another mod drops straight into the world as the mob dies (not through the drops event) turns to goop too. */
+    @SubscribeEvent
+    static void onLooseLoot(EntityJoinLevelEvent event) {
+        if (dying == null || !(event.getEntity() instanceof ItemEntity item) || event.loadedFromDisk()) {
+            return;
+        }
+        if (dying.level() != event.getLevel() || dyingAt != event.getLevel().getGameTime()) {
+            dying = null;
+            return;
+        }
+        ItemStack stack = item.getItem();
+        if (item.getOwner() instanceof Player || item.distanceToSqr(dying) > 9 || goop(stack)) {
+            return;
+        }
+        int blobs = blobsFor((double) ItemValues.get(stack.getItem()) * stack.getCount(), dying.getRandom());
+        if (blobs <= 0) {
+            event.setCanceled(true);
+        // shortcut: one stack at most (64 goop blocks, a drop worth about 147,000); split it if a mod ever drops more.
+        } else if (blobs <= 64) {
+            item.setItem(new ItemStack(ModItems.GOOP_BLOB.get(), blobs));
+        } else if (blobs / 9 <= 64) {
+            item.setItem(new ItemStack(ModItems.COMPANY_GOOP.get(), blobs / 9));
+        } else {
+            item.setItem(new ItemStack(ModItems.GOOP_BLOCK.get(), Math.min(64, blobs / 81)));
+        }
+    }
+
+    private static boolean goop(ItemStack stack) {
+        return stack.is(ModItems.GOOP_BLOB.get()) || stack.is(ModItems.COMPANY_GOOP.get()) || stack.is(ModItems.GOOP_BLOCK.get());
     }
 
     /** Value of a digested mob before the farm rate. Public so the game tests can check the curve. */
@@ -92,10 +162,10 @@ public final class GoopEvents {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onDrops(LivingDropsEvent event) {
-        if (!wasDigested(event.getSource())) {
+        LivingEntity entity = event.getEntity();
+        if (!wasDigested(event.getSource()) && !goopDeath(entity)) {
             return;
         }
-        LivingEntity entity = event.getEntity();
         List<ItemStack> loot = new ArrayList<>();
         for (ItemEntity drop : event.getDrops()) {
             loot.add(drop.getItem());
@@ -122,7 +192,7 @@ public final class GoopEvents {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onExperience(LivingExperienceDropEvent event) {
-        if (wasDigested(event.getEntity().getLastDamageSource())) {
+        if (wasDigested(event.getEntity().getLastDamageSource()) || goopDeath(event.getEntity())) {
             event.setDroppedExperience(0);
         }
     }
