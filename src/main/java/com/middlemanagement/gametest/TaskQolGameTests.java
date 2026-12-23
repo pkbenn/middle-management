@@ -67,6 +67,71 @@ public final class TaskQolGameTests {
         helper.succeed();
     }
 
+    /** A kill with a place on it only counts where it says: the test pad is not in the Nether. */
+    @GameTest(template = "test_pad", batch = "placed_kills")
+    public static void killsWithAPlaceOnlyCountThere(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 2);
+        CareerData data = CareerService.get(player);
+        ActiveTask anywhere = zombieTask(data);
+        String here = "dim:" + helper.getLevel().dimension().location();
+        ActiveTask[] placed = new ActiveTask[2];
+        String[] where = {here, "dim:minecraft:the_nether"};
+        for (int i = 0; i < 2; i++) {
+            var t = new TaskTemplate(TaskType.SPECIMEN, 1, 12, "minecraft:zombie", where[i], "", 3, "", 0, false, 10, "");
+            placed[i] = ActiveTask.fromTemplate("test_placed" + i, t, "", data.level);
+            data.active.add(placed[i]);
+        }
+        BlockPos spot = helper.absolutePos(new BlockPos(2, 1, 2));
+        player.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 1, 3));
+        zombie.hurt(player.damageSources().playerAttack(player), 1000F);
+        helper.assertValueEqual(anywhere.progress, 1, "a kill with no place counts anywhere");
+        helper.assertValueEqual(placed[0].progress, 1, "a kill in the right place counts");
+        helper.assertValueEqual(placed[1].progress, 0, "a kill outside the Nether doesn't count for a Nether task");
+        helper.succeed();
+    }
+
+    /** A typo in a task file silently drops the task, so every base-game and company id, and every place, has to exist. */
+    @GameTest(template = "test_pad")
+    public static void everyTaskPointsAtRealThings(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        var access = helper.getLevel().registryAccess();
+        for (Map.Entry<String, TaskTemplate> e : OfficeData.tasks().entrySet()) {
+            TaskTemplate t = e.getValue();
+            boolean ours = t.target().startsWith("minecraft:") || t.target().startsWith("middlemanagement:");
+            boolean oursToo = t.deliver().isEmpty() || t.deliver().startsWith("minecraft:") || t.deliver().startsWith("middlemanagement:");
+            if (ours && oursToo && !CareerService.isPossible(t)) problems.add(e.getKey() + ": " + t.target() + " / " + t.deliver());
+            if (!t.title().isEmpty() && t.title().startsWith("middlemanagement.task.q.") && t.type() != TaskType.PAPERWORK
+                    && t.type() != TaskType.SPECIMEN && t.type() != TaskType.SURVEY && t.type() != TaskType.SCAN
+                    && t.type() != TaskType.OUTREACH && t.type() != TaskType.RAID && t.type() != TaskType.ACQUIRE) {
+                problems.add(e.getKey() + ": a " + t.type() + " task can be done without leaving the office");
+            }
+            String loc = t.location();
+            boolean real = true;
+            if (loc.startsWith("structure:#")) {
+                real = access.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getTag(net.minecraft.tags.TagKey.create(
+                        net.minecraft.core.registries.Registries.STRUCTURE, net.minecraft.resources.ResourceLocation.parse(loc.substring(11)))).isPresent();
+            } else if (loc.startsWith("structure:")) {
+                real = access.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).containsKey(net.minecraft.resources.ResourceLocation.parse(loc.substring(10)));
+            } else if (loc.startsWith("#")) {
+                real = access.registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getTag(net.minecraft.tags.TagKey.create(
+                        net.minecraft.core.registries.Registries.BIOME, net.minecraft.resources.ResourceLocation.parse(loc.substring(1)))).isPresent();
+            } else if (loc.startsWith("dim:middlemanagement:")) {
+                // The test server doesn't load the company's own dimensions, so check against the two it ships.
+                real = loc.equals("dim:middlemanagement:home") || loc.equals("dim:middlemanagement:overtime");
+            } else if (loc.startsWith("dim:")) {
+                real = helper.getLevel().getServer().getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                        net.minecraft.resources.ResourceLocation.parse(loc.substring(4)))) != null;
+            } else if (!loc.isEmpty() && !loc.equals("village") && !loc.startsWith("below:")) {
+                real = access.registryOrThrow(net.minecraft.core.registries.Registries.BIOME).containsKey(net.minecraft.resources.ResourceLocation.parse(loc));
+            }
+            if (!real) problems.add(e.getKey() + ": no such place " + loc);
+        }
+        helper.assertTrue(problems.isEmpty(), "tasks: " + problems);
+        helper.succeed();
+    }
+
     private static ActiveTask zombieTask(CareerData data) {
         var t = new TaskTemplate(TaskType.SPECIMEN, 1, 12, "minecraft:zombie", "", "", 3, "minecraft:rotten_flesh", 1, false, 10, "");
         ActiveTask a = ActiveTask.fromTemplate("test_zombies", t, "", data.level);

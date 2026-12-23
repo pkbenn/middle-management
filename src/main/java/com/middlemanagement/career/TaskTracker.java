@@ -99,11 +99,14 @@ public final class TaskTracker {
         Entity killer = event.getSource().getEntity();
         if (killer instanceof ServerPlayer player && !player.isFakePlayer() && !com.middlemanagement.goopified.Goopified.summoned(event.getEntity())) {
             var type = com.middlemanagement.goopified.Goopified.countsAs(event.getEntity());
-            bump(player, TaskType.SPECIMEN, 1, t -> ItemMatch.entity(type, t.target));
+            // A kill with a place on it (a fortress, the deep dark) only counts where the creature died.
+            Matcher wanted = t -> ItemMatch.entity(type, t.target)
+                    && inPlace(player.serverLevel(), event.getEntity().blockPosition(), t.location);
+            bump(player, TaskType.SPECIMEN, 1, wanted);
             for (ServerPlayer mate : player.serverLevel().players()) {
                 if (mate == player || mate.isSpectator() || !mate.isAlive()) continue;
                 if (mate.distanceToSqr(event.getEntity()) > (double) TEAM_RANGE * TEAM_RANGE) continue;
-                bump(mate, TaskType.SPECIMEN, 1, t -> ItemMatch.entity(type, t.target));
+                bump(mate, TaskType.SPECIMEN, 1, wanted);
             }
             // The tower's weekly goal counts each kill once, for whoever landed it.
             com.middlemanagement.company.TeamGoals.onKill(player, event.getEntity());

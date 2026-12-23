@@ -3,39 +3,39 @@
     {
       "type": "outreach",
       "min_level": 3,
+      "max_level": 6,
       "target": "middlemanagement:company_camera",
       "count": 3,
-      "title": "middlemanagement.task.title.neighborhood_watch",
       "weight": 6,
-      "max_level": 6
+      "title": "middlemanagement.task.q.outreach.0"
     },
     {
       "type": "outreach",
       "min_level": 4,
+      "max_level": 7,
       "target": "middlemanagement:company_bookshelf",
       "count": 3,
-      "title": "middlemanagement.task.title.reading_program",
       "weight": 6,
-      "max_level": 7
+      "title": "middlemanagement.task.q.outreach.1"
     },
     {
       "type": "survey",
       "min_level": 10,
+      "max_level": 12,
       "target": "minecraft:bookshelf",
-      "location": "village",
-      "location_name": "middlemanagement.place.village",
       "count": 12,
-      "title": "middlemanagement.task.title.library_modernization",
+      "location_name": "middlemanagement.place.village",
+      "location": "village",
       "weight": 5,
-      "max_level": 12
+      "title": "middlemanagement.task.q.outreach.2"
     },
     {
       "type": "acquire",
       "min_level": 5,
+      "max_level": 10,
       "count": 1,
-      "title": "middlemanagement.task.title.partnership",
       "weight": 4,
-      "max_level": 10
+      "title": "middlemanagement.task.q.outreach.3"
     }
   ]
 }

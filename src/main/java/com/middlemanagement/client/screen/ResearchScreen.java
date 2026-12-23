@@ -68,7 +68,7 @@ public class ResearchScreen extends TerminalScreen {
                     () -> { drawer = true; rebuildWidgets(); }));
         }
         if (done < ResearchService.STEPS) {
-            TerminalButton claim = new TerminalButton(0, bottom, Component.translatable(done == 2 ? "middlemanagement.research.hand_in" : "middlemanagement.research.claim"),
+            TerminalButton claim = new TerminalButton(0, bottom, Component.translatable(done <= 3 ? "middlemanagement.research.hand_in" : "middlemanagement.research.claim"),
                     () -> send(ResearchService.CLAIM, "", entityId));
             claim.setX(left + PANEL_W - 12 - claim.getWidth());
             claim.active = minecraft != null && minecraft.player != null && ResearchService.ready(d, minecraft.player);
@@ -91,16 +91,6 @@ public class ResearchScreen extends TerminalScreen {
             buy.active = shop && d.credits >= com.middlemanagement.department.DepartmentService.modulePrice(d, ResearchService.modulePrice(d.level));
             addRenderableWidget(buy);
             i++;
-        }
-        int x = left + 14;
-        int y = spareRowY(i) + 18;
-        for (EquipmentSlot slot : PIECES) {
-            if (!ResearchService.earned(d, slot)) continue;
-            TerminalButton b = new TerminalButton(x, y, Component.translatable("middlemanagement.synergy.slot." + slot.getName()),
-                    () -> send(ResearchService.REISSUE, slot.getName(), entityId));
-            b.active = shop && d.credits >= ResearchService.reissuePrice(d.level);
-            addRenderableWidget(b);
-            x += b.getWidth() + 6;
         }
     }
 
@@ -148,8 +138,18 @@ public class ResearchScreen extends TerminalScreen {
             wrapped(g, quote("middlemanagement.research.wait", ResearchService.GATE[done]), left + 14, y, PANEL_W - 28, AMBER);
             return;
         }
-        int[] p = minecraft != null && minecraft.player != null ? ResearchService.progress(d, minecraft.player) : new int[]{0, 1};
-        renderStep(g, y, key, Component.translatable(key + ".goal", ResearchService.KILLS), p);
+        // One line per part of the test, each with its own count.
+        y = wrapped(g, quote(key + ".say"), left + 14, y, PANEL_W - 28, AMBER) + 6;
+        text(g, Component.translatable("middlemanagement.research.objective"), left + 14, y, DIM);
+        y = wrapped(g, Component.translatable(key + ".goal"), left + 18, y + 12, PANEL_W - 36, GREEN);
+        if (minecraft != null && minecraft.player != null) {
+            for (ResearchService.Part part : ResearchService.parts(d, minecraft.player)) {
+                text(g, part.label(), left + 18, y, part.met() ? GREEN : AMBER);
+                y += 11;
+            }
+        }
+        text(g, Component.translatable("middlemanagement.research.reward"), left + 14, y + 3, DIM);
+        wrapped(g, Component.translatable(key + ".reward"), left + 18, y + 15, PANEL_W - 36, GREEN);
     }
 
     private void renderDrawer(GuiGraphics g, CareerData d, int y) {
@@ -201,7 +201,7 @@ public class ResearchScreen extends TerminalScreen {
             i++;
         }
         int ry = spareRowY(i) + 6;
-        text(g, Component.translatable("middlemanagement.research.reissue_head", String.format("%,d", ResearchService.reissuePrice(d.level))), left + 14, ry, DIM);
+        text(g, Component.translatable("middlemanagement.research.reissue_head"), left + 14, ry, DIM);
     }
 
     private static Component quote(String key, Object... args) {

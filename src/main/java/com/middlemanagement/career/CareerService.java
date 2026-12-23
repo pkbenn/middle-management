@@ -160,6 +160,10 @@ public final class CareerService {
         ActiveTask taken = data.board.remove(slot);
         taken.startRush();
         data.active.add(taken);
+        // The rewritten tasks each come with a one-line brief.
+        if (taken.title.startsWith("middlemanagement.task.q.")) {
+            say(player, Component.translatable(taken.title).append(": ").append(Component.translatable(taken.title + ".desc")).withStyle(ChatFormatting.GRAY));
+        }
         if (taken.type == TaskType.ACQUIRE) {
             ItemMatch.give(player, new ItemStack(ModItems.PARTNERSHIP_CHARTER.get()), 1);
             say(player, Component.translatable("middlemanagement.charter.issued").withStyle(ChatFormatting.AQUA));

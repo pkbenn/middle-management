@@ -69,7 +69,7 @@ public class Round29GameTests {
         try {
             CareerData d = CareerService.get(p);
             d.hired = true;
-            d.level = 10;
+            d.level = 12;
             d.extras.putInt(ResearchService.STEP, 5);
             ItemStack blade = new ItemStack(GearItems.HOSTILE_TAKEOVER.get());
             float before = HostileTakeover.bonus(blade);

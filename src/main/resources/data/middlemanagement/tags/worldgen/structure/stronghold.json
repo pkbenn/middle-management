@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:stronghold",
+    {
+      "id": "betterstrongholds:stronghold",
+      "required": false
+    }
+  ]
+}

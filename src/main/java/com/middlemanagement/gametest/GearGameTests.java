@@ -75,7 +75,7 @@ public final class GearGameTests {
         helper.assertValueEqual(ShopRules.check(riot, 4, java.util.Set.of()), ShopRules.Verdict.OK, "riot gear at 4");
         helper.assertValueEqual(ShopRules.check(asset, 6, java.util.Set.of()), ShopRules.Verdict.GATED, "asset protection gated at 6");
         helper.assertValueEqual(ShopRules.check(GearItems.SYNERGY_CHESTPLATE.get(), 12, java.util.Set.of()),
-                ShopRules.Verdict.EXCLUDED, "the Synergy Suit is never for sale");
+                ShopRules.Verdict.UNEARNED, "a Synergy piece is sold only once its field test is passed");
         helper.succeed();
     }
 
@@ -131,33 +131,57 @@ public final class GearGameTests {
     @GameTest(template = "test_pad")
     public static void researchProgram(GameTestHelper helper) {
         ServerPlayer player = TestPlayers.mock(helper);
-        CareerService.setLevel(player, 3);
+        CareerService.setLevel(player, 5);
         CareerData d = CareerService.get(player);
-        helper.assertTrue(!ResearchService.unlocked(d), "program starts at Level 4");
-        CareerService.setLevel(player, 4);
+        helper.assertTrue(!ResearchService.unlocked(d), "program starts at Level 6");
+        CareerService.setLevel(player, 6);
+        // Test 1: 200 kills in company armor, 8 Echo Shards and a Heart of the Sea. Every part has to be met.
         for (EquipmentSlot slot : CompanyArmor.ARMOR_SLOTS) player.setItemSlot(slot, CompanyArmor.piece(CompanyArmor.Line.SECURITY, slot));
-        helper.assertTrue(ResearchService.ready(d, player), "four company pieces on");
+        helper.assertTrue(!ResearchService.ready(d, player), "wearing the armor is no longer enough");
+        d.extras.putInt(ResearchService.KILLS_KEY, ResearchService.KILLS);
+        player.getInventory().add(new ItemStack(Items.ECHO_SHARD, 8));
+        helper.assertTrue(!ResearchService.ready(d, player), "still needs the Heart of the Sea");
+        player.getInventory().add(new ItemStack(Items.HEART_OF_THE_SEA));
+        helper.assertTrue(ResearchService.ready(d, player), "all three parts met");
+        helper.assertTrue(com.middlemanagement.economy.ShopRules.check(GearItems.SYNERGY_BOOTS.get(), 12, d.scanned)
+                == com.middlemanagement.economy.ShopRules.Verdict.UNEARNED, "the store won't sell boots before the test");
         ResearchService.claim(player);
         helper.assertValueEqual(ResearchService.done(d), 1, "test 1 done");
+        helper.assertValueEqual(count(player, Items.ECHO_SHARD), 0, "echo shards handed in");
         helper.assertValueEqual(count(player, GearItems.SYNERGY_BOOTS.get()), 1, "boots issued");
         helper.assertValueEqual(count(player, GearItems.module(Module.GOLDEN_PARACHUTE)), 1, "with Golden Parachute");
-        helper.assertTrue(!ResearchService.unlocked(d), "test 2 waits for Level 5");
-        CareerService.setLevel(player, 5);
-        helper.assertTrue(!ResearchService.ready(d, player), "no kills yet");
-        d.extras.putInt(ResearchService.KILLS_KEY, ResearchService.KILLS);
-        helper.assertTrue(ResearchService.ready(d, player), "30 kills");
+        helper.assertTrue(com.middlemanagement.economy.ShopRules.check(GearItems.SYNERGY_BOOTS.get(), 12, d.scanned)
+                == com.middlemanagement.economy.ShopRules.Verdict.OK, "and the store sells replacements from then on");
+        helper.assertTrue(ResearchService.forSale(d, Module.GOLDEN_PARACHUTE), "a spare of the module that came with the boots");
+        helper.assertTrue(!ResearchService.forSale(d, Module.UPWARD_MOBILITY), "the Dragon's module isn't sold before the Dragon");
+        helper.assertTrue(!ResearchService.unlocked(d), "test 2 waits for Level 7");
+        CareerService.setLevel(player, 7);
+        // Test 2: 3 Wardens in the boots, 2 Dragon Heads. A Warden killed without the boots on doesn't count.
+        var level = helper.getLevel();
+        var warden = net.minecraft.world.entity.EntityType.WARDEN.create(level);
+        warden.setPos(player.position());
+        player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        ResearchService.hunted(level, warden);
+        helper.assertValueEqual(d.extras.getInt(ResearchService.NAMED + 0), 0, "no boots, no count");
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(GearItems.SYNERGY_BOOTS.get()));
+        for (int i = 0; i < 4; i++) ResearchService.hunted(level, warden);
+        helper.assertValueEqual(d.extras.getInt(ResearchService.NAMED + 0), 3, "three Wardens, and it stops there");
+        player.getInventory().add(new ItemStack(Items.DRAGON_HEAD, 2));
         ResearchService.claim(player);
         helper.assertValueEqual(count(player, GearItems.SYNERGY_LEGGINGS.get()), 1, "leggings issued");
-        helper.assertTrue(ResearchService.forSale(d, Module.CAREER_LADDER), "leggings modules for sale once earned");
         helper.assertTrue(!ResearchService.forSale(d, Module.NIGHT_SHIFT), "helmet modules not yet");
         helper.assertTrue(!ResearchService.forSale(d, Module.EXECUTIVE_FLIGHT), "flight is never for sale");
-        CareerService.setLevel(player, 6);
-        player.getInventory().add(new ItemStack(Items.ECHO_SHARD));
-        player.getInventory().add(new ItemStack(Items.HEART_OF_THE_SEA));
-        ResearchService.claim(player);
-        helper.assertValueEqual(count(player, Items.ECHO_SHARD), 0, "echo shard handed in");
-        helper.assertValueEqual(count(player, GearItems.SYNERGY_HELMET.get()), 1, "helmet issued");
-        helper.assertValueEqual(ResearchService.done(d), 3, "three tests done");
+        helper.assertValueEqual(ResearchService.infusionTier(d), 0, "diamond-grade infusion only, so far");
+        // A piece whose test isn't passed goes back to R&D.
+        ServerPlayer stranger = TestPlayers.survivor(helper);
+        try {
+            ItemStack stolen = new ItemStack(GearItems.SYNERGY_CHESTPLATE.get());
+            ResearchService.recall(stranger, stolen, EquipmentSlot.CHEST);
+            helper.assertTrue(stolen.isEmpty(), "an unearned chestplate is taken back");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(stranger);
+        }
+        helper.assertTrue(ResearchService.earned(d, EquipmentSlot.FEET) && !ResearchService.earned(d, EquipmentSlot.CHEST), "earned boots stay");
         helper.succeed();
     }
 

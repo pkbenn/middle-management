@@ -137,9 +137,9 @@ public final class MachineGameTests {
     public static void inboxChuteTakesDeliveriesLikeTheDesk(GameTestHelper helper) {
         ServerPlayer player = employee(helper, 2);
         CareerData data = CareerService.get(player);
-        var template = OfficeData.tasks().entrySet().stream().filter(e -> e.getValue().type() == TaskType.SUPPLY).findFirst().orElse(null);
-        helper.assertTrue(template != null, "there is a supply task to test with");
-        ActiveTask task = ActiveTask.fromTemplate(template.getKey(), template.getValue(), "", data.level);
+        // No desk task is a plain delivery any more, so the test brings its own.
+        var template = new com.middlemanagement.career.TaskTemplate(TaskType.SUPPLY, 1, 12, "", "", "", 0, "minecraft:oak_log", 4, false, 10, "");
+        ActiveTask task = ActiveTask.fromTemplate("test_supply", template, "", data.level);
         task.deliver = "minecraft:oak_log";
         task.deliverCount = 4;
         data.active.add(task);
