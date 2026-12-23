@@ -6,6 +6,7 @@ import com.middlemanagement.client.ClientCareer;
 import com.middlemanagement.gear.Module;
 import com.middlemanagement.research.BottomDrawer;
 import com.middlemanagement.research.ResearchService;
+import com.middlemanagement.research.Tooling;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -19,6 +20,14 @@ public class ResearchScreen extends TerminalScreen {
     private boolean spares;
     /** Showing the filing cabinet project instead of the field tests. */
     private boolean drawer;
+    /** Showing the Goop-Forged tooling program. */
+    private boolean tooling;
+
+    /** Opens on the tooling program (screenshots). */
+    public ResearchScreen withTooling() {
+        tooling = true;
+        return this;
+    }
 
     public ResearchScreen(int entityId) {
         super(Component.translatable("middlemanagement.research.title"), BlockPos.ZERO);
@@ -43,15 +52,23 @@ public class ResearchScreen extends TerminalScreen {
         int done = ResearchService.done(d);
         int bottom = top + PANEL_H - 22;
         addRenderableWidget(new TerminalButton(left + 12, bottom, Component.translatable("middlemanagement.research.bye"), this::onClose));
-        boolean aside = spares || drawer;
+        boolean aside = spares || drawer || tooling;
         if (done >= 1 || aside) {
             TerminalButton toggle = new TerminalButton(0, bottom, Component.translatable(aside ? "middlemanagement.research.back" : "middlemanagement.research.spares"),
-                    () -> { spares = !aside; drawer = false; rebuildWidgets(); });
+                    () -> { spares = !aside; drawer = false; tooling = false; rebuildWidgets(); });
             toggle.setX(left + PANEL_W / 2 - toggle.getWidth() / 2);
             addRenderableWidget(toggle);
         }
         if (spares) {
             initSpares(d);
+            return;
+        }
+        if (tooling) {
+            if (Tooling.done(d) >= Tooling.STEPS) return;
+            TerminalButton claim = new TerminalButton(0, bottom, Component.translatable("middlemanagement.research.hand_in"), () -> send(Tooling.CLAIM, "", entityId));
+            claim.setX(left + PANEL_W - 12 - claim.getWidth());
+            claim.active = minecraft != null && minecraft.player != null && Tooling.ready(d, minecraft.player);
+            addRenderableWidget(claim);
             return;
         }
         if (drawer) {
@@ -66,6 +83,10 @@ public class ResearchScreen extends TerminalScreen {
         if (d.hired && d.level >= BottomDrawer.GATE[0]) {
             addRenderableWidget(new TerminalButton(left + 12, bottom - 14, Component.translatable("middlemanagement.drawer.ask"),
                     () -> { drawer = true; rebuildWidgets(); }));
+        }
+        if (d.hired && d.level >= Tooling.GATE[0]) {
+            addRenderableWidget(new TerminalButton(left + 12, bottom - 28, Component.translatable("middlemanagement.tooling.ask"),
+                    () -> { tooling = true; rebuildWidgets(); }));
         }
         if (done < ResearchService.STEPS) {
             TerminalButton claim = new TerminalButton(0, bottom, Component.translatable(done <= 3 ? "middlemanagement.research.hand_in" : "middlemanagement.research.claim"),
@@ -110,7 +131,7 @@ public class ResearchScreen extends TerminalScreen {
         CareerData d = data();
         int done = ResearchService.done(d);
         text(g, Component.translatable("middlemanagement.research.header"), left + 10, top + 7, GREEN);
-        Component count = drawer ? Component.translatable("middlemanagement.drawer.count", Math.min(BottomDrawer.done(d), BottomDrawer.steps()), BottomDrawer.steps())
+        Component count = tooling ? Component.translatable("middlemanagement.tooling.count", Tooling.done(d), Tooling.STEPS) : drawer ? Component.translatable("middlemanagement.drawer.count", Math.min(BottomDrawer.done(d), BottomDrawer.steps()), BottomDrawer.steps())
                 : done < ResearchService.STEPS
                 ? Component.translatable("middlemanagement.research.count", done + 1, ResearchService.STEPS)
                 : Component.translatable("middlemanagement.research.complete");
@@ -121,6 +142,10 @@ public class ResearchScreen extends TerminalScreen {
             return;
         }
         int y = top + 26;
+        if (tooling) {
+            renderTooling(g, d, y);
+            return;
+        }
         if (drawer) {
             renderDrawer(g, d, y);
             return;
@@ -150,6 +175,29 @@ public class ResearchScreen extends TerminalScreen {
         }
         text(g, Component.translatable("middlemanagement.research.reward"), left + 14, y + 3, DIM);
         wrapped(g, Component.translatable(key + ".reward"), left + 18, y + 15, PANEL_W - 36, GREEN);
+    }
+
+    private void renderTooling(GuiGraphics g, CareerData d, int y) {
+        int done = Tooling.done(d);
+        if (done >= Tooling.STEPS) {
+            wrapped(g, quote("middlemanagement.tooling.done"), left + 14, y, PANEL_W - 28, AMBER);
+            return;
+        }
+        if (d.level < Tooling.GATE[done]) {
+            wrapped(g, quote("middlemanagement.tooling.wait", Tooling.GATE[done]), left + 14, y, PANEL_W - 28, AMBER);
+            return;
+        }
+        y = wrapped(g, quote("middlemanagement.tooling.step" + (done + 1) + ".say"), left + 14, y, PANEL_W - 28, AMBER) + 6;
+        text(g, Component.translatable("middlemanagement.research.objective"), left + 14, y, DIM);
+        y += 12;
+        if (minecraft != null && minecraft.player != null) {
+            for (ResearchService.Part part : Tooling.parts(d, minecraft.player)) {
+                text(g, part.label(), left + 18, y, part.met() ? GREEN : AMBER);
+                y += 11;
+            }
+        }
+        text(g, Component.translatable("middlemanagement.research.reward"), left + 14, y + 3, DIM);
+        wrapped(g, Component.translatable("middlemanagement.tooling.reward", Tooling.tool(done).getDescription()), left + 18, y + 15, PANEL_W - 36, GREEN);
     }
 
     private void renderDrawer(GuiGraphics g, CareerData d, int y) {

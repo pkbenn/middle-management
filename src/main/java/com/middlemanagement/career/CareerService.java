@@ -222,10 +222,11 @@ public final class CareerService {
     }
 
     /** About one board task in three is a rush job: a real-time limit once accepted. Late ones still pay, but earn no task credit. */
-    static void markRush(ServerPlayer player, CareerData data) {
+    public static void markRush(ServerPlayer player, CareerData data) {
         for (ActiveTask t : data.board) {
             boolean timeable = t.type == TaskType.SPECIMEN || t.type == TaskType.SUPPLY || t.type == TaskType.SURVEY || t.type == TaskType.PRODUCTION;
-            if (!t.directive && timeable && player.getRandom().nextInt(3) == 0) t.rushMinutes = ActiveTask.rushMinutesFor(t);
+            // Only routine work is ever timed: anything harder is yours for as long as it takes.
+            if (!t.directive && t.grade <= 1 && timeable && player.getRandom().nextInt(3) == 0) t.rushMinutes = ActiveTask.rushMinutesFor(t);
         }
     }
 
@@ -334,6 +335,10 @@ public final class CareerService {
         boolean late = task.rushLeft() == 0;
         int points = late ? 0 : task.directive ? CareerLevels.DIRECTIVE_POINTS : CareerLevels.NORMAL_TASK_POINTS;
         long base = task.directive ? CareerLevels.directivePay(data.level) : CareerLevels.taskPay(data.level);
+        // Each task names its own pay per level; one that doesn't (a datapack's, or one from before 0.10.1) pays the level's rate.
+        TaskTemplate template = OfficeData.tasks().get(task.templateId);
+        long own = template == null || data.level < CareerLevels.CREDITS_LEVEL ? -1 : template.payAt(data.level);
+        if (own >= 0) base = Math.round(own * com.middlemanagement.OfficeConfig.creditMultiplier());
         long pay = base;
         pay += pay * com.middlemanagement.company.EmployeeOfMonth.payBonusPercent(data) / 100;
         pay += pay * Shares.dividendPercent(data) / 100;

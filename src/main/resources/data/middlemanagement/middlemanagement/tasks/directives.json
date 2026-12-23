@@ -12,7 +12,13 @@
       "deliver_count": 20,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.0"
+      "title": "middlemanagement.task.q.directives.0",
+      "grade": 3,
+      "pay": [
+        330000,
+        540000,
+        910000
+      ]
     },
     {
       "type": "specimen",
@@ -26,7 +32,13 @@
       "deliver_count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.1"
+      "title": "middlemanagement.task.q.directives.1",
+      "grade": 3,
+      "pay": [
+        995000,
+        1650000,
+        2750000
+      ]
     },
     {
       "type": "raid",
@@ -35,7 +47,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.2"
+      "title": "middlemanagement.task.q.directives.2",
+      "grade": 3,
+      "pay": [
+        595000,
+        1005000,
+        1670000
+      ]
     },
     {
       "type": "specimen",
@@ -49,7 +67,13 @@
       "deliver_count": 2,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.3"
+      "title": "middlemanagement.task.q.directives.3",
+      "grade": 3,
+      "pay": [
+        660000,
+        1115000,
+        1855000
+      ]
     },
     {
       "type": "specimen",
@@ -63,7 +87,13 @@
       "deliver_count": 8,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.4"
+      "title": "middlemanagement.task.q.directives.4",
+      "grade": 3,
+      "pay": [
+        1930000,
+        3200000,
+        5350000
+      ]
     },
     {
       "type": "specimen",
@@ -77,7 +107,13 @@
       "deliver_count": 12,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.5"
+      "title": "middlemanagement.task.q.directives.5",
+      "grade": 2,
+      "pay": [
+        0,
+        79000,
+        128000
+      ]
     },
     {
       "type": "specimen",
@@ -91,7 +127,13 @@
       "deliver_count": 10,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.6"
+      "title": "middlemanagement.task.q.directives.6",
+      "grade": 2,
+      "pay": [
+        0,
+        71000,
+        115000
+      ]
     },
     {
       "type": "survey",
@@ -105,7 +147,13 @@
       "deliver_count": 8,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.7"
+      "title": "middlemanagement.task.q.directives.7",
+      "grade": 2,
+      "pay": [
+        310000,
+        525000,
+        870000
+      ]
     },
     {
       "type": "specimen",
@@ -117,7 +165,12 @@
       "location": "minecraft:deep_dark",
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.8"
+      "title": "middlemanagement.task.q.directives.8",
+      "grade": 4,
+      "pay": [
+        11250000,
+        18675000
+      ]
     },
     {
       "type": "specimen",
@@ -129,7 +182,13 @@
       "deliver_count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.9"
+      "title": "middlemanagement.task.q.directives.9",
+      "grade": 4,
+      "pay": [
+        6450000,
+        10700000,
+        17750000
+      ]
     },
     {
       "type": "scan",
@@ -139,7 +198,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.10"
+      "title": "middlemanagement.task.q.directives.10",
+      "grade": 3,
+      "pay": [
+        590000,
+        980000,
+        1630000
+      ]
     },
     {
       "type": "scan",
@@ -149,7 +214,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.11"
+      "title": "middlemanagement.task.q.directives.11",
+      "grade": 2,
+      "pay": [
+        186000,
+        310000,
+        515000
+      ]
     },
     {
       "type": "scan",
@@ -159,7 +230,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.12"
+      "title": "middlemanagement.task.q.directives.12",
+      "grade": 3,
+      "pay": [
+        920000,
+        1530000,
+        2550000
+      ]
     },
     {
       "type": "scan",
@@ -169,7 +246,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.13"
+      "title": "middlemanagement.task.q.directives.13",
+      "grade": 3,
+      "pay": [
+        1805000,
+        3000000,
+        4975000
+      ]
     },
     {
       "type": "specimen",
@@ -183,7 +266,13 @@
       "deliver_count": 8,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.14"
+      "title": "middlemanagement.task.q.directives.14",
+      "grade": 3,
+      "pay": [
+        97000,
+        158000,
+        265000
+      ]
     },
     {
       "type": "specimen",
@@ -197,7 +286,13 @@
       "deliver_count": 5,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.15"
+      "title": "middlemanagement.task.q.directives.15",
+      "grade": 3,
+      "pay": [
+        171000,
+        285000,
+        465000
+      ]
     },
     {
       "type": "specimen",
@@ -209,7 +304,13 @@
       "location": "structure:minecraft:bastion_remnant",
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.16"
+      "title": "middlemanagement.task.q.directives.16",
+      "grade": 3,
+      "pay": [
+        305000,
+        500000,
+        840000
+      ]
     },
     {
       "type": "specimen",
@@ -223,7 +324,13 @@
       "deliver_count": 2,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.17"
+      "title": "middlemanagement.task.q.directives.17",
+      "grade": 3,
+      "pay": [
+        935000,
+        1555000,
+        2575000
+      ]
     },
     {
       "type": "specimen",
@@ -233,7 +340,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.18"
+      "title": "middlemanagement.task.q.directives.18",
+      "grade": 4,
+      "pay": [
+        6450000,
+        10700000,
+        17750000
+      ]
     },
     {
       "type": "specimen",
@@ -243,7 +356,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.19"
+      "title": "middlemanagement.task.q.directives.19",
+      "grade": 4,
+      "pay": [
+        140000,
+        230000,
+        380000
+      ]
     },
     {
       "type": "specimen",
@@ -253,7 +372,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.20"
+      "title": "middlemanagement.task.q.directives.20",
+      "grade": 4,
+      "pay": [
+        275000,
+        450000,
+        760000
+      ]
     },
     {
       "type": "specimen",
@@ -263,7 +388,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.21"
+      "title": "middlemanagement.task.q.directives.21",
+      "grade": 4,
+      "pay": [
+        470000,
+        800000,
+        1325000
+      ]
     },
     {
       "type": "specimen",
@@ -273,7 +404,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.22"
+      "title": "middlemanagement.task.q.directives.22",
+      "grade": 4,
+      "pay": [
+        1030000,
+        1715000,
+        2850000
+      ]
     },
     {
       "type": "specimen",
@@ -283,7 +420,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.23"
+      "title": "middlemanagement.task.q.directives.23",
+      "grade": 4,
+      "pay": [
+        1890000,
+        3150000,
+        5250000
+      ]
     },
     {
       "type": "specimen",
@@ -293,7 +436,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.24"
+      "title": "middlemanagement.task.q.directives.24",
+      "grade": 4,
+      "pay": [
+        3450000,
+        5750000,
+        9550000
+      ]
     },
     {
       "type": "specimen",
@@ -303,7 +452,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.25"
+      "title": "middlemanagement.task.q.directives.25",
+      "grade": 4,
+      "pay": [
+        445000,
+        750000,
+        1250000
+      ]
     },
     {
       "type": "specimen",
@@ -313,7 +468,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.26"
+      "title": "middlemanagement.task.q.directives.26",
+      "grade": 4,
+      "pay": [
+        1555000,
+        2575000,
+        4300000
+      ]
     },
     {
       "type": "specimen",
@@ -323,7 +484,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.27"
+      "title": "middlemanagement.task.q.directives.27",
+      "grade": 4,
+      "pay": [
+        3150000,
+        5275000,
+        8725000
+      ]
     },
     {
       "type": "specimen",
@@ -333,7 +500,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.28"
+      "title": "middlemanagement.task.q.directives.28",
+      "grade": 4,
+      "pay": [
+        2100000,
+        3500000,
+        5825000
+      ]
     },
     {
       "type": "specimen",
@@ -343,7 +516,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.29"
+      "title": "middlemanagement.task.q.directives.29",
+      "grade": 4,
+      "pay": [
+        2100000,
+        3500000,
+        5825000
+      ]
     },
     {
       "type": "specimen",
@@ -353,7 +532,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.30"
+      "title": "middlemanagement.task.q.directives.30",
+      "grade": 4,
+      "pay": [
+        3675000,
+        6125000,
+        10150000
+      ]
     },
     {
       "type": "specimen",
@@ -363,7 +548,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.31"
+      "title": "middlemanagement.task.q.directives.31",
+      "grade": 4,
+      "pay": [
+        2575000,
+        4300000,
+        7100000
+      ]
     },
     {
       "type": "specimen",
@@ -373,7 +564,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.32"
+      "title": "middlemanagement.task.q.directives.32",
+      "grade": 4,
+      "pay": [
+        3675000,
+        6125000,
+        10150000
+      ]
     },
     {
       "type": "specimen",
@@ -383,7 +580,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.33"
+      "title": "middlemanagement.task.q.directives.33",
+      "grade": 4,
+      "pay": [
+        6325000,
+        10475000,
+        17400000
+      ]
     },
     {
       "type": "specimen",
@@ -393,7 +596,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.34"
+      "title": "middlemanagement.task.q.directives.34",
+      "grade": 4,
+      "pay": [
+        6450000,
+        10700000,
+        17750000
+      ]
     },
     {
       "type": "specimen",
@@ -403,7 +612,13 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.35"
+      "title": "middlemanagement.task.q.directives.35",
+      "grade": 4,
+      "pay": [
+        6450000,
+        10700000,
+        17750000
+      ]
     },
     {
       "type": "specimen",
@@ -413,7 +628,12 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.36"
+      "title": "middlemanagement.task.q.directives.36",
+      "grade": 4,
+      "pay": [
+        11250000,
+        18675000
+      ]
     },
     {
       "type": "specimen",
@@ -423,7 +643,12 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.37"
+      "title": "middlemanagement.task.q.directives.37",
+      "grade": 4,
+      "pay": [
+        11250000,
+        18675000
+      ]
     },
     {
       "type": "specimen",
@@ -433,7 +658,12 @@
       "count": 1,
       "directive": true,
       "weight": 10,
-      "title": "middlemanagement.task.q.directives.38"
+      "title": "middlemanagement.task.q.directives.38",
+      "grade": 4,
+      "pay": [
+        11250000,
+        18675000
+      ]
     }
   ]
 }

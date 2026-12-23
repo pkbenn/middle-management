@@ -88,12 +88,19 @@ public final class TaskText {
         return t.title.isEmpty() || !net.minecraft.client.resources.language.I18n.exists(key) ? null : Component.translatable(key);
     }
 
+    /** " [HAZARDOUS +PAY]": how hard the job is and whether it pays extra, never how much. */
+    public static MutableComponent grade(ActiveTask t) {
+        return Component.translatable("middlemanagement.task.grade." + Math.max(1, Math.min(4, t.grade)), t.bonus ? " +PAY" : "")
+                .withStyle(t.grade >= 3 ? net.minecraft.ChatFormatting.RED : t.grade == 2 ? net.minecraft.ChatFormatting.YELLOW : net.minecraft.ChatFormatting.DARK_GREEN);
+    }
+
     /** Title line: the flavor title if the task has one, else the type name. */
     public static MutableComponent title(ActiveTask t) {
         MutableComponent base = !t.title.isEmpty()
                 ? Component.translatable(t.title)
                 : Component.translatable("middlemanagement.task.type." + t.type.name().toLowerCase(java.util.Locale.ROOT));
         MutableComponent named = t.directive ? Component.translatable("middlemanagement.task.directive_prefix", base) : base;
+        named.append(grade(t));
         if (t.rushMinutes <= 0) return named;
         long left = t.rushLeft();
         // On the board: the time you'll get. Accepted: the clock, red in the last minute.

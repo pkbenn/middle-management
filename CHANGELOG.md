@@ -3,6 +3,18 @@
 Versions marked **unofficial** are built and tested on a branch but not published as a GitHub release yet.
 The owner decides when a version goes official; until then its notes live in `.github/release-notes.md`.
 
+## 0.10.1
+
+- Every task has its own pay, one amount per level it is offered at (`pay` in the task files), priced from the level's
+  standard rate by travel, danger and count. A task without one pays the standard rate.
+- Tasks carry a risk grade (routine, field risk, hazardous, executive risk). The board shows the grade, and "+PAY"
+  when the task pays over the standard rate, never the amount.
+- Only routine tasks can be rush jobs. Graded tasks have no clock.
+- The Synergy frame matches Allthemodium armor (4 / 7 / 9 / 4, toughness 5, knockback 0.5); infusion still adds on top.
+- Goop-Forged tools are earned: four tests with Dr. Pike (Levels 5 to 8), each giving the tool and its Forging Permit.
+  The permit replaces the Block of Enriched Goop as the smithing template and is handed back on every forge. The store
+  sells a tool only after its test.
+
 ## 0.10.0
 
 - Synergy armor is a late-game achievement: field tests at Levels 6, 7, 8, 10 and 12, each with several parts

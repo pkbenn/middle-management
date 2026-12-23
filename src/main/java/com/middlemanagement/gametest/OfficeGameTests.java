@@ -290,7 +290,7 @@ public final class OfficeGameTests {
         helper.succeed();
     }
 
-    /** 0.9.5: the second task of a day pays the same as the first, and a directive pays ten. */
+    /** 0.9.5: the second task of a day pays the same as the first at the same grade, and a directive pays ten. */
     @GameTest(template = "test_pad")
     public static void everyTaskOfTheDayPaysTheSame(GameTestHelper helper) {
         ServerPlayer player = TestPlayers.mock(helper);
@@ -299,6 +299,7 @@ public final class OfficeGameTests {
         for (int i = 1; i <= 3; i++) {
             com.middlemanagement.career.ActiveTask task = data.board.get(0);
             task.directive = i == 3;
+            task.templateId = "test"; // no pay of its own: the level's rate, whatever the board happened to roll
             long before = data.credits;
             CareerService.complete(player, data, task);
             helper.assertValueEqual(data.credits - before, CareerLevels.taskPay(4) * (i == 3 ? 10 : 1), "pay for task " + i);
@@ -532,7 +533,8 @@ public final class OfficeGameTests {
     private static final java.util.Set<String> NOT_SOLD = java.util.Set.of(
             "after_hours_terminal", "branch_charter", "community_liaison_pin", "company_card", "company_parcel",
             "desk_computer", "desk_pad", "dosimeter_badge", "enlistment_terminal", "enriched_goop_bucket", "eotm_plaque",
-            "exit_door", "falsified_expense_report", "field_drone", "frequent_flyer_card", "goop_blob", "goop_bucket",
+            "exit_door", "falsified_expense_report", "field_drone", "forging_permit_axe", "forging_permit_pickaxe",
+            "forging_permit_shovel", "forging_permit_sword", "frequent_flyer_card", "goop_blob", "goop_bucket",
             "goop_dispenser", "goop_grass", "goop_husk", "goop_nest", "goop_portal", "goop_residue", "goop_shard",
             "guard_bolt", "guard_contract", "hazmat_badge", "hiring_terminal", "home_office_bond", "home_record",
             "interoffice_package", "key_to_the_village", "keycard", "lifeblood_serum", "lifeblood_vial", "module_career_ladder", "module_executive_flight",

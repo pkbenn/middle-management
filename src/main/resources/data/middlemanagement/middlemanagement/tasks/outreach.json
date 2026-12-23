@@ -7,7 +7,13 @@
       "target": "middlemanagement:company_camera",
       "count": 3,
       "weight": 6,
-      "title": "middlemanagement.task.q.outreach.0"
+      "title": "middlemanagement.task.q.outreach.0",
+      "pay": [
+        5250,
+        8500,
+        14250,
+        23000
+      ]
     },
     {
       "type": "outreach",
@@ -16,7 +22,13 @@
       "target": "middlemanagement:company_bookshelf",
       "count": 3,
       "weight": 6,
-      "title": "middlemanagement.task.q.outreach.1"
+      "title": "middlemanagement.task.q.outreach.1",
+      "pay": [
+        9000,
+        15000,
+        24000,
+        41000
+      ]
     },
     {
       "type": "survey",
@@ -27,7 +39,12 @@
       "location_name": "middlemanagement.place.village",
       "location": "village",
       "weight": 5,
-      "title": "middlemanagement.task.q.outreach.2"
+      "title": "middlemanagement.task.q.outreach.2",
+      "pay": [
+        240000,
+        395000,
+        655000
+      ]
     },
     {
       "type": "acquire",
@@ -35,7 +52,16 @@
       "max_level": 10,
       "count": 1,
       "weight": 4,
-      "title": "middlemanagement.task.q.outreach.3"
+      "title": "middlemanagement.task.q.outreach.3",
+      "grade": 2,
+      "pay": [
+        24000,
+        38000,
+        65000,
+        108000,
+        180000,
+        300000
+      ]
     }
   ]
 }

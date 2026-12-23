@@ -96,16 +96,17 @@ quest('hired', 0, 0, 'Middle Management',
       item='hiring_terminal', check=True, shape='gear', xp=100, subtitle='Get hired')
 quest('pager', 2, -1.5, 'Company Pager',
       ['New hires get a &ePager&r. It shows your tasks anywhere, and lets you file most of them without walking back to your desk.',
-       '', 'Delivery tasks still need to be handed in at your desk or an Inbox Chute.'],
+       '', 'Anything a task asks you to bring back is handed in at your desk, an Inbox Chute or your Pocket Computer.'],
       item='company_pager', deps=['hired'], subtitle='Your tasks, anywhere')
 quest('keycard', 2, 1.5, 'Keycard',
       ['Your &eKeycard&r opens the doors past the lobby. Each floor of the tower needs a little more clearance.',
        '', 'You keep it when you die. Lost it? The Hiring Terminal will print a new one.'],
       item='keycard', deps=['hired'], subtitle='Clearance')
 quest('desk', 4, 0, 'Your Desk',
-      ['Your &eDesk Computer&r hands out tasks every Minecraft day: collecting specimens, surveying places, renovations, paperwork and more.',
+      ['Your &eDesk Computer&r hands out tasks every Minecraft day, and nearly all of them send you out of the building: creatures to deal with in a named place, sites to survey, villages to visit. Paperwork is the one desk job.',
+       '', 'Each task shows a risk grade, from &eROUTINE&r to &eEXECUTIVE RISK&r. Only routine tasks are ever timed. Tasks marked &e+PAY&r pay over the standard rate.',
        '', 'Finishing tasks earns points toward promotions. There are twelve levels, and your office moves one floor up each time.',
-       '', 'From level 3 tasks pay &ecredits&r, which buy almost anything.'],
+       '', 'From level 3 tasks pay &ecredits&r, which buy almost anything. Every task has its own pay, and it rises with your level.'],
       item='desk_computer', check=True, deps=['pager', 'keycard'], subtitle='Tasks and promotions')
 
 # ---- Goop
@@ -263,7 +264,7 @@ quest('asset', 15, 0, 'Asset Protection',
       ['Netherite-strength company armor, fire resistant, in the shop from level 7.'],
       item='asset_protection_chestplate', deps=['riot'], subtitle='Level 7')
 quest('synergy_boots', 13.5, 1.5, 'Prototype Program',
-      ['From level 6, Research & Development in the tower cafeteria runs five field tests. Each one earns a piece of the &eSynergy Suit&r: a light frame that never breaks, holds two modules and takes on the protection of armor you infuse into it. A piece comes only from its own test.',
+      ['From level 6, Research & Development in the tower cafeteria runs five field tests. Each one earns a piece of the &eSynergy Suit&r: a frame that never breaks, is as strong as the best armor in the pack before you touch it, holds two modules and adds the protection of armor you infuse into it. A piece comes only from its own test.',
        '', 'Field test 1 (level 6): in four pieces of company armor, defeat 200 hostile creatures. Bring 8 Echo Shards and a Heart of the Sea. Talk to R&D to see everything the test takes.'],
       item='synergy_boots', deps=['security'], subtitle='Talk to R&D', shape='gear')
 quest('synergy_leggings', 15, 1.5, 'Synergy Leggings',
@@ -291,6 +292,22 @@ quest('suit_power', 16.5, 2.5, 'Suit Power',
       ['Modules run on charge: 1 a minute each, 4 a minute for flight while flying. Each piece holds 240.',
        '', 'Fuel, cheapest first: &eEnriched Goop&r (40 charge), goop (5), bio fuel (0.5), then credits (300 CR a charge, billed when a piece runs dry). Switch credit backup off at the station if you\'d rather the modules just stop. Armor protection never needs charge.'],
       item='enriched_goop', deps=['armor_station'], subtitle='Keep it charged')
+quest('tooling', 12, 5, 'Tooling Program',
+      ['From level 5, ask Dr. Pike in R&D about &eGoop-Forged tools&r. Each tool has its own test: creatures to defeat and things to hand over, including the netherite tool it is built from.',
+       '', 'Passing a test gets you the tool and its &eForging Permit&r. The permit is the smithing template for that tool and comes back every time you forge. The shop sells each tool once its test is passed.'],
+      icon='forging_permit_shovel', check=True, deps=['desk'], subtitle='Talk to R&D', shape='gear')
+quest('tool_shovel', 13.5, 5, 'Goop-Forged Shovel',
+      ['Test 1 (level 5): defeat 25 Sandbiters. Hand over a Netherite Shovel and 2 Blocks of Company Alloy.', '', 'Digs 3 x 3.'],
+      item='goop_forged_shovel', deps=['tooling'], subtitle='Test 1')
+quest('tool_axe', 15, 5, 'Goop-Forged Axe',
+      ['Test 2 (level 6): defeat 8 Ravagers. Hand over a Netherite Axe and a Totem of Undying.', '', 'Brings the whole tree down.'],
+      item='goop_forged_axe', deps=['tool_shovel'], subtitle='Test 2')
+quest('tool_pickaxe', 16.5, 5, 'Goop-Forged Pickaxe',
+      ['Test 3 (level 7): defeat 2 Veinworms. Hand over a Netherite Pickaxe and 8 Ancient Debris.', '', 'Mines 3 x 3.'],
+      item='goop_forged_pickaxe', deps=['tool_axe'], subtitle='Test 3')
+quest('tool_sword', 18, 5, 'Goop-Forged Sword',
+      ['Test 4 (level 8): defeat a Warden and a Wither. Hand over a Netherite Sword and a Nether Star.', '', 'Dissolves armor.'],
+      item='goop_forged_sword', deps=['tool_pickaxe'], subtitle='Test 4', xp=200)
 quest('projects', 12, 3.5, 'Special Projects',
       ['The &eSPECIAL&r tab on your desk lists one-time bonuses for remarkable feats: defeating the Ender Dragon, the Wither or a Warden, defending a village, opening an ominous vault, finding an elytra and more.',
        '', 'Bonuses pay out automatically, and feats you did before you were hired still count.'],

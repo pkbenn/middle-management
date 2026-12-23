@@ -72,16 +72,36 @@ public final class GearItems {
 
     public static final DeferredItem<net.minecraft.world.item.PickaxeItem> GOOP_PICKAXE = ModItems.ITEMS.registerItem("goop_forged_pickaxe",
             p -> new net.minecraft.world.item.PickaxeItem(GoopTools.TIER, tool().attributes(
-                    net.minecraft.world.item.PickaxeItem.createAttributes(GoopTools.TIER, 1.0F, -2.8F))));
+                    net.minecraft.world.item.PickaxeItem.createAttributes(GoopTools.TIER, 1.0F, -2.8F))) {
+                @Override
+                public void onCraftedBy(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
+                    returnPermit(this, level, player);
+                }
+            });
     public static final DeferredItem<net.minecraft.world.item.AxeItem> GOOP_AXE = ModItems.ITEMS.registerItem("goop_forged_axe",
             p -> new net.minecraft.world.item.AxeItem(GoopTools.TIER, tool().attributes(
-                    net.minecraft.world.item.AxeItem.createAttributes(GoopTools.TIER, 5.0F, -3.0F))));
+                    net.minecraft.world.item.AxeItem.createAttributes(GoopTools.TIER, 5.0F, -3.0F))) {
+                @Override
+                public void onCraftedBy(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
+                    returnPermit(this, level, player);
+                }
+            });
     public static final DeferredItem<net.minecraft.world.item.ShovelItem> GOOP_SHOVEL = ModItems.ITEMS.registerItem("goop_forged_shovel",
             p -> new net.minecraft.world.item.ShovelItem(GoopTools.TIER, tool().attributes(
-                    net.minecraft.world.item.ShovelItem.createAttributes(GoopTools.TIER, 1.5F, -3.0F))));
+                    net.minecraft.world.item.ShovelItem.createAttributes(GoopTools.TIER, 1.5F, -3.0F))) {
+                @Override
+                public void onCraftedBy(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
+                    returnPermit(this, level, player);
+                }
+            });
     public static final DeferredItem<net.minecraft.world.item.SwordItem> GOOP_SWORD = ModItems.ITEMS.registerItem("goop_forged_sword",
             p -> new net.minecraft.world.item.SwordItem(GoopTools.TIER, tool().attributes(
-                    net.minecraft.world.item.SwordItem.createAttributes(GoopTools.TIER, 3, -2.4F))));
+                    net.minecraft.world.item.SwordItem.createAttributes(GoopTools.TIER, 3, -2.4F))) {
+                @Override
+                public void onCraftedBy(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
+                    returnPermit(this, level, player);
+                }
+            });
     public static final DeferredItem<HostileTakeover> HOSTILE_TAKEOVER = ModItems.ITEMS.registerItem("hostile_takeover",
             p -> new HostileTakeover(tool()));
     public static final DeferredItem<EnergySiphonItem> ENERGY_SIPHON = ModItems.ITEMS.registerItem("energy_siphon",
@@ -89,6 +109,16 @@ public final class GearItems {
 
     public static final DeferredItem<DeflectorBelt> DEFLECTOR_BELT = ModItems.ITEMS.registerItem("deflector_belt",
             p -> new DeflectorBelt(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
+    /** Forging Permits, one per Goop-Forged tool in test order (shovel, axe, pickaxe, sword): the smithing template for it. */
+    public static final java.util.List<DeferredItem<Item>> FORGING_PERMITS = java.util.stream.Stream.of("shovel", "axe", "pickaxe", "sword")
+            .map(n -> ModItems.ITEMS.registerSimpleItem("forging_permit_" + n, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE))).toList();
+
+    /** The smithing table uses up its template, and a permit is for life: hand a fresh one back as the tool is taken. */
+    private static void returnPermit(Item tool, net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
+        int step = com.middlemanagement.research.Tooling.stepOf(tool);
+        if (!level.isClientSide && step >= 0) com.middlemanagement.util.ItemMatch.give(player, new net.minecraft.world.item.ItemStack(FORGING_PERMITS.get(step).get()), 1);
+    }
 
     private static Item.Properties tool() {
         return new Item.Properties().fireResistant().rarity(Rarity.EPIC);

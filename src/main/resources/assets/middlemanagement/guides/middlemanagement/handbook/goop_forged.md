@@ -9,6 +9,10 @@ item_ids:
   - middlemanagement:goop_forged_axe
   - middlemanagement:goop_forged_shovel
   - middlemanagement:goop_forged_sword
+  - middlemanagement:forging_permit_shovel
+  - middlemanagement:forging_permit_axe
+  - middlemanagement:forging_permit_pickaxe
+  - middlemanagement:forging_permit_sword
   - middlemanagement:energy_siphon
   - middlemanagement:severance_pulse
   - middlemanagement:deflector_belt
@@ -27,9 +31,25 @@ item_ids:
   <ItemImage id="middlemanagement:goop_forged_sword" scale="2" />
 </Row>
 
-R&D's answer to netherite. Each tool is an upgrade at a smithing table: the netherite tool, a **Block of Enriched Goop**
-as the template and a **Block of Company Alloy** as the addition. Enchantments carry over. They outlast netherite, dig
-faster and hit harder, and they don't burn.
+R&D's answer to netherite, and R&D decides who is ready for it. **Each tool has its own test with Dr. Pike.** Ask him
+about Goop-Forged tools from Level 5.
+
+| Tool | Level | Defeat | Hand in |
+|---|---|---|---|
+| Shovel | 5 | 25 Sandbiters | A Netherite Shovel, 2 Blocks of Company Alloy |
+| Axe | 6 | 8 Ravagers | A Netherite Axe, a Totem of Undying |
+| Pickaxe | 7 | 2 Veinworms | A Netherite Pickaxe, 8 Ancient Debris |
+| Sword | 8 | A Warden and a Wither | A Netherite Sword, a Nether Star |
+
+The tests run in that order. A kill counts for every employee on the same test within 48 blocks, whatever you are
+wearing. Passing a test gets you **the tool and its Forging Permit**.
+
+* **Forging more:** at a smithing table, the netherite tool, that tool's **Forging Permit** as the template and a
+  **Block of Company Alloy** as the addition. Enchantments carry over. The permit comes straight back to you every
+  time, so it is never used up. Without the permit the tool can't be forged.
+* **Buying more:** the company store sells each tool once you've passed its test. Before that it is listed greyed out.
+
+They outlast netherite, dig faster and hit harder, and they don't burn.
 
 * **Pickaxe:** mines 3 x 3. Ores sometimes give up a little goop, now and then Enriched Goop.
 * **Shovel:** digs 3 x 3.

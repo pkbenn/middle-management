@@ -32,7 +32,7 @@ import java.util.function.Supplier;
  *   Security Uniform   2 / 5 / 6 / 2                    0          0          iron       (issued at Level 3)
  *   Riot Gear          3 / 6 / 8 / 3                    2          0          diamond    (shop from Level 5)
  *   Asset Protection   3 / 6 / 8 / 3                    3          0.1        netherite  (shop from Level 8)
- *   Synergy Suit       4 / 7 / 9 / 4                    4          0.15       beyond     (R&amp;D program only)
+ *   Synergy Suit       4 / 7 / 9 / 4                    5          0.5        beyond     (R&amp;D program only), plus infusion
  * </pre>
  */
 public final class CompanyArmor {
@@ -45,11 +45,11 @@ public final class CompanyArmor {
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ASSET = material("asset_protection", 3, 6, 8, 3, 15,
             SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(Items.NETHERITE_INGOT), 3.0F, 0.1F);
     /**
-     * The Synergy frame on its own is light (leather-like, with a little toughness). Its real protection comes from the
-     * armor infused into it at an Armor Station, which adds on top of these numbers.
+     * The Synergy frame matches the pack's Allthemodium armor piece for piece (defense 4/7/9/4, toughness 5, knockback
+     * 0.5), since each piece is made from one. Armor infused at an Armor Station adds on top, with no ceiling.
      */
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SYNERGY = material("synergy", 1, 2, 3, 1, 20,
-            SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(ModItems.ENRICHED_GOOP.get()), 1.0F, 0.025F);
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SYNERGY = material("synergy", 4, 7, 9, 4, 20,
+            SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(ModItems.ENRICHED_GOOP.get()), 5.0F, 0.5F);
 
     /**
      * Company Alloy (round 15): not company issue, the player's own tier between diamond and netherite, made by

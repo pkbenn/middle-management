@@ -1040,6 +1040,12 @@ public final class ScreenshotDirector {
                             CareerService.sync(viewer(server));
                         }, false, SETTLE_TICKS),
                 // 0.9.7: Dr. Pike's filing cabinet project, the opened-up drawer and standing orders.
+                new Shot("61j_tooling", at(15.5, 2.6, 26.5), at(14.5, 1.6, 23.5),
+                        () -> new com.middlemanagement.client.screen.ResearchScreen(researcherId).withTooling(), 2,
+                        server -> {
+                            CareerService.get(viewer(server)).extras.putInt(com.middlemanagement.research.Tooling.STEP, 1);
+                            CareerService.sync(viewer(server));
+                        }, false, SETTLE_TICKS),
                 new Shot("61b_bottom_drawer", at(15.5, 2.6, 26.5), at(14.5, 1.6, 23.5),
                         () -> new com.middlemanagement.client.screen.ResearchScreen(researcherId).withDrawer(), 2,
                         server -> {

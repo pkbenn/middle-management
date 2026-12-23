@@ -49,7 +49,7 @@
 		}
 		{
 			dependencies: ["4D4D4DBBC7C9FA9B"]
-			description: ["New hires get a &ePager&r. It shows your tasks anywhere, and lets you file most of them without walking back to your desk.", "", "Delivery tasks still need to be handed in at your desk or an Inbox Chute."]
+			description: ["New hires get a &ePager&r. It shows your tasks anywhere, and lets you file most of them without walking back to your desk.", "", "Anything a task asks you to bring back is handed in at your desk, an Inbox Chute or your Pocket Computer."]
 			id: "4D4D4DDEEFC6F471"
 			rewards: [
 				{
@@ -119,7 +119,7 @@
 		}
 		{
 			dependencies: ["4D4D4DDEEFC6F471", "4D4D4DC7EF38566F"]
-			description: ["Your &eDesk Computer&r hands out tasks every Minecraft day: collecting specimens, surveying places, renovations, paperwork and more.", "", "Finishing tasks earns points toward promotions. There are twelve levels, and your office moves one floor up each time.", "", "From level 3 tasks pay &ecredits&r, which buy almost anything."]
+			description: ["Your &eDesk Computer&r hands out tasks every Minecraft day, and nearly all of them send you out of the building: creatures to deal with in a named place, sites to survey, villages to visit. Paperwork is the one desk job.", "", "Each task shows a risk grade, from &eROUTINE&r to &eEXECUTIVE RISK&r. Only routine tasks are ever timed. Tasks marked &e+PAY&r pay over the standard rate.", "", "Finishing tasks earns points toward promotions. There are twelve levels, and your office moves one floor up each time.", "", "From level 3 tasks pay &ecredits&r, which buy almost anything. Every task has its own pay, and it rises with your level."]
 			icon: {
 				id: "middlemanagement:desk_computer"
 			}
@@ -1517,7 +1517,7 @@
 		}
 		{
 			dependencies: ["4D4D4D2FA05CA88A"]
-			description: ["From level 4, Research & Development in the tower cafeteria runs five field tests. Each one earns a piece of the &eSynergy Suit&r: a light frame that never breaks, holds two modules and takes on the protection of any armor you infuse into it.", "", "The first test: wear four pieces of company armor and talk to R&D."]
+			description: ["From level 6, Research & Development in the tower cafeteria runs five field tests. Each one earns a piece of the &eSynergy Suit&r: a frame that never breaks, is as strong as the best armor in the pack before you touch it, holds two modules and adds the protection of armor you infuse into it. A piece comes only from its own test.", "", "Field test 1 (level 6): in four pieces of company armor, defeat 200 hostile creatures. Bring 8 Echo Shards and a Heart of the Sea. Talk to R&D to see everything the test takes."]
 			id: "4D4D4D03481C583D"
 			rewards: [
 				{
@@ -1553,7 +1553,7 @@
 		}
 		{
 			dependencies: ["4D4D4D03481C583D"]
-			description: ["Field test 2 (level 5): defeat 30 hostile creatures while wearing the Synergy Boots."]
+			description: ["Field test 2 (level 7): defeat 3 Wardens while wearing the Synergy Boots, and bring 2 Dragon Heads. A teammate's kill nearby counts."]
 			id: "4D4D4D976D5324ED"
 			rewards: [
 				{
@@ -1588,7 +1588,7 @@
 		}
 		{
 			dependencies: ["4D4D4D976D5324ED"]
-			description: ["Field test 3 (level 6): bring R&D an Echo Shard and a Heart of the Sea."]
+			description: ["Field test 3 (level 8): defeat 3 Elder Guardians and 3 Withers in two Synergy pieces, and hand over a Nether Star."]
 			id: "4D4D4DB5B50512A2"
 			rewards: [
 				{
@@ -1623,7 +1623,7 @@
 		}
 		{
 			dependencies: ["4D4D4DB5B50512A2"]
-			description: ["Field test 4 (level 8): defeat an Elder Guardian while wearing three Synergy pieces. A teammate's kill nearby counts."]
+			description: ["Field test 4 (level 10): defeat the Ender Dragon and the Elder Worm in three Synergy pieces, and bring 4 Elder Worm Teeth."]
 			id: "4D4D4D0EF7E3C66C"
 			rewards: [
 				{
@@ -1658,7 +1658,7 @@
 		}
 		{
 			dependencies: ["4D4D4D0EF7E3C66C"]
-			description: ["Field test 5 (level 10): defeat the Wither in the full suit. The reward is a module that lets you fly. Flight draws 4 charge a minute, only while you're in the air.", "", "Modules fit two to a piece: install them at the Armor Station, or use one while wearing the matching piece. R&D sells spares."]
+			description: ["Field test 5 (level 12): send the Founder home while wearing the full suit. The reward is a module that lets you fly. Flight draws 4 charge a minute, only while you're in the air.", "", "Modules fit two to a piece: install them at the Armor Station, or use one while wearing the matching piece. R&D sells a spare of any module you've earned once."]
 			id: "4D4D4D3C22490626"
 			rewards: [
 				{
@@ -1729,7 +1729,7 @@
 		}
 		{
 			dependencies: ["4D4D4D682AD40CF8"]
-			description: ["Put a Synergy piece and any armor piece for the same slot in the Armor Station and press &eINFUSE&r. The donor is used up and the Synergy piece takes on its armor and toughness, on top of the frame.", "", "A new infusion replaces the old one, so two diamond chestplates still make a diamond-strength piece. Infuse netherite and you beat netherite."]
+			description: ["Put a Synergy piece and any armor piece for the same slot in the Armor Station and press &eINFUSE&r (diamond strength at first; netherite after the helmet test, anything stronger after the chestplate test). The donor is used up and the Synergy piece takes on its armor and toughness, on top of the frame.", "", "A new infusion replaces the old one, so two diamond chestplates still make a diamond-strength piece. Infuse netherite and you beat netherite."]
 			icon: {
 				id: "middlemanagement:synergy_chestplate"
 			}
@@ -1795,6 +1795,181 @@
 			title: "Suit Power"
 			x: 16.5d
 			y: 2.5d
+		}
+		{
+			dependencies: ["4D4D4D703F5FDA3F"]
+			description: ["From level 5, ask Dr. Pike in R&D about &eGoop-Forged tools&r. Each tool has its own test: creatures to defeat and things to hand over, including the netherite tool it is built from.", "", "Passing a test gets you the tool and its &eForging Permit&r. The permit is the smithing template for that tool and comes back every time you forge. The shop sells each tool once its test is passed."]
+			icon: {
+				id: "middlemanagement:forging_permit_shovel"
+			}
+			id: "4D4D4DD626826D71"
+			rewards: [
+				{
+					id: "4D4D4D82DF40E394"
+					type: "xp"
+					xp: 50
+				}
+				{
+					count: 2
+					id: "4D4D4DCF43ABE211"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			subtitle: "Talk to R&D"
+			tasks: [
+				{
+					id: "4D4D4D8461AEC6BE"
+					type: "checkmark"
+				}
+			]
+			title: "Tooling Program"
+			x: 12.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["4D4D4DD626826D71"]
+			description: ["Test 1 (level 5): defeat 25 Sandbiters. Hand over a Netherite Shovel and 2 Blocks of Company Alloy.", "", "Digs 3 x 3."]
+			id: "4D4D4DB4853DD3CD"
+			rewards: [
+				{
+					id: "4D4D4DE73748F685"
+					type: "xp"
+					xp: 50
+				}
+				{
+					count: 2
+					id: "4D4D4DBC57A7FBBE"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+			]
+			subtitle: "Test 1"
+			tasks: [
+				{
+					id: "4D4D4D81C58A94DF"
+					item: {
+						count: 1
+						id: "middlemanagement:goop_forged_shovel"
+					}
+					type: "item"
+				}
+			]
+			title: "Goop-Forged Shovel"
+			x: 13.5d
+			y: 5.0d
+		}
+		{
+			dependencies: ["4D4D4DB4853DD3CD"]
+			description: ["Test 2 (level 6): defeat 8 Ravagers. Hand over a Netherite Axe and a Totem of Undying.", "", "Brings the whole tree down."]
+			id: "4D4D4D372CCC2AAF"
+			rewards: [
+				{
+					id: "4D4D4D91C5F7B8DF"
+					type: "xp"
+					xp: 50
+				}
+				{
+					count: 2
+					id: "4D4D4DC04C054854"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+			]
+			subtitle: "Test 2"
+			tasks: [
+				{
+					id: "4D4D4D5AB152E897"
+					item: {
+						count: 1
+						id: "middlemanagement:goop_forged_axe"
+					}
+					type: "item"
+				}
+			]
+			title: "Goop-Forged Axe"
+			x: 15.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["4D4D4D372CCC2AAF"]
+			description: ["Test 3 (level 7): defeat 2 Veinworms. Hand over a Netherite Pickaxe and 8 Ancient Debris.", "", "Mines 3 x 3."]
+			id: "4D4D4DA913EBB2A6"
+			rewards: [
+				{
+					id: "4D4D4D26ECAB9699"
+					type: "xp"
+					xp: 50
+				}
+				{
+					count: 2
+					id: "4D4D4D72FFE6D30E"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+			]
+			subtitle: "Test 3"
+			tasks: [
+				{
+					id: "4D4D4D40C1ECDBA6"
+					item: {
+						count: 1
+						id: "middlemanagement:goop_forged_pickaxe"
+					}
+					type: "item"
+				}
+			]
+			title: "Goop-Forged Pickaxe"
+			x: 16.5d
+			y: 5.0d
+		}
+		{
+			dependencies: ["4D4D4DA913EBB2A6"]
+			description: ["Test 4 (level 8): defeat a Warden and a Wither. Hand over a Netherite Sword and a Nether Star.", "", "Dissolves armor."]
+			id: "4D4D4DCAC2819AA6"
+			rewards: [
+				{
+					id: "4D4D4D47161979DF"
+					type: "xp"
+					xp: 200
+				}
+				{
+					count: 8
+					id: "4D4D4D4179B1826D"
+					item: {
+						count: 1
+						id: "middlemanagement:company_goop"
+					}
+					type: "item"
+				}
+			]
+			subtitle: "Test 4"
+			tasks: [
+				{
+					id: "4D4D4D7A6CBB5EA1"
+					item: {
+						count: 1
+						id: "middlemanagement:goop_forged_sword"
+					}
+					type: "item"
+				}
+			]
+			title: "Goop-Forged Sword"
+			x: 18.0d
+			y: 5.0d
 		}
 		{
 			dependencies: ["4D4D4D703F5FDA3F"]

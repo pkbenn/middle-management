@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "template": {
-    "item": "middlemanagement:enriched_goop_block"
+    "item": "middlemanagement:forging_permit_sword"
   },
   "base": {
     "item": "minecraft:netherite_sword"

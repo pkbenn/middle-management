@@ -819,7 +819,7 @@ public class DeskScreen extends TerminalScreen {
         } else if (d.hasActiveDirective()) {
             text(g, Component.translatable("middlemanagement.desk.directive_active"), x, y, DIM);
         } else if (d.directiveOffer != null && d.directiveCharges > 0) {
-            text(g, clip(TaskText.describe(d.directiveOffer), textWidth), x, y, AMBER);
+            text(g, clip(TaskText.grade(d.directiveOffer).append(" ").append(TaskText.describe(d.directiveOffer)), textWidth), x, y, AMBER);
         } else {
             text(g, Component.translatable("middlemanagement.desk.directive_none"), x, y, DIM);
         }
