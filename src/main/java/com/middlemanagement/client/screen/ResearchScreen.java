@@ -4,22 +4,31 @@ import com.middlemanagement.career.CareerData;
 import com.middlemanagement.career.CareerLevels;
 import com.middlemanagement.client.ClientCareer;
 import com.middlemanagement.gear.Module;
+import com.middlemanagement.research.BottomDrawer;
 import com.middlemanagement.research.ResearchService;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 
-/** Talking to Dr. Pike: the current field test, its progress and reward, and the spare-parts table. */
+/** Talking to Dr. Pike: the current field test, its progress and reward, the spare-parts table, and his filing project. */
 public class ResearchScreen extends TerminalScreen {
     private static final EquipmentSlot[] PIECES = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.HEAD, EquipmentSlot.CHEST};
     private final int entityId;
     private int seenVersion = -1;
     private boolean spares;
+    /** Showing the filing cabinet project instead of the field tests. */
+    private boolean drawer;
 
     public ResearchScreen(int entityId) {
         super(Component.translatable("middlemanagement.research.title"), BlockPos.ZERO);
         this.entityId = entityId;
+    }
+
+    /** Opens on the filing cabinet project (screenshots). */
+    public ResearchScreen withDrawer() {
+        drawer = true;
+        return this;
     }
 
     private CareerData data() {
@@ -34,15 +43,29 @@ public class ResearchScreen extends TerminalScreen {
         int done = ResearchService.done(d);
         int bottom = top + PANEL_H - 22;
         addRenderableWidget(new TerminalButton(left + 12, bottom, Component.translatable("middlemanagement.research.bye"), this::onClose));
-        if (done >= 1) {
-            TerminalButton toggle = new TerminalButton(0, bottom, Component.translatable(spares ? "middlemanagement.research.back" : "middlemanagement.research.spares"),
-                    () -> { spares = !spares; rebuildWidgets(); });
+        boolean aside = spares || drawer;
+        if (done >= 1 || aside) {
+            TerminalButton toggle = new TerminalButton(0, bottom, Component.translatable(aside ? "middlemanagement.research.back" : "middlemanagement.research.spares"),
+                    () -> { spares = !aside; drawer = false; rebuildWidgets(); });
             toggle.setX(left + PANEL_W / 2 - toggle.getWidth() / 2);
             addRenderableWidget(toggle);
         }
         if (spares) {
             initSpares(d);
             return;
+        }
+        if (drawer) {
+            if (BottomDrawer.done(d) >= BottomDrawer.steps()) return;
+            TerminalButton claim = new TerminalButton(0, bottom, Component.translatable(BottomDrawer.done(d) == 1 ? "middlemanagement.research.claim" : "middlemanagement.research.hand_in"),
+                    () -> send(BottomDrawer.CLAIM, "", entityId));
+            claim.setX(left + PANEL_W - 12 - claim.getWidth());
+            claim.active = minecraft != null && minecraft.player != null && BottomDrawer.ready(d, minecraft.player);
+            addRenderableWidget(claim);
+            return;
+        }
+        if (d.hired && d.level >= BottomDrawer.GATE[0]) {
+            addRenderableWidget(new TerminalButton(left + 12, bottom - 14, Component.translatable("middlemanagement.drawer.ask"),
+                    () -> { drawer = true; rebuildWidgets(); }));
         }
         if (done < ResearchService.STEPS) {
             TerminalButton claim = new TerminalButton(0, bottom, Component.translatable(done == 2 ? "middlemanagement.research.hand_in" : "middlemanagement.research.claim"),
@@ -97,7 +120,8 @@ public class ResearchScreen extends TerminalScreen {
         CareerData d = data();
         int done = ResearchService.done(d);
         text(g, Component.translatable("middlemanagement.research.header"), left + 10, top + 7, GREEN);
-        Component count = done < ResearchService.STEPS
+        Component count = drawer ? Component.translatable("middlemanagement.drawer.count", Math.min(BottomDrawer.done(d), BottomDrawer.steps()), BottomDrawer.steps())
+                : done < ResearchService.STEPS
                 ? Component.translatable("middlemanagement.research.count", done + 1, ResearchService.STEPS)
                 : Component.translatable("middlemanagement.research.complete");
         text(g, count, left + PANEL_W - 10 - font.width(count), top + 7, DIM);
@@ -107,6 +131,10 @@ public class ResearchScreen extends TerminalScreen {
             return;
         }
         int y = top + 26;
+        if (drawer) {
+            renderDrawer(g, d, y);
+            return;
+        }
         if (!d.hired || d.level < ResearchService.GATE[0]) {
             wrapped(g, quote("middlemanagement.research.early", ResearchService.GATE[0]), left + 14, y, PANEL_W - 28, AMBER);
             return;
@@ -120,19 +148,41 @@ public class ResearchScreen extends TerminalScreen {
             wrapped(g, quote("middlemanagement.research.wait", ResearchService.GATE[done]), left + 14, y, PANEL_W - 28, AMBER);
             return;
         }
+        int[] p = minecraft != null && minecraft.player != null ? ResearchService.progress(d, minecraft.player) : new int[]{0, 1};
+        renderStep(g, y, key, Component.translatable(key + ".goal", ResearchService.KILLS), p);
+    }
+
+    private void renderDrawer(GuiGraphics g, CareerData d, int y) {
+        int done = BottomDrawer.done(d);
+        if (done >= BottomDrawer.steps()) {
+            wrapped(g, quote(BottomDrawer.modular() ? "middlemanagement.drawer.done" : "middlemanagement.drawer.done_plain"), left + 14, y, PANEL_W - 28, AMBER);
+            return;
+        }
+        if (d.level < BottomDrawer.GATE[done]) {
+            wrapped(g, quote("middlemanagement.drawer.wait", BottomDrawer.GATE[done]), left + 14, y, PANEL_W - 28, AMBER);
+            return;
+        }
+        String key = "middlemanagement.drawer.step" + (done + 1);
+        int[] p = minecraft != null && minecraft.player != null ? BottomDrawer.progress(d, minecraft.player) : new int[]{0, 1};
+        renderStep(g, y, key, Component.translatable(key + ".goal"), p);
+    }
+
+    /** What Pike says, the objective with its progress, and the reward. */
+    private void renderStep(GuiGraphics g, int y, String key, Component goal, int[] p) {
         y = wrapped(g, quote(key + ".say"), left + 14, y, PANEL_W - 28, AMBER);
         y += 8;
         text(g, Component.translatable("middlemanagement.research.objective"), left + 14, y, DIM);
         y += 12;
-        y = wrapped(g, Component.translatable(key + ".goal", ResearchService.KILLS), left + 18, y, PANEL_W - 36, GREEN);
+        y = wrapped(g, goal, left + 18, y, PANEL_W - 36, GREEN);
         y += 4;
-        int[] p = minecraft != null && minecraft.player != null ? ResearchService.progress(d, minecraft.player) : new int[]{0, 1};
         boolean met = p[0] >= p[1];
         text(g, Component.translatable("middlemanagement.research.progress", Math.min(p[0], p[1]), p[1]), left + 18, y, met ? GREEN : AMBER);
         y += 14;
         text(g, Component.translatable("middlemanagement.research.reward"), left + 14, y, DIM);
         y += 12;
-        wrapped(g, Component.translatable(key + ".reward"), left + 18, y, PANEL_W - 36, GREEN);
+        // The first drawer upgrade mentions module bays only where something fits in them.
+        boolean plain = drawer && !BottomDrawer.modular();
+        wrapped(g, Component.translatable(key + (plain ? ".reward_plain" : ".reward")), left + 18, y, PANEL_W - 36, GREEN);
     }
 
     private void renderSpares(GuiGraphics g, CareerData d) {

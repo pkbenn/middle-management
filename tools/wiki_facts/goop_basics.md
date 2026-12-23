@@ -21,4 +21,5 @@
 | Block | Pays per mob | Limit |
 |---|---|---|
 | Goop Block | The same | 256 Company Goop an hour for each block |
-| Enriched Goop Block | The same | None. Best for AFK farms. |
+| Enriched Goop Block, with power | The same | None. Past 256 an hour it uses 2,000 FE for each goop. |
+| Enriched Goop Block, no power | The same, then half | None. Past 256 an hour it pays half. |

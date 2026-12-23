@@ -10,6 +10,7 @@ import com.middlemanagement.worldgen.TowerData;
 import com.middlemanagement.worldgen.TowerLayout;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,11 +20,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
@@ -38,7 +42,10 @@ import java.util.Map;
  *   <li>can't be broken or built on by anyone without a working keycard;</li>
  *   <li>sends anyone without a keycard who gets past the lobby back out of the front door.</li>
  * </ul>
- * Other threats (fire, mobs, mods that delete blocks directly) are still possible.
+ * Other threats (fire, mobs, mods that delete blocks directly) are still possible. The pack's nuke add-on reads
+ * {@link TowerData.Tower#fortified} and {@link TowerData.Tower#contains} to leave these towers standing.
+ *
+ * <p>A finished tower also looks it: armor goes over the outside walls, one layer at a time from the ground up.
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)
 public final class FortificationService {
@@ -48,12 +55,13 @@ public final class FortificationService {
     /** Materials, in the order shown on the desk. Big on purpose: it's a team project. */
     public static final Map<String, Integer> REQUIREMENTS = new LinkedHashMap<>();
     static {
-        REQUIREMENTS.put("minecraft:obsidian", 512);
-        REQUIREMENTS.put("minecraft:crying_obsidian", 64);
-        REQUIREMENTS.put("minecraft:iron_block", 128);
-        REQUIREMENTS.put("minecraft:redstone_block", 64);
-        REQUIREMENTS.put("minecraft:diamond_block", 16);
-        REQUIREMENTS.put("minecraft:netherite_ingot", 4);
+        REQUIREMENTS.put("minecraft:obsidian", 1024);
+        REQUIREMENTS.put("minecraft:crying_obsidian", 128);
+        REQUIREMENTS.put("minecraft:iron_block", 256);
+        REQUIREMENTS.put("minecraft:redstone_block", 128);
+        REQUIREMENTS.put("minecraft:diamond_block", 32);
+        REQUIREMENTS.put("minecraft:netherite_ingot", 16);
+        REQUIREMENTS.put("minecraft:nether_star", 1);
     }
 
     private FortificationService() {}
@@ -113,6 +121,41 @@ public final class FortificationService {
         tower.projectProgress.forEach(progress::putInt);
         tag.put("progress", progress);
         return tag;
+    }
+
+    // ---------------------------------------------------------------- the armor
+
+    private static final int LAYER_TICKS = 10;
+
+    @SubscribeEvent
+    static void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % LAYER_TICKS != 3) return;
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            TowerData towers = TowerData.get(level);
+            for (TowerData.Tower tower : towers.towers().values()) {
+                if (!tower.fortified || tower.builtFloors < tower.targetFloors || tower.armoredLayers >= TowerLayout.height(tower.builtFloors)) continue;
+                if (!level.hasChunksAt(tower.origin, tower.origin.offset(TowerLayout.SIZE, 0, TowerLayout.SIZE))) continue;
+                armorLayer(level, tower, tower.armoredLayers++);
+                towers.setDirty();
+            }
+        }
+    }
+
+    /** Armors one layer of the outside walls. Only blocks still as the company built them are changed, never a player's. */
+    public static void armorLayer(ServerLevel level, TowerData.Tower tower, int dy) {
+        int last = TowerLayout.SIZE - 1;
+        for (int x = 0; x <= last; x++) {
+            for (int z = 0; z <= last; z += x == 0 || x == last ? 1 : last) {
+                BlockState plain = TowerLayout.shellBlock(x, dy, z, tower.builtFloors);
+                BlockState armor = TowerLayout.armored(plain, x, dy, z, tower.builtFloors);
+                BlockPos pos = tower.origin.offset(x, dy, z);
+                if (armor == plain || level.getBlockState(pos) != plain) continue;
+                level.setBlock(pos, armor, Block.UPDATE_CLIENTS);
+                if ((x + z) % 4 == 0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x == 0 ? pos.getX() - 0.2 : x == last ? pos.getX() + 1.2 : pos.getX() + 0.5,
+                        pos.getY() + 0.5, z == 0 ? pos.getZ() - 0.2 : z == last ? pos.getZ() + 1.2 : pos.getZ() + 0.5, 2, 0.1, 0.2, 0.1, 0.02);
+            }
+        }
+        level.playSound(null, tower.center().above(dy), SoundEvents.NETHERITE_BLOCK_PLACE, SoundSource.BLOCKS, 3.0F, 0.6F + dy * 0.01F);
     }
 
     // ---------------------------------------------------------------- protection

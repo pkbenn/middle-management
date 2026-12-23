@@ -50,6 +50,10 @@ can be killed: a blow that would kill leaves the target on its last heart instea
 costs the projector a large draw of power. It burns power every tick it runs. Let it run dry and it has to warm up all
 over again. Only one projector works in any one spot; place another within thirty-two blocks and it stays dark.
 
+It was rated for ordinary explosives. A nuclear blast goes straight through it. A finished
+[Branch Safety Project](safety_project.md) is the only thing that keeps a tower standing through one, and the fallout
+still gets in.
+
 <RecipeFor id="middlemanagement:harmony_projector" />
 
 ## Getting in anyway

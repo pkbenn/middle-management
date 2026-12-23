@@ -53,13 +53,24 @@ public final class Round15GameTests {
     // ---- Goop appetite -------------------------------------------------------------------------------------------
 
     @GameTest(template = "test_pad")
-    public static void enrichedGoopBlocksNeverGetFull(GameTestHelper helper) {
+    public static void enrichedGoopBlocksRunOnPowerPastTheirHour(GameTestHelper helper) {
         BlockPos at = new BlockPos(1, 1, 1);
         helper.setBlock(at, ModBlocks.ENRICHED_GOOP_BLOCK.get());
         BlockPos pos = helper.absolutePos(at);
-        for (int i = 0; i < 3; i++) {
-            helper.assertTrue(GoopAppetite.digest(helper.getLevel(), pos, 9_000) == 9_000, "always pays in full");
-        }
+        double free = GoopAppetite.capacity();
+        helper.assertTrue(GoopAppetite.digest(helper.getLevel(), pos, free) == free, "the first hour's worth is free");
+        double slow = GoopAppetite.digest(helper.getLevel(), pos, 900);
+        helper.assertTrue(Math.abs(slow - 900 * GoopAppetite.UNPOWERED) < 1, "past it, no cable pays half: " + slow);
+        // The cable goes to the block next door.
+        BlockPos beside = pos.east();
+        helper.getLevel().setBlockAndUpdate(beside, ModBlocks.ENRICHED_GOOP_BLOCK.get().defaultBlockState());
+        var port = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, beside, net.minecraft.core.Direction.UP);
+        helper.assertTrue(port != null && port.receiveEnergy(300_000, false) == 300_000, "takes power");
+        helper.assertTrue(GoopAppetite.digest(helper.getLevel(), pos, 900) == 900, "with power it pays in full");
+        int used = 300_000 - port.getEnergyStored();
+        helper.assertTrue(used > 190_000 && used <= 200_000, "100 goop at 2000 FE each: " + used);
+        helper.getLevel().setBlockAndUpdate(beside, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        GoopAppetite.forget(helper.getLevel(), pos);
         helper.assertTrue(GoopAppetite.appetite(helper.getLevel(), pos) == 1, "still hungry");
         helper.succeed();
     }

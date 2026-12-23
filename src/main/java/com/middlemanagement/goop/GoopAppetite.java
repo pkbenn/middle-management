@@ -26,7 +26,9 @@ import java.util.Map;
  * <p>Breaking a goop block and putting it back empties it (the person's call: a player who tends the farm gets more
  * out of it than one who leaves it running overnight).
  *
- * <p>Enriched Goop Blocks never get full (the person's call: same goop per mob, but made for farms left running).
+ * <p>Enriched Goop Blocks never get full (the person's call: same goop per mob, but made for farms left running). Past the
+ * same hourly amount they need upkeep instead (0.9.7): {@code goop.upkeepFePerGoop} of power for each goop, from
+ * {@link FarmPower}. Without it they pay {@link #UNPOWERED} of what's over, so a farm with no cable slows and never stops.
  *
  * <p>Kept in memory only: a full block empties within the hour anyway, so a restart just counts as a reset.
  */
@@ -36,6 +38,11 @@ public final class GoopAppetite {
     /** {belly in blobs, game time of the last update, game time of the last burp}. */
     private static final Map<ResourceKey<Level>, Long2ObjectOpenHashMap<double[]>> BELLIES = new HashMap<>();
     private static long lastSweep;
+
+    /** What an Enriched Goop Block without power pays of the goop past its hourly amount. */
+    public static final double UNPOWERED = 0.5;
+    /** When each player was last told a farm near them wants power, so it's said once an hour at most. */
+    private static final Map<java.util.UUID, Long> TOLD = new HashMap<>();
 
     private GoopAppetite() {}
 
@@ -68,17 +75,35 @@ public final class GoopAppetite {
     /** Blobs a meal of {@code blobs} actually pays on the block at {@code pos}; the block eats the rest. */
     public static double digest(ServerLevel level, BlockPos pos, double blobs) {
         double cap = capacity() * com.middlemanagement.department.DepartmentService.farmCapFactor(level, pos);
-        if (cap <= 0 || blobs <= 0 || neverFull(level, pos)) return blobs;
+        if (cap <= 0 || blobs <= 0) return blobs;
         sweep(level);
         double[] b = belly(level, pos, true);
-        double paid = Math.min(blobs, cap - b[0]);
+        double paid = Math.max(0, Math.min(blobs, cap - b[0]));
         b[0] += paid;
+        if (neverFull(level, pos)) {
+            double over = blobs - paid;
+            long fe = (long) Math.ceil(over / 9.0 * OfficeConfig.goopUpkeepFePerGoop());
+            if (over <= 0 || FarmPower.draw(level, pos, fe)) return blobs;
+            askForPower(level, pos);
+            return paid + over * UNPOWERED;
+        }
         if (b[0] >= cap - 1e-6 && level.getGameTime() - b[2] > 200) {
             b[2] = level.getGameTime();
             level.playSound(null, pos, SoundEvents.PLAYER_BURP, SoundSource.BLOCKS, 0.8F, 0.6F);
             level.sendParticles(ParticleTypes.SNEEZE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 6, 0.3, 0.1, 0.3, 0.01);
         }
         return paid;
+    }
+
+    private static void askForPower(ServerLevel level, BlockPos pos) {
+        long now = level.getServer().overworld().getGameTime();
+        for (var player : level.players()) {
+            if (player.distanceToSqr(pos.getCenter()) > 48 * 48 || now - TOLD.getOrDefault(player.getUUID(), -72_000L) < 72_000) continue;
+            TOLD.put(player.getUUID(), now);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("middlemanagement.goop.wants_power")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+            level.playSound(null, pos, SoundEvents.PLAYER_BURP, SoundSource.BLOCKS, 0.8F, 0.4F);
+        }
     }
 
     /** Share of the block's hourly room left, 0 to 1 (1 = empty and hungry). For the look-at overlay. */
@@ -93,6 +118,7 @@ public final class GoopAppetite {
     public static void forget(ServerLevel level, BlockPos pos) {
         Long2ObjectOpenHashMap<double[]> map = BELLIES.get(level.dimension());
         if (map != null) map.remove(pos.asLong());
+        FarmPower.forget(level, pos);
     }
 
     /** Forget blocks that have emptied, once a minute. */
@@ -109,5 +135,7 @@ public final class GoopAppetite {
     /** For tests: forget every block. */
     public static void reset() {
         BELLIES.clear();
+        TOLD.clear();
+        FarmPower.reset();
     }
 }

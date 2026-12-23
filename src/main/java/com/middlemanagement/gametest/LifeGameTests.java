@@ -33,13 +33,16 @@ public final class LifeGameTests {
         b.moveTo(helper.absoluteVec(new Vec3(5.5, 2, 5.5)));
         level.addFreshEntity(a);
         level.addFreshEntity(b);
-        a.hurt(level.damageSources().playerAttack(p), 1);
-        helper.assertTrue(b.getLastHurtByMob() == p, "the whole herd knows who did it");
-        helper.assertTrue(a.isFood(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CACTUS)), "they eat cactus");
-        a.discard();
-        b.discard();
-        p.discard();
-        helper.succeed();
+        // Entities in a chunk that is still loading aren't found by searches, so wait until the herd can be.
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(level.getEntitiesOfClass(DuneStriderEntity.class,
+                a.getBoundingBox().inflate(16)).contains(b), "the herd is loaded")).thenExecute(() -> {
+            a.hurt(level.damageSources().playerAttack(p), 1);
+            helper.assertTrue(b.getLastHurtByMob() == p, "the whole herd knows who did it");
+            helper.assertTrue(a.isFood(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CACTUS)), "they eat cactus");
+            a.discard();
+            b.discard();
+            p.discard();
+        }).thenSucceed();
     }
 
     @GameTest(template = "test_pad")

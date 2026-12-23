@@ -311,6 +311,28 @@ public final class OfficeGameTests {
     }
 
     @GameTest(template = "test_pad")
+    public static void fortifiedTowersGetTheirArmor(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // Far above the other tests, where nothing else is built.
+        BlockPos origin = new BlockPos(helper.absolutePos(BlockPos.ZERO).getX(), 200, helper.absolutePos(BlockPos.ZERO).getZ());
+        BlockPos rib = new BlockPos(0, 2, 5), window = new BlockPos(0, 2, 6), changed = new BlockPos(0, 2, 7);
+        for (BlockPos p : new BlockPos[]{rib, window}) {
+            level.setBlock(origin.offset(p), com.middlemanagement.worldgen.TowerLayout.shellBlock(p.getX(), p.getY(), p.getZ(), 1), 2);
+        }
+        level.setBlock(origin.offset(changed), net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState(), 2);
+        var towers = com.middlemanagement.worldgen.TowerData.get(level);
+        var tower = towers.register(origin, 1);
+        com.middlemanagement.fortify.FortificationService.armorLayer(level, tower, 2);
+        towers.towers().remove(origin);
+        boolean ok = level.getBlockState(origin.offset(rib)).is(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE)
+                && level.getBlockState(origin.offset(window)).is(net.minecraft.world.level.block.Blocks.GRAY_STAINED_GLASS)
+                && level.getBlockState(origin.offset(changed)).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK);
+        for (BlockPos p : new BlockPos[]{rib, window, changed}) level.setBlock(origin.offset(p), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        helper.assertTrue(ok, "ribs and windows armored, a player's block left alone");
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_pad")
     public static void recipesPriceUnlistedItems(GameTestHelper helper) {
         // The filing cabinet has no hand-set value: 8 iron ingots + a chest.
         long cabinet = ItemValues.get(ModItems.FILING_CABINET.get());

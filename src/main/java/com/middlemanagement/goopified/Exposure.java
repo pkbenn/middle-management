@@ -52,7 +52,8 @@ public final class Exposure {
         EntityType<? extends Mob> into = turnsInto(level, mob);
         if (into == null) return false;
         int steps = step(level, mob);
-        if (steps >= TURN_STEPS) {
+        // The takeover is in more of a hurry.
+        if (steps >= (TakeoverService.active(level) ? TURN_STEPS / 2 : TURN_STEPS)) {
             turn(level, mob, into);
         } else {
             level.sendParticles(ParticleTypes.WHITE_ASH, mob.getX(), mob.getY() + 0.2, mob.getZ(), 3 + steps * 3,

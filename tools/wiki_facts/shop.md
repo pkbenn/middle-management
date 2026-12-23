@@ -24,6 +24,8 @@ An item's value is its EMC if ProjectE is installed, unless the company values i
 | Special and natural blocks | 8 | 262,144 |
 | Anything else | Not sold | |
 
+**Standing orders:** up to 3 items, filed in your cabinet once a Minecraft day, at the store price plus 10%.
+
 **What opens at each level**
 
 | Level | New on the shelves |

@@ -32,7 +32,7 @@ doesn't, and a blank means the two have nothing to do with each other.
 
 | Pairing | How to connect it | What you get | Worth knowing |
 |---|---|---|---|
-| Goop blocks → hopper | A hopper directly under the goop block the mobs land on. | Goop Blobs from every digested mob. | Each goop block pays at most 256 Company Goop an hour, so spread a big farm over several blocks. Enriched Goop Blocks have no hourly limit. |
+| Goop blocks → hopper | A hopper directly under the goop block the mobs land on. | Goop Blobs from every digested mob. | Each goop block pays at most 256 Company Goop an hour, so spread a big farm over several blocks. Enriched Goop Blocks have no hourly limit: past 256 an hour they use 2,000 FE for each goop, or pay half without power. Any cable works. |
 | Goop farm → Synthesizer | Hopper or pipe under the goop blocks, into any side of the machine. | Goop saved to its owner's account, with no limit, even while they're offline. | Takes blobs, Goop, Goop Blocks, Enriched Goop, Liquid Goop and Liquid Enriched Goop. 50 FE a tick while it runs, a Goop Block's worth a tick. Stored goop can only be spent at a Synthesizer. |
 | Goop Blobs → Company Goop | Hopper into a Crafter set to 9 blobs, then a hopper out. | Company Goop, ready for every machine. | Only the Synthesizer takes blobs directly. With Create, a Mechanical Press over a Basin does the same. |
 | Reclamation Unit → anything below it | Put the machine, or a chest, directly underneath. Hoppers feed the unit's 9 input slots from any side. | Company Goop at 10% of each item's value, one item a second. | It only pushes down. Without a container underneath it holds up to 576 Goop for a hopper or for you. It refuses goop, blobs and keycards. |

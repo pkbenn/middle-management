@@ -46,6 +46,9 @@ settles.
 - A huge farm needs a wider kill floor (more blocks, more bellies) or a player tending it.
 - Breaking a goop block and putting it back empties its belly.
 - Bosses skip the cap.
-- **Enriched Goop Blocks have no cap.** They pay the same goop per mob and never get full, so use them for a farm you leave running.
+- **Enriched Goop Blocks have no cap, they have upkeep.** The first 256 an hour from each block is free. Past that, each goop
+  costs 2,000 FE (`goop.upkeepFePerGoop`). Without power they pay half of what's over. A farm making 10,000 an hour past the
+  free amount needs about 280 FE a tick.
+- One cable is enough: a powered Enriched Goop Block feeds every other within 16 blocks. Each holds 1,000,000 FE.
 - Facilities department members raise it to 5 stacks an hour for goop blocks within 48 blocks of them.
 - The cap is kept in memory only, so a server restart counts as a reset.

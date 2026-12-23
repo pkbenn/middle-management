@@ -35,6 +35,11 @@ Open the **SHOP** tab on your desk or your **Pocket Computer** (issued at Level 
 Credits come from your work and nothing else. If you'd rather farm than file, the [Synthesizer](synthesizer.md) makes
 anything on your shelves out of goop, for 15% less.
 
+**Standing orders:** press **+** next to an item and the store files that many in your
+[Filing Cabinet](filing_cabinet.md) once every Minecraft day while you're online, at the store price plus 10%. You can
+have three at a time. Nothing is charged for what doesn't fit, or on days you can't afford it. The **DAILY** button at the
+bottom of the shop shows them and stops them. Goop can't be ordered this way.
+
 Bought the wrong thing? Your last purchase can be refunded while the items are still in your inventory.
 
 Hold **Shift** over any item to see what the company thinks it is worth, what a Reclamation Unit pays for it, your

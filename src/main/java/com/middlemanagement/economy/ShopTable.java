@@ -59,6 +59,8 @@ public final class ShopTable {
     private static final int FOUND_LEVEL = 8, LOOT_LEVEL = 10;
     /** Mods whose items are sold only with a real price: nuke parts, and loot players have to fight for. */
     private static final Set<String> PRICED_ONLY = Set.of("hbmsntm", "jjk");
+    /** Mods whose items are never sold, price or not: nobody buys their way into a nuclear program. */
+    private static final Set<String> NOT_SOLD = Set.of("kiloton", "kiloton_escalation", "blastvalve12", "saturnxcore", "slap_kiloton_escalation");
     /** Mods whose blocks are carved from a plain block. */
     private static final Set<String> CARVERS = Set.of("chipped", "rechiseled", "chisel", "rechiseledcreate");
     /** Forms a metal or gem comes in, and how many ingots each is worth. */
@@ -109,7 +111,7 @@ public final class ShopTable {
         Set<Item> regular = new HashSet<>();
         List<Item> unpriced = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {
-            if (item == Items.AIR || ShopRules.neverSold(item)) continue;
+            if (item == Items.AIR || ShopRules.neverSold(item) || NOT_SOLD.contains(BuiltInRegistries.ITEM.getKey(item).getNamespace())) continue;
             long base = Math.max(shopPrices.getOrDefault(item, 0L), Math.max(values.getOrDefault(item, 0L), emc.of(item)));
             if (base > MAX_BASE) continue;
             // The level still goes by the plain value.

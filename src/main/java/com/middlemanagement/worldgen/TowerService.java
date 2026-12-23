@@ -305,6 +305,8 @@ public final class TowerService {
             BUILD_LISTS.remove(tower.origin);
             EmployeeNotes.fill(level, tower.origin, floor, null);
             tower.builtFloors = floor;
+            // The new floor replaced the old roof, so its armor goes on again from there up.
+            tower.armoredLayers = Math.min(tower.armoredLayers, TowerLayout.floorBaseY(floor));
             tower.buildCursor = -1;
             if (tower.builtFloors >= tower.targetFloors) {
                 tower.initialBuild = false;

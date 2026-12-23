@@ -166,9 +166,8 @@ public final class ItemMatch {
      * Gives {@code count} of {@code stack}: into the inventory first, then the player's Filing Cabinet, and only what
      * fits in neither drops at their feet. Returns true if anything went to the cabinet or the floor.
      */
-    public static boolean giveOrFile(Player player, ItemStack stack, int count) {
+    public static boolean giveOrFile(net.minecraft.server.level.ServerPlayer player, ItemStack stack, int count) {
         boolean overflow = false;
-        var cabinet = player.getData(com.middlemanagement.registry.ModAttachments.FILING_CABINET.get()).items;
         int left = count;
         while (left > 0) {
             int n = Math.min(left, stack.getMaxStackSize());
@@ -176,7 +175,7 @@ public final class ItemMatch {
             player.getInventory().add(part);
             if (!part.isEmpty()) {
                 overflow = true;
-                part = cabinet.addItem(part);
+                part.setCount(com.middlemanagement.keycard.KeycardService.fileAway(player, part, part.getCount()));
                 if (!part.isEmpty()) player.drop(part, false);
             }
             left -= n;

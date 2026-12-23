@@ -1037,6 +1037,31 @@ public final class ScreenshotDirector {
                             d.extras.putInt(com.middlemanagement.research.ResearchService.KILLS_KEY, 12);
                             CareerService.sync(viewer(server));
                         }, false, SETTLE_TICKS),
+                // 0.9.7: Dr. Pike's filing cabinet project, the opened-up drawer and standing orders.
+                new Shot("61b_bottom_drawer", at(15.5, 2.6, 26.5), at(14.5, 1.6, 23.5),
+                        () -> new com.middlemanagement.client.screen.ResearchScreen(researcherId).withDrawer(), 2,
+                        server -> {
+                            CareerService.get(viewer(server)).extras.putInt(com.middlemanagement.research.BottomDrawer.STEP, 0);
+                            CareerService.sync(viewer(server));
+                        }, false, SETTLE_TICKS),
+                new Shot("61c_upgraded_cabinet", at(20, 2.7, 36), at(20, 2, 31), null, 2,
+                        server -> {
+                            ServerPlayer p = viewer(server);
+                            CareerService.get(p).extras.putInt(com.middlemanagement.research.BottomDrawer.STEP, 3);
+                            var drawer = p.getData(com.middlemanagement.registry.ModAttachments.FILING_CABINET.get());
+                            drawer.items.setItem(0, new ItemStack(net.minecraft.world.item.Items.PAPER, 64));
+                            drawer.lower.setItem(26, new ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, 16));
+                            com.middlemanagement.keycard.KeycardService.openCabinet(p);
+                        }, false, SETTLE_TICKS),
+                new Shot("61d_shop_daily_button", at(20, 2.7, 36), at(20, 2, 31),
+                        () -> new DeskScreen(BlockPos.ZERO, false).withTab(DeskScreen.Tab.SHOP), 2,
+                        server -> {
+                            viewer(server).closeContainer();
+                            com.middlemanagement.economy.StandingOrders.add(viewer(server), "minecraft:torch", 64);
+                            com.middlemanagement.economy.StandingOrders.add(viewer(server), "minecraft:iron_ingot", 32);
+                        }, false, SETTLE_TICKS),
+                new Shot("61e_standing_orders", at(20, 2.7, 36), at(20, 2, 31),
+                        () -> new DeskScreen(BlockPos.ZERO, false).withOrders(), 2, null, false, SETTLE_TICKS),
                 new Shot("62_research_cafeteria", at(15.5, 2.8, 27.5), at(12, 1.4, 22), null),
                 new Shot("63_gear_showroom", Vec3.atLowerCornerOf(gear()).add(9.5, 3.2, 11), Vec3.atLowerCornerOf(gear()).add(9.5, 2.0, 0), null),
                 // Round 11: the Armor Station, the illustrated handbook, former employees' notes.
@@ -1405,7 +1430,11 @@ public final class ScreenshotDirector {
                     return new Vec3[] {pool.add(13, 9, 13), pool.add(0, 2, 0)};
                 }),
                 new Shot("r27z_back", null, Vec3.ZERO, null, 2, server -> viewer(server).teleportTo(server.overworld(),
-                        origin.getX() + 0.5, origin.getY() + 30, origin.getZ() + 0.5, 0, 0), false, 20));
+                        origin.getX() + 0.5, origin.getY() + 30, origin.getZ() + 0.5, 0, 0), false, 20),
+                // Last, since the armor would be in every later picture of the tower.
+                new Shot("61f_fortified_tower", at(82, 30, 78), at(28, 10, 20), null, 2,
+                        server -> armorTower(server), false, SETTLE_TICKS),
+                new Shot("61g_fortified_entrance", at(20, 4.5, 66), at(20, 10, 40), null));
     }
 
     private static final java.util.Map<String, BlockPos> HOME_BUILT = new java.util.HashMap<>();
@@ -2053,6 +2082,15 @@ public final class ScreenshotDirector {
     private static net.minecraft.client.gui.screens.Screen guidePage(String page) {
         net.minecraft.client.gui.screens.Screen s = GuideMeShots.page(page);
         return s != null ? s : com.middlemanagement.client.screen.HandbookBook.screen();
+    }
+
+    /** Puts a fortified tower's armor on all at once. */
+    private static void armorTower(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        TowerData.Tower tower = shotTower(level);
+        for (int dy = 0; dy < TowerLayout.height(tower.builtFloors); dy++) {
+            com.middlemanagement.fortify.FortificationService.armorLayer(level, tower, dy);
+        }
     }
 
     /** A former employee's note, as the lectern shows it. */

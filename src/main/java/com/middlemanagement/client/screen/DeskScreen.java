@@ -69,6 +69,12 @@ public class DeskScreen extends TerminalScreen {
         return withTab(Tab.SHOP);
     }
 
+    /** Opens the shop on the standing orders (screenshots). */
+    public DeskScreen withOrders() {
+        standing = true;
+        return withTab(Tab.SHOP);
+    }
+
     public DeskScreen withTab(Tab tab) {
         this.tab = tab;
         return this;
@@ -354,6 +360,8 @@ public class DeskScreen extends TerminalScreen {
 
     /** SHOP tab showing the Enchantment Catalog instead of items. */
     private boolean catalog;
+    /** SHOP tab showing the standing orders instead of items. */
+    private boolean standing;
 
     private record Book(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment, int level) {
         Component name() {
@@ -475,14 +483,21 @@ public class DeskScreen extends TerminalScreen {
         setInitialFocus(typingQty ? qtyBox : searchBox);
         typingQty = false;
         TerminalButton mode = new TerminalButton(left + 66, top + PANEL_H - 16,
-                Component.translatable(catalog ? "middlemanagement.shop.mode_items" : "middlemanagement.shop.mode_books"), () -> {
-            catalog = !catalog;
+                Component.translatable(catalog ? "middlemanagement.shop.mode_orders" : standing ? "middlemanagement.shop.mode_items" : "middlemanagement.shop.mode_books"), () -> {
+            // Items, then books, then standing orders, then round again. The button names the next one.
+            boolean toBooks = !catalog && !standing;
+            standing = catalog;
+            catalog = toBooks;
             shopPage = 0;
             rebuildWidgets();
         });
         addRenderableWidget(mode);
         if (catalog) {
             initCatalog(y);
+            return;
+        }
+        if (standing) {
+            initOrders(y);
             return;
         }
         List<Item> list = shopList();
@@ -501,6 +516,12 @@ public class DeskScreen extends TerminalScreen {
             buy.active = data().credits >= price * n;
             buy.setX(rightEdge() - buy.getWidth());
             addRenderableWidget(buy);
+            TerminalButton daily = new TerminalButton(0, rowY + 3, Component.translatable("middlemanagement.shop.daily"),
+                    () -> send(TerminalActions.ORDER, id, quantity()));
+            daily.setX(buy.getX() - 4 - daily.getWidth());
+            daily.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("middlemanagement.shop.daily.tip")));
+            daily.active = com.middlemanagement.economy.EconomyService.goopIn(item) == 0;
+            addRenderableWidget(daily);
             rowY += 15;
         }
         TerminalButton prev = new TerminalButton(left + 14, top + PANEL_H - 16, Component.literal("<"), () -> {
@@ -516,6 +537,39 @@ public class DeskScreen extends TerminalScreen {
         next.active = shopPage < pages - 1;
         addRenderableWidget(next);
         addUndoButton();
+    }
+
+    private List<String> orderIds() {
+        return com.middlemanagement.economy.StandingOrders.orders(data()).getAllKeys().stream().sorted().toList();
+    }
+
+    private void initOrders(int y) {
+        int rowY = y + 18;
+        for (String id : orderIds()) {
+            TerminalButton stop = new TerminalButton(0, rowY + 3, Component.translatable("middlemanagement.orders.stop"),
+                    () -> send(TerminalActions.ORDER_STOP, id, 0));
+            stop.setX(rightEdge() - stop.getWidth());
+            addRenderableWidget(stop);
+            rowY += 15;
+        }
+    }
+
+    private void renderOrders(GuiGraphics g, int y) {
+        int x = left + 14;
+        Component head = Component.translatable("middlemanagement.orders.header");
+        text(g, head, left + PANEL_W - 10 - font.width(head), y + 2, DIM);
+        int rowY = y + 18;
+        int priceX = left + PANEL_W - 10 - 40 - 90;
+        var orders = com.middlemanagement.economy.StandingOrders.orders(data());
+        for (String id : orderIds()) {
+            ItemStack stack = ItemMatch.displayStack(id);
+            long price = com.middlemanagement.economy.StandingOrders.price(stack.getItem(), orders.getInt(id), data().shopLevel());
+            g.renderItem(stack, x, rowY);
+            text(g, clip(Component.translatable("middlemanagement.reward.item", orders.getInt(id), stack.getHoverName()), priceX - x - 26), x + 20, rowY + 4, GREEN);
+            text(g, Component.literal(String.format("%,d", price)), priceX, rowY + 4, data().credits >= price ? AMBER : RED);
+            rowY += 15;
+        }
+        wrapped(g, Component.translatable("middlemanagement.orders.help", com.middlemanagement.economy.StandingOrders.MAX_ORDERS), x, rowY + 6, PANEL_W - 28, DIM);
     }
 
     private void initCatalog(int y) {
@@ -1296,6 +1350,10 @@ public class DeskScreen extends TerminalScreen {
             renderCatalog(g, y);
             return;
         }
+        if (standing) {
+            renderOrders(g, y);
+            return;
+        }
         List<Item> list = shopList();
         Component tier = Component.translatable("middlemanagement.shop.tier", data().shopLevel());
         text(g, tier, left + PANEL_W - 10 - font.width(tier), y + 2, DIM);
@@ -1307,7 +1365,8 @@ public class DeskScreen extends TerminalScreen {
             rowY += ROW;
         }
         int n = quantity();
-        int priceX = left + PANEL_W - 10 - 40 - 90;
+        int dailyW = font.width("[  ]") + font.width(Component.translatable("middlemanagement.shop.daily")) + 4;
+        int priceX = left + PANEL_W - 10 - 40 - 74 - dailyW;
         for (int i = shopPage * shopRows(); i < Math.min(list.size(), (shopPage + 1) * shopRows()); i++) {
             ItemStack stack = new ItemStack(list.get(i));
             long price = ShopRules.unitPrice(list.get(i), level);
