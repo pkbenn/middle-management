@@ -35,7 +35,8 @@
       "max_level": 10,
       "count": 1,
       "weight": 4,
-      "title": "middlemanagement.task.q.outreach.3"
+      "title": "middlemanagement.task.q.outreach.3",
+      "grade": 2
     }
   ]
 }

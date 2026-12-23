@@ -27,6 +27,8 @@ public final class ActiveTask {
     public String title = "";
     /** Rush task: real minutes allowed once accepted (0 = no timer). Late = full credits, no task credit. */
     public int rushMinutes;
+    /** Difficulty, 1 to 4 (see {@link TaskTemplate}). Tasks saved before grades existed are routine. */
+    public int grade = 1;
     /** Rush deadline (this machine's clock, ms) once accepted; 0 on the board. Saved as time left, so offline time is free. */
     public long deadline;
     /** Already told this rush job ran late (not saved; a restart repeats the note once). */
@@ -78,6 +80,7 @@ public final class ActiveTask {
         a.directive = t.directive();
         a.code = code == null ? "" : code;
         a.title = t.title();
+        a.grade = t.grade();
         return a;
     }
 
@@ -109,6 +112,7 @@ public final class ActiveTask {
         tag.putString("code", code);
         tag.putString("title", title);
         tag.putInt("rush", rushMinutes);
+        tag.putInt("grade", grade);
         if (deadline > 0) tag.putLong("rushLeft", rushLeft());
         return tag;
     }
@@ -133,6 +137,7 @@ public final class ActiveTask {
         a.code = tag.getString("code");
         a.title = tag.getString("title");
         a.rushMinutes = tag.getInt("rush");
+        a.grade = Math.max(1, Math.min(4, tag.getInt("grade")));
         if (tag.contains("rushLeft")) a.deadline = System.currentTimeMillis() + tag.getLong("rushLeft");
         return a;
     }

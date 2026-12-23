@@ -83,7 +83,7 @@ public final class GearGameTests {
     public static void armorLinesAndGuardTiers(GameTestHelper helper) {
         ArmorItem netherite = (ArmorItem) Items.NETHERITE_CHESTPLATE;
         ArmorItem synergy = GearItems.SYNERGY_CHESTPLATE.get();
-        helper.assertTrue(synergy.getDefense() < netherite.getDefense(), "an uninfused Synergy frame is light on its own");
+        helper.assertTrue(synergy.getDefense() == 9 && synergy.getToughness() == 5F, "an uninfused Synergy frame matches Allthemodium: 9 armor, 5 toughness");
         helper.assertTrue(new ItemStack(synergy).has(net.minecraft.core.component.DataComponents.UNBREAKABLE), "and never breaks");
         helper.assertValueEqual(GearItems.ASSET_CHESTPLATE.get().getDefense(), netherite.getDefense(), "Asset Protection matches netherite");
 

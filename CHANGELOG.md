@@ -3,6 +3,13 @@
 Versions marked **unofficial** are built and tested on a branch but not published as a GitHub release yet.
 The owner decides when a version goes official; until then its notes live in `.github/release-notes.md`.
 
+## 0.10.1 (unofficial)
+
+- Tasks carry a risk grade (routine, field risk, hazardous, executive risk). Higher grades pay 1.5x, 2x and 3x the
+  level's task pay; the board shows the grade and "+PAY", never the amount.
+- Only routine tasks can be rush jobs. Graded tasks have no clock.
+- The Synergy frame matches Allthemodium armor (4 / 7 / 9 / 4, toughness 5, knockback 0.5); infusion still adds on top.
+
 ## 0.10.0
 
 - Synergy armor is a late-game achievement: field tests at Levels 6, 7, 8, 10 and 12, each with several parts

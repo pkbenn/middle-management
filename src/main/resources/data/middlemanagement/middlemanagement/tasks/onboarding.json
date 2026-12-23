@@ -115,7 +115,8 @@
       "deliver": "minecraft:prismarine_crystals",
       "deliver_count": 16,
       "weight": 10,
-      "title": "middlemanagement.task.q.onboarding.8"
+      "title": "middlemanagement.task.q.onboarding.8",
+      "grade": 3
     },
     {
       "type": "survey",
@@ -165,7 +166,8 @@
       "deliver": "minecraft:rotten_flesh",
       "deliver_count": 2,
       "weight": 6,
-      "title": "middlemanagement.task.q.onboarding.12"
+      "title": "middlemanagement.task.q.onboarding.12",
+      "grade": 2
     },
     {
       "type": "paperwork",
@@ -211,7 +213,8 @@
       "deliver": "#minecraft:planks",
       "deliver_count": 24,
       "weight": 6,
-      "title": "middlemanagement.task.q.onboarding.16"
+      "title": "middlemanagement.task.q.onboarding.16",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -224,7 +227,8 @@
       "deliver": "minecraft:rail",
       "deliver_count": 16,
       "weight": 10,
-      "title": "middlemanagement.task.q.onboarding.17"
+      "title": "middlemanagement.task.q.onboarding.17",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -237,7 +241,8 @@
       "deliver": "minecraft:arrow",
       "deliver_count": 4,
       "weight": 6,
-      "title": "middlemanagement.task.q.onboarding.18"
+      "title": "middlemanagement.task.q.onboarding.18",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -248,7 +253,8 @@
       "location_name": "middlemanagement.place.outpost",
       "location": "structure:minecraft:pillager_outpost",
       "weight": 6,
-      "title": "middlemanagement.task.q.onboarding.19"
+      "title": "middlemanagement.task.q.onboarding.19",
+      "grade": 2
     }
   ]
 }

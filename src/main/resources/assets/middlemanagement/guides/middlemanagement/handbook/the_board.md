@@ -25,14 +25,21 @@ Every assignment has a name and sends you out of the building. Hover ACCEPT to r
 
 Hand items in at your desk, an Inbox Chute or your Pocket Computer.
 
-**Rush jobs** are marked on the board with their time limit. A job that names a place gets 20 minutes more for the trip. The clock starts when you accept one and only runs while
+**Rush jobs** (routine work only) are marked on the board with their time limit. A job that names a place gets 20 minutes more for the trip. The clock starts when you accept one and only runs while
 you're online. Miss it and the job stays yours: finish it anyway for full pay, but a late job doesn't count toward your
 next promotion. Paperwork works the same way past its clock. Your task list shows the time left, and when the board
 next refreshes.
 
 Assignments grow as you climb: each level past the one where a job first appears asks about a quarter more of it.
 
-Every assignment pays the same, however many you do in a day. (Before credits open at Level 3, a busy day earns a little
+Every job on the board carries a risk grade: **ROUTINE**, **FIELD RISK**, **HAZARDOUS** or **EXECUTIVE RISK**. Anything
+above routine is marked **+PAY**: it pays more than a routine job at your level, and the harder the grade, the more.
+The company does not publish the figure.
+
+Only routine jobs are ever rush jobs. A graded job has no clock: once you accept it, it is yours for as long as you
+need, so take the week to prepare for a Wither if that's what it takes.
+
+Pay depends on your level and the job's grade, however many you do in a day. (Before credits open at Level 3, a busy day earns a little
 extra goop instead.) Finish your whole board and overtime boards appear.
 
 * **Level 3:** reroll the board once a day.

@@ -22,7 +22,8 @@
       "count": 4,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.1",
-      "department": "rd"
+      "department": "rd",
+      "grade": 3
     },
     {
       "type": "scan",
@@ -70,7 +71,8 @@
       "deliver_count": 6,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.5",
-      "department": "security"
+      "department": "security",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -84,7 +86,8 @@
       "deliver_count": 5,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.6",
-      "department": "security"
+      "department": "security",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -96,7 +99,8 @@
       "deliver_count": 2,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.7",
-      "department": "security"
+      "department": "security",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -110,7 +114,8 @@
       "deliver_count": 32,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.8",
-      "department": "logistics"
+      "department": "logistics",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -124,7 +129,8 @@
       "deliver_count": 48,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.9",
-      "department": "logistics"
+      "department": "logistics",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -152,7 +158,8 @@
       "deliver_count": 32,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.11",
-      "department": "logistics"
+      "department": "logistics",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -180,7 +187,8 @@
       "deliver_count": 12,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.13",
-      "department": "facilities"
+      "department": "facilities",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -194,7 +202,8 @@
       "deliver_count": 48,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.14",
-      "department": "facilities"
+      "department": "facilities",
+      "grade": 3
     },
     {
       "type": "survey",
@@ -208,7 +217,8 @@
       "deliver_count": 24,
       "weight": 6,
       "title": "middlemanagement.task.q.departments.15",
-      "department": "facilities"
+      "department": "facilities",
+      "grade": 2
     }
   ]
 }

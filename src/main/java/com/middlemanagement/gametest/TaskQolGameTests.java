@@ -132,6 +132,35 @@ public final class TaskQolGameTests {
         helper.succeed();
     }
 
+    /** Harder grades pay more and are never rush jobs; a task saved before grades existed is routine. */
+    @GameTest(template = "test_pad")
+    public static void gradesPayMoreAndAreNeverTimed(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 5);
+        CareerData data = CareerService.get(player);
+        long[] paid = new long[5];
+        for (int grade = 1; grade <= 4; grade++) {
+            var t = new TaskTemplate(TaskType.SPECIMEN, 1, 12, "minecraft:zombie", "", "", 1, "", 0, false, 10, "", "", grade);
+            ActiveTask a = ActiveTask.fromTemplate("test_grade" + grade, t, "", data.level);
+            helper.assertValueEqual(ActiveTask.load(a.save()).grade, grade, "the grade survives a save");
+            data.active.add(a);
+            long before = data.credits;
+            CareerService.complete(player, data, a);
+            paid[grade] = data.credits - before;
+        }
+        helper.assertTrue(paid[1] > 0 && paid[2] > paid[1] && paid[3] > paid[2] && paid[4] > paid[3], "each grade pays more: " + java.util.Arrays.toString(paid));
+        helper.assertValueEqual(ActiveTask.load(new net.minecraft.nbt.CompoundTag()).grade, 1, "an old save is routine");
+        for (int i = 0; i < 40; i++) {
+            data.board.clear();
+            var hard = new TaskTemplate(TaskType.SPECIMEN, 1, 12, "minecraft:zombie", "", "", 3, "", 0, false, 10, "", "", 2);
+            data.board.add(ActiveTask.fromTemplate("test_hard", hard, "", data.level));
+            CareerService.markRush(player, data);
+            helper.assertValueEqual(data.board.get(0).rushMinutes, 0, "a graded job is never a rush job");
+        }
+        data.board.clear();
+        helper.succeed();
+    }
+
     private static ActiveTask zombieTask(CareerData data) {
         var t = new TaskTemplate(TaskType.SPECIMEN, 1, 12, "minecraft:zombie", "", "", 3, "minecraft:rotten_flesh", 1, false, 10, "");
         ActiveTask a = ActiveTask.fromTemplate("test_zombies", t, "", data.level);

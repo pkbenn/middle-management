@@ -222,10 +222,11 @@ public final class CareerService {
     }
 
     /** About one board task in three is a rush job: a real-time limit once accepted. Late ones still pay, but earn no task credit. */
-    static void markRush(ServerPlayer player, CareerData data) {
+    public static void markRush(ServerPlayer player, CareerData data) {
         for (ActiveTask t : data.board) {
             boolean timeable = t.type == TaskType.SPECIMEN || t.type == TaskType.SUPPLY || t.type == TaskType.SURVEY || t.type == TaskType.PRODUCTION;
-            if (!t.directive && timeable && player.getRandom().nextInt(3) == 0) t.rushMinutes = ActiveTask.rushMinutesFor(t);
+            // Only routine work is ever timed: anything harder is yours for as long as it takes.
+            if (!t.directive && t.grade <= 1 && timeable && player.getRandom().nextInt(3) == 0) t.rushMinutes = ActiveTask.rushMinutesFor(t);
         }
     }
 
@@ -334,7 +335,7 @@ public final class CareerService {
         boolean late = task.rushLeft() == 0;
         int points = late ? 0 : task.directive ? CareerLevels.DIRECTIVE_POINTS : CareerLevels.NORMAL_TASK_POINTS;
         long base = task.directive ? CareerLevels.directivePay(data.level) : CareerLevels.taskPay(data.level);
-        long pay = base;
+        long pay = CareerLevels.graded(base, task.grade);
         pay += pay * com.middlemanagement.company.EmployeeOfMonth.payBonusPercent(data) / 100;
         pay += pay * Shares.dividendPercent(data) / 100;
         if (late) say(player, Component.translatable("middlemanagement.msg.late_no_credit").withStyle(ChatFormatting.GOLD));

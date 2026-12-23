@@ -17,7 +17,7 @@ navigation:
   <ItemImage id="middlemanagement:synergy_chestplate" scale="2" />
 </Row>
 
-A Synergy piece on its own is only a light frame. **Infusion** gives it real protection. Put the Synergy piece and a
+A Synergy piece on its own is as strong as the Allthemodium piece it was made from: armor 4 / 7 / 9 / 4 (boots, leggings, chestplate, helmet), toughness 5 and knockback resistance 0.5 a piece. **Infusion** adds to that, with no ceiling. Put the Synergy piece and a
 donor armor piece for the same slot in the station and press **INFUSE**:
 
 * The donor is **absorbed** (used up).

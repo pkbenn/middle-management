@@ -11,7 +11,8 @@
       "deliver": "minecraft:sculk_catalyst",
       "deliver_count": 1,
       "weight": 5,
-      "title": "middlemanagement.task.q.colonization.0"
+      "title": "middlemanagement.task.q.colonization.0",
+      "grade": 4
     },
     {
       "type": "specimen",
@@ -24,7 +25,8 @@
       "deliver": "minecraft:shulker_shell",
       "deliver_count": 5,
       "weight": 10,
-      "title": "middlemanagement.task.q.colonization.1"
+      "title": "middlemanagement.task.q.colonization.1",
+      "grade": 3
     },
     {
       "type": "specimen",
@@ -37,7 +39,8 @@
       "deliver": "minecraft:totem_of_undying",
       "deliver_count": 2,
       "weight": 5,
-      "title": "middlemanagement.task.q.colonization.2"
+      "title": "middlemanagement.task.q.colonization.2",
+      "grade": 3
     },
     {
       "type": "survey",
@@ -50,7 +53,8 @@
       "deliver": "minecraft:dragon_head",
       "deliver_count": 1,
       "weight": 6,
-      "title": "middlemanagement.task.q.colonization.3"
+      "title": "middlemanagement.task.q.colonization.3",
+      "grade": 3
     },
     {
       "type": "specimen",
@@ -63,7 +67,8 @@
       "deliver": "minecraft:wither_skeleton_skull",
       "deliver_count": 3,
       "weight": 6,
-      "title": "middlemanagement.task.q.colonization.4"
+      "title": "middlemanagement.task.q.colonization.4",
+      "grade": 3
     },
     {
       "type": "survey",
@@ -76,7 +81,8 @@
       "deliver": "minecraft:echo_shard",
       "deliver_count": 4,
       "weight": 10,
-      "title": "middlemanagement.task.q.colonization.5"
+      "title": "middlemanagement.task.q.colonization.5",
+      "grade": 3
     },
     {
       "type": "survey",
@@ -89,7 +95,8 @@
       "deliver": "minecraft:end_rod",
       "deliver_count": 12,
       "weight": 10,
-      "title": "middlemanagement.task.q.colonization.6"
+      "title": "middlemanagement.task.q.colonization.6",
+      "grade": 3
     },
     {
       "type": "specimen",
@@ -98,7 +105,8 @@
       "target": "middlemanagement:sandbiter",
       "count": 12,
       "weight": 6,
-      "title": "middlemanagement.task.q.colonization.7"
+      "title": "middlemanagement.task.q.colonization.7",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -109,7 +117,8 @@
       "location_name": "middlemanagement.place.home",
       "location": "dim:middlemanagement:home",
       "weight": 5,
-      "title": "middlemanagement.task.q.colonization.8"
+      "title": "middlemanagement.task.q.colonization.8",
+      "grade": 4
     },
     {
       "type": "specimen",
@@ -122,7 +131,8 @@
       "deliver": "minecraft:wet_sponge",
       "deliver_count": 1,
       "weight": 6,
-      "title": "middlemanagement.task.q.colonization.9"
+      "title": "middlemanagement.task.q.colonization.9",
+      "grade": 3
     },
     {
       "type": "survey",
@@ -135,7 +145,8 @@
       "deliver": "minecraft:ancient_debris",
       "deliver_count": 12,
       "weight": 10,
-      "title": "middlemanagement.task.q.colonization.10"
+      "title": "middlemanagement.task.q.colonization.10",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -146,7 +157,8 @@
       "deliver": "minecraft:saddle",
       "deliver_count": 2,
       "weight": 6,
-      "title": "middlemanagement.task.q.colonization.11"
+      "title": "middlemanagement.task.q.colonization.11",
+      "grade": 3
     },
     {
       "type": "survey",
@@ -159,7 +171,8 @@
       "deliver": "middlemanagement:acoustic_ceiling_tile",
       "deliver_count": 32,
       "weight": 10,
-      "title": "middlemanagement.task.q.colonization.12"
+      "title": "middlemanagement.task.q.colonization.12",
+      "grade": 3
     }
   ]
 }

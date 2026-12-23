@@ -24,7 +24,8 @@
       "deliver": "minecraft:sandstone",
       "deliver_count": 16,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.1"
+      "title": "middlemanagement.task.q.surveying.1",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -50,7 +51,8 @@
       "deliver": "minecraft:mossy_cobblestone",
       "deliver_count": 16,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.3"
+      "title": "middlemanagement.task.q.surveying.3",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -74,7 +76,8 @@
       "deliver": "minecraft:diamond",
       "deliver_count": 6,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.5"
+      "title": "middlemanagement.task.q.surveying.5",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -87,7 +90,8 @@
       "deliver": "minecraft:nether_wart",
       "deliver_count": 16,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.6"
+      "title": "middlemanagement.task.q.surveying.6",
+      "grade": 3
     },
     {
       "type": "survey",
@@ -100,7 +104,8 @@
       "deliver": "#minecraft:stone_bricks",
       "deliver_count": 16,
       "weight": 8,
-      "title": "middlemanagement.task.q.surveying.7"
+      "title": "middlemanagement.task.q.surveying.7",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -113,7 +118,8 @@
       "deliver": "minecraft:prismarine",
       "deliver_count": 32,
       "weight": 8,
-      "title": "middlemanagement.task.q.surveying.8"
+      "title": "middlemanagement.task.q.surveying.8",
+      "grade": 3
     },
     {
       "type": "survey",
@@ -124,7 +130,8 @@
       "location_name": "middlemanagement.place.frozen_ocean",
       "location": "minecraft:deep_frozen_ocean",
       "weight": 6,
-      "title": "middlemanagement.task.q.surveying.9"
+      "title": "middlemanagement.task.q.surveying.9",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -137,7 +144,8 @@
       "deliver": "minecraft:gunpowder",
       "deliver_count": 3,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.10"
+      "title": "middlemanagement.task.q.surveying.10",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -150,7 +158,8 @@
       "deliver": "minecraft:ender_pearl",
       "deliver_count": 3,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.11"
+      "title": "middlemanagement.task.q.surveying.11",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -163,7 +172,8 @@
       "deliver": "minecraft:glass_bottle",
       "deliver_count": 1,
       "weight": 4,
-      "title": "middlemanagement.task.q.surveying.12"
+      "title": "middlemanagement.task.q.surveying.12",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -176,7 +186,8 @@
       "deliver": "minecraft:book",
       "deliver_count": 24,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.13"
+      "title": "middlemanagement.task.q.surveying.13",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -211,7 +222,8 @@
       "deliver": "minecraft:heart_of_the_sea",
       "deliver_count": 1,
       "weight": 6,
-      "title": "middlemanagement.task.q.surveying.16"
+      "title": "middlemanagement.task.q.surveying.16",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -224,7 +236,8 @@
       "deliver": "minecraft:glowstone_dust",
       "deliver_count": 48,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.17"
+      "title": "middlemanagement.task.q.surveying.17",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -289,7 +302,8 @@
       "deliver": "#c:raw_materials/uranium",
       "deliver_count": 12,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.22"
+      "title": "middlemanagement.task.q.surveying.22",
+      "grade": 2
     },
     {
       "type": "survey",
@@ -302,7 +316,8 @@
       "deliver": "minecraft:redstone",
       "deliver_count": 64,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.23"
+      "title": "middlemanagement.task.q.surveying.23",
+      "grade": 2
     },
     {
       "type": "specimen",
@@ -315,7 +330,8 @@
       "deliver": "minecraft:breeze_rod",
       "deliver_count": 3,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.24"
+      "title": "middlemanagement.task.q.surveying.24",
+      "grade": 3
     },
     {
       "type": "scan",

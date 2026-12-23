@@ -51,7 +51,7 @@ public final class StationGameTests {
         float frame = armor(suit, EquipmentSlot.CHEST);
         float diamond = armor(new ItemStack(Items.DIAMOND_CHESTPLATE), EquipmentSlot.CHEST);
         float netherite = armor(new ItemStack(Items.NETHERITE_CHESTPLATE), EquipmentSlot.CHEST);
-        helper.assertTrue(frame > 0 && frame < diamond, "the bare frame is light, got " + frame);
+        helper.assertValueEqual(frame, 9F, "the bare frame matches an Allthemodium chestplate");
         be.items.setStackInSlot(ArmorStationBlockEntity.SUIT, suit);
 
         // Wrong slot: boots won't go into a chestplate.
