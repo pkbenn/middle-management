@@ -132,24 +132,34 @@ public final class TaskQolGameTests {
         helper.succeed();
     }
 
-    /** Harder grades pay more and are never rush jobs; a task saved before grades existed is routine. */
+    /** A task pays its own amount for the level, a task without one pays the level's rate, and only routine work is timed. */
     @GameTest(template = "test_pad")
-    public static void gradesPayMoreAndAreNeverTimed(GameTestHelper helper) {
+    public static void tasksPayTheirOwnAmount(GameTestHelper helper) {
         ServerPlayer player = TestPlayers.mock(helper);
         CareerService.setLevel(player, 5);
         CareerData data = CareerService.get(player);
-        long[] paid = new long[5];
-        for (int grade = 1; grade <= 4; grade++) {
-            var t = new TaskTemplate(TaskType.SPECIMEN, 1, 12, "minecraft:zombie", "", "", 1, "", 0, false, 10, "", "", grade);
-            ActiveTask a = ActiveTask.fromTemplate("test_grade" + grade, t, "", data.level);
-            helper.assertValueEqual(ActiveTask.load(a.save()).grade, grade, "the grade survives a save");
-            data.active.add(a);
-            long before = data.credits;
-            CareerService.complete(player, data, a);
-            paid[grade] = data.credits - before;
+        List<String> problems = new ArrayList<>();
+        for (Map.Entry<String, TaskTemplate> e : OfficeData.tasks().entrySet()) {
+            TaskTemplate t = e.getValue();
+            if (t.pay().size() != t.maxLevel() - t.minLevel() + 1) problems.add(e.getKey() + ": one pay amount per level, got " + t.pay());
+            for (int level = Math.max(3, t.minLevel()); level <= t.maxLevel(); level++) {
+                long standard = com.middlemanagement.career.CareerLevels.taskPay(level) * (t.directive() ? 10 : 1);
+                // Nothing pays under a third of the level's rate or over four times it.
+                if (t.payAt(level) * 3 < standard || t.payAt(level) > standard * 4) problems.add(e.getKey() + " at Level " + level + ": " + t.payAt(level));
+            }
         }
-        helper.assertTrue(paid[1] > 0 && paid[2] > paid[1] && paid[3] > paid[2] && paid[4] > paid[3], "each grade pays more: " + java.util.Arrays.toString(paid));
-        helper.assertValueEqual(ActiveTask.load(new net.minecraft.nbt.CompoundTag()).grade, 1, "an old save is routine");
+        helper.assertTrue(problems.isEmpty(), "pay: " + problems);
+        Map.Entry<String, TaskTemplate> priced = OfficeData.tasks().entrySet().stream().filter(e -> !e.getValue().directive() && e.getValue().availableAt(5)).findFirst().orElseThrow();
+        ActiveTask a = ActiveTask.fromTemplate(priced.getKey(), priced.getValue(), "", 5);
+        helper.assertValueEqual(ActiveTask.load(a.save()).bonus, a.bonus, "the bonus mark survives a save");
+        data.active.add(a);
+        long before = data.credits;
+        CareerService.complete(player, data, a);
+        helper.assertValueEqual(data.credits - before, priced.getValue().payAt(5), "a task pays its own amount for Level 5");
+        ActiveTask plain = zombieTask(data);
+        before = data.credits;
+        CareerService.complete(player, data, plain);
+        helper.assertValueEqual(data.credits - before, com.middlemanagement.career.CareerLevels.taskPay(5), "a task with no amount pays the level's rate");
         for (int i = 0; i < 40; i++) {
             data.board.clear();
             var hard = new TaskTemplate(TaskType.SPECIMEN, 1, 12, "minecraft:zombie", "", "", 3, "", 0, false, 10, "", "", 2);
@@ -158,6 +168,49 @@ public final class TaskQolGameTests {
             helper.assertValueEqual(data.board.get(0).rushMinutes, 0, "a graded job is never a rush job");
         }
         data.board.clear();
+        helper.succeed();
+    }
+
+    /** Pike's tooling program: kills and hand-ins earn the tool and its permit, the store opens, and forging returns the permit. */
+    @GameTest(template = "test_pad", batch = "tooling")
+    public static void toolingProgramEarnsToolAndPermit(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.mock(helper);
+        CareerService.setLevel(player, 6);
+        CareerData d = CareerService.get(player);
+        d.extras.remove(com.middlemanagement.research.Tooling.STEP);
+        var shovel = com.middlemanagement.gear.GearItems.GOOP_SHOVEL.get();
+        var permit = com.middlemanagement.research.Tooling.permit(0);
+        String shovelId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(shovel).toString();
+        d.scanned.remove(shovelId);
+        helper.assertTrue(com.middlemanagement.economy.ShopRules.check(shovel, 12, d.scanned) == com.middlemanagement.economy.ShopRules.Verdict.UNEARNED,
+                "the store doesn't sell the shovel before its test");
+        player.getInventory().clearContent();
+        player.getInventory().add(new ItemStack(Items.NETHERITE_SHOVEL));
+        player.getInventory().add(new ItemStack(com.middlemanagement.registry.ModItems.COMPANY_ALLOY_BLOCK.get(), 2));
+        helper.assertTrue(!com.middlemanagement.research.Tooling.ready(d, player), "hand-ins alone don't pass the test");
+        d.extras.putInt(com.middlemanagement.research.Tooling.NAMED + 0, 25);
+        com.middlemanagement.research.Tooling.claim(player);
+        helper.assertValueEqual(com.middlemanagement.research.Tooling.done(d), 1, "tests passed");
+        helper.assertValueEqual(com.middlemanagement.util.ItemMatch.count(player, shovel), 1, "Goop-Forged Shovels");
+        helper.assertValueEqual(com.middlemanagement.util.ItemMatch.count(player, permit), 1, "permits");
+        helper.assertValueEqual(com.middlemanagement.util.ItemMatch.count(player, Items.NETHERITE_SHOVEL), 0, "the netherite shovel is handed in");
+        helper.assertTrue(com.middlemanagement.economy.ShopRules.check(shovel, 12, d.scanned) == com.middlemanagement.economy.ShopRules.Verdict.OK, "and the store sells it now");
+        // The smithing table eats its template; the tool hands a fresh permit back.
+        shovel.onCraftedBy(new ItemStack(shovel), helper.getLevel(), player);
+        helper.assertValueEqual(com.middlemanagement.util.ItemMatch.count(player, permit), 2, "permits after forging one");
+        for (String tool : List.of("shovel", "axe", "pickaxe", "sword")) {
+            helper.assertTrue(helper.getLevel().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.parse("middlemanagement:goop_forged_" + tool + "_smithing")).isPresent(),
+                    "the " + tool + " recipe loads with its permit");
+        }
+        // The axe test: a Ravager killed nearby counts.
+        var ravager = helper.spawn(EntityType.RAVAGER, new BlockPos(2, 1, 3));
+        BlockPos spot = helper.absolutePos(new BlockPos(2, 1, 2));
+        player.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        ravager.hurt(player.damageSources().playerAttack(player), 1000F);
+        helper.assertValueEqual(d.extras.getInt(com.middlemanagement.research.Tooling.NAMED + 0), 1, "Ravagers counted");
+        d.extras.remove(com.middlemanagement.research.Tooling.STEP);
+        d.extras.remove(com.middlemanagement.research.Tooling.NAMED + 0);
+        d.scanned.remove(shovelId);
         helper.succeed();
     }
 

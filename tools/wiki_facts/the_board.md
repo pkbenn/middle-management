@@ -2,7 +2,7 @@
 |---|---|
 | Tasks on the board | 3, or 4 from Level 8 |
 | New board | Every Minecraft day (20 minutes) |
-| Pay | By level and risk grade. Routine jobs pay the [level rate](#credits); FIELD RISK, HAZARDOUS and EXECUTIVE RISK pay more |
+| Pay | Each job has its own, rising with your level. The [level rate](#credits) is the standard; jobs marked +PAY pay more |
 | Rush jobs | Routine jobs only. Graded jobs have no clock |
 | Promotion points | 1 for a task, 3 for a directive |
 | Late rush job | Full pay, but no promotion point |

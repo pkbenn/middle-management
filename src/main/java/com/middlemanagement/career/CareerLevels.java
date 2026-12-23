@@ -74,13 +74,6 @@ public final class CareerLevels {
         return Math.round(TASK_PAY[clamp(level)] * OfficeConfig.creditMultiplier());
     }
 
-    /** Pay by difficulty grade, in percent of the level's task pay: routine, field risk, hazardous, executive risk. */
-    public static final int[] GRADE_PAY = {100, 150, 200, 300};
-
-    public static long graded(long pay, int grade) {
-        return pay * GRADE_PAY[Math.max(1, Math.min(4, grade)) - 1] / 100;
-    }
-
     public static long directivePay(int level) {
         return taskPay(level) * DIRECTIVE_PAY_MULTIPLIER;
     }

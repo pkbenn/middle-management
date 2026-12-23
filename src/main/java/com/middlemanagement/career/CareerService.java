@@ -335,7 +335,11 @@ public final class CareerService {
         boolean late = task.rushLeft() == 0;
         int points = late ? 0 : task.directive ? CareerLevels.DIRECTIVE_POINTS : CareerLevels.NORMAL_TASK_POINTS;
         long base = task.directive ? CareerLevels.directivePay(data.level) : CareerLevels.taskPay(data.level);
-        long pay = CareerLevels.graded(base, task.grade);
+        // Each task names its own pay per level; one that doesn't (a datapack's, or one from before 0.10.1) pays the level's rate.
+        TaskTemplate template = OfficeData.tasks().get(task.templateId);
+        long own = template == null || data.level < CareerLevels.CREDITS_LEVEL ? -1 : template.payAt(data.level);
+        if (own >= 0) base = Math.round(own * com.middlemanagement.OfficeConfig.creditMultiplier());
+        long pay = base;
         pay += pay * com.middlemanagement.company.EmployeeOfMonth.payBonusPercent(data) / 100;
         pay += pay * Shares.dividendPercent(data) / 100;
         if (late) say(player, Component.translatable("middlemanagement.msg.late_no_credit").withStyle(ChatFormatting.GOLD));

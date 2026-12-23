@@ -11,7 +11,13 @@
       "deliver": "#minecraft:terracotta",
       "deliver_count": 24,
       "weight": 6,
-      "title": "middlemanagement.task.q.surveying.0"
+      "title": "middlemanagement.task.q.surveying.0",
+      "pay": [
+        0,
+        5500,
+        9000,
+        14750
+      ]
     },
     {
       "type": "survey",
@@ -25,7 +31,12 @@
       "deliver_count": 16,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.1",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        0,
+        6000,
+        9750
+      ]
     },
     {
       "type": "survey",
@@ -38,7 +49,12 @@
       "deliver": "minecraft:mud",
       "deliver_count": 24,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.2"
+      "title": "middlemanagement.task.q.surveying.2",
+      "pay": [
+        0,
+        5500,
+        9000
+      ]
     },
     {
       "type": "survey",
@@ -52,7 +68,13 @@
       "deliver_count": 16,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.3",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        0,
+        6000,
+        9750,
+        16250
+      ]
     },
     {
       "type": "survey",
@@ -63,7 +85,12 @@
       "location_name": "middlemanagement.place.ice_spikes",
       "location": "minecraft:ice_spikes",
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.4"
+      "title": "middlemanagement.task.q.surveying.4",
+      "pay": [
+        5250,
+        8500,
+        14250
+      ]
     },
     {
       "type": "survey",
@@ -77,7 +104,13 @@
       "deliver_count": 6,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.5",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        5500,
+        8750,
+        14750,
+        24000
+      ]
     },
     {
       "type": "survey",
@@ -91,7 +124,12 @@
       "deliver_count": 16,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.6",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        21000,
+        35000,
+        58000
+      ]
     },
     {
       "type": "survey",
@@ -105,7 +143,12 @@
       "deliver_count": 16,
       "weight": 8,
       "title": "middlemanagement.task.q.surveying.7",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        12000,
+        20000,
+        33000
+      ]
     },
     {
       "type": "survey",
@@ -119,7 +162,12 @@
       "deliver_count": 32,
       "weight": 8,
       "title": "middlemanagement.task.q.surveying.8",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        40000,
+        68000,
+        113000
+      ]
     },
     {
       "type": "survey",
@@ -131,7 +179,12 @@
       "location": "minecraft:deep_frozen_ocean",
       "weight": 6,
       "title": "middlemanagement.task.q.surveying.9",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        5250,
+        8500,
+        14250
+      ]
     },
     {
       "type": "specimen",
@@ -145,7 +198,12 @@
       "deliver_count": 3,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.10",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        6000,
+        9500,
+        16000
+      ]
     },
     {
       "type": "specimen",
@@ -159,7 +217,12 @@
       "deliver_count": 3,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.11",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        12000,
+        20000,
+        33000
+      ]
     },
     {
       "type": "specimen",
@@ -173,7 +236,12 @@
       "deliver_count": 1,
       "weight": 4,
       "title": "middlemanagement.task.q.surveying.12",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        9500,
+        15750,
+        26000
+      ]
     },
     {
       "type": "survey",
@@ -187,7 +255,12 @@
       "deliver_count": 24,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.13",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        6750,
+        11000,
+        18500
+      ]
     },
     {
       "type": "specimen",
@@ -200,7 +273,12 @@
       "deliver": "minecraft:glow_ink_sac",
       "deliver_count": 3,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.14"
+      "title": "middlemanagement.task.q.surveying.14",
+      "pay": [
+        5000,
+        8250,
+        13750
+      ]
     },
     {
       "type": "scan",
@@ -209,7 +287,12 @@
       "target": "minecraft:dolphin",
       "count": 2,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.15"
+      "title": "middlemanagement.task.q.surveying.15",
+      "pay": [
+        5500,
+        9000,
+        14500
+      ]
     },
     {
       "type": "survey",
@@ -223,7 +306,12 @@
       "deliver_count": 1,
       "weight": 6,
       "title": "middlemanagement.task.q.surveying.16",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        17250,
+        28000,
+        47000
+      ]
     },
     {
       "type": "survey",
@@ -237,7 +325,12 @@
       "deliver_count": 48,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.17",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        19500,
+        32000,
+        54000
+      ]
     },
     {
       "type": "survey",
@@ -250,7 +343,12 @@
       "deliver": "#c:raw_materials/tin",
       "deliver_count": 16,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.18"
+      "title": "middlemanagement.task.q.surveying.18",
+      "pay": [
+        8750,
+        14500,
+        24000
+      ]
     },
     {
       "type": "survey",
@@ -263,7 +361,12 @@
       "deliver": "#c:raw_materials/lead",
       "deliver_count": 16,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.19"
+      "title": "middlemanagement.task.q.surveying.19",
+      "pay": [
+        8750,
+        14500,
+        24000
+      ]
     },
     {
       "type": "survey",
@@ -276,7 +379,13 @@
       "deliver": "#c:raw_materials/osmium",
       "deliver_count": 16,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.20"
+      "title": "middlemanagement.task.q.surveying.20",
+      "pay": [
+        8750,
+        14500,
+        24000,
+        40000
+      ]
     },
     {
       "type": "survey",
@@ -289,7 +398,12 @@
       "deliver": "#c:gems/certus_quartz",
       "deliver_count": 16,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.21"
+      "title": "middlemanagement.task.q.surveying.21",
+      "pay": [
+        15250,
+        25000,
+        42000
+      ]
     },
     {
       "type": "survey",
@@ -303,7 +417,12 @@
       "deliver_count": 12,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.22",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        17000,
+        27000,
+        46000
+      ]
     },
     {
       "type": "survey",
@@ -317,7 +436,12 @@
       "deliver_count": 64,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.23",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        18000,
+        29000,
+        50000
+      ]
     },
     {
       "type": "specimen",
@@ -331,7 +455,12 @@
       "deliver_count": 3,
       "weight": 10,
       "title": "middlemanagement.task.q.surveying.24",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        26000,
+        43000,
+        72000
+      ]
     },
     {
       "type": "scan",
@@ -340,7 +469,12 @@
       "target": "minecraft:sniffer",
       "count": 1,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.25"
+      "title": "middlemanagement.task.q.surveying.25",
+      "pay": [
+        9500,
+        15500,
+        26000
+      ]
     },
     {
       "type": "scan",
@@ -349,7 +483,12 @@
       "target": "minecraft:allay",
       "count": 1,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.26"
+      "title": "middlemanagement.task.q.surveying.26",
+      "pay": [
+        9500,
+        15500,
+        26000
+      ]
     },
     {
       "type": "scan",
@@ -358,7 +497,12 @@
       "target": "minecraft:axolotl",
       "count": 2,
       "weight": 10,
-      "title": "middlemanagement.task.q.surveying.27"
+      "title": "middlemanagement.task.q.surveying.27",
+      "pay": [
+        5500,
+        9000,
+        14500
+      ]
     }
   ]
 }

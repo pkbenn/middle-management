@@ -108,7 +108,7 @@ public final class ResearchService {
         return out;
     }
 
-    private static Part part(String key, int have, int need, Component what) {
+    static Part part(String key, int have, int need, Component what) {
         return new Part(Math.min(have, need), need, Component.translatable("middlemanagement.research.part." + key, Math.min(have, need), need, what));
     }
 
@@ -268,6 +268,7 @@ public final class ResearchService {
         switch (action) {
             case CLAIM -> claim(player);
             case BottomDrawer.CLAIM -> BottomDrawer.claim(player);
+            case Tooling.CLAIM -> Tooling.claim(player);
             case BUY -> buy(player, Module.byId(arg));
             default -> { }
         }

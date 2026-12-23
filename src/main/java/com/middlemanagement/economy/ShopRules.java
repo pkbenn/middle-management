@@ -48,8 +48,8 @@ public final class ShopRules {
         ShopTable.Entry entry = ShopTable.get(item);
         if (entry == null) return isExcluded(item) ? Verdict.EXCLUDED : Verdict.NO_VALUE;
         if (entry.level() > level) return Verdict.GATED;
-        // A Synergy piece is sold once its field test is passed; R&D files it with the scans.
-        if (item instanceof com.middlemanagement.gear.SynergyArmorItem && !scanned.contains(BuiltInRegistries.ITEM.getKey(item).toString())) return Verdict.UNEARNED;
+        // A Synergy piece or Goop-Forged tool is sold once its test is passed; R&D files it with the scans.
+        if ((item instanceof com.middlemanagement.gear.SynergyArmorItem || com.middlemanagement.research.Tooling.stepOf(item) >= 0) && !scanned.contains(BuiltInRegistries.ITEM.getKey(item).toString())) return Verdict.UNEARNED;
         if (needsScan(item) && !scanned.contains(BuiltInRegistries.ITEM.getKey(item).toString())) return Verdict.UNSCANNED;
         return Verdict.OK;
     }

@@ -12,7 +12,12 @@
       "deliver_count": 8,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.0",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        78000,
+        129000,
+        215000
+      ]
     },
     {
       "type": "specimen",
@@ -26,7 +31,12 @@
       "deliver_count": 3,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.1",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        80000,
+        133000,
+        220000
+      ]
     },
     {
       "type": "survey",
@@ -40,7 +50,12 @@
       "deliver_count": 4,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.2",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        66000,
+        110000,
+        182000
+      ]
     },
     {
       "type": "specimen",
@@ -54,7 +69,12 @@
       "deliver_count": 8,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.3",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        68000,
+        113000,
+        187000
+      ]
     },
     {
       "type": "specimen",
@@ -68,7 +88,12 @@
       "deliver_count": 6,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.4",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        47000,
+        79000,
+        131000
+      ]
     },
     {
       "type": "specimen",
@@ -82,7 +107,12 @@
       "deliver_count": 3,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.5",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        17000,
+        28000,
+        47000
+      ]
     },
     {
       "type": "specimen",
@@ -96,7 +126,12 @@
       "deliver_count": 1,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.6",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        83000,
+        138000,
+        230000
+      ]
     },
     {
       "type": "specimen",
@@ -110,7 +145,12 @@
       "deliver_count": 2,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.7",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        78000,
+        130000,
+        215000
+      ]
     },
     {
       "type": "survey",
@@ -124,7 +164,12 @@
       "deliver_count": 16,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.8",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        113000,
+        188000,
+        315000
+      ]
     },
     {
       "type": "survey",
@@ -137,7 +182,12 @@
       "deliver": "minecraft:emerald",
       "deliver_count": 4,
       "weight": 10,
-      "title": "middlemanagement.task.q.extraction.9"
+      "title": "middlemanagement.task.q.extraction.9",
+      "pay": [
+        8250,
+        13750,
+        23000
+      ]
     },
     {
       "type": "survey",
@@ -147,7 +197,13 @@
       "count": 3,
       "location_name": "middlemanagement.place.anywhere",
       "weight": 10,
-      "title": "middlemanagement.task.q.extraction.10"
+      "title": "middlemanagement.task.q.extraction.10",
+      "pay": [
+        21000,
+        35000,
+        58000,
+        97000
+      ]
     },
     {
       "type": "survey",
@@ -161,7 +217,12 @@
       "deliver_count": 6,
       "weight": 8,
       "title": "middlemanagement.task.q.extraction.11",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        95000,
+        159000,
+        265000
+      ]
     },
     {
       "type": "specimen",
@@ -175,7 +236,12 @@
       "deliver_count": 10,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.12",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        165000,
+        275000,
+        460000
+      ]
     },
     {
       "type": "specimen",
@@ -189,7 +255,12 @@
       "deliver_count": 1,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.13",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        139000,
+        230000,
+        385000
+      ]
     },
     {
       "type": "specimen",
@@ -203,7 +274,12 @@
       "deliver_count": 1,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.14",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        35000,
+        59000,
+        98000
+      ]
     },
     {
       "type": "survey",
@@ -215,7 +291,12 @@
       "location": "structure:minecraft:ancient_city",
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.15",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        124000,
+        205000,
+        345000
+      ]
     },
     {
       "type": "survey",
@@ -229,7 +310,12 @@
       "deliver_count": 32,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.16",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        74000,
+        123000,
+        205000
+      ]
     },
     {
       "type": "specimen",
@@ -241,7 +327,12 @@
       "location": "structure:minecraft:bastion_remnant",
       "weight": 6,
       "title": "middlemanagement.task.q.extraction.17",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        150000,
+        250000,
+        415000
+      ]
     },
     {
       "type": "specimen",
@@ -255,7 +346,12 @@
       "deliver_count": 4,
       "weight": 10,
       "title": "middlemanagement.task.q.extraction.18",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        38000,
+        63000,
+        105000
+      ]
     },
     {
       "type": "specimen",
@@ -269,7 +365,12 @@
       "deliver_count": 3,
       "weight": 6,
       "title": "middlemanagement.task.q.extraction.19",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        36000,
+        61000,
+        102000
+      ]
     }
   ]
 }

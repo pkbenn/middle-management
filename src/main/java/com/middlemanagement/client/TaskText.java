@@ -90,7 +90,7 @@ public final class TaskText {
 
     /** " [HAZARDOUS +PAY]": how hard the job is and whether it pays extra, never how much. */
     public static MutableComponent grade(ActiveTask t) {
-        return Component.translatable("middlemanagement.task.grade." + Math.max(1, Math.min(4, t.grade)))
+        return Component.translatable("middlemanagement.task.grade." + Math.max(1, Math.min(4, t.grade)), t.bonus ? " +PAY" : "")
                 .withStyle(t.grade >= 3 ? net.minecraft.ChatFormatting.RED : t.grade == 2 ? net.minecraft.ChatFormatting.YELLOW : net.minecraft.ChatFormatting.DARK_GREEN);
     }
 

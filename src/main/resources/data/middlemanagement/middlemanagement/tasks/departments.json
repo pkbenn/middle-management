@@ -12,7 +12,18 @@
       "deliver_count": 5,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.0",
-      "department": "rd"
+      "department": "rd",
+      "pay": [
+        9500,
+        15750,
+        26000,
+        43000,
+        72000,
+        119000,
+        199000,
+        330000,
+        550000
+      ]
     },
     {
       "type": "specimen",
@@ -23,7 +34,14 @@
       "weight": 10,
       "title": "middlemanagement.task.q.departments.1",
       "department": "rd",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        164000,
+        270000,
+        455000,
+        750000,
+        1250000
+      ]
     },
     {
       "type": "scan",
@@ -33,7 +51,18 @@
       "count": 3,
       "weight": 6,
       "title": "middlemanagement.task.q.departments.2",
-      "department": "rd"
+      "department": "rd",
+      "pay": [
+        5500,
+        9000,
+        14500,
+        25000,
+        41000,
+        68000,
+        114000,
+        189000,
+        315000
+      ]
     },
     {
       "type": "scan",
@@ -43,7 +72,18 @@
       "count": 2,
       "weight": 6,
       "title": "middlemanagement.task.q.departments.3",
-      "department": "rd"
+      "department": "rd",
+      "pay": [
+        5500,
+        9000,
+        14500,
+        25000,
+        41000,
+        68000,
+        114000,
+        189000,
+        315000
+      ]
     },
     {
       "type": "specimen",
@@ -57,7 +97,18 @@
       "deliver_count": 6,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.4",
-      "department": "security"
+      "department": "security",
+      "pay": [
+        10250,
+        17000,
+        28000,
+        47000,
+        78000,
+        130000,
+        215000,
+        360000,
+        595000
+      ]
     },
     {
       "type": "specimen",
@@ -72,7 +123,18 @@
       "weight": 10,
       "title": "middlemanagement.task.q.departments.5",
       "department": "security",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        12500,
+        21000,
+        34000,
+        57000,
+        95000,
+        158000,
+        265000,
+        435000,
+        725000
+      ]
     },
     {
       "type": "specimen",
@@ -87,7 +149,18 @@
       "weight": 10,
       "title": "middlemanagement.task.q.departments.6",
       "department": "security",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        11000,
+        18500,
+        30000,
+        51000,
+        84000,
+        140000,
+        235000,
+        385000,
+        640000
+      ]
     },
     {
       "type": "specimen",
@@ -100,7 +173,16 @@
       "weight": 10,
       "title": "middlemanagement.task.q.departments.7",
       "department": "security",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        28000,
+        47000,
+        79000,
+        131000,
+        220000,
+        360000,
+        600000
+      ]
     },
     {
       "type": "survey",
@@ -115,7 +197,18 @@
       "weight": 10,
       "title": "middlemanagement.task.q.departments.8",
       "department": "logistics",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        11250,
+        18500,
+        30000,
+        51000,
+        85000,
+        141000,
+        235000,
+        390000,
+        650000
+      ]
     },
     {
       "type": "survey",
@@ -130,7 +223,18 @@
       "weight": 10,
       "title": "middlemanagement.task.q.departments.9",
       "department": "logistics",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        13000,
+        22000,
+        35000,
+        59000,
+        98000,
+        164000,
+        275000,
+        450000,
+        750000
+      ]
     },
     {
       "type": "survey",
@@ -144,7 +248,18 @@
       "deliver_count": 48,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.10",
-      "department": "logistics"
+      "department": "logistics",
+      "pay": [
+        10750,
+        17750,
+        29000,
+        49000,
+        81000,
+        135000,
+        225000,
+        375000,
+        620000
+      ]
     },
     {
       "type": "survey",
@@ -159,7 +274,18 @@
       "weight": 10,
       "title": "middlemanagement.task.q.departments.11",
       "department": "logistics",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        10750,
+        17750,
+        29000,
+        49000,
+        82000,
+        136000,
+        225000,
+        375000,
+        620000
+      ]
     },
     {
       "type": "survey",
@@ -173,7 +299,18 @@
       "deliver_count": 24,
       "weight": 10,
       "title": "middlemanagement.task.q.departments.12",
-      "department": "facilities"
+      "department": "facilities",
+      "pay": [
+        8500,
+        14250,
+        23000,
+        39000,
+        65000,
+        108000,
+        181000,
+        300000,
+        495000
+      ]
     },
     {
       "type": "survey",
@@ -188,7 +325,18 @@
       "weight": 10,
       "title": "middlemanagement.task.q.departments.13",
       "department": "facilities",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        10500,
+        17500,
+        29000,
+        48000,
+        80000,
+        133000,
+        220000,
+        370000,
+        610000
+      ]
     },
     {
       "type": "survey",
@@ -203,7 +351,18 @@
       "weight": 10,
       "title": "middlemanagement.task.q.departments.14",
       "department": "facilities",
-      "grade": 3
+      "grade": 3,
+      "pay": [
+        13750,
+        23000,
+        37000,
+        63000,
+        105000,
+        175000,
+        290000,
+        485000,
+        800000
+      ]
     },
     {
       "type": "survey",
@@ -218,7 +377,18 @@
       "weight": 6,
       "title": "middlemanagement.task.q.departments.15",
       "department": "facilities",
-      "grade": 2
+      "grade": 2,
+      "pay": [
+        11250,
+        18500,
+        30000,
+        51000,
+        85000,
+        141000,
+        235000,
+        390000,
+        650000
+      ]
     }
   ]
 }

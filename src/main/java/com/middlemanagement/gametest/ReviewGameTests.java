@@ -255,7 +255,7 @@ public final class ReviewGameTests {
 
     /** Every suit module comes from Dr. Pike: his program's steps, special projects, or his spare-module table. */
     private static boolean fromPike(String id) {
-        return id.startsWith("module_");
+        return id.startsWith("module_") || id.startsWith("forging_permit_");
     }
 
     /** Creative only, on purpose: projectiles, cosmetic gunk, things that would misbehave in a base, and company fixtures. */

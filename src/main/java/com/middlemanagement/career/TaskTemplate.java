@@ -22,11 +22,18 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * @param title         optional translation key for a flavor title ("Replace the burnt-out ceiling lights")
  * @param department    round 18: a department id ("rd", "security", "logistics", "facilities") for that department's
  *                      one extra task a day; empty for ordinary tasks
- * @param grade         difficulty, 1 (routine) to 4 (executive risk). Higher grades pay more and are never rush jobs
+ * @param grade         difficulty, 1 (routine) to 4 (executive risk). Only routine tasks can be rush jobs
+ * @param pay           credits paid, one amount per level from minLevel to maxLevel (a directive's includes its bonus).
+ *                      Empty: the level's standard task pay
  */
 public record TaskTemplate(TaskType type, int minLevel, int maxLevel, String target, String location, String locationKey,
                            int count, String deliver, int deliverCount, boolean directive, int weight, String title,
-                           String department, int grade) {
+                           String department, int grade, java.util.List<Long> pay) {
+
+    public TaskTemplate(TaskType type, int minLevel, int maxLevel, String target, String location, String locationKey,
+                        int count, String deliver, int deliverCount, boolean directive, int weight, String title, String department, int grade) {
+        this(type, minLevel, maxLevel, target, location, locationKey, count, deliver, deliverCount, directive, weight, title, department, grade, java.util.List.of());
+    }
 
     public TaskTemplate(TaskType type, int minLevel, int maxLevel, String target, String location, String locationKey,
                         int count, String deliver, int deliverCount, boolean directive, int weight, String title, String department) {
@@ -55,11 +62,18 @@ public record TaskTemplate(TaskType type, int minLevel, int maxLevel, String tar
             Codec.INT.optionalFieldOf("weight", 10).forGetter(TaskTemplate::weight),
             Codec.STRING.optionalFieldOf("title", "").forGetter(TaskTemplate::title),
             Codec.STRING.optionalFieldOf("department", "").forGetter(TaskTemplate::department),
-            Codec.intRange(1, 4).optionalFieldOf("grade", 1).forGetter(TaskTemplate::grade)
+            Codec.intRange(1, 4).optionalFieldOf("grade", 1).forGetter(TaskTemplate::grade),
+            Codec.LONG.listOf().optionalFieldOf("pay", java.util.List.of()).forGetter(TaskTemplate::pay)
     ).apply(i, TaskTemplate::new));
 
     public static final Codec<java.util.List<TaskTemplate>> FILE_CODEC =
             CODEC.listOf().fieldOf("tasks").codec();
+
+    /** What this task pays at {@code level}, before the server's credit multiplier: its own amount, or -1 if it sets none. */
+    public long payAt(int level) {
+        if (pay.isEmpty()) return -1;
+        return pay.get(Math.max(0, Math.min(pay.size() - 1, level - minLevel)));
+    }
 
     public boolean availableAt(int level) {
         return level >= minLevel && level <= maxLevel;

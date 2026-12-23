@@ -32,14 +32,14 @@ next refreshes.
 
 Assignments grow as you climb: each level past the one where a job first appears asks about a quarter more of it.
 
-Every job on the board carries a risk grade: **ROUTINE**, **FIELD RISK**, **HAZARDOUS** or **EXECUTIVE RISK**. Anything
-above routine is marked **+PAY**: it pays more than a routine job at your level, and the harder the grade, the more.
-The company does not publish the figure.
+Every job on the board carries a risk grade: **ROUTINE**, **FIELD RISK**, **HAZARDOUS** or **EXECUTIVE RISK**. Every job
+has its own pay, set by how far it sends you and what is waiting there, and it rises with your level. A job marked
+**+PAY** pays more than the standard rate for your level. The company does not publish the figure.
 
 Only routine jobs are ever rush jobs. A graded job has no clock: once you accept it, it is yours for as long as you
 need, so take the week to prepare for a Wither if that's what it takes.
 
-Pay depends on your level and the job's grade, however many you do in a day. (Before credits open at Level 3, a busy day earns a little
+A job pays the same however many you do in a day. (Before credits open at Level 3, a busy day earns a little
 extra goop instead.) Finish your whole board and overtime boards appear.
 
 * **Level 3:** reroll the board once a day.
