@@ -219,7 +219,10 @@ pack under the same path; a later pack wins.
 - **Item values:** `data/<any namespace>/middlemanagement/item_values/*.json`, as `{"values": {"modid:item": 1234}}`.
   A second list, `"shop_prices"`, sets a price only the store uses. Items with no value can't be reclaimed. Run `/middlemanagement values unpriced` for the list.
 - **Tasks:** `data/middlemanagement/middlemanagement/tasks/*.json`. Each task has a `type`, `min_level`, `max_level`
-  and its targets.
+  and its targets. A kill (`specimen`) or site visit (`survey`) can name a `location` (`structure:<id>`, `structure:#<tag>`,
+  a biome id or `#tag`, `dim:<id>`, `below:<y>`, `village`) and only counts there. `grade` (1 to 4) is the risk label
+  on the board; only grade 1 can be a rush job. `pay` is a list of credits, one per level from `min_level` to
+  `max_level`; leave it out and the task pays the level's standard rate.
 - **Promotion rewards:** `data/middlemanagement/middlemanagement/rewards/level_N.json` (the options offered at each level).
 - **Mob drops the company takes (for goop):** `data/middlemanagement/middlemanagement/samples/*.json`.
 - **Shop rules (item tags under `data/middlemanagement/tags/item/`):**

@@ -21,6 +21,9 @@ navigation:
 Dr. Pike (in the cafeteria, or in his lab in the R&D Annex once your branch has one) turns everything the company learns into equipment, and needs volunteers to field-test it.
 The program is optional, and well worth your time: it ends with a suit that flies.
 
+He also certifies staff for [Goop-Forged tools](goop_forged.md) from Level 5, and has a side project in your
+[filing cabinet](bottom_drawer.md) from Level 4.
+
 <SubPages />
 
 </Unlock>

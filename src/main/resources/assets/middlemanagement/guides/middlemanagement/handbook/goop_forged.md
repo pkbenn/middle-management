@@ -9,6 +9,10 @@ item_ids:
   - middlemanagement:goop_forged_axe
   - middlemanagement:goop_forged_shovel
   - middlemanagement:goop_forged_sword
+  - middlemanagement:forging_permit_shovel
+  - middlemanagement:forging_permit_axe
+  - middlemanagement:forging_permit_pickaxe
+  - middlemanagement:forging_permit_sword
   - middlemanagement:energy_siphon
   - middlemanagement:severance_pulse
   - middlemanagement:deflector_belt
