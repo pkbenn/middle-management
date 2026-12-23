@@ -21,6 +21,8 @@ Open the **SHOP** tab on your desk or your **Pocket Computer** (issued at Level 
 * Search by name, or type **@** and a name to search by maker.
 * Your level decides what's on the shelves: everyday basics at Level 3, diamonds at 6, gold and netherite at 7, goods
   from the End at 8. A handful of ultra-rare things wait for Levels 9 to 12.
+* Raw food is there from Level 3, food you eat as it comes (apples, bread) from 5, and cooked food from 7.
+* Regular building blocks (stone, dirt, sand, wood, bricks, glass, concrete, terracotta) cost **ten times** their value.
 * Everyday items and company goods appear by themselves. Anything unusual has to be [scanned](scanning.md) once first,
   at every level. No promotion skips the scan.
 * Something new to your shelves costs **double** its value. It costs **1.5 times** its value a level later, and its value

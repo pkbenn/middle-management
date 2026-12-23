@@ -34,7 +34,8 @@ import java.util.Set;
  * Other mods' items: the highest of their price band and any {@code shop_material/N} tag; a pack of 4 or 9 of one thing
  * takes the level of what's inside. The base price is the company value or the EMC, whichever is higher (a
  * {@code shop_prices} entry in an item value file adds a price that only the store uses). An item with neither is sold
- * at a high stand-in if nothing makes it, and refused if something does.
+ * at a high stand-in if nothing makes it, and refused if something does. Regular building blocks (the
+ * {@code shop_regular} tag) cost ten times their value.
  */
 public final class ShopTable {
     /** @param ultra ultra-rare: double the store markup */
@@ -46,6 +47,9 @@ public final class ShopTable {
     public static final long FOUND_PRICE = 262_144, FOUND_RARE_PRICE = 1_048_576;
     /** Dearer than this isn't sold: nobody could pay it, and a full inventory's price would overflow into a refund. */
     static final long MAX_BASE = 1_000_000_000_000L;
+    /** What the store multiplies regular building blocks' value by, and the dearest a block can be and still be regular. */
+    static final int REGULAR_MARKUP = 10;
+    private static final long REGULAR_MAX = 256;
     private static final int FOUND_LEVEL = 8, FOUND_RARE_LEVEL = 10;
     /** From this level up, other mods' items count as ultra-rare. */
     private static final int ULTRA_LEVEL = 9;
@@ -84,13 +88,17 @@ public final class ShopTable {
         Emc emc = Emc.load();
         Map<Item, Entry> out = new HashMap<>();
         Set<Item> made = null;
+        Set<Item> regular = new HashSet<>();
         for (Item item : BuiltInRegistries.ITEM) {
             if (item == Items.AIR || ShopRules.neverSold(item)) continue;
             long base = Math.max(shopPrices.getOrDefault(item, 0L), Math.max(values.getOrDefault(item, 0L), emc.of(item)));
             if (base > MAX_BASE) continue;
+            // The level still goes by the plain value.
+            int markup = base > 0 && base <= REGULAR_MAX && item.builtInRegistryHolder().is(ModTags.SHOP_REGULAR) ? REGULAR_MARKUP : 1;
+            if (markup > 1) regular.add(item);
             if (!ShopRules.needsScan(item)) {
                 int level = tagged(item, ModTags.SHOP_LEVELS);
-                if (level > 0 && base > 0) out.put(item, new Entry(base, level, item.builtInRegistryHolder().is(ModTags.SHOP_ULTRA)));
+                if (level > 0 && base > 0) out.put(item, new Entry(base * markup, level, item.builtInRegistryHolder().is(ModTags.SHOP_ULTRA)));
                 continue;
             }
             int level;
@@ -104,7 +112,7 @@ public final class ShopTable {
                 level = rare ? FOUND_RARE_LEVEL : FOUND_LEVEL;
             }
             level = Math.max(level, tagged(item, ModTags.SHOP_MATERIALS));
-            out.put(item, new Entry(base, level, level >= ULTRA_LEVEL));
+            out.put(item, new Entry(base * markup, level, level >= ULTRA_LEVEL));
         }
         Map<Item, Set<Item>> packs = RecipeValues.packs(recipes, access);
         for (int pass = 0; pass < 12; pass++) {
@@ -112,6 +120,16 @@ public final class ShopTable {
             for (Map.Entry<Item, Set<Item>> p : packs.entrySet()) {
                 Entry old = out.get(p.getKey());
                 if (old == null || !ShopRules.needsScan(p.getKey())) continue;
+                // A packed block of cobblestone can't be the cheap way to buy cobblestone.
+                if (p.getValue().stream().anyMatch(regular::contains) && regular.add(p.getKey())) {
+                    old = new Entry(old.base() * REGULAR_MARKUP, old.level(), old.ultra());
+                    changed = true;
+                    if (old.base() > MAX_BASE) {
+                        out.remove(p.getKey());
+                        continue;
+                    }
+                    out.put(p.getKey(), old);
+                }
                 int inside = p.getValue().stream().map(out::get).filter(java.util.Objects::nonNull).mapToInt(Entry::level).min().orElse(old.level());
                 inside = Math.max(inside, tagged(p.getKey(), ModTags.SHOP_MATERIALS));
                 if (inside >= old.level()) continue;

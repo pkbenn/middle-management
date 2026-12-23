@@ -11,15 +11,17 @@ Level 12 is the top, so ultra-rares that open at 11 stop at 3x and the ones that
 
 An item's value is its EMC if ProjectE is installed, unless the company values it higher.
 
+**Regular building blocks cost ten times their value:** stone, dirt, sand, logs, planks, bricks, sandstone, glass, concrete and terracotta, with their stairs, slabs and walls. Decorative and rare blocks (wool, quartz, copper, prismarine) don't.
+
 **What opens at each level**
 
 | Level | New on the shelves |
 |---|---|
-| 3 | The basics: wood, stone, food, iron, copper, tools, building blocks, goop |
+| 3 | The basics: wood, stone, raw food, iron, copper, tools, building blocks, goop |
 | 4 | Lapis, ender pearls, amethyst, slime, Riot Gear, Company Alloy |
-| 5 | Redstone, quartz, obsidian, Nether plants, Enriched Goop |
+| 5 | Food you eat as it comes (apples, melon, bread), redstone, quartz, obsidian, Nether plants, Enriched Goop |
 | 6 | **Diamonds**, emeralds, blaze rods, prismarine, enchanted books |
-| 7 | **Gold and netherite**, hoppers, tridents, wither skulls, the Synthesizer |
+| 7 | **Gold and netherite**, cooked food, hoppers, tridents, wither skulls, the Synthesizer |
 | 8 | **The End**: elytra, shulker boxes, end crystals. Mending. |
 | 9 | Totem of Undying, Elder Worm Tooth |
 | 10 | Nether Star, Beacon, Enchanted Golden Apple |

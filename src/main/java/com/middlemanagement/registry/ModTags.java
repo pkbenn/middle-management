@@ -19,6 +19,8 @@ public final class ModTags {
     public static final java.util.List<TagKey<Item>> SHOP_MATERIALS = levels("shop_material/");
     /** Vanilla and company ultra-rares: double the store markup. */
     public static final TagKey<Item> SHOP_ULTRA = item("shop_ultra");
+    /** Regular building blocks (stone, dirt, wood, glass...): the store asks ten times their value. */
+    public static final TagKey<Item> SHOP_REGULAR = item("shop_regular");
     /** Loose items that cheap goods turn into (flint into gunpowder...): no goop for them, or you could loop it. */
     public static final TagKey<Item> NO_RECLAIM = item("no_reclaim");
     /** What the speeder burns. */
