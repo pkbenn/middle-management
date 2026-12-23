@@ -15,7 +15,7 @@ import java.util.Set;
  * things you can't buy). Tags are synced to clients, so both sides agree.
  */
 public final class ShopRules {
-    public enum Verdict { OK, NO_SHOP, NO_VALUE, EXCLUDED, UNSCANNED, GATED }
+    public enum Verdict { OK, NO_SHOP, NO_VALUE, EXCLUDED, UNSCANNED, GATED, UNEARNED }
 
     private ShopRules() {}
 
@@ -48,6 +48,8 @@ public final class ShopRules {
         ShopTable.Entry entry = ShopTable.get(item);
         if (entry == null) return isExcluded(item) ? Verdict.EXCLUDED : Verdict.NO_VALUE;
         if (entry.level() > level) return Verdict.GATED;
+        // A Synergy piece is sold once its field test is passed; R&D files it with the scans.
+        if (item instanceof com.middlemanagement.gear.SynergyArmorItem && !scanned.contains(BuiltInRegistries.ITEM.getKey(item).toString())) return Verdict.UNEARNED;
         if (needsScan(item) && !scanned.contains(BuiltInRegistries.ITEM.getKey(item).toString())) return Verdict.UNSCANNED;
         return Verdict.OK;
     }

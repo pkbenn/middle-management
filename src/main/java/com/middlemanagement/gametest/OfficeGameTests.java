@@ -539,7 +539,7 @@ public final class OfficeGameTests {
             "module_fast_track", "module_golden_parachute", "module_hazard_pay", "module_liability_shield",
             "module_night_shift", "module_rebreather", "module_risk_assessment", "module_upward_mobility",
             "noise_cancelling_headphones", "observation_log", "pale_wheat", "partial_lifeblood_vial", "partnership_charter", "pink_slip",
-            "staff_directory", "synergy_boots", "synergy_chestplate", "synergy_helmet", "synergy_leggings", "tenure_goop",
+            "staff_directory", "tenure_goop",
             "union_card", "uplink", "world_seed");
 
     @GameTest(template = "test_pad")

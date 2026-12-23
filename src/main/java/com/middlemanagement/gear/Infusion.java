@@ -55,6 +55,19 @@ public record Infusion(String item, float armor, float toughness, float knockbac
         return new Infusion(BuiltInRegistries.ITEM.getKey(donor.getItem()).toString(), sums[0], sums[1], sums[2]);
     }
 
+    /** How strong the donor was: 0 up to diamond, 1 up to netherite, 2 anything past that. R&amp;D clears each in turn. */
+    public int tier(EquipmentSlot slot) {
+        for (int tier = 0; tier < 2; tier++) {
+            var limit = of(new ItemStack(LIMITS[tier][3 - slot.getIndex()]), slot);
+            if (armor <= limit.armor && toughness <= limit.toughness && knockback <= limit.knockback) return tier;
+        }
+        return 2;
+    }
+
+    private static final net.minecraft.world.item.Item[][] LIMITS = {
+            {net.minecraft.world.item.Items.DIAMOND_HELMET, net.minecraft.world.item.Items.DIAMOND_CHESTPLATE, net.minecraft.world.item.Items.DIAMOND_LEGGINGS, net.minecraft.world.item.Items.DIAMOND_BOOTS},
+            {net.minecraft.world.item.Items.NETHERITE_HELMET, net.minecraft.world.item.Items.NETHERITE_CHESTPLATE, net.minecraft.world.item.Items.NETHERITE_LEGGINGS, net.minecraft.world.item.Items.NETHERITE_BOOTS}};
+
     @Nullable
     public static Infusion get(ItemStack suit) {
         return suit.get(ModDataComponents.INFUSION.get());

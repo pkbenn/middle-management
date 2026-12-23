@@ -21,6 +21,15 @@ public class SynergyArmorItem extends ArmorItem {
         super(material, type, properties);
     }
 
+    @Override
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+        super.inventoryTick(stack, level, entity, slot, selected);
+        // Issued by R&D only: a piece whose field test you haven't passed goes back.
+        if (entity instanceof net.minecraft.server.level.ServerPlayer player && player.tickCount % 40 == 0) {
+            com.middlemanagement.research.ResearchService.recall(player, stack, getEquipmentSlot());
+        }
+    }
+
     public static List<Module> modules(ItemStack stack) {
         List<Module> out = new ArrayList<>();
         for (String id : stack.getOrDefault(ModDataComponents.MODULES.get(), List.<String>of())) {

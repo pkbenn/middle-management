@@ -170,6 +170,10 @@ public class ArmorStationMenu extends AbstractContainerMenu {
         }
         Infusion infusion = Infusion.of(donor, slot);
         if (infusion.armor() <= 0 && infusion.toughness() <= 0) return err("middlemanagement.station.no_protection");
+        int tier = infusion.tier(slot);
+        if (tier > com.middlemanagement.research.ResearchService.infusionTier(com.middlemanagement.career.CareerService.get(player))) {
+            return err("middlemanagement.station.tier" + tier);
+        }
         infusion.applyTo(suit);
         items.setStackInSlot(ArmorStationBlockEntity.SUIT, suit);
         donor.shrink(1);

@@ -70,8 +70,11 @@ public final class StationGameTests {
         float twice = armor(be.items.getStackInSlot(ArmorStationBlockEntity.SUIT), EquipmentSlot.CHEST);
         helper.assertValueEqual(twice, once, "a second diamond doesn't stack");
 
-        // Swap to netherite: replaces diamond, and beats plain netherite.
+        // Netherite waits for R&D's clearance (the helmet test), then replaces diamond and beats plain netherite.
         be.items.setStackInSlot(ArmorStationBlockEntity.DONOR, new ItemStack(Items.NETHERITE_CHESTPLATE));
+        menu.clickMenuButton(player, ArmorStationMenu.BUTTON_INFUSE);
+        helper.assertValueEqual(armor(be.items.getStackInSlot(ArmorStationBlockEntity.SUIT), EquipmentSlot.CHEST), once, "netherite refused before the helmet test");
+        CareerService.get(player).extras.putInt(com.middlemanagement.research.ResearchService.STEP, 3);
         menu.clickMenuButton(player, ArmorStationMenu.BUTTON_INFUSE);
         ItemStack done = be.items.getStackInSlot(ArmorStationBlockEntity.SUIT);
         helper.assertValueEqual(armor(done, EquipmentSlot.CHEST), frame + netherite, "frame + netherite");

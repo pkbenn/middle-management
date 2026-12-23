@@ -424,8 +424,12 @@ public class DeskScreen extends TerminalScreen {
             q = space < 0 ? "" : q.substring(space + 1).trim();
         }
         for (Item item : ShopTable.all().keySet()) {
-            if (ShopRules.check(item, d.shopLevel(), d.scanned) != ShopRules.Verdict.OK) continue;
             ResourceLocation rl = BuiltInRegistries.ITEM.getKey(item);
+            ShopRules.Verdict verdict = ShopRules.check(item, d.shopLevel(), d.scanned);
+            // Locked items stay on the list, greyed out. Other mods' items still need their scan to be listed at all.
+            boolean locked = verdict == ShopRules.Verdict.UNEARNED
+                    || verdict == ShopRules.Verdict.GATED && (!ShopRules.needsScan(item) || d.scanned.contains(rl.toString()));
+            if (verdict != ShopRules.Verdict.OK && !locked) continue;
             if (mod != null && !mod.isEmpty() && !rl.getNamespace().contains(mod) && !modName(rl.getNamespace()).contains(mod)) continue;
             if (!q.isEmpty()) {
                 String name = new ItemStack(item).getHoverName().getString().toLowerCase(Locale.ROOT);
@@ -433,10 +437,21 @@ public class DeskScreen extends TerminalScreen {
             }
             list.add(item);
         }
-        // Cheapest first, alphabetical within a price.
-        list.sort(java.util.Comparator.<Item>comparingLong(i -> ShopRules.unitPrice(i, d.shopLevel()))
+        // What you can buy first, then what's locked by the level it opens at. Cheapest first, alphabetical within a price.
+        list.sort(java.util.Comparator.<Item>comparingInt(i -> Math.max(d.shopLevel(), ShopTable.get(i).level()))
+                .thenComparing(i -> lockLabel(i, d) != null)
+                .thenComparingLong(i -> ShopRules.unitPrice(i, d.shopLevel()))
                 .thenComparing(i -> new ItemStack(i).getHoverName().getString()));
         return list;
+    }
+
+    /** "LEVEL 7" for an item the store lists but won't sell you yet, null for one it will. */
+    private static Component lockLabel(Item item, CareerData d) {
+        return switch (ShopRules.check(item, d.shopLevel(), d.scanned)) {
+            case GATED -> Component.translatable("middlemanagement.shop.locked", ShopTable.get(item).level());
+            case UNEARNED -> Component.translatable("middlemanagement.shop.locked.unearned");
+            default -> null;
+        };
     }
 
     private static final Map<String, String> MOD_NAMES = new java.util.HashMap<>();
@@ -513,14 +528,16 @@ public class DeskScreen extends TerminalScreen {
             String id = BuiltInRegistries.ITEM.getKey(item).toString();
             TerminalButton buy = new TerminalButton(0, rowY + 3, Component.translatable("middlemanagement.shop.buy"),
                     () -> send(TerminalActions.BUY, id, quantity()));
-            buy.active = data().credits >= price * n;
+            boolean locked = lockLabel(item, data()) != null;
+            // A locked item's button still answers: the desk says when it unlocks.
+            buy.active = locked || data().credits >= price * n;
             buy.setX(rightEdge() - buy.getWidth());
             addRenderableWidget(buy);
             TerminalButton daily = new TerminalButton(0, rowY + 3, Component.translatable("middlemanagement.shop.daily"),
                     () -> send(TerminalActions.ORDER, id, quantity()));
             daily.setX(buy.getX() - 4 - daily.getWidth());
             daily.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("middlemanagement.shop.daily.tip")));
-            daily.active = com.middlemanagement.economy.EconomyService.goopIn(item) == 0;
+            daily.active = !locked && com.middlemanagement.economy.EconomyService.goopIn(item) == 0;
             addRenderableWidget(daily);
             rowY += 15;
         }
@@ -1376,9 +1393,11 @@ public class DeskScreen extends TerminalScreen {
             long price = ShopRules.unitPrice(list.get(i), level);
             g.renderItem(stack, x, rowY);
             int nameW = priceX - x - 26;
-            text(g, clip(stack.getHoverName(), nameW), x + 20, rowY + 4, GREEN);
+            Component lock = lockLabel(list.get(i), data());
+            text(g, clip(stack.getHoverName(), nameW), x + 20, rowY + 4, lock == null ? GREEN : DIM);
             String p = n > 1 ? String.format("%,d", price * n) : String.format("%,d", price);
-            text(g, Component.literal(p), priceX, rowY + 4, data().credits >= price * n ? AMBER : RED);
+            if (lock != null) text(g, lock, priceX, rowY + 4, DIM);
+            else text(g, Component.literal(p), priceX, rowY + 4, data().credits >= price * n ? AMBER : RED);
             rowY += 15;
         }
         if (list.isEmpty()) {
