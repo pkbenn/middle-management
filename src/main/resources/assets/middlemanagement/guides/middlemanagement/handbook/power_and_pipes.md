@@ -23,6 +23,10 @@ item and fluid connections. There's nothing to configure: put the cable where it
 | Signal Jammer | in (20 FE a tick runs it) | goop in |  |
 | Guard Post |  | in |  |
 | Drop Box |  | in |  |
+| Enriched Goop Block | in (only used by a [large farm](goop_basics.md)) |  |  |
+| Harmony Projector | in |  |  |
+
+The **Filing Cabinet** takes nothing: no cable, pipe or hopper can reach your drawer.
 
 Machines that take power only ever take it: none of them sends power back into your cables. Pipes that pull from a
 machine take only what it's finished with.

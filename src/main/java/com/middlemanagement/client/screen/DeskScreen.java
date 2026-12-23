@@ -1290,7 +1290,11 @@ public class DeskScreen extends TerminalScreen {
         String base = "middlemanagement.memo." + memo;
         var player = net.minecraft.client.Minecraft.getInstance().player;
         Component name = player != null ? player.getName() : Component.literal("Employee");
-        var out = Component.empty().append(Component.translatable(base + ".body", name));
+        var out = Component.empty();
+        if (com.middlemanagement.union.Union.late(com.middlemanagement.client.ClientCareer.get(), memo)) {
+            out.append(Component.translatable("middlemanagement.memo.late").withStyle(net.minecraft.ChatFormatting.AQUA)).append("\n\n");
+        }
+        out.append(Component.translatable(base + ".body", name));
         if (net.minecraft.client.resources.language.I18n.exists(base + ".ps")) {
             out.append("\n\n").append(Component.translatable(base + ".ps", name));
         }

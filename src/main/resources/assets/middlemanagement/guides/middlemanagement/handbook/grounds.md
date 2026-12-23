@@ -34,6 +34,10 @@ The lawn has settled in well, so Facilities has approved a modest expansion. The
 block every ten minutes, out to a sensible distance around each branch and each company village. No action is needed
 on your part.
 
+* **How far:** up to 96 blocks from a branch and 48 from a company village.
+* **What it covers:** grass, dirt, sand, gravel, clay and snow, and the plants on them.
+* **What it never covers:** farmland and crops, paths, stone, and anything you've built. A goop farm isn't lawn, so it isn't
+  affected.
 * Small growths may appear on the turf. They're part of the lawn, and they won't bother you if you don't bother them.
 * Livestock left standing on the lawn for long tend to go a little quiet. Pets and animals with a name are exempt, and
   wild animals that mean no harm are left alone.
@@ -43,17 +47,30 @@ on your part.
   to its edges. Please leave the nests alone. If one comes down anyway, R&D would very much like what's inside.
 * Pests that linger on the lawn after dark settle down, a little changed. They are calm and will not trouble you unless
   you trouble them, and they leave the buildings alone. The few that won't settle are dealt with by the lawn.
+* Settling takes about 16 seconds of standing on it. Stepping off lets it wear away.
+
+**The next phase** is for the whole region. It's approved when someone reaches Level 12, or when half of everyone active
+reaches Level 8, whichever is first.
+
+* **Active** means anyone who has played in the last seven real days. They count whether or not they're online, and whether
+  or not they work for the company. People who never took the job count as not there yet.
+* It takes at least two active people. If you play alone, it's Level 12.
+* It's checked when someone is promoted and when someone logs in. Once approved, it doesn't wait.
 
 </Unlock>
 
-<Unlock when="level:12" quiet="true">
+<Unlock when="level:12|mail:1" quiet="true">
 
-*Clearance: Level 12*
+*Clearance: Regional*
 
-Once a branch has a Regional Executive, Facilities takes over grounds maintenance for the whole surrounding region.
+The next phase has been approved, and Facilities now maintains the grounds of the whole surrounding region.
 The sensible distance no longer applies. The new turf is self-repairing, and it keeps the place tidy: nothing grows
 on it that we didn't plan.
 
+* **How fast:** about five blocks every two minutes, up to 1,000 blocks from a branch and 500 from a company village.
+* **Where it shows:** only around people. Places nobody visits stay as they are until somebody does.
+* **What it covers** hasn't changed. Farmland, paths, stone and anything you've built are still left alone.
+* Pests and livestock settle in about 8 seconds instead of 16, and twice as many small growths get up.
 * It's hardy. It thrives wherever something has recently stopped moving.
 * Security will relocate wildlife from company grounds. Animals with a name or an owner are exempt.
 

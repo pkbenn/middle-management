@@ -1,20 +1,19 @@
-## What's new in 0.9.7: the bottom drawer
+## What's new in 0.9.8: the handbook catches up
 
-- **Dr. Pike has a new project: your Filing Cabinet.** Ask him about it from Level 4. Three jobs (Levels 4, 6 and 8) take the drawer from 27 slots to 54 and fit it with up to five module bays.
-- **The bays take Sophisticated Backpacks upgrades:** magnet, pickup, feeding, crafting, smelting, bigger stacks and the rest. They run anywhere, as long as your keycard is on you. Without that mod the project is one step long and gives you the 54 slots.
-- **Standing orders.** Press + next to an item in the shop and that many are filed in your cabinet every Minecraft day you're online, at the store price plus 10%. Three at a time. You're never charged for what doesn't fit.
-- **A fortified tower looks fortified.** The Level 6 safety project now costs twice as much, with four times the netherite (16 ingots) and a Nether Star. When it's done, armor goes up the walls floor by floor. Towers that are already finished get it for free, and half-finished projects keep what's been handed in.
-- **The goop takeover comes sooner and harder.** It starts at the first Level 12, or when half the active players (anyone who's played in the last 7 days) reach Level 8. The front moves 2.5 times as fast and reaches further.
-- **Big goop farms need power.** The first 256 goop an hour from each Enriched Goop Block is free. Past that it uses 2,000 FE per goop. One cable feeds every block within 16 blocks. **A farm with no cable keeps running and pays half of what's over**, and the game tells you.
-- **Fewer surprises at once.** Office incidents wait if anyone near the tower has had a surprise visitor in the last 20 minutes.
-- **Nothing from the nuke mods is sold**, casings and missiles included.
-- **The Level 10 boss shelf is for boss loot again.** Plain berries, raw meat and other mods' leftovers (59 items) are off it. The foods moved to the normal food levels at food prices.
+A small update on top of 0.9.7. Nothing about the balance changes.
+
+- **The handbook now spells out every 0.9.7 change.** The pages for the Bottom Drawer, the Filing Cabinet, the company store, goop farms, the Branch Safety Project, office incidents and the lawn each say exactly what happens, when, and to whom. Power and Pipes lists the Enriched Goop Block.
+- **A hardened branch covers every floor,** including floors 6 to 12 that are added after the project is finished. That already worked. It's now tested and written in the handbook.
+- **The takeover's "half the active players" counts everyone who plays,** hired or not. In 0.9.7 it only counted employees, so two employees on a server of ten could start it.
+- **The story holds together if the Founder is beaten early.** Since 0.9.7 that can happen before anyone reaches Level 12. His later letters still arrive as you're promoted, now with a note from the new Board on top.
+- **Memos mention the new things:** Dr. Pike's filing cabinet project, the armor on a finished safety project, and a hint in the Level 8 letter about what half a branch at Level 8 means.
+- A cable can no longer charge the spot where an Enriched Goop Block used to be.
 
 ## Is it safe on an existing world?
 
-Yes. Back up first, as always. Everything in your cabinet stays in its slot when it's upgraded. Update the server and every player together.
+Yes. Back up first, as always. Update the server and every player together.
 
-One thing for server owners: once a cabinet has module bays, its contents are saved with Sophisticated Backpacks' own data. If you ever take that mod out, those items can't be reached until it's back.
+One thing for server owners: once a Filing Cabinet has module bays, its contents are saved with Sophisticated Backpacks' own data. If you ever take that mod out, those items can't be reached until it's back.
 
 Full guide: [Middle Management wiki](https://claude.ai/artifact/Ts9mjrcMW3Xc9rQsVEwL3X)
 

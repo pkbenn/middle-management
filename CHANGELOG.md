@@ -3,6 +3,14 @@
 Versions marked **unofficial** are built and tested on a branch but not published as a GitHub release yet.
 The owner decides when a version goes official; until then its notes live in `.github/release-notes.md`.
 
+## 0.9.8
+
+- Handbook: every 0.9.7 change spelled out (cabinet and modules, goop farm power, safety project, standing orders, incidents, the lawn).
+- The handbook's region-wide lawn section opens for everyone when the takeover starts, not only at Level 12.
+- Takeover trigger counts every active player, hired or not, when working out "half".
+- Promotion memos that arrive after the Founder is sent home carry a note from the new Board. Memos 3, 4, 6 and 8 mention the 0.9.7 changes.
+- A cable can no longer charge the spot where an Enriched Goop Block used to be.
+
 ## 0.9.7
 
 - Dr. Pike's filing cabinet project: 54 slots, then up to five bays that take Sophisticated Backpacks upgrade modules.

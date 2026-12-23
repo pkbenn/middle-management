@@ -35,12 +35,23 @@ Open the **SHOP** tab on your desk or your **Pocket Computer** (issued at Level 
 Credits come from your work and nothing else. If you'd rather farm than file, the [Synthesizer](synthesizer.md) makes
 anything on your shelves out of goop, for 15% less.
 
-**Standing orders:** press **+** next to an item and the store files that many in your
-[Filing Cabinet](filing_cabinet.md) once every Minecraft day while you're online, at the store price plus 10%. You can
-have three at a time. Nothing is charged for what doesn't fit, or on days you can't afford it. The **DAILY** button at the
-bottom of the shop shows them and stops them. Goop can't be ordered this way.
+## Standing orders
 
-Bought the wrong thing? Your last purchase can be refunded while the items are still in your inventory.
+Type a quantity, press **+** next to the item, and the store files that many in your [Filing Cabinet](filing_cabinet.md)
+once every Minecraft day. The **DAILY** button at the bottom of the shop shows your orders and stops them.
+
+* **Price:** that day's store price plus 10%. If the store price drops as you're promoted, so does this.
+* **Limit:** three items. Ordering the same item again changes its quantity.
+* **First delivery:** the next Minecraft day. Sleeping through the night counts as a new day.
+* **If you're offline:** nothing is delivered or charged. When you're back you get one delivery, however long you were away.
+* **If the drawer is full:** what doesn't fit isn't delivered or charged.
+* **If you can't afford it:** that item is skipped for the day, and tried again the next.
+* **Goop** can't be ordered. Neither can anything you haven't unlocked or [scanned](scanning.md).
+
+## Refunds
+
+Bought the wrong thing? Your last purchase can be refunded while the items are still in your inventory. Standing order
+deliveries can't be.
 
 Hold **Shift** over any item to see what the company thinks it is worth, what a Reclamation Unit pays for it, your
 shop price (or the level it unlocks at), what the Synthesizer asks for it and what the Biodiversity Program pays.

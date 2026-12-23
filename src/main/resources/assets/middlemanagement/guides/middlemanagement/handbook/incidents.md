@@ -19,6 +19,11 @@ Every so often, during office hours, the PA system will ask for a hand. Incident
 near the branch, one at a time, and never take long. Helping out pays about a quarter of an assignment at your level
 (Company Goop before Level 3). Not helping costs nothing. The company simply notices.
 
+**When:** every one to two Minecraft days, while an employee is in the building or within 48 blocks of it.
+
+**When not:** if anyone there has had a surprise in the last 20 minutes. That means another incident, or an unexpected visitor
+of any kind. The incident waits until everyone at the branch is clear, then happens.
+
 * **Containment breach.** A few small specimens have wandered off from R&D. Find them and see them off within three
   minutes; everyone who lands a hit is paid. Specimens left behind find their way into the vents and leave a little
   **Goop Residue** on the floor. It wipes up by hand.

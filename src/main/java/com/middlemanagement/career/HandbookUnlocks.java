@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Round 16: when a handbook entry opens. A condition is a list of requirements joined with commas (all of them) and
- * bars (any group): {@code level:4}, {@code item:goop_shard}, {@code union:1}, {@code board}, {@code won}, {@code hired},
+ * bars (any group): {@code level:4}, {@code item:goop_shard}, {@code union:1}, {@code mail:1}, {@code board}, {@code won}, {@code hired},
  * {@code always}. For example {@code item:signal_jammer|level:9}. Used by the handbook's {@code <Unlock>} tag.
  */
 public final class HandbookUnlocks {
@@ -41,6 +41,7 @@ public final class HandbookUnlocks {
             return switch (kind) {
                 case "level" -> data.hired && data.level >= Integer.parseInt(arg);
                 case "union" -> Union.step(data) >= Integer.parseInt(arg);
+                case "mail" -> Union.mail(data) >= Integer.parseInt(arg);   // Pike's first email goes out when the takeover starts
                 case "item" -> Discoveries.seen(data, arg);
                 default -> false;
             };

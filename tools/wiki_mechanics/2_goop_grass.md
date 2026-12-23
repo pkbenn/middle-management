@@ -15,8 +15,12 @@ through stages, and the stage is **server-wide**: it follows the highest level a
 | Takeover | Anyone reaches Level 12, or half the active players reach Level 8 (`takeover.crewLevel`) | The front moves about 2.5 blocks a minute (`takeover.frontBlocksPerMinute`), up to 1,000 blocks from towers and 500 from villages. Ground turns twice as fast, mobs on goop grass turn in 8 seconds instead of 16, and twice as many living goop get up. Guards clear animals off company ground, the Founder is seen at night, and most coworkers stop coming in. |
 | After the fight | Herobrine is beaten for the first time | The grass stops growing for good. What's there stays, and living goop still rises from it. |
 
-**Who counts as active:** every employee who has played in the last 7 real days, online or not (`takeover.activeDays`). It takes
-at least two active players, so someone playing alone starts it at Level 12.
+**Who counts as active:** every player who has played in the last 7 real days, online or not, hired or not (`takeover.activeDays`).
+Players who never took the job count as Level 0. It takes at least two active players, so someone playing alone starts it at
+Level 12. It's checked whenever someone is promoted or logs in.
+
+**If the Founder is beaten before you're promoted,** his remaining letters still arrive as you rise, with a note from the new
+Board on top saying they were filed before the change of management.
 
 Admins can pause or undo it (see Server owners). Villages a rebel freed never grow it.
 

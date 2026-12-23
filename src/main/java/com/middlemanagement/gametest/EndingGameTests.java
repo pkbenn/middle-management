@@ -191,6 +191,8 @@ public final class EndingGameTests {
         helper.assertTrue(TakeoverService.crewReady(java.util.List.of(8, 3)), "one of two");
         helper.assertFalse(TakeoverService.crewReady(java.util.List.of(8, 3, 5)), "one of three isn't half");
         helper.assertTrue(TakeoverService.crewReady(java.util.List.of(8, 9, 5, 1)), "two of four");
+        helper.assertFalse(TakeoverService.crewReady(java.util.List.of(8, 0, 0)), "people who never took the job still count");
+        helper.assertFalse(TakeoverService.crewReady(helper.getLevel().getServer()), "an empty server isn't a crew");
         helper.succeed();
     }
 

@@ -310,6 +310,42 @@ public final class OfficeGameTests {
         helper.succeed();
     }
 
+    /** The floors a branch adds after it was hardened (6 to 12) are as hard as the first five. */
+    @GameTest(template = "test_pad")
+    public static void fortifiedTowerCoversFloorsAddedLater(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var towers = com.middlemanagement.worldgen.TowerData.get(level);
+        int fh = com.middlemanagement.worldgen.TowerLayout.FLOOR_HEIGHT;
+        // A pretend tower far below, so this pad sits inside what would be its twelfth floor.
+        BlockPos origin = helper.absolutePos(new BlockPos(0, 1, 0)).offset(-2, -11 * fh, -2);
+        var tower = towers.register(origin, 5);
+        tower.fortified = true;
+        BlockPos block = new BlockPos(2, 2, 2);
+        helper.setBlock(block, net.minecraft.world.level.block.Blocks.STONE);
+        BlockPos abs = helper.absolutePos(block);
+        boolean before = tower.contains(abs);
+        tower.targetFloors = 12;   // promoted: the building is on its way up
+        boolean growing = tower.contains(abs);
+        tower.builtFloors = 12;
+        level.explode(null, abs.getX() + 0.5, abs.getY() + 1.5, abs.getZ() + 0.5, 4.0F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        // Armor on a wall of the twelfth floor, well above the other tests.
+        BlockPos high = new BlockPos(origin.getX(), 150, origin.getZ());
+        var tall = towers.register(high, 12);
+        int dy = 11 * fh + 2;
+        BlockPos wall = high.offset(0, dy, 5);
+        level.setBlock(wall, com.middlemanagement.worldgen.TowerLayout.shellBlock(0, dy, 5, 12), 2);
+        com.middlemanagement.fortify.FortificationService.armorLayer(level, tall, dy);
+        boolean armored = level.getBlockState(wall).is(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE);
+        level.setBlock(wall, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        towers.towers().remove(origin);
+        towers.towers().remove(high);
+        helper.assertFalse(before, "a five-floor branch doesn't reach this high");
+        helper.assertTrue(growing, "floors still being built are already covered");
+        helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.STONE, block);
+        helper.assertTrue(armored, "and the twelfth floor gets its armor");
+        helper.succeed();
+    }
+
     @GameTest(template = "test_pad")
     public static void fortifiedTowersGetTheirArmor(GameTestHelper helper) {
         var level = helper.getLevel();

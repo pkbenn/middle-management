@@ -92,6 +92,16 @@ public final class Union {
 
     public static void setBoard(CareerData data) {
         tag(data).putBoolean("board", true);
+        tag(data).putInt("boardLevel", data.level);
+    }
+
+    /**
+     * Whether a promotion memo reached this employee after the Founder was sent home. Those were written by a company
+     * that no longer exists, so the inbox says so above them. (Boards from before 0.9.8 have no level on file: no note.)
+     */
+    public static boolean late(CareerData data, int memo) {
+        CompoundTag union = data.extras.getCompound("union");
+        return union.getBoolean("board") && union.contains("boardLevel") && memo <= 12 && memo > union.getInt("boardLevel");
     }
 
     /** How many times this player has helped send Herobrine home. */

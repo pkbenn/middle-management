@@ -24,7 +24,7 @@ department task you file adds a point to your department's budget at your branch
 | **R&D** | Filing a new scan pays a small bounty (10 a day). Dr. Pike's spare modules cost 20% less. |
 | **Security** | Guard Contracts cost 15% less. Hostiles you remove on company grounds (within 64 blocks of a branch) pay a small bounty, up to 25 a day. |
 | **Logistics** | Company vehicles burn a quarter less fuel. Public Transit Pads take no goop. |
-| **Facilities** | Goop farms near you hold a quarter more per block each hour. |
+| **Facilities** | Goop farms within 48 blocks of you pay a quarter more per block each hour before a block gets full, or wants power. |
 
 Department budget requests are under review. Your branch's points are kept on file in the meantime.
 

@@ -76,7 +76,8 @@ public final class FarmPower {
     private record Port(Level level, BlockPos pos) implements IEnergyStorage {
         @Override
         public int receiveEnergy(int most, boolean simulate) {
-            if (!(level instanceof ServerLevel server)) return 0;
+            // A cable can keep hold of this after the block is gone.
+            if (!(level instanceof ServerLevel server) || !level.getBlockState(pos).is(ModBlocks.ENRICHED_GOOP_BLOCK.get())) return 0;
             int stored = stored(server, pos);
             int take = Math.max(0, Math.min(most, CAPACITY - stored));
             if (!simulate && take > 0) CHARGE.computeIfAbsent(server.dimension(), k -> new Long2IntOpenHashMap()).put(pos.asLong(), stored + take);

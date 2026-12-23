@@ -21,12 +21,33 @@ both at once.
 | 2 | 6 | Defeat 10 Endermen | 3 module bays |
 | 3 | 8 | Bring 2 Shulker Shells and an Echo Shard | 5 module bays |
 
-Everything already in the drawer stays where it is, and dying doesn't touch it.
+Carry the items when you talk to him; he takes them. Endermen only count once you've finished step 1 and reached Level 6,
+and only your own kills count.
 
-**Module bays** take the upgrade modules people fit to their backpacks: magnets, pickup filters, crafting grids,
-furnaces, bigger stacks and so on. They work wherever you are, as long as your keycard is on you. The bays need a backpack
-mod on the server. Without one the project ends after the first step, with the 54 slots.
+## Module bays
 
-The drawer won't hold a backpack. If one is inside when the drawer is opened up, it comes back to your inventory.
+Bays take the upgrade modules people fit to their backpacks. Open the drawer and put one in a bay, the same as on a
+backpack. This needs a backpack mod on the server. Without one the project ends after step 1, with the 54 slots.
+
+| Module | What it does in your drawer |
+| --- | --- |
+| Magnet | Pulls nearby items off the ground, straight into the drawer |
+| Pickup | Items you walk over go into the drawer before your pockets |
+| Feeding | Feeds you from food in the drawer when you're hungry |
+| Stack upgrade | Each slot holds more |
+| Crafting, smelting and others | Work as they do in a backpack |
+
+* **When they run:** while you're online with your keycard on you, in any pocket or its Keycard slot. The drawer doesn't
+  have to be open, and it doesn't matter how far you are from a cabinet.
+* **When they don't:** if your keycard isn't on you, or it's an old one you replaced.
+* **If you're also wearing a backpack**, its own pickup module goes first. The drawer gets what's left.
+
+## What happens to your things
+
+* **When a step is finished:** everything stays in the slot it was in.
+* **When you die:** nothing in the drawer drops. Modules stay fitted too.
+* **Other people:** can't open your drawer. Each employee has their own, even at the same cabinet.
+* **Backpacks:** the drawer won't hold one. If one is inside when step 1 is finished, it comes back to your inventory.
+* **The backpack key:** opens your backpack, never the drawer. Use a cabinet, or your keycard.
 
 </Unlock>
