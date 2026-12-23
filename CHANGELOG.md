@@ -3,6 +3,12 @@
 Versions marked **unofficial** are built and tested on a branch but not published as a GitHub release yet.
 The owner decides when a version goes official; until then its notes live in `.github/release-notes.md`.
 
+## 0.9.6
+
+- Store: raw food at Level 3, food eaten as it comes at 5, cooked food at 7; regular building blocks cost ten times their value.
+- Store audit: other mods' items without a price aren't sold any more, except boss loot (Level 10), listed special blocks,
+  forms of a priced metal, carved blocks and food, which are priced by what they are.
+
 ## 0.9.5 (official)
 See `.github/release-notes.md`. Task pay is 75% of what it was, no more bonus for extra tasks in a day, no daily cap.
 The store unlocks by level with a 2x / 1.5x / 1x price, one scan stocks one exact item, mob drops pay goop instead of credits,

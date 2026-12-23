@@ -155,6 +155,34 @@
     {
       "id": "hbmsntm:powder_gold",
       "required": false
+    },
+    {
+      "id": "#c:foods/cooked_meat",
+      "required": false
+    },
+    {
+      "id": "#c:foods/cooked_fish",
+      "required": false
+    },
+    {
+      "id": "#c:foods/cooked_egg",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:egg_sandwich",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:stuffed_potato",
+      "required": false
+    },
+    {
+      "id": "merrymaking:dried_sweet_berries",
+      "required": false
+    },
+    {
+      "id": "merrymaking:hot_cocoa",
+      "required": false
     }
   ]
 }

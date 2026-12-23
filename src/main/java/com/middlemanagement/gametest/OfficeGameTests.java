@@ -462,6 +462,14 @@ public final class OfficeGameTests {
         var gated = com.middlemanagement.economy.ShopRules.Verdict.GATED;
         java.util.Map<Item, Integer> anchors = java.util.Map.of(Items.IRON_INGOT, 3, Items.DIAMOND, 6, Items.GOLD_INGOT, 7,
                 Items.NETHERITE_INGOT, 7, Items.ELYTRA, 8, Items.SHULKER_SHELL, 8, Items.TOTEM_OF_UNDYING, 9, Items.NETHER_STAR, 10, Items.DRAGON_EGG, 12);
+        java.util.Map<Item, Integer> food = java.util.Map.of(Items.POTATO, 3, Items.BEEF, 3, Items.APPLE, 5, Items.MELON, 5,
+                Items.BREAD, 5, Items.BAKED_POTATO, 7, Items.COOKED_BEEF, 7, Items.DRIED_KELP_BLOCK, 7);
+        food.forEach((item, level) -> helper.assertValueEqual(com.middlemanagement.economy.ShopTable.get(item).level(), level, item + "'s level"));
+        for (Item block : java.util.List.of(Items.STONE, Items.DIRT, Items.OAK_PLANKS, Items.GLASS, Items.CYAN_STAINED_GLASS)) {
+            helper.assertValueEqual(com.middlemanagement.economy.ShopTable.get(block).base(), 10 * ItemValues.get(block), block + " costs ten times its value");
+        }
+        helper.assertValueEqual(com.middlemanagement.economy.ShopTable.get(Items.QUARTZ_BLOCK).base(), ItemValues.get(Items.QUARTZ_BLOCK), "quartz doesn't");
+        helper.assertValueEqual(com.middlemanagement.economy.ShopTable.get(Items.EMERALD_ORE).base(), 16_384L, "emerald ore costs an emerald");
         anchors.forEach((item, level) -> {
             helper.assertValueEqual(com.middlemanagement.economy.ShopRules.check(item, level, none), ok, item + " at " + level);
             var before = com.middlemanagement.economy.ShopRules.check(item, level - 1, none);

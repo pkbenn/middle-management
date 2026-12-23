@@ -36,6 +36,8 @@
     "middlemanagement:home_transfer": 140000
   },
   "shop_prices": {
+    "minecraft:emerald_ore": 16384,
+    "minecraft:deepslate_emerald_ore": 16384,
     "projecte:transmutation_table": 10244,
     "middlemanagement:coffee": 128,
     "middlemanagement:decaf": 128,

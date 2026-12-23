@@ -1,38 +1,16 @@
-## What's new in 0.9.5: steadier pay and a new company store
+## What's new in 0.9.6: company store prices
 
-### Pay
-
-- **Assignments pay 75% of what they did.** A Level 4 assignment pays 9,000 credits (was 12,000), still more than a diamond. A Level 12 one pays 786,432 (was 1,048,576).
-- **No more bonus for extra assignments in a day.** Each one used to pay 10% more than the last, up to double. Now they all pay the same, and there's still no daily limit.
-- **Directives still pay ten times an assignment**, so they drop by the same quarter.
-- **Everything priced or paid in "assignments" moves too:** guard contracts, benefits, modules, travel, and special projects are all a quarter lower.
-- Levels 1 and 2 still get a little extra goop for a busy day, since credits aren't open yet.
-
-- **Two side incomes have a limit now.** Partner villages pay each Minecraft day, but only while you're online, and all of yours together pay at most 14 assignments' worth per real day, however many you have. Past Level 8 they keep paying at Level 8 rates. R&D's scan bounty pays for 10 scans per Minecraft day.
-
-### The company store
-
-- **Your level decides what's on the shelves.** Basics at Level 3, diamonds at 6, gold and netherite at 7, End items at 8. Only ultra-rares wait for 9 to 12.
-- **Prices fall as you rise.** An item costs double its value when it unlocks, 1.5 times a level later, and its value after that. Ultra-rares cost twice as much at each step. With ProjectE installed, values follow its EMC.
-- **One scan, one item.** Other mods' items need one scan each, and a scan no longer stocks the whole material. **Everyone's scans start over**, once, the first time they log in after the update.
-- **Requisitions are gone.** Items nothing can make are sold like everything else once you've scanned one.
-- **The Enchantment Catalog opens at Level 6**, top tiers at 7, Mending and other rare books at 8.
-- **Lifeblood isn't for sale.** The company pays ten assignments for a vial, so it won't sell you one. Worms still drop it.
-- Nuclear weapons from HBM are never sold.
-- Enriched Goop and its block are now for sale, from Level 5.
-
-### Goop
-
-- **Credits only come from work.** Mob drops now pay Goop Blobs instead of credits, with no weekly limit: at the SAMPLES tab, in a Drop Box, or with Direct Deposit.
-- **The Synthesizer makes anything you've unlocked in the store**, for 15% less than your store price. It takes blobs, goop, Goop Blocks and Enriched Goop.
-- **Store goop in the Synthesizer, with no limit.** Drop it in by hand or pump it in with pipes and hoppers. The machine spins, processes it and saves the value to your account, and any Synthesizer can spend it later. Goop from pipes goes to whoever placed the machine, even while they're offline. Synthesizers you already have belong to the first person who uses them. Stored goop can't be taken back out.
-- **Enriched Goop Blocks never get full.** They pay the same goop per mob as a Goop Block, with no hourly limit, so they suit AFK farms.
-- String, gunpowder and a few other things machines make from next to nothing no longer turn into goop as loose items. Mobs killed on goop or with Direct Deposit still pay in full.
-- Mekanism's infuser now needs 4 goop for an Enriched Goop (was 3), like the Goop Enricher.
+- **Food opens in three steps.** Raw food that needs cooking at Level 3, food you eat as it comes (apples, melon, bread, stews) at Level 5, and cooked food at Level 7. Golden food and cake stay where they were. Snacks made by the company don't change.
+- **Regular building blocks cost ten times as much.** That's stone, dirt, sand, logs, planks, bricks, sandstone, glass, concrete and terracotta, with their stairs, slabs and walls. Decorative and rare blocks keep their prices. The Synthesizer follows the store, so these take ten times the goop too.
+- **The store no longer sells things it can't price.** Bomb parts, debug and admin items, molten endgame metals, infinity upgrades and special-grade cursed tools are off the shelves. Until now they all sold for the same flat price.
+- **Metals match their ingots.** Dusts, plates, gears and ores that had no price of their own now cost what the ingot does, and no form of a metal opens before its ingot. Emerald ore costs as much as an emerald.
+- **Carved blocks cost the same as the plain block** they're carved from, instead of 262,144 credits.
+- **Food from other mods** follows the food levels, at 64 to 512 credits by how filling it is.
+- **Boss loot and artifacts** are all Level 10, ultra-rare: something to save up for.
 
 ## Is it safe on an existing world?
 
-Yes. Back up first, as always. Levels, saved credits, tasks and everything you own carry over. Scans of other mods' items are cleared once, so scan those again. Some things you could buy before may now wait for a higher level. Update the server and every player together.
+Yes. Back up first, as always. Nothing you own, saved or scanned changes. Update the server and every player together.
 
 Full guide: [Middle Management wiki](https://claude.ai/artifact/Ts9mjrcMW3Xc9rQsVEwL3X)
 
