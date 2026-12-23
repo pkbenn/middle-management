@@ -290,7 +290,7 @@ public final class OfficeGameTests {
         helper.succeed();
     }
 
-    /** 0.9.5: the second task of a day pays the same as the first, and a directive pays ten. */
+    /** 0.9.5: the second task of a day pays the same as the first at the same grade, and a directive pays ten. */
     @GameTest(template = "test_pad")
     public static void everyTaskOfTheDayPaysTheSame(GameTestHelper helper) {
         ServerPlayer player = TestPlayers.mock(helper);
@@ -299,6 +299,7 @@ public final class OfficeGameTests {
         for (int i = 1; i <= 3; i++) {
             com.middlemanagement.career.ActiveTask task = data.board.get(0);
             task.directive = i == 3;
+            task.grade = 1; // routine: whatever the board happened to roll
             long before = data.credits;
             CareerService.complete(player, data, task);
             helper.assertValueEqual(data.credits - before, CareerLevels.taskPay(4) * (i == 3 ? 10 : 1), "pay for task " + i);
