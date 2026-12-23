@@ -1,0 +1,112 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:ores/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:plates/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:rods/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:gears/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:gems/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:wires/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:shards/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/allthemodium",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/allthemodium",
+      "required": false
+    },
+    {
+      "id": "allthemodium:raw_allthemodium_block",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_allthemodium_block_1x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_allthemodium_block_2x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_allthemodium_block_3x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_allthemodium_block_4x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_allthemodium_block_5x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_allthemodium_block_6x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_allthemodium_block_7x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_allthemodium_block_8x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_allthemodium_block_9x",
+      "required": false
+    }
+  ]
+}

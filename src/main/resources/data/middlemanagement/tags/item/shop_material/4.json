@@ -1,0 +1,92 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:ores/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:plates/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:rods/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:gears/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:gems/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:wires/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:shards/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/lapis",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/steel",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/tin",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/lead",
+      "required": false
+    },
+    {
+      "id": "solargeneration:lapis_shard",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:ender_pearl_fragment",
+      "required": false
+    }
+  ]
+}

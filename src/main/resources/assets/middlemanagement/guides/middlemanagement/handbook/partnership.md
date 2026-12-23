@@ -39,9 +39,10 @@ Grocer and a Broker, and three new residents to staff it. After that a contracto
 village is Steady or better, and puts up something new: a house with a bed and a job, a garden, a well, lamp posts.
 The contractor prefers not to be disturbed.
 
-**Community dividend.** Each day a partner village pays the employee who signed it a share of one assignment's pay:
-5% when Steady, 10% when Thriving, 20% when Grand. If you're away, it waits for you, up to a week. Look after your
-villages and they look after you.
+**Community dividend.** Each day you're online, a partner village pays the employee who signed it a share of one
+assignment's pay: 5% when Steady, 10% when Thriving, 20% when Grand. Days you miss pay nothing. All your villages together
+pay at most 14 assignments' worth per real day, however many you have. Past
+Level 8 they keep paying by a Level 8 assignment. Look after your villages and they look after you.
 
 </Unlock>
 

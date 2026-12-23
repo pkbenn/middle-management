@@ -52,7 +52,7 @@ public final class OfficeConfig {
     public static final ModConfigSpec.IntValue BLOCK_APPETITE = BUILDER
             .comment("Mob farms: how much goop one goop block can pay out in an hour (256 = four stacks).",
                     "A block holds an hour's worth: once it's full it only pays as fast as it settles. Breaking and",
-                    "replacing the block empties it. Bosses ignore this. 0 = no limit.")
+                    "replacing the block empties it. Bosses and Enriched Goop Blocks ignore this. 0 = no limit.")
             .defineInRange("goop.blockAppetitePerHour", 256, 0, 1_000_000);
 
     public static final ModConfigSpec.IntValue SYNTH_FE = BUILDER
@@ -213,12 +213,6 @@ public final class OfficeConfig {
             .comment("Master armorers, weaponsmiths and toolsmiths sell upgrade smithing templates (netherite, plus one high-tier",
                     "metal template each when that mod is installed) in place of their usual master trades.")
             .define("villages.smithTemplates", true);
-
-    public static final ModConfigSpec.DoubleValue PREMIUM = BUILDER
-            .comment("Extra price on endgame items (tag middlemanagement:premium: elytra, nether star, netherite, totems...).",
-                    "Price x (1 + this x (12 - level) / 8): 3 means 4x at Level 4, 2.5x at Level 8, normal price at Level 12.",
-                    "Lets new employees buy the cool stuff early, but not cheaply.")
-            .defineInRange("shop.premium", 3.0, 0.0, 50.0);
 
     public static final ModConfigSpec.BooleanValue EMPLOYEES = BUILDER
             .comment("Whether company employees turn up out in the world near office towers (busy 9 to 5, trading after hours).")
@@ -386,10 +380,6 @@ public final class OfficeConfig {
             .define("map.waypoints", true);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
-
-    public static double premium() {
-        return SPEC.isLoaded() ? PREMIUM.get() : 3.0;
-    }
 
     public static boolean mapWaypoints() {
         return !SPEC.isLoaded() || MAP_WAYPOINTS.get();

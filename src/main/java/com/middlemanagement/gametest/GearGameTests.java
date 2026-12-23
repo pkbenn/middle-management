@@ -71,10 +71,10 @@ public final class GearGameTests {
         // Company gear in the shop unlocks with level.
         var riot = GearItems.RIOT_CHESTPLATE.get();
         var asset = GearItems.ASSET_CHESTPLATE.get();
-        helper.assertValueEqual(ShopRules.check(riot, 3, 65536, java.util.Map.of(), java.util.Set.of()), ShopRules.Verdict.GATED, "riot gear gated at 3");
-        helper.assertValueEqual(ShopRules.check(riot, 4, 65536, java.util.Map.of(), java.util.Set.of()), ShopRules.Verdict.OK, "riot gear at 4");
-        helper.assertValueEqual(ShopRules.check(asset, 6, 122880, java.util.Map.of(), java.util.Set.of()), ShopRules.Verdict.GATED, "asset protection gated at 6");
-        helper.assertValueEqual(ShopRules.check(GearItems.SYNERGY_CHESTPLATE.get(), 12, 1, java.util.Map.of(), java.util.Set.of()),
+        helper.assertValueEqual(ShopRules.check(riot, 3, java.util.Set.of()), ShopRules.Verdict.GATED, "riot gear gated at 3");
+        helper.assertValueEqual(ShopRules.check(riot, 4, java.util.Set.of()), ShopRules.Verdict.OK, "riot gear at 4");
+        helper.assertValueEqual(ShopRules.check(asset, 6, java.util.Set.of()), ShopRules.Verdict.GATED, "asset protection gated at 6");
+        helper.assertValueEqual(ShopRules.check(GearItems.SYNERGY_CHESTPLATE.get(), 12, java.util.Set.of()),
                 ShopRules.Verdict.EXCLUDED, "the Synergy Suit is never for sale");
         helper.succeed();
     }

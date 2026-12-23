@@ -1,0 +1,288 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:ores/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:plates/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:rods/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:gears/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:gems/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:wires/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:shards/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/redstone",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:ores/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:plates/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:rods/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:gears/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:gems/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:wires/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:shards/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/quartz",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:ores/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:plates/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:rods/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:gears/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:gems/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:wires/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:shards/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/obsidian",
+      "required": false
+    },
+    {
+      "id": "#c:gems/certus_quartz",
+      "required": false
+    },
+    {
+      "id": "#c:silicon",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:obsidian_1x",
+      "required": false
+    },
+    {
+      "id": "reliquary:witch_hat",
+      "required": false
+    },
+    {
+      "id": "mekanism:ingot_refined_glowstone",
+      "required": false
+    },
+    {
+      "id": "mekanism:block_refined_glowstone",
+      "required": false
+    },
+    {
+      "id": "mekanism:nugget_refined_glowstone",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:obsidian_2x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:obsidian_3x",
+      "required": false
+    },
+    {
+      "id": "mekanismtools:refined_glowstone_hoe",
+      "required": false
+    },
+    {
+      "id": "mekanismtools:refined_glowstone_sword",
+      "required": false
+    },
+    {
+      "id": "mekanismtools:refined_glowstone_pickaxe",
+      "required": false
+    },
+    {
+      "id": "mekanismtools:refined_glowstone_axe",
+      "required": false
+    },
+    {
+      "id": "mekanismtools:refined_glowstone_shovel",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:obsidian_4x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:obsidian_5x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:obsidian_6x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:obsidian_7x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:obsidian_8x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:obsidian_9x",
+      "required": false
+    }
+  ]
+}

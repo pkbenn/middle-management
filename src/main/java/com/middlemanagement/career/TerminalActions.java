@@ -28,6 +28,7 @@ public final class TerminalActions {
     public static final String UNDO = "undo";
     public static final String CONTRIBUTE = "contribute";
     public static final String SYNTH = "synth";
+    public static final String SYNTH_DEPOSIT = "synth_deposit";
     public static final String PICK_REWARD = "pick_reward";
     public static final String BUY = "buy";
     public static final String SELL_SAMPLE = "sell_sample";
@@ -140,6 +141,7 @@ public final class TerminalActions {
         boolean atChute = fromBlock && player.level().getBlockState(src).is(ModBlocks.INBOX_CHUTE.get());
         if (fromBlock && player.level().getBlockEntity(src) instanceof com.middlemanagement.machine.SynthesizerBlockEntity synth) {
             if (SYNTH.equals(p.action())) com.middlemanagement.machine.SynthesisService.synthesize(player, synth, p.arg(), p.number());
+            else if (SYNTH_DEPOSIT.equals(p.action())) synth.depositAll(player);
             else if (UNDO.equals(p.action())) com.middlemanagement.economy.UndoService.undo(player);
             return;
         }
@@ -186,8 +188,7 @@ public final class TerminalActions {
             }
             case PICK_REWARD -> CareerService.pickReward(player, p.number());
             case BUY -> {
-                // The Hiring Terminal takes requisitions only (items no recipe makes); desks and Pocket Computers sell everything.
-                if (atOwnDesk || pocket || (atHiring && isRequisition(p.arg()))) EconomyService.buy(player, p.arg(), p.number());
+                if (atOwnDesk || pocket) EconomyService.buy(player, p.arg(), p.number());
             }
             case BUY_BOOK -> {
                 int bar = p.arg().indexOf('|');
@@ -218,12 +219,6 @@ public final class TerminalActions {
             }
             default -> { }
         }
-    }
-
-    private static boolean isRequisition(String itemId) {
-        net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(itemId);
-        return rl != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl)
-                && com.middlemanagement.economy.Requisitions.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(rl));
     }
 
     private static void vehicleFuel(ServerPlayer player, TerminalActionPayload p) {

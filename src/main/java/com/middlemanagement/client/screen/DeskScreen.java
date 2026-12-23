@@ -11,7 +11,7 @@ import com.middlemanagement.client.ClientValues;
 import com.middlemanagement.client.TaskText;
 import com.middlemanagement.economy.SampleEntry;
 import com.middlemanagement.economy.ShopRules;
-import com.middlemanagement.util.Days;
+import com.middlemanagement.economy.ShopTable;
 import com.middlemanagement.util.ItemMatch;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -69,14 +69,6 @@ public class DeskScreen extends TerminalScreen {
         return withTab(Tab.SHOP);
     }
 
-    /** Opened from the Hiring Terminal: the shop, showing only requisitions (items no recipe makes). */
-    private boolean requisitionDesk;
-
-    public DeskScreen requisitions() {
-        requisitionDesk = true;
-        return withTab(Tab.SHOP);
-    }
-
     public DeskScreen withTab(Tab tab) {
         this.tab = tab;
         return this;
@@ -121,7 +113,7 @@ public class DeskScreen extends TerminalScreen {
 
     /** The shop and mob drop tabs show at your desk and on the pocket computer. */
     private boolean shopHere() {
-        return !pager || pocket || requisitionDesk;
+        return !pager || pocket;
     }
 
     private CareerData data() {
@@ -193,7 +185,6 @@ public class DeskScreen extends TerminalScreen {
     }
 
     private boolean tabShown(CareerData d, Tab t) {
-        if (requisitionDesk) return t == Tab.SHOP && CareerLevels.hasShop(d.level);
         return switch (t) {
             case REWARDS -> !d.pendingRewards.isEmpty();
             case PROJECT -> hasProject(d);
@@ -400,14 +391,13 @@ public class DeskScreen extends TerminalScreen {
         return out;
     }
 
-    private List<Map.Entry<Item, Long>> cachedShop = List.of();
+    private List<Item> cachedShop = List.of();
     private String cachedShopKey = "";
 
     /** The filtered, sorted shop list. Cached: with tens of thousands of items in a big pack, rebuilding it every frame lags. */
-    private List<Map.Entry<Item, Long>> shopList() {
+    private List<Item> shopList() {
         CareerData d = data();
-        String key = search + "|" + d.shopLevel() + "|" + d.scanned.size() + "|" + ClientValues.values().size()
-                + "|" + ClientValues.sampleMap().size() + "|" + com.middlemanagement.economy.Requisitions.items().size() + "|" + requisitionDesk;
+        String key = search + "|" + d.shopLevel() + "|" + d.scanned.size() + "|" + ShopTable.all().size();
         if (!key.equals(cachedShopKey)) {
             cachedShop = buildShopList(d);
             cachedShopKey = key;
@@ -415,39 +405,29 @@ public class DeskScreen extends TerminalScreen {
         return cachedShop;
     }
 
-    private List<Map.Entry<Item, Long>> buildShopList(CareerData d) {
-        Map<String, com.middlemanagement.economy.SampleEntry> samples = ClientValues.sampleMap();
-        List<Map.Entry<Item, Long>> list = new ArrayList<>();
+    private List<Item> buildShopList(CareerData d) {
+        List<Item> list = new ArrayList<>();
         String q = search.toLowerCase(Locale.ROOT).trim();
-        // "@mod" (or "@mod rest") filters by mod id or mod name, then by the rest of the text. "@req" shows requisitions.
+        // "@mod" (or "@mod rest") filters by mod id or mod name, then by the rest of the text.
         String mod = null;
-        boolean reqOnly = requisitionDesk;
         if (q.startsWith("@")) {
             int space = q.indexOf(' ');
             mod = space < 0 ? q.substring(1) : q.substring(1, space);
             q = space < 0 ? "" : q.substring(space + 1).trim();
-            if (mod.equals("req")) {
-                reqOnly = true;
-                mod = null;
-            }
         }
-        // Everything with a value, plus requisitions priced at their stand-in.
-        Map<Item, Long> pool = new java.util.HashMap<>(ClientValues.values());
-        com.middlemanagement.economy.Requisitions.fallbackPrices().forEach(pool::putIfAbsent);
-        for (Map.Entry<Item, Long> e : pool.entrySet()) {
-            if (reqOnly && !com.middlemanagement.economy.Requisitions.contains(e.getKey())) continue;
-            if (ShopRules.check(e.getKey(), d.shopLevel(), e.getValue(), samples, d.scanned) != ShopRules.Verdict.OK) continue;
-            ResourceLocation rl = BuiltInRegistries.ITEM.getKey(e.getKey());
+        for (Item item : ShopTable.all().keySet()) {
+            if (ShopRules.check(item, d.shopLevel(), d.scanned) != ShopRules.Verdict.OK) continue;
+            ResourceLocation rl = BuiltInRegistries.ITEM.getKey(item);
             if (mod != null && !mod.isEmpty() && !rl.getNamespace().contains(mod) && !modName(rl.getNamespace()).contains(mod)) continue;
             if (!q.isEmpty()) {
-                String name = new ItemStack(e.getKey()).getHoverName().getString().toLowerCase(Locale.ROOT);
+                String name = new ItemStack(item).getHoverName().getString().toLowerCase(Locale.ROOT);
                 if (!name.contains(q) && !rl.toString().contains(q)) continue;
             }
-            list.add(e);
+            list.add(item);
         }
         // Cheapest first, alphabetical within a price.
-        list.sort(Map.Entry.<Item, Long>comparingByValue()
-                .thenComparing(e -> new ItemStack(e.getKey()).getHoverName().getString()));
+        list.sort(java.util.Comparator.<Item>comparingLong(i -> ShopRules.unitPrice(i, d.shopLevel()))
+                .thenComparing(i -> new ItemStack(i).getHoverName().getString()));
         return list;
     }
 
@@ -494,32 +474,27 @@ public class DeskScreen extends TerminalScreen {
         addRenderableWidget(qtyBox);
         setInitialFocus(typingQty ? qtyBox : searchBox);
         typingQty = false;
-        if (!requisitionDesk) {
-            TerminalButton mode = new TerminalButton(left + 66, top + PANEL_H - 16,
-                    Component.translatable(catalog ? "middlemanagement.shop.mode_items" : "middlemanagement.shop.mode_books"), () -> {
-                catalog = !catalog;
-                shopPage = 0;
-                rebuildWidgets();
-            });
-            addRenderableWidget(mode);
-        } else {
-            catalog = false;
-        }
+        TerminalButton mode = new TerminalButton(left + 66, top + PANEL_H - 16,
+                Component.translatable(catalog ? "middlemanagement.shop.mode_items" : "middlemanagement.shop.mode_books"), () -> {
+            catalog = !catalog;
+            shopPage = 0;
+            rebuildWidgets();
+        });
+        addRenderableWidget(mode);
         if (catalog) {
             initCatalog(y);
             return;
         }
-        List<Map.Entry<Item, Long>> list = shopList();
+        List<Item> list = shopList();
         int pages = Math.max(1, (list.size() + shopRows() - 1) / shopRows());
         shopPage = Math.min(shopPage, pages - 1);
         int rowY = y + 18;
         int level = data().shopLevel();
         if (level < data().level) rowY += ROW; // room for the "raise your keycard" line
-        Map<String, com.middlemanagement.economy.SampleEntry> samples = ClientValues.sampleMap();
         int n = quantity();
         for (int i = shopPage * shopRows(); i < Math.min(list.size(), (shopPage + 1) * shopRows()); i++) {
-            Item item = list.get(i).getKey();
-            long price = ShopRules.unitPrice(item, level, list.get(i).getValue(), samples);
+            Item item = list.get(i);
+            long price = ShopRules.unitPrice(item, level);
             String id = BuiltInRegistries.ITEM.getKey(item).toString();
             TerminalButton buy = new TerminalButton(0, rowY + 3, Component.translatable("middlemanagement.shop.buy"),
                     () -> send(TerminalActions.BUY, id, quantity()));
@@ -598,7 +573,7 @@ public class DeskScreen extends TerminalScreen {
     private void addUndoButton() {
         com.middlemanagement.economy.Transaction tx = data().lastTransaction;
         if (tx == null) return;
-        boolean bought = !tx.gotItem().isEmpty();
+        boolean bought = !tx.kind().equals("sell_sample");
         String id = bought ? tx.gotItem() : tx.paidItem();
         int count = bought ? tx.gotCount() : tx.paidCount();
         Component name = ItemMatch.displayStack(id).getHoverName();
@@ -647,19 +622,21 @@ public class DeskScreen extends TerminalScreen {
         }
     }
 
+    private static boolean takesLoose(SampleEntry s) {
+        return com.middlemanagement.economy.EconomyService.takesLoose(ItemMatch.displayStack(s.item()).getItem());
+    }
+
     private void initSamples(int y) {
         List<SampleEntry> samples = ClientValues.samples();
         int pages = Math.max(1, (samples.size() + sampleRows() - 1) / sampleRows());
         samplePage = Math.min(samplePage, pages - 1);
         int rowY = y + ROW + 2;
-        long today = Days.realDay();
         for (int i = samplePage * sampleRows(); i < Math.min(samples.size(), (samplePage + 1) * sampleRows()); i++) {
             SampleEntry s = samples.get(i);
             TerminalButton sell = new TerminalButton(0, rowY + 3, Component.translatable("middlemanagement.samples.sell"),
                     () -> send(TerminalActions.SELL_SAMPLE, s.item(), 0));
             sell.setX(rightEdge() - sell.getWidth());
-            boolean soldToday = data().sampleLotsThisWeek(s.item()) >= CareerData.SAMPLE_LOTS_PER_WEEK;
-            sell.active = !soldToday && minecraft != null && minecraft.player != null
+            sell.active = takesLoose(s) && minecraft != null && minecraft.player != null
                     && ItemMatch.count(minecraft.player, s.item()) >= s.lot();
             addRenderableWidget(sell);
             rowY += 15;
@@ -770,8 +747,7 @@ public class DeskScreen extends TerminalScreen {
         long today = java.time.LocalDate.now().toEpochDay();
         int doneToday = d.completedDay == today ? d.completedToday : 0;
         if (doneToday > 0) {
-            Component streak = Component.translatable("middlemanagement.desk.streak", doneToday,
-                    com.middlemanagement.career.CareerLevels.streakBonus(doneToday + 1));
+            Component streak = Component.translatable("middlemanagement.desk.streak", doneToday);
             text(g, streak, left + PANEL_W - 10 - font.width(streak), top + PANEL_H - (pager ? 27 : 15), AMBER);
         }
         if (pager && !chute && !pocket) {
@@ -1320,11 +1296,9 @@ public class DeskScreen extends TerminalScreen {
             renderCatalog(g, y);
             return;
         }
-        List<Map.Entry<Item, Long>> list = shopList();
-        long cap = CareerLevels.shopCap(data().shopLevel());
-        Component capText = cap < 0 ? Component.translatable("middlemanagement.shop.no_cap")
-                : Component.translatable("middlemanagement.shop.cap", String.format("%,d", cap));
-        text(g, capText, left + PANEL_W - 10 - font.width(capText), y + 2, DIM);
+        List<Item> list = shopList();
+        Component tier = Component.translatable("middlemanagement.shop.tier", data().shopLevel());
+        text(g, tier, left + PANEL_W - 10 - font.width(tier), y + 2, DIM);
         int rowY = y + 18;
         int level = data().shopLevel();
         if (level < data().level) {
@@ -1332,17 +1306,14 @@ public class DeskScreen extends TerminalScreen {
             text(g, clip(behind, PANEL_W - 28), x, rowY, AMBER);
             rowY += ROW;
         }
-        Map<String, com.middlemanagement.economy.SampleEntry> samples = ClientValues.sampleMap();
         int n = quantity();
         int priceX = left + PANEL_W - 10 - 40 - 90;
         for (int i = shopPage * shopRows(); i < Math.min(list.size(), (shopPage + 1) * shopRows()); i++) {
-            ItemStack stack = new ItemStack(list.get(i).getKey());
-            long price = ShopRules.unitPrice(list.get(i).getKey(), level, list.get(i).getValue(), samples);
+            ItemStack stack = new ItemStack(list.get(i));
+            long price = ShopRules.unitPrice(list.get(i), level);
             g.renderItem(stack, x, rowY);
-            boolean req = com.middlemanagement.economy.Requisitions.contains(stack.getItem()) && ShopRules.needsScan(stack.getItem());
-            int nameW = priceX - x - 26 - (req ? 28 : 0);
+            int nameW = priceX - x - 26;
             text(g, clip(stack.getHoverName(), nameW), x + 20, rowY + 4, GREEN);
-            if (req) text(g, Component.translatable("middlemanagement.shop.req_tag"), priceX - 28, rowY + 4, DIM);
             String p = n > 1 ? String.format("%,d", price * n) : String.format("%,d", price);
             text(g, Component.literal(p), priceX, rowY + 4, data().credits >= price * n ? AMBER : RED);
             rowY += 15;
@@ -1355,19 +1326,20 @@ public class DeskScreen extends TerminalScreen {
     private void renderSamples(GuiGraphics g, int y) {
         int x = left + 14;
         CareerData d = data();
-        long cap = CareerLevels.sampleWeeklyCap(d.level);
-        long used = d.sampleCreditsThisWeek();
-        text(g, Component.translatable("middlemanagement.samples.header", String.format("%,d", used), String.format("%,d", cap)), x - 4, y, DIM);
+        text(g, Component.translatable("middlemanagement.samples.header"), x - 4, y, DIM);
+        Component stored = Component.translatable("middlemanagement.samples.stored", String.format("%,d", d.company.getLong("goop")));
+        text(g, stored, left + PANEL_W - 10 - font.width(stored), y, AMBER);
         int rowY = y + ROW + 2;
         List<SampleEntry> samples = ClientValues.samples();
         for (int i = samplePage * sampleRows(); i < Math.min(samples.size(), (samplePage + 1) * sampleRows()); i++) {
             SampleEntry s = samples.get(i);
             ItemStack stack = ItemMatch.displayStack(s.item());
-            long pay = Math.round(CareerLevels.samplePay(d.level) * s.pay());
+            long pay = com.middlemanagement.economy.EconomyService.lotBlobs(s, ClientValues.valueOf(s));
             boolean discovery = !d.samplesEverSold.contains(s.item());
             g.renderItem(stack, x, rowY);
             text(g, Component.translatable("middlemanagement.samples.row", s.lot(), stack.getHoverName()), x + 20, rowY + 4, GREEN);
-            Component payText = Component.literal(String.format("%,d", discovery ? pay * 2 : pay) + (discovery ? " *" : ""));
+            Component payText = takesLoose(s) ? Component.literal(String.format("%,d", discovery ? pay * 2 : pay) + (discovery ? " *" : ""))
+                    : Component.translatable("middlemanagement.samples.kills_tag");
             text(g, payText, x + 190, rowY + 4, AMBER);
             rowY += 15;
         }

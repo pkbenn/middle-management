@@ -362,6 +362,19 @@ def read_pages():
     return pages
 
 
+FACTS = ROOT / "tools/wiki_facts"
+
+
+def facts_html(stem):
+    """The "At a glance" panel on top of a handbook page (the person's ask, 0.9.5): the numbers first. Wiki only."""
+    f = FACTS / f"{stem}.md"
+    if not f.exists():
+        return ""
+    h = markdown.markdown(f.read_text(), extensions=["tables", "sane_lists"])
+    h = h.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+    return f'<section class="facts"><h2>At a glance</h2>{h}</section><h2>From the handbook</h2>'
+
+
 class Page:
     pass
 
@@ -569,7 +582,7 @@ INSPIRATIONS = [
     ("The Backrooms wiki's entities and items", "internet folklore", "Round 29's Overtime additions are loose takes on Backrooms stories: Grinners on the Smilers (a grin in the dark that light drives off), Strays on the Hounds (they come when you run), Team Builders on the Partygoers (too cheerful, wants you to join in), and Almond Water, the drink that keeps wanderers going. Names, looks and behaviour are ours.", False),
     ("The TVA, from Marvel's Loki", "TV series", "A cheerful bureaucracy with forms for everything that answers to someone you never meet. The company's whole tone.", False),
     ("Fallout", "game series", "The green-on-black terminals: the hiring interview and the desk computer.", False),
-    ("ProjectE (Equivalent Exchange)", "mod", "Every item has a value, anchored on a few base items (cobblestone 1, iron 256, gold 2,048, diamond 8,192), and goop can be turned into items in the Synthesizer. Ours differs: the shop only sells modded items after you scan one, and goop has no cheap recipe.", False),
+    ("ProjectE (Equivalent Exchange)", "mod", "Every item has a value, anchored on a few base items (cobblestone 1, iron 256, gold 2,048, diamond 8,192), and goop can be turned into items in the Synthesizer. With ProjectE installed the shop reads its values directly. Ours differs: items unlock by level, modded ones only after you scan that exact item, and goop has no cheap recipe.", False),
     ("Botania", "mod", "Handbook entries that unlock as you progress, the way the Lexica Botania does.", False),
     ("Mekanism", "mod", "Company armor aims at MekaSuit level with modules, and the Goop Enricher is our take on the Enrichment Chamber. Mekanism also works with the mod directly (see below).", False),
     ("Minecraft's sculk", "vanilla", "Goop grass spreading where something has died.", False),
@@ -965,7 +978,7 @@ def main():
     articles, toc, search = [], [], []
 
     def add(p, cat, cat_id, spoil=False, extra_html=""):
-        body = render_body(p, pages, where, recipes)
+        body = facts_html(p["stem"]) + render_body(p, pages, where, recipes)
         badge = unlock_text(p["when"]) if p["when"] and not spoil else ""
         kids_of = [c for c in pages.values() if c["parent"] == p["stem"]]
         head_icon = icon(p["icon"], where, 64, False) if p["icon"] else ""
@@ -983,6 +996,8 @@ def main():
         search.append({"id": p["id"], "t": p["title"], "c": cat, "x": "" if spoil else plain[:4000], "s": 1 if spoil else 0})
         _ = kids_of
 
+    unused = {f.stem for f in FACTS.glob("*.md")} - set(pages)
+    assert not unused, f"wiki_facts without a handbook page: {unused}"
     for ch in chapters:
         kids = sorted([c for c in pages.values() if c["parent"] == ch["stem"]], key=lambda c: c["pos"])
         add(ch, ch["title"], ch["id"], extra_html=gallery_html(ch["stem"], out))

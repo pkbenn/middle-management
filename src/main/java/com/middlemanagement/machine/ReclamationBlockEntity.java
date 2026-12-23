@@ -99,7 +99,8 @@ public class ReclamationBlockEntity extends BlockEntity {
                 || stack.is(ModItems.GOOP_BLOB.get()) || stack.is(ModItems.KEYCARD.get())) {
             return false;
         }
-        return ItemValues.get(stack.getItem()) > 0 && !ShopRules.isExcluded(stack.getItem());
+        return ItemValues.get(stack.getItem()) > 0 && !ShopRules.isExcluded(stack.getItem())
+                && com.middlemanagement.economy.EconomyService.takesLoose(stack.getItem());
     }
 
     public void serverTick() {

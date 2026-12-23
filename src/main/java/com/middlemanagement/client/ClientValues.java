@@ -27,6 +27,12 @@ public final class ClientValues {
         return samples;
     }
 
+    /** Company value of a sample's item. */
+    public static long valueOf(SampleEntry s) {
+        ResourceLocation id = ResourceLocation.tryParse(s.item());
+        return id == null ? 0 : values.getOrDefault(BuiltInRegistries.ITEM.get(id), 0L);
+    }
+
     public static Map<String, com.middlemanagement.economy.SampleEntry> sampleMap() {
         Map<String, com.middlemanagement.economy.SampleEntry> map = new HashMap<>();
         samples.forEach(s -> map.put(s.item(), s));
@@ -51,9 +57,9 @@ public final class ClientValues {
         List<SampleEntry> s = new ArrayList<>();
         for (String key : sampleTag.getAllKeys()) {
             CompoundTag e = sampleTag.getCompound(key);
-            s.add(new SampleEntry(key, e.getInt("lot"), e.getDouble("pay")));
+            s.add(new SampleEntry(key, e.getInt("lot")));
         }
-        s.sort((a, b) -> Double.compare(a.pay(), b.pay()));
+        s.sort((a, b) -> Long.compare(com.middlemanagement.economy.EconomyService.lotBlobs(a, valueOf(a)), com.middlemanagement.economy.EconomyService.lotBlobs(b, valueOf(b))));
         samples = s;
     }
 }

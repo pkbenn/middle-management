@@ -1,17 +1,38 @@
-## What's new in 0.9.4: harder work, fairer prices, memos that match
+## What's new in 0.9.5: steadier pay and a new company store
 
-- **Memos match what you get.** The credit account, shop, Biodiversity Program, Pocket Computer and Scanner all arrive at Level 3, so the "first paycheck" memo is now Level 3's. Level 4's memo covers what really opens there (benefits, R&D, your new manager). Levels 10 and 11 no longer announce things you got at Level 9.
-- **Promotions take one more task each:** 3, 4, 6, 8, 11, 16, 24, then 25 a level (172 from hire to Level 12, was 161).
-- **Assignments get harder as you climb.** Each level past where a job first appears asks about a quarter more of it, up to 3x. Single-target jobs (one boss, one beacon) stay at one.
-- **Late jobs still pay.** A rush job past its clock stays on your desk: finish it for full credits, but it won't count toward your promotion. Paperwork works the same way after its 20 seconds. There's no bonus for finishing early any more (rush jobs used to pay +50%).
-- **Shop prices follow the pack's ProjectE.** About 95 item values now match ProjectE's (smithing templates, music discs, coral, stone variants, echo shards, modded gems and uranium, and more). Goods worth under 10,000 still sell at value, so a Level 4 task still buys more than a diamond. Above that, precious goods (metals, gems, boss drops) carry ProjectE's 75% markup and everything else its 10% (it used to be 50% on everything). The markup still shrinks from Level 9 and is gone at Level 12. Emeralds stay cheap (ProjectE prices them at 16,384, which would make villager emeralds a goop farm).
-- **Shop quantity box fixed:** typing a number no longer jumps you to the search box after each digit.
-- **Guards do rounds.** Every few minutes a posted guard walks a short beat, looks around, and goes back to its post. Fights always come first.
-- **Ships fly over hills.** Cargo ships and company ornithopters climb over terrain on the way in and out instead of flying through it.
+### Pay
+
+- **Assignments pay 75% of what they did.** A Level 4 assignment pays 9,000 credits (was 12,000), still more than a diamond. A Level 12 one pays 786,432 (was 1,048,576).
+- **No more bonus for extra assignments in a day.** Each one used to pay 10% more than the last, up to double. Now they all pay the same, and there's still no daily limit.
+- **Directives still pay ten times an assignment**, so they drop by the same quarter.
+- **Everything priced or paid in "assignments" moves too:** guard contracts, benefits, modules, travel, and special projects are all a quarter lower.
+- Levels 1 and 2 still get a little extra goop for a busy day, since credits aren't open yet.
+
+- **Two side incomes have a limit now.** Partner villages pay each Minecraft day, but only while you're online, and all of yours together pay at most 14 assignments' worth per real day, however many you have. Past Level 8 they keep paying at Level 8 rates. R&D's scan bounty pays for 10 scans per Minecraft day.
+
+### The company store
+
+- **Your level decides what's on the shelves.** Basics at Level 3, diamonds at 6, gold and netherite at 7, End items at 8. Only ultra-rares wait for 9 to 12.
+- **Prices fall as you rise.** An item costs double its value when it unlocks, 1.5 times a level later, and its value after that. Ultra-rares cost twice as much at each step. With ProjectE installed, values follow its EMC.
+- **One scan, one item.** Other mods' items need one scan each, and a scan no longer stocks the whole material. **Everyone's scans start over**, once, the first time they log in after the update.
+- **Requisitions are gone.** Items nothing can make are sold like everything else once you've scanned one.
+- **The Enchantment Catalog opens at Level 6**, top tiers at 7, Mending and other rare books at 8.
+- **Lifeblood isn't for sale.** The company pays ten assignments for a vial, so it won't sell you one. Worms still drop it.
+- Nuclear weapons from HBM are never sold.
+- Enriched Goop and its block are now for sale, from Level 5.
+
+### Goop
+
+- **Credits only come from work.** Mob drops now pay Goop Blobs instead of credits, with no weekly limit: at the SAMPLES tab, in a Drop Box, or with Direct Deposit.
+- **The Synthesizer makes anything you've unlocked in the store**, for 15% less than your store price. It takes blobs, goop, Goop Blocks and Enriched Goop.
+- **Store goop in the Synthesizer, with no limit.** Drop it in by hand or pump it in with pipes and hoppers. The machine spins, processes it and saves the value to your account, and any Synthesizer can spend it later. Goop from pipes goes to whoever placed the machine, even while they're offline. Synthesizers you already have belong to the first person who uses them. Stored goop can't be taken back out.
+- **Enriched Goop Blocks never get full.** They pay the same goop per mob as a Goop Block, with no hourly limit, so they suit AFK farms.
+- String, gunpowder and a few other things machines make from next to nothing no longer turn into goop as loose items. Mobs killed on goop or with Direct Deposit still pay in full.
+- Mekanism's infuser now needs 4 goop for an Enriched Goop (was 3), like the Goop Enricher.
 
 ## Is it safe on an existing world?
 
-Yes. Back up first, as always. Levels, credits and tasks carry over. Points toward your next promotion are kept, but the next promotion needs one more. Tasks already on boards keep their old size; new ones are sized for your level.
+Yes. Back up first, as always. Levels, saved credits, tasks and everything you own carry over. Scans of other mods' items are cleared once, so scan those again. Some things you could buy before may now wait for a higher level. Update the server and every player together.
 
 Full guide: [Middle Management wiki](https://claude.ai/artifact/Ts9mjrcMW3Xc9rQsVEwL3X)
 

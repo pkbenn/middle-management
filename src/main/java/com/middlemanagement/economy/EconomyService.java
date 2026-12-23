@@ -51,10 +51,12 @@ public final class EconomyService {
         CareerService.sync(player);
     }
 
-    /** Goop in one of {@code item}: 1 for Goop, 9 for a Goop Block, 0 for anything else. */
+    /** Goop in one of {@code item}: 1 for Goop, 9 for a Goop Block, what it took to make for Enriched Goop, 0 for anything else. */
     public static int goopIn(Item item) {
         if (item == com.middlemanagement.registry.ModItems.COMPANY_GOOP.get()) return 1;
         if (item == com.middlemanagement.registry.ModItems.GOOP_BLOCK.get()) return 9;
+        if (item == com.middlemanagement.registry.ModItems.ENRICHED_GOOP.get()) return 4;
+        if (item == com.middlemanagement.registry.ModItems.ENRICHED_GOOP_BLOCK.get()) return 36;
         return 0;
     }
 
@@ -71,19 +73,15 @@ public final class EconomyService {
         ResourceLocation rl = ResourceLocation.tryParse(itemId);
         if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl) || count < 1 || count > MAX_BUY) return;
         Item item = BuiltInRegistries.ITEM.get(rl);
-        long value = Requisitions.buyValue(item, ItemValues.get(item));
-        java.util.Map<String, SampleEntry> samples = sampleMap();
-        ShopRules.Verdict verdict = ShopRules.check(item, data.shopLevel(), value, samples, data.scanned);
+        ShopRules.Verdict verdict = ShopRules.check(item, data.shopLevel(), data.scanned);
         if (verdict != ShopRules.Verdict.OK) {
-            int gearLevel = com.middlemanagement.gear.GearService.shopLevel(item);
-            Component why = verdict == ShopRules.Verdict.GATED && gearLevel > 0
-                    ? (gearLevel > CareerLevels.MAX_LEVEL ? Component.translatable("middlemanagement.shop.denied.excluded")
-                            : Component.translatable("middlemanagement.shop.denied.gear", gearLevel))
+            Component why = verdict == ShopRules.Verdict.GATED
+                    ? Component.translatable("middlemanagement.shop.denied.gated", ShopTable.get(item).level())
                     : Component.translatable("middlemanagement.shop.denied." + verdict.name().toLowerCase(java.util.Locale.ROOT));
             player.sendSystemMessage(why.copy().withStyle(ChatFormatting.RED));
             return;
         }
-        long total = com.middlemanagement.boss.AuditorGeneralEntity.cleared(data, ShopRules.unitPrice(item, data.shopLevel(), value, samples) * count);
+        long total = com.middlemanagement.boss.AuditorGeneralEntity.cleared(data, ShopRules.unitPrice(item, data.shopLevel()) * count);
         if (data.credits < total) {
             player.sendSystemMessage(Component.translatable("middlemanagement.shop.too_poor").withStyle(ChatFormatting.RED));
             return;
@@ -107,82 +105,60 @@ public final class EconomyService {
         CareerService.sync(player);
     }
 
-    /** Sells one lot of a mob drop. Seven lots per type per real week, with a weekly cap of seven directives' pay. */
+    /** Goop Blobs one lot pays: the same share of its value a goop farm pays for the mob. */
+    public static long lotBlobs(SampleEntry entry, long value) {
+        return Math.max(1, Math.round(value * entry.lot() * OfficeConfig.goopFarmRate() / com.middlemanagement.goop.GoopEvents.BLOB_VALUE));
+    }
+
+    /** Whether loose items of this kind are taken. Machines turn cheap goods into some of them; those only pay straight from a kill. */
+    public static boolean takesLoose(Item item) {
+        return !item.builtInRegistryHolder().is(com.middlemanagement.registry.ModTags.NO_RECLAIM);
+    }
+
+    /** Hands one lot of a mob drop to the Biodiversity Program for Goop Blobs. The first lot of each type pays double. */
     public static void sellSample(ServerPlayer player, String itemId) {
         CareerData data = CareerService.get(player);
         if (data.level < CareerLevels.CREDITS_LEVEL) return;
-        SampleEntry entry = OfficeData.samples().stream().filter(s -> s.item().equals(itemId)).findFirst().orElse(null);
+        SampleEntry entry = sampleMap().get(itemId);
         if (entry == null) return;
-        long today = Days.realDay();
-        long week = Days.realWeek();
-        if (data.sampleCapDay != week) {
-            data.sampleCapDay = week;
-            data.sampleCreditsToday = 0;
-        }
-        int lots = data.sampleLotsThisWeek(itemId);
-        if (lots >= CareerData.SAMPLE_LOTS_PER_WEEK) {
-            player.sendSystemMessage(Component.translatable("middlemanagement.samples.already_today", CareerData.SAMPLE_LOTS_PER_WEEK).withStyle(ChatFormatting.RED));
-            return;
-        }
-        long cap = CareerLevels.sampleWeeklyCap(data.level);
-        long room = cap - data.sampleCreditsToday;
-        if (room <= 0) {
-            player.sendSystemMessage(Component.translatable("middlemanagement.samples.cap_reached").withStyle(ChatFormatting.RED));
+        Item item = ItemMatch.displayStack(itemId).getItem();
+        if (!takesLoose(item)) {
+            player.sendSystemMessage(Component.translatable("middlemanagement.samples.kills_only").withStyle(ChatFormatting.RED));
             return;
         }
         if (ItemMatch.count(player, itemId) < entry.lot()) {
             player.sendSystemMessage(Component.translatable("middlemanagement.msg.missing_items", entry.lot()).withStyle(ChatFormatting.RED));
             return;
         }
-        boolean discovery = !data.samplesEverSold.contains(itemId);
-        long pay = Math.round(CareerLevels.samplePay(data.level) * entry.pay() * (discovery ? 2.0 : 1.0));
-        pay = Math.min(pay, room);
         ItemMatch.remove(player, itemId, entry.lot());
-        data.credits += pay;
-        data.sampleCreditsToday += pay;
-        data.setSampleLots(itemId, lots + 1);
-        data.samplesEverSold.add(itemId);
-        UndoService.record(data, new Transaction("sell_sample", itemId, entry.lot(), "", 0, pay, discovery, today));
+        boolean discovery = data.samplesEverSold.add(itemId);
+        long pay = lotBlobs(entry, ItemValues.get(item)) * (discovery ? 2 : 1);
+        ItemMatch.give(player, new ItemStack(com.middlemanagement.registry.ModItems.GOOP_BLOB.get()), (int) pay);
+        UndoService.record(data, new Transaction("sell_sample", itemId, entry.lot(), "middlemanagement:goop_blob", (int) pay, 0, discovery, Days.realDay()));
         player.sendSystemMessage(Component.translatable(discovery ? "middlemanagement.samples.sold_discovery" : "middlemanagement.samples.sold",
                 String.format("%,d", pay)).withStyle(ChatFormatting.GREEN));
         CareerService.sync(player);
     }
 
     /**
-     * Direct Deposit: {@code count} of a sample type straight from a kill. Accepted only while there are lots and budget
-     * left this week (otherwise the drops stay on the ground). Accepted items wait in a per-type deposit until they make
-     * up a lot, which then sells on its own. Returns true if the items were taken.
+     * Direct Deposit and the Drop Box: {@code count} of a sample type. They wait in a per-type deposit until they make up
+     * a lot, which then pays on its own. Returns true if the items were taken.
      */
     public static boolean deposit(ServerPlayer player, SampleEntry entry, int count) {
         CareerData data = CareerService.get(player);
         if (data.level < CareerLevels.CREDITS_LEVEL) return false;
-        long week = Days.realWeek();
-        if (data.sampleCapDay != week) {
-            data.sampleCapDay = week;
-            data.sampleCreditsToday = 0;
-        }
-        long cap = CareerLevels.sampleWeeklyCap(data.level);
-        if (data.sampleLotsThisWeek(entry.item()) >= CareerData.SAMPLE_LOTS_PER_WEEK || data.sampleCreditsToday >= cap) return false;
         net.minecraft.nbt.CompoundTag held = data.extras.getCompound("deposit");
         int have = held.getInt(entry.item()) + count;
-        boolean sold = false;
-        while (have >= entry.lot() && data.sampleLotsThisWeek(entry.item()) < CareerData.SAMPLE_LOTS_PER_WEEK
-                && data.sampleCreditsToday < cap) {
-            boolean discovery = !data.samplesEverSold.contains(entry.item());
-            long pay = Math.round(CareerLevels.samplePay(data.level) * entry.pay() * (discovery ? 2.0 : 1.0));
-            pay = Math.min(pay, cap - data.sampleCreditsToday);
-            have -= entry.lot();
-            data.credits += pay;
-            data.sampleCreditsToday += pay;
-            data.setSampleLots(entry.item(), data.sampleLotsThisWeek(entry.item()) + 1);
-            data.samplesEverSold.add(entry.item());
-            player.displayClientMessage(Component.translatable("middlemanagement.samples.deposited", entry.lot(),
-                    ItemMatch.displayStack(entry.item()).getHoverName(), String.format("%,d", pay)).withStyle(ChatFormatting.GREEN), true);
-            sold = true;
-        }
-        held.putInt(entry.item(), have);
+        int lots = have / entry.lot();
+        held.putInt(entry.item(), have % entry.lot());
         data.extras.put("deposit", held);
-        if (sold) CareerService.sync(player);
+        if (lots == 0) return true;
+        ItemStack shown = ItemMatch.displayStack(entry.item());
+        long pay = lotBlobs(entry, ItemValues.get(shown.getItem())) * (lots + (data.samplesEverSold.add(entry.item()) ? 1 : 0));
+        GoopWallet.giveBlobs(player, pay);
+        player.displayClientMessage(Component.translatable("middlemanagement.samples.deposited", lots * entry.lot(),
+                shown.getHoverName(), String.format("%,d", pay)).withStyle(ChatFormatting.GREEN), true);
+        CareerService.sync(player);
         return true;
     }
 

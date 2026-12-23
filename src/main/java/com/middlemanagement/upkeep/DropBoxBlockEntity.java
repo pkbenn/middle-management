@@ -95,7 +95,7 @@ public class DropBoxBlockEntity extends BlockEntity {
     }
 
     public static boolean accepts(ItemStack stack) {
-        return !stack.isEmpty() && stack.getComponentsPatch().isEmpty()
+        return !stack.isEmpty() && stack.getComponentsPatch().isEmpty() && EconomyService.takesLoose(stack.getItem())
                 && EconomyService.sampleMap().containsKey(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 

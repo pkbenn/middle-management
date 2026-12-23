@@ -48,6 +48,8 @@ public final class DepartmentService {
 
     /** R&amp;D: a new scan pays this share of a task (percent); spare modules cost this share of the usual price. */
     public static final int RD_SCAN_BOUNTY_PERCENT = 5;
+    /** Scan bounties a Minecraft day (half an assignment, like Security's): a big pack has thousands of items to file. */
+    public static final int RD_BOUNTIES_PER_DAY = 10;
     public static final int RD_MODULE_PERCENT = 80;
     /** Security: Guard Contracts cost this share; each hostile killed on company grounds pays 1/50 of a task, 25 a day. */
     public static final int SECURITY_CONTRACT_PERCENT = 85;
@@ -304,8 +306,16 @@ public final class DepartmentService {
     public static long onScan(ServerPlayer player) {
         CareerData d = CareerService.get(player);
         if (of(d) != Department.RD) return 0;
+        long today = com.middlemanagement.util.Days.gameDay(player.server);
+        if (d.extras.getLong("rdBountyDay") != today) {
+            d.extras.putLong("rdBountyDay", today);
+            d.extras.putInt("rdBounties", 0);
+        }
+        int n = d.extras.getInt("rdBounties");
+        if (n >= RD_BOUNTIES_PER_DAY) return 0;
         long pay = CareerLevels.taskPay(d.level) * RD_SCAN_BOUNTY_PERCENT / 100;
         if (pay <= 0) return 0;
+        d.extras.putInt("rdBounties", n + 1);
         d.credits += pay;
         player.sendSystemMessage(Component.translatable("middlemanagement.department.rd.bounty", String.format("%,d", pay)).withStyle(ChatFormatting.GRAY));
         return pay;

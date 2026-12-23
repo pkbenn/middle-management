@@ -172,6 +172,12 @@ public final class MarketGameTests {
         helper.assertValueEqual(TownService.tier(60), 2, "thriving");
         helper.assertValueEqual(TownService.tier(90), 3, "grand");
         helper.assertValueEqual(TownService.dividendPercent(3), 20, "a grand village pays a fifth of a task a day");
+        var landlord = new com.middlemanagement.career.CareerData();
+        helper.assertValueEqual(TownService.takeShare(landlord, 300L), 300L, "fifteen grand villages are all paid");
+        helper.assertValueEqual(TownService.takeShare(landlord, 1_200L), 1_100L, "all villages together stop at fourteen tasks a real day");
+        helper.assertValueEqual(TownService.takeShare(landlord, 20L), 0L, "and then nothing more that day");
+        helper.assertValueEqual(TownService.dividend(6, 100), com.middlemanagement.career.CareerLevels.taskPay(6), "Level 6 villages pay by Level 6 tasks");
+        helper.assertValueEqual(TownService.dividend(12, 100), com.middlemanagement.career.CareerLevels.taskPay(8), "past Level 8 they still pay by Level 8 tasks");
         helper.succeed();
     }
 

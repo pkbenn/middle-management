@@ -1039,7 +1039,7 @@ public final class ScreenshotDirector {
                         }, false, SETTLE_TICKS),
                 new Shot("62_research_cafeteria", at(15.5, 2.8, 27.5), at(12, 1.4, 22), null),
                 new Shot("63_gear_showroom", Vec3.atLowerCornerOf(gear()).add(9.5, 3.2, 11), Vec3.atLowerCornerOf(gear()).add(9.5, 2.0, 0), null),
-                // Round 11: the Armor Station, the illustrated handbook, requisitions, former employees' notes.
+                // Round 11: the Armor Station, the illustrated handbook, former employees' notes.
                 new Shot("64_armor_station", Vec3.atLowerCornerOf(gear()).add(17.5, 2.8, 5.5), Vec3.atLowerCornerOf(gear()).add(17.5, 1.5, 2.5), null, 2,
                         server -> {
                             BlockPos pos = gear().offset(17, 1, 2);
@@ -1055,9 +1055,6 @@ public final class ScreenshotDirector {
                 new Shot("67_handbook_armor_station", at(20, 2.7, 36), at(20, 2, 31), () -> guidePage("armor_station.md"), 2, null, false, SETTLE_TICKS),
                 new Shot("68_handbook_suit_power", at(20, 2.7, 36), at(20, 2, 31), () -> guidePage("suit_power.md"), 2, null, false, SETTLE_TICKS),
                 new Shot("69_handbook_scanning", at(20, 2.7, 36), at(20, 2, 31), () -> guidePage("scanning.md"), 2, null, false, SETTLE_TICKS),
-                new Shot("70_handbook_requisitions", at(20, 2.7, 36), at(20, 2, 31), () -> guidePage("requisitions.md"), 2, null, false, SETTLE_TICKS),
-                new Shot("71_requisition_window", at(20, 2.7, 36), at(20, 2, 31),
-                        () -> new DeskScreen(BlockPos.ZERO, false).requisitions(), 2, null, false, SETTLE_TICKS),
                 new Shot("72_note_desk_14", at(20, 2.7, 36), at(20, 2, 31), () -> noteScreen("desk_14"), 2, null, false, SETTLE_TICKS),
                 new Shot("73_note_interview", at(20, 2.7, 36), at(20, 2, 31), () -> noteScreen("interview"), 2, null, false, SETTLE_TICKS),
                 new Shot("74_lectern_lounge", at(5.5, 7.4, 20.5), at(1.5, 6.4, 20.5), null),

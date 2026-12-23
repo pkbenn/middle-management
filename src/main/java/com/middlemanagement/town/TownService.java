@@ -61,6 +61,19 @@ public final class TownService {
     public static final int STEADY = 25, THRIVING = 50, GRAND = 75;
     private static final Map<Integer, Long> LAST_SCORED = new HashMap<>();
 
+    /**
+     * Most that all of a partner's villages together pay in one real day, in percent of a task's pay: a Level 8
+     * employee's day, one directive (ten tasks) and a full board of four. Any number of villages counts toward it.
+     */
+    public static final long DIVIDEND_CAP = 1_400;
+    /** Villages pay by the partner's level up to this one, and no more past it (the person's call): it's passive income. */
+    public static final int DIVIDEND_LEVEL = 8;
+
+    /** Credits for {@code share} percent of a task's pay, for a partner at {@code level}. */
+    public static long dividend(int level, long share) {
+        return CareerLevels.taskPay(Math.min(level, DIVIDEND_LEVEL)) * share / 100;
+    }
+
     public static int tier(int prosperity) {
         return prosperity >= GRAND ? 3 : prosperity >= THRIVING ? 2 : prosperity >= STEADY ? 1 : 0;
     }
@@ -367,9 +380,22 @@ public final class TownService {
 
     // ------------------------------------------------------------------ dividends
 
+    /** How much of {@code percent} (of a task's pay) today's {@link #DIVIDEND_CAP} still lets through; counts it as paid. */
+    public static long takeShare(CareerData career, long percent) {
+        long today = Days.realDay();
+        if (career.extras.getLong("dividendDay") != today) {
+            career.extras.putLong("dividendDay", today);
+            career.extras.putLong("dividendPercent", 0);
+        }
+        long paid = career.extras.getLong("dividendPercent");
+        long share = Math.max(0, Math.min(percent, DIVIDEND_CAP - paid));
+        career.extras.putLong("dividendPercent", paid + share);
+        return share;
+    }
+
     /**
-     * Once a Minecraft day, each partner village owes the player who signed it a share of one task's pay by its tier
-     * (5%, 10% or 20%). It's paid when they're online; up to a week of it waits for them.
+     * Each Minecraft day, every partner village pays the player who signed it a share of one task's pay by its tier (5%,
+     * 10% or 20%), up to {@link #DIVIDEND_CAP} in a real day. Only while they're online: a day they miss pays nothing.
      */
     static void payDividends(MinecraftServer server) {
         if (!OfficeConfig.villageDividends()) return;
@@ -377,25 +403,20 @@ public final class TownService {
         long day = Days.gameDay(server);
         for (TownData.Town town : data.towns) {
             TerritoryData.Village v = town.partner(server);
-            if (v == null || v.liberated || v.by == null) continue;
-            if (town.dividendDay < day) {
-                town.dividendDay = day;
-                town.owed = Math.min(7L * 20, town.owed + dividendPercent(tier(town.prosperity)));
-                data.setDirty();
-            }
+            if (v == null || v.liberated || v.by == null || town.dividendDay == day) continue; // not >=: "/time set day" turns the count back
+            town.dividendDay = day;
+            data.setDirty();
             ServerPlayer owner = server.getPlayerList().getPlayer(v.by);
-            if (owner != null && town.owed > 0) {
-                CareerData career = CareerService.get(owner);
-                if (!career.hired) continue;
-                long pay = CareerLevels.taskPay(career.level) * town.owed / 100;
-                town.owed = 0;
-                data.setDirty();
-                if (pay <= 0) continue;
-                career.credits += pay;
-                CareerService.sync(owner);
-                owner.sendSystemMessage(Component.translatable("middlemanagement.town.dividend", town.name(server), pay)
-                        .withStyle(ChatFormatting.AQUA));
-            }
+            if (owner == null) continue;
+            CareerData career = CareerService.get(owner);
+            if (!career.hired) continue;
+            long share = takeShare(career, dividendPercent(tier(town.prosperity)));
+            long pay = dividend(career.level, share);
+            if (pay <= 0) continue;
+            career.credits += pay;
+            CareerService.sync(owner);
+            owner.sendSystemMessage(Component.translatable("middlemanagement.town.dividend", town.name(server), pay)
+                    .withStyle(ChatFormatting.AQUA));
         }
     }
 

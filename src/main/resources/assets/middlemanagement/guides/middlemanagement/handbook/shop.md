@@ -18,19 +18,22 @@ item_ids:
 
 Open the **SHOP** tab on your desk or your **Pocket Computer** (issued at Level 3). Type a quantity and buy.
 
-* Search by name, or type **@** and a name to search by maker. Type **@req** for requisitions.
-* Everyday items from this world are on the shelves from day one.
-* Anything unusual has to be [scanned](scanning.md) once first, at every level. No promotion skips the scan.
-* Items nothing can make are [requisitions](requisitions.md): no scan needed.
-* Anything worth under 10,000 sells at its value. Pricier goods carry a markup: 75% on precious goods (metals, gems,
-  boss drops) and 10% on everything else. It shrinks from Level 9, down to list price at Level 12.
-* Below Level 8 there's a price limit on rare goods. Level 8 lifts it, for goods you've scanned.
-* The rarest goods carry a premium that also shrinks with seniority.
-* The shop sells goop, with a weekly allowance: 448 at Levels 3 to 7, 4,032 at 8 to 10, unlimited from 11.
+* Search by name, or type **@** and a name to search by maker.
+* Your level decides what's on the shelves: everyday basics at Level 3, diamonds at 6, gold and netherite at 7, goods
+  from the End at 8. A handful of ultra-rare things wait for Levels 9 to 12.
+* Everyday items and company goods appear by themselves. Anything unusual has to be [scanned](scanning.md) once first,
+  at every level. No promotion skips the scan.
+* Something new to your shelves costs **double** its value. It costs **1.5 times** its value a level later, and its value
+  from the level after that. Ultra-rare goods cost twice as much at every step: 4, 3, then 2 times.
+* The shop sells goop, plain and enriched, always at double its value. There's a weekly allowance: 448 goop at Levels 3 to
+  7, 4,032 at 8 to 10, unlimited from 11. Enriched Goop counts as 4.
+
+Credits come from your work and nothing else. If you'd rather farm than file, the [Synthesizer](synthesizer.md) makes
+anything on your shelves out of goop, for 15% less.
 
 Bought the wrong thing? Your last purchase can be refunded while the items are still in your inventory.
 
 Hold **Shift** over any item to see what the company thinks it is worth, what a Reclamation Unit pays for it, your
-shop price (or why it is not on your shelves yet) and what the Biodiversity Program pays.
+shop price (or the level it unlocks at), what the Synthesizer asks for it and what the Biodiversity Program pays.
 
 </Unlock>

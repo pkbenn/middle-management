@@ -286,7 +286,7 @@ public final class ReviewGameTests {
         for (var entry : ModItems.ITEMS.getEntries()) {
             Item item = entry.get();
             String id = entry.getId().getPath();
-            boolean store = new ItemStack(item).is(ModTags.COMPANY_STORE);
+            boolean store = ModTags.SHOP_LEVELS.stream().anyMatch(new ItemStack(item)::is);
             if (crafted.contains(item) || store || HANDED_OUT.contains(id) || fromPike(id) || CREATIVE_ONLY.contains(id) || id.endsWith("_spawn_egg")) continue;
             missing.add(id);
         }

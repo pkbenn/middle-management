@@ -15,7 +15,7 @@ item and fluid connections. There's nothing to configure: put the cable where it
 
 | Machine | Power (FE) | Items | Liquid Goop |
 | --- | --- | --- | --- |
-| Synthesizer | in |  |  |
+| Synthesizer | in | goop in (to its owner's goop account) | in, Liquid Enriched Goop too |
 | Goop Enricher | in | in and out | Liquid Enriched Goop out |
 | Goop Canister |  | goop in | in and out |
 | Armor Station |  | in and out | in (fills the suit tank) |

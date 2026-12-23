@@ -56,6 +56,28 @@ import java.util.Set;
 public final class QaGameTests {
     private QaGameTests() {}
 
+    /** The pack this is made for has over 20,000 items on sale; the table has to survive the trip at login. */
+    @GameTest(template = "test_pad", batch = "qa_values_sync")
+    public static void priceTableFitsABigPack(GameTestHelper helper) {
+        CompoundTag shop = new CompoundTag();
+        for (int i = 0; i < 50_000; i++) shop.putLongArray("some_other_mod:quite_a_long_item_name_" + i, new long[]{i, 8, 0});
+        var sent = new com.middlemanagement.network.ValuesSyncPayload(shop, new CompoundTag(), shop);
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), helper.getLevel().registryAccess(),
+                net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
+        com.middlemanagement.network.ValuesSyncPayload.STREAM_CODEC.encode(buf, sent);
+        var got = com.middlemanagement.network.ValuesSyncPayload.STREAM_CODEC.decode(buf);
+        helper.assertValueEqual(got.shop().size(), 50_000, "every item arrives");
+        boolean refused = false;
+        try {
+            net.minecraft.network.codec.ByteBufCodecs.COMPOUND_TAG.encode(buf, shop);
+            net.minecraft.network.codec.ByteBufCodecs.COMPOUND_TAG.decode(buf);
+        } catch (RuntimeException e) {
+            refused = true;
+        }
+        helper.assertTrue(refused, "a plain tag refuses a table this big, which is why the payload uses trusted ones");
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private static boolean ours(ResourceLocation id) {
@@ -481,6 +503,7 @@ public final class QaGameTests {
         takeover.ticks = 12_345;
         String[][] files = {
                 {"com.middlemanagement.machine.MachineLimits", "server"},
+                {"com.middlemanagement.economy.GoopAccounts", "server"},
                 {"com.middlemanagement.outreach.TerritoryData", "server"},
                 {"com.middlemanagement.outreach.CameraData", "server"},
                 {"com.middlemanagement.company.EmployeeOfMonth$Data", "server"},

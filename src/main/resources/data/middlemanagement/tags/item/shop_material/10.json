@@ -1,0 +1,196 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:ores/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:plates/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:rods/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:gears/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:gems/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:wires/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:shards/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/nether_star",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:ores/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:plates/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:rods/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:gears/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:gems/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:wires/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:tiny_dusts/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:small_dusts/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:clumps/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:shards/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:crystals/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:dirty_dusts/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:nether_stars",
+      "required": false
+    },
+    {
+      "id": "allthemodium:vibranium_allthemodium_alloy_dust",
+      "required": false
+    },
+    {
+      "id": "mysticalagradditions:nether_star_shard",
+      "required": false
+    },
+    {
+      "id": "silentgear:nether_star_fragment",
+      "required": false
+    },
+    {
+      "id": "allthemodium:raw_vibranium_block",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_vibranium_block_1x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_vibranium_block_2x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_vibranium_block_3x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_vibranium_block_4x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_vibranium_block_5x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_vibranium_block_6x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_vibranium_block_7x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_vibranium_block_8x",
+      "required": false
+    },
+    {
+      "id": "allthecompressed:raw_vibranium_block_9x",
+      "required": false
+    }
+  ]
+}

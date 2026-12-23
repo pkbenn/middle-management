@@ -23,7 +23,7 @@ Pick a chapter from the list on the left, or start here:
 
 * [Orientation](orientation.md): your desk, your keycard, the cafeteria
 * [Assignments](assignments.md): how work works
-* [Credits and the Company Store](credits.md): pay, the shop, scanning and requisitions
+* [Credits and the Company Store](credits.md): pay, the shop and scanning
 * [Company Goop](goop.md): food, fuel and a great deal more
 * [Office Equipment](equipment.md): machines you can build at home
 * [Travel](travel.md): pads, vehicles and the Reassembler

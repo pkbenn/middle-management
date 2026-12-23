@@ -16,6 +16,7 @@ public final class CompanyInfo {
         if (com.middlemanagement.reassembler.TemporalReassemblerItem.isHolding(player)) {
             tag.put("reassembler", com.middlemanagement.reassembler.ReassemblerService.view(player));
         }
+        tag.putLong("goop", com.middlemanagement.economy.GoopAccounts.get(player.server).balance(player.getUUID()));
         tag.put("eotm", com.middlemanagement.company.EmployeeOfMonth.info(player));
         com.middlemanagement.company.DroneEntity drone = com.middlemanagement.company.DroneEntity.find(player);
         if (drone != null) {

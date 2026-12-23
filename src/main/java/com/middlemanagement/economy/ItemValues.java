@@ -47,6 +47,10 @@ public final class ItemValues {
     private static Map<Item, Long> values = Map.of();
     /** Hand-set values only, before recipe derivation. */
     private static Map<Item, Long> handValues = Map.of();
+    /** Prices only the store uses ("shop_prices"): no goop value comes from them. */
+    private static Map<Item, Long> shopPrices = Map.of();
+    /** ProjectE works its EMC out during the datapack sync, so the store's prices are redone after it. */
+    private static boolean shopStale;
 
     private ItemValues() {}
 
@@ -66,10 +70,17 @@ public final class ItemValues {
     static void rebuild() {
         Map<Item, Long> fromTags = new HashMap<>();
         Map<Item, Long> fromItems = new HashMap<>();
+        Map<Item, Long> shop = new HashMap<>();
         raw.forEach((file, json) -> {
             if (!json.isJsonObject() || !json.getAsJsonObject().has("values")) {
                 MiddleManagement.LOGGER.error("Item value file {} needs a \"values\" object", file);
                 return;
+            }
+            if (json.getAsJsonObject().has("shop_prices")) {
+                json.getAsJsonObject().getAsJsonObject("shop_prices").entrySet().forEach(e -> {
+                    ResourceLocation id = ResourceLocation.tryParse(e.getKey());
+                    if (id != null && BuiltInRegistries.ITEM.containsKey(id)) shop.put(BuiltInRegistries.ITEM.get(id), e.getValue().getAsLong());
+                });
             }
             JsonObject obj = json.getAsJsonObject().getAsJsonObject("values");
             for (Map.Entry<String, JsonElement> e : obj.entrySet()) {
@@ -101,6 +112,7 @@ public final class ItemValues {
         merged.values().removeIf(v -> v <= 0);
         handValues = merged;
         values = merged;
+        shopPrices = shop;
         MiddleManagement.LOGGER.info("Middle Management priced {} items", merged.size());
     }
 
@@ -127,10 +139,15 @@ public final class ItemValues {
             MiddleManagement.LOGGER.error("Deriving item values from recipes failed; using hand-set values only", e);
         }
         values = merged;
+        computeShop(server);
+        shopStale = net.neoforged.fml.ModList.get().isLoaded("projecte");
+    }
+
+    private static void computeShop(MinecraftServer server) {
         try {
-            Requisitions.compute(server.getRecipeManager(), server.registryAccess(), merged);
+            ShopTable.compute(server.getRecipeManager(), server.registryAccess(), values, shopPrices);
         } catch (RuntimeException e) {
-            MiddleManagement.LOGGER.error("Working out requisitions failed", e);
+            MiddleManagement.LOGGER.error("Working out the store's levels and prices failed", e);
         }
     }
 
@@ -142,8 +159,12 @@ public final class ItemValues {
         event.getServer().getPlayerList().getPlayers().forEach(p -> Net.send(p, payload));
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     static void onDatapackSync(OnDatapackSyncEvent event) {
+        if (shopStale) {
+            shopStale = false;
+            computeShop(event.getPlayerList().getServer());
+        }
         // Fires on login (for that player) and after /reload (for everyone).
         ValuesSyncPayload payload = syncPayload();
         event.getRelevantPlayers().forEach(p -> Net.send(p, payload));
@@ -156,14 +177,14 @@ public final class ItemValues {
         for (SampleEntry e : com.middlemanagement.data.OfficeData.samples()) {
             s.put(e.item(), e.save());
         }
-        return new ValuesSyncPayload(v, s, Requisitions.save());
+        return new ValuesSyncPayload(v, s, ShopTable.save());
     }
 
     /** Writes every item without a value, grouped by mod, so a server owner can price them. */
     public static Path writeUnpricedReport(MinecraftServer server) throws IOException {
         Map<String, List<String>> byMod = new TreeMap<>();
         for (Item item : BuiltInRegistries.ITEM) {
-            if (get(item) > 0 || ShopRules.isExcluded(item)) continue;
+            if (get(item) > 0 || ShopTable.get(item) != null || ShopRules.isExcluded(item)) continue;
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
             byMod.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>()).add(id.toString());
         }

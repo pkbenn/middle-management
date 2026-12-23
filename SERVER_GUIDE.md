@@ -26,7 +26,6 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | `career.maxPointsPerLevel` | 24 | The cap on any one promotion, so the last levels stay about a week and a half each. |
 | `career.overtimeRoundsPerDay` | 3 | Extra task boards a player can ask for after clearing the board, pooled per real week (3 = 21 a week). |
 | `economy.creditMultiplier` | 1.0 | Multiplies all credit pay: tasks, directives, mob drop sales. |
-| `shop.premium` | 3.0 | Extra price on endgame items (anything in the `middlemanagement:premium` item tag: elytra, nether star, netherite, totems). |
 
 ### Goop and machines
 
@@ -35,7 +34,7 @@ Every setting, grouped the way the file groups them. Defaults are in brackets.
 | `goop.dailyRation` | 3 | goop the cafeteria dispenser hands out per Minecraft day. |
 | `goop.digestion` | true | Goop Blocks hurt mobs standing on them (the goop mob farm). Turn off if farms lag your server. |
 | `goop.farmRate` | 0.25 | Share of a digested mob's worth paid out as Goop Blobs. |
-| `machines.synthFePerGoop` | 500 | Power the Synthesizer uses per goop. 500 = 64,000 FE for a diamond. |
+| `machines.synthFePerGoop` | 500 | Power the Synthesizer uses per goop. 500 = about 54,000 FE for a diamond at its lowest price. One job never needs more than a full machine. |
 
 ### Towers and guards
 
@@ -218,14 +217,19 @@ Everything below is read from data packs, so you can override it without rebuild
 pack under the same path; a later pack wins.
 
 - **Item values:** `data/<any namespace>/middlemanagement/item_values/*.json`, as `{"values": {"modid:item": 1234}}`.
-  Items with no value can't be bought, sold or reclaimed. Run `/middlemanagement values unpriced` for the list.
+  A second list, `"shop_prices"`, sets a price only the store uses. Items with no value can't be reclaimed. Run `/middlemanagement values unpriced` for the list.
 - **Tasks:** `data/middlemanagement/middlemanagement/tasks/*.json`. Each task has a `type`, `min_level`, `max_level`
   and its targets.
 - **Promotion rewards:** `data/middlemanagement/middlemanagement/rewards/level_N.json` (the options offered at each level).
-- **Mob drops the company buys:** `data/middlemanagement/middlemanagement/samples/*.json`.
-- **Shop rules (item tags under `data/middlemanagement/tags/item/`):** `premium` (price raised by `shop.premium`),
-  `excluded` (never sold), `gated` (needs a higher level), `no_scan`, `no_requisition`, `company_store`, and
-  `synthesis/level_7` to `level_12` (what the Synthesizer makes at each level).
+- **Mob drops the company takes (for goop):** `data/middlemanagement/middlemanagement/samples/*.json`.
+- **Shop rules (item tags under `data/middlemanagement/tags/item/`):**
+  - `shop_level/3` to `shop_level/12`: when each vanilla and company item goes on sale. Not in one: not sold.
+  - `shop_material/3` to `shop_material/12`: other mods' items in these unlock at that level or later. Without a tag, the
+    price decides.
+  - `shop_ultra`: ultra-rares, twice the markup. Other mods' items from Level 9 up count by themselves.
+  - `excluded`: never sold. `no_reclaim`: no goop for it as a loose item.
+  - `synthesis/level_7` to `level_12`: things only the Synthesizer makes.
+- **ProjectE:** if it's installed, the store's base price is the item's EMC or its company value, whichever is higher.
 
 ## Where every item comes from
 

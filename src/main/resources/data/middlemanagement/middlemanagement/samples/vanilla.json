@@ -2,73 +2,55 @@
   "samples": [
     {
       "item": "minecraft:rotten_flesh",
-      "lot": 32,
-      "pay": 1.0
+      "lot": 32
     },
     {
       "item": "minecraft:bone",
-      "lot": 32,
-      "pay": 1.0
+      "lot": 32
     },
     {
       "item": "minecraft:string",
-      "lot": 32,
-      "pay": 1.0
+      "lot": 32
     },
     {
       "item": "minecraft:spider_eye",
-      "lot": 16,
-      "pay": 1.0
+      "lot": 16
     },
     {
       "item": "minecraft:gunpowder",
-      "lot": 16,
-      "pay": 1.5
+      "lot": 16
     },
     {
       "item": "minecraft:slime_ball",
-      "lot": 16,
-      "pay": 1.5
+      "lot": 16
     },
     {
       "item": "minecraft:phantom_membrane",
-      "lot": 8,
-      "pay": 2.0
+      "lot": 8
     },
     {
       "item": "minecraft:prismarine_shard",
-      "lot": 32,
-      "pay": 2.0
+      "lot": 32
     },
     {
       "item": "minecraft:blaze_rod",
-      "lot": 16,
-      "pay": 4.0
+      "lot": 16
     },
     {
       "item": "minecraft:ghast_tear",
-      "lot": 4,
-      "pay": 4.0
+      "lot": 4
     },
     {
       "item": "minecraft:ender_pearl",
-      "lot": 16,
-      "pay": 5.0
+      "lot": 16
     },
     {
       "item": "minecraft:wither_skeleton_skull",
-      "lot": 1,
-      "pay": 5.0
+      "lot": 1
     },
     {
       "item": "minecraft:shulker_shell",
-      "lot": 4,
-      "pay": 6.0
-    },
-    {
-      "item": "middlemanagement:goop_blob",
-      "lot": 64,
-      "pay": 1.0
+      "lot": 4
     }
   ]
 }

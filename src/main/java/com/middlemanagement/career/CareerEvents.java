@@ -12,10 +12,22 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class CareerEvents {
     private CareerEvents() {}
 
+    /** Raise by one to clear every player's scans again the next time they log in. */
+    private static final int STORE_RESET = 1;
+
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             CareerData data = CareerService.get(player);
+            // 0.9.5 rebuilt the store, so everyone's scans start over once.
+            if (data.extras.getInt("storeReset") < STORE_RESET) {
+                if (!data.scanned.isEmpty()) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("middlemanagement.shop.reset")
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW));
+                }
+                data.scanned.clear();
+                data.extras.putInt("storeReset", STORE_RESET);
+            }
             CareerService.tick(player, data);
             CareerService.sync(player);
             if (data.hired) com.middlemanagement.ending.TakeoverService.notePeak(player, data.level);
