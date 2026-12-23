@@ -31,6 +31,9 @@ public final class TerminalActions {
     public static final String SYNTH_DEPOSIT = "synth_deposit";
     public static final String PICK_REWARD = "pick_reward";
     public static final String BUY = "buy";
+    /** Standing orders: arg = item id, number = how many a day. */
+    public static final String ORDER = "order";
+    public static final String ORDER_STOP = "order_stop";
     public static final String SELL_SAMPLE = "sell_sample";
     /** Enchantment Catalog: arg "enchantment_id|level", number = how many books. */
     public static final String BUY_BOOK = "buy_book";
@@ -189,6 +192,12 @@ public final class TerminalActions {
             case PICK_REWARD -> CareerService.pickReward(player, p.number());
             case BUY -> {
                 if (atOwnDesk || pocket) EconomyService.buy(player, p.arg(), p.number());
+            }
+            case ORDER -> {
+                if (atOwnDesk || pocket) com.middlemanagement.economy.StandingOrders.add(player, p.arg(), p.number());
+            }
+            case ORDER_STOP -> {
+                if (atOwnDesk || pocket) com.middlemanagement.economy.StandingOrders.remove(player, p.arg());
             }
             case BUY_BOOK -> {
                 int bar = p.arg().indexOf('|');

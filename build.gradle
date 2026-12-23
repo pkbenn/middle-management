@@ -168,6 +168,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     compileOnly "maven.modrinth:jade:${jade_version}"
+    // Sophisticated Backpacks: the upgraded Filing Cabinet takes its modules. Only touched when that mod is loaded.
+    compileOnly "maven.modrinth:sophisticated-backpacks:${sophisticated_backpacks_version}"
+    compileOnly "maven.modrinth:sophisticated-core:${sophisticated_core_version}"
     if (project.findProperty('with_viewers') != 'false') {
         localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
         localRuntime "maven.modrinth:jade:${jade_version}"

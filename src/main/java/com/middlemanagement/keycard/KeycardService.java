@@ -1,5 +1,7 @@
 package com.middlemanagement.keycard;
 
+import com.middlemanagement.compat.backpacks.BackpackCabinet;
+import com.middlemanagement.research.BottomDrawer;
 import com.middlemanagement.MiddleManagement;
 import com.middlemanagement.career.CareerData;
 import com.middlemanagement.career.CareerService;
@@ -144,9 +146,37 @@ public final class KeycardService {
 
     public static void openCabinet(ServerPlayer player) {
         FilingCabinetData drawer = player.getData(ModAttachments.FILING_CABINET.get());
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, drawer.items),
-                Component.translatable("container.middlemanagement.filing_cabinet")));
+        boolean upgraded = BottomDrawer.bays(player) > 0;
+        if (upgraded && BottomDrawer.modular()) {
+            BackpackCabinet.open(player);
+        } else {
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> upgraded
+                    ? ChestMenu.sixRows(id, inventory, new net.minecraft.world.CompoundContainer(drawer.items, drawer.lower))
+                    : ChestMenu.threeRows(id, inventory, drawer.items),
+                    Component.translatable("container.middlemanagement.filing_cabinet")));
+        }
+        if (upgraded) BottomDrawer.whisper(player);
         player.level().playSound(null, player.blockPosition(), SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 0.6F, 1.2F);
+    }
+
+    /** Puts {@code count} of {@code stack} in the player's drawer, whichever kind it is by now. Returns how many didn't fit. */
+    public static int fileAway(ServerPlayer player, ItemStack stack, int count) {
+        FilingCabinetData drawer = player.getData(ModAttachments.FILING_CABINET.get());
+        boolean upgraded = BottomDrawer.bays(player) > 0;
+        int left = count;
+        while (left > 0) {
+            int n = Math.min(left, stack.getMaxStackSize());
+            ItemStack part = stack.copyWithCount(n);
+            if (upgraded && BottomDrawer.modular()) {
+                part = BackpackCabinet.insert(player, part);
+            } else {
+                part = drawer.items.addItem(part);
+                if (upgraded) part = drawer.lower.addItem(part);
+            }
+            left -= n - part.getCount();
+            if (!part.isEmpty()) break;
+        }
+        return left;
     }
 
     // ---------------------------------------------------------------- kept on death

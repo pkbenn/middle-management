@@ -31,6 +31,10 @@ public class MiddleManagement {
             com.middlemanagement.compat.mekanism.MekanismGoop.register(modEventBus);
             com.middlemanagement.compat.mekanism.MekanismRadiation.register(modEventBus);
         }
+        if (com.middlemanagement.research.BottomDrawer.modular()) {
+            modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+                    event.enqueueWork(com.middlemanagement.compat.backpacks.BackpackCabinet::register));
+        }
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         com.middlemanagement.registry.ModEffects.register(modEventBus);

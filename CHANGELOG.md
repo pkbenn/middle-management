@@ -3,6 +3,12 @@
 Versions marked **unofficial** are built and tested on a branch but not published as a GitHub release yet.
 The owner decides when a version goes official; until then its notes live in `.github/release-notes.md`.
 
+## 0.9.7
+
+- Dr. Pike's filing cabinet project: 54 slots, then up to five bays that take Sophisticated Backpacks upgrade modules.
+- Standing orders: three items a day filed in the cabinet at the store price plus 10%.
+- 59 plain foods and leftovers are off the Level 10 boss shelf.
+
 ## 0.9.6
 
 - Store: raw food at Level 3, food eaten as it comes at 5, cooked food at 7; regular building blocks cost ten times their value.

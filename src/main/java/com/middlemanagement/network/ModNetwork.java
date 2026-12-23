@@ -37,6 +37,8 @@ public final class ModNetwork {
                 (payload, context) -> com.middlemanagement.compat.ClientJammed.update(payload.players()));
         registrar.playToClient(WaypointsPayload.TYPE, WaypointsPayload.STREAM_CODEC,
                 (payload, context) -> ClientHandlers.waypoints(payload));
+        registrar.playToClient(CabinetStackPayload.TYPE, CabinetStackPayload.STREAM_CODEC,
+                (payload, context) -> com.middlemanagement.keycard.FilingCabinetData.clientBackpack = payload.stack());
         registrar.playToServer(TerminalActionPayload.TYPE, TerminalActionPayload.STREAM_CODEC,
                 (payload, context) -> {
                     if (context.player() instanceof ServerPlayer player) {

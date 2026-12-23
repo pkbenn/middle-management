@@ -159,6 +159,7 @@ public final class ResearchService {
         if (!nearResearcher(player)) return;
         switch (action) {
             case CLAIM -> claim(player);
+            case BottomDrawer.CLAIM -> BottomDrawer.claim(player);
             case BUY -> buy(player, Module.byId(arg));
             case REISSUE -> reissue(player, arg);
             default -> { }
