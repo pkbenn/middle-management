@@ -36,6 +36,7 @@
     "middlemanagement:home_transfer": 140000
   },
   "shop_prices": {
+    "projecte:transmutation_table": 10244,
     "middlemanagement:coffee": 128,
     "middlemanagement:decaf": 128,
     "middlemanagement:energy_bar": 256,
