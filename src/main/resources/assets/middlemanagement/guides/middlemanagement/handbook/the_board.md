@@ -12,15 +12,20 @@ navigation:
 
 Your board refreshes every Minecraft day. A task you've accepted stays until you finish or abandon it.
 
-* **Deliveries**: bring us something. Hand items in at your desk, an Inbox Chute or your Pocket Computer.
-* **Biodiversity**: defeat a number of certain creatures and bring back some of what they drop. The task says how
-  many. Coworkers within 48 blocks share every kill, so hunt together.
-* **Site visits**: bring back some of the ground from a particular place.
+Every assignment has a name and sends you out of the building. Hover ACCEPT to read the brief.
+
+* **Fieldwork**: defeat a number of certain creatures, usually in a named place (a fortress, the deep dark, a trial
+  chamber), and bring back some of what they drop. **A kill only counts if the creature dies in the place the task
+  names.** Coworkers within 48 blocks share every kill, so hunt together.
+* **Site visits**: break a number of blocks in a particular place and, where the task says so, bring some back.
+* **Paperwork**: the one job done at your desk. Type the form before the clock runs out.
 * **Field scans**: scan a particular creature with a Pocket Scanner.
 * **Outreach**: help a village get to know the company.
 * **Raids** (Level 6): defend a partner village.
 
-**Rush jobs** are marked on the board with their time limit. The clock starts when you accept one and only runs while
+Hand items in at your desk, an Inbox Chute or your Pocket Computer.
+
+**Rush jobs** are marked on the board with their time limit. A job that names a place gets 20 minutes more for the trip. The clock starts when you accept one and only runs while
 you're online. Miss it and the job stays yours: finish it anyway for full pay, but a late job doesn't count toward your
 next promotion. Paperwork works the same way past its clock. Your task list shows the time left, and when the board
 next refreshes.

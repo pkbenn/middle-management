@@ -3,6 +3,20 @@
 Versions marked **unofficial** are built and tested on a branch but not published as a GitHub release yet.
 The owner decides when a version goes official; until then its notes live in `.github/release-notes.md`.
 
+## 0.10.0
+
+- Synergy armor is a late-game achievement: field tests at Levels 6, 7, 8, 10 and 12, each with several parts
+  (kills in company armor, named bosses, hand-ins including the matching Allthemodium piece where that mod is installed).
+  The flight module is the last test: send the Founder home.
+- The program restarts once for everyone. A Synergy piece that hasn't been earned under the new tests is recalled.
+  Earned pieces are sold in the store; Dr. Pike's re-issue is gone.
+- Spare modules are sold only once earned, and infusion is capped by test progress (diamond, then netherite, then anything).
+- New Synergy armor textures: white plate, cobalt trim, alien script.
+- The store lists level-locked items greyed out with their unlock level.
+- All 120 desk tasks rewritten, 20 boss directives added: every task has a name and a brief and sends the player out
+  of the building. Deliveries, crafting, eating and repair tasks are gone; paperwork stays.
+- Kill tasks can name a place (structure, biome, dimension, depth) and only count kills made there.
+
 ## 0.9.9
 
 - Anything that dies on a goop block leaves only goop, whoever lands the last hit: its drops and experience are gone,

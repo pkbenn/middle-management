@@ -41,7 +41,11 @@ public final class TaskText {
     /** One line: what to do, naming the hand-in when there is one. */
     public static MutableComponent describe(ActiveTask t) {
         return switch (t.type) {
-            case SPECIMEN -> t.needsDelivery()
+            case SPECIMEN -> !t.location.isEmpty() ? (t.needsDelivery()
+                    ? Component.translatable("middlemanagement.task.specimen_in_deliver", t.count, Plurals.of(t.count, entityName(t.target), true),
+                            placeName(t), t.deliverCount, items(t.deliverCount, t.deliver))
+                    : Component.translatable("middlemanagement.task.specimen_in", t.count, Plurals.of(t.count, entityName(t.target), true), placeName(t)))
+                    : t.needsDelivery()
                     ? Component.translatable("middlemanagement.task.specimen_deliver", t.count, Plurals.of(t.count, entityName(t.target), true),
                             t.deliverCount, items(t.deliverCount, t.deliver))
                     : Component.translatable("middlemanagement.task.specimen", t.count, Plurals.of(t.count, entityName(t.target), true));
@@ -75,6 +79,13 @@ public final class TaskText {
             return objective.append(Component.translatable(key + (t.count == 1 ? ".it" : ".them")));
         }
         return objective.append(Component.translatable(key, t.deliverCount, items(t.deliverCount, t.deliver)));
+    }
+
+    /** The one-line brief under a task's name, or null if it has none. */
+    @org.jetbrains.annotations.Nullable
+    public static Component brief(ActiveTask t) {
+        String key = t.title + ".desc";
+        return t.title.isEmpty() || !net.minecraft.client.resources.language.I18n.exists(key) ? null : Component.translatable(key);
     }
 
     /** Title line: the flavor title if the task has one, else the type name. */

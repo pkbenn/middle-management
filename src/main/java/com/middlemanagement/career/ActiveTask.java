@@ -32,10 +32,11 @@ public final class ActiveTask {
     /** Already told this rush job ran late (not saved; a restart repeats the note once). */
     public boolean lateWarned;
 
-    /** Real minutes for a rush version of this task: about 12 for 64 items, more for kills, 5 to 30. */
+    /** Real minutes for a rush version of this task: about 12 for 64 items, more for kills, 5 to 30, plus travel. */
     public static int rushMinutesFor(ActiveTask t) {
         int size = Math.max(t.count * (t.type == TaskType.SPECIMEN ? 3 : 1), t.deliverCount);
-        return Math.max(5, Math.min(30, 6 + size / 10));
+        // A job with a place on it gets 20 more for the trip there.
+        return Math.max(5, Math.min(30, 6 + size / 10)) + (t.location.isEmpty() ? 0 : 20);
     }
 
     /** Milliseconds left on the rush clock, or -1 if this task has none running. */

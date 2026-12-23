@@ -213,6 +213,19 @@ public class DeskScreen extends TerminalScreen {
         return left + PANEL_W - 10;
     }
 
+    /** Board rows show the task's name over what it asks for, while there's room; on a crowded desk, just what it asks for. */
+    private static int boardRow(CareerData d) {
+        return (d.active.size() + d.board.size()) * 2 <= 14 ? ROW * 2 : ROW;
+    }
+
+    /** A task's name, its one-line brief and what it asks for: the hover text on ACCEPT. */
+    private static Component briefing(ActiveTask t) {
+        net.minecraft.network.chat.MutableComponent out = TaskText.title(t).copy().withStyle(net.minecraft.ChatFormatting.GREEN);
+        Component brief = TaskText.brief(t);
+        if (brief != null) out.append("\n").append(brief.copy().withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+        return out.append("\n").append(TaskText.describe(t).withStyle(net.minecraft.ChatFormatting.WHITE));
+    }
+
     private void addRight(int y, Component label, Runnable action) {
         TerminalButton b = new TerminalButton(0, y, label, action);
         b.setX(rightEdge() - b.getWidth());
@@ -270,7 +283,10 @@ public class DeskScreen extends TerminalScreen {
         // Directive
         y += 4 + ROW;
         if (d.level >= CareerLevels.DIRECTIVE_LEVEL && d.directiveOffer != null && !d.hasActiveDirective() && d.directiveCharges > 0) {
-            addRight(y, Component.translatable("middlemanagement.desk.accept"), () -> send(TerminalActions.ACCEPT_DIRECTIVE, "", 0));
+            TerminalButton b = new TerminalButton(0, y, Component.translatable("middlemanagement.desk.accept"), () -> send(TerminalActions.ACCEPT_DIRECTIVE, "", 0));
+            b.setX(rightEdge() - b.getWidth());
+            b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(briefing(d.directiveOffer)));
+            addRenderableWidget(b);
         }
         y += ROW + 4;
         // Board
@@ -282,8 +298,9 @@ public class DeskScreen extends TerminalScreen {
                     () -> send(TerminalActions.ACCEPT, "", slot));
             b.setX(rightEdge() - b.getWidth());
             b.active = !full;
+            b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(briefing(d.board.get(i))));
             addRenderableWidget(b);
-            y += ROW;
+            y += boardRow(d);
         }
         if (com.middlemanagement.career.CareerService.canRequestOvertime(d, java.time.LocalDate.now().toEpochDay())) {
             addRight(y, Component.translatable("middlemanagement.desk.overtime"), () -> send(TerminalActions.OVERTIME, "", 0));
@@ -810,8 +827,13 @@ public class DeskScreen extends TerminalScreen {
         text(g, Component.translatable("middlemanagement.desk.board"), x - 4, y, DIM);
         y += ROW;
         for (ActiveTask t : d.board) {
-            text(g, clip(TaskText.describe(t), textWidth + 40), x, y, GREEN);
-            y += ROW;
+            if (boardRow(d) > ROW) {
+                text(g, clip(TaskText.title(t), textWidth + 40), x, y, GREEN);
+                text(g, clip(TaskText.describe(t), PANEL_W - 30), x + 6, y + ROW, DIM);
+            } else {
+                text(g, clip(TaskText.describe(t), textWidth + 40), x, y, GREEN);
+            }
+            y += boardRow(d);
         }
         if (d.board.isEmpty()) {
             text(g, Component.translatable("middlemanagement.desk.board_empty"), x, y, DIM);
