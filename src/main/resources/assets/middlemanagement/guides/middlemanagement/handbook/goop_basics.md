@@ -24,14 +24,33 @@ item_ids:
 * Nine make a **Goop Block**, which behaves like honey: sticky, slow and soft to land on.
 * Creatures standing on Goop Blocks are gently digested into **Goop Blobs**. A hopper underneath collects them. Bigger
   creatures make more. Players are never digested.
-* Each Goop Block can pay out up to **four stacks of goop an hour**. A busy block gets **full** (you'll hear it) and
-  keeps the rest until it settles. Spread a farm over more blocks, or break a full block and put it back to empty it.
-* An **Enriched Goop Block never gets full**, so it's the block for a farm you leave running. Past the same four stacks an
-  hour it wants **power**: 2,000 FE for each goop. Run a cable to any one of them and it feeds every other within 16
-  blocks. With no power it still works, and pays half of what's over.
 * Blobs combine back into goop.
 
 There's no cheap way to make goop from scratch. That's what makes it valuable.
+
+## How much a farm pays
+
+| Block | First four stacks (256 goop) an hour | After that |
+| --- | --- | --- |
+| Goop Block | Pays in full | **Full.** You'll hear it. It still digests, but pays only as it settles |
+| Enriched Goop Block, with power | Pays in full | Pays in full, for 2,000 FE a goop |
+| Enriched Goop Block, no power | Pays in full | Pays half |
+
+* The hour's allowance is counted for each block on its own, so more blocks under the same farm means more goop.
+* Creatures pay the same on every kind of block. Bosses always pay in full, and never use power.
+* Breaking a block and putting it back starts its hour again.
+* A Facilities employee within 48 blocks raises the allowance by a quarter.
+
+## Powering a farm
+
+* **Cable:** touch any power cable or generator to any side of an Enriched Goop Block. Plain Goop Blocks don't take power.
+* **One is enough:** a block with power feeds every Enriched Goop Block within 16 blocks. It doesn't pass from block to
+  block, so a farm wider than that needs another cable.
+* **Storage:** each block holds 1,000,000 FE, enough for 500 goop. The charge is lost if the block is broken or the server
+  restarts, and the cable fills it again.
+* **How much:** a farm making 1,000 goop an hour past its allowance uses about 28 FE a tick. One making 10,000 uses about 280.
+* **If it runs out:** the farm keeps going at half pay for the rest. If you're within 48 blocks you'll get a message, once an
+  hour at most.
 
 <RecipeFor id="middlemanagement:goop_block" />
 <RecipesFor id="middlemanagement:company_goop" />

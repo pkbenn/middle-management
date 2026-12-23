@@ -139,20 +139,31 @@ public final class TakeoverService {
     }
 
     /**
-     * Whether half the active employees have reached {@code takeover.crewLevel}, offline ones included. Active means
+     * Whether half the active players have reached {@code takeover.crewLevel}, offline ones included. Active means
      * they've played in the last {@code takeover.activeDays} real days, going by when their save was last written.
      * Someone playing alone doesn't count as half a crew: for them it's Level 12.
      */
-    static boolean crewReady(MinecraftServer server) {
+    public static boolean crewReady(MinecraftServer server) {
         java.util.Map<java.util.UUID, Integer> levels = new java.util.HashMap<>();
         for (ServerLevel level : server.getAllLevels()) {
             for (TowerData.Tower t : TowerService.towers(level)) t.employeeLevels.forEach((id, l) -> levels.merge(id, l, Math::max));
         }
-        java.nio.file.Path saves = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR);
+        // Everyone who plays counts, hired or not: someone who never took the job is at Level 0.
+        java.util.List<Integer> active = new java.util.ArrayList<>();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) active.add(levels.getOrDefault(p.getUUID(), 0));
         long since = System.currentTimeMillis() - OfficeConfig.takeoverActiveDays() * 86_400_000L;
-        levels.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null
-                && saves.resolve(id + ".dat").toFile().lastModified() < since);
-        return crewReady(levels.values());
+        java.io.File[] saves = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR).toFile()
+                .listFiles((dir, name) -> name.endsWith(".dat"));
+        for (java.io.File save : saves == null ? new java.io.File[0] : saves) {
+            java.util.UUID id;
+            try {
+                id = java.util.UUID.fromString(save.getName().substring(0, save.getName().length() - 4));
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            if (server.getPlayerList().getPlayer(id) == null && save.lastModified() >= since) active.add(levels.getOrDefault(id, 0));
+        }
+        return crewReady(active);
     }
 
     public static boolean crewReady(java.util.Collection<Integer> activeLevels) {

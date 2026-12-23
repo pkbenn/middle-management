@@ -377,6 +377,16 @@ public final class Round16GameTests {
         helper.assertTrue(com.middlemanagement.career.HandbookUnlocks.test(d, "item:goop_shard")
                 && com.middlemanagement.career.HandbookUnlocks.test(d, "item:middlemanagement:goop_shard"), "and stays open after you put it away");
         helper.assertFalse(com.middlemanagement.career.HandbookUnlocks.test(d, "union:1"), "Union pages stay shut for outsiders");
+        d.level = 8;
+        helper.assertFalse(com.middlemanagement.union.Union.late(d, 9), "the Founder's letters are only late once he's gone");
+        com.middlemanagement.union.Union.setBoard(d);
+        helper.assertTrue(com.middlemanagement.union.Union.late(d, 9) && !com.middlemanagement.union.Union.late(d, 8)
+                && !com.middlemanagement.union.Union.late(d, 13), "after that, the ones still to come are marked");
+        d.extras.remove("union");
+        d.level = 3;
+        helper.assertFalse(com.middlemanagement.career.HandbookUnlocks.test(d, "mail:1"), "nothing from Pike before the takeover");
+        com.middlemanagement.union.Union.setMail(d, 1);
+        helper.assertTrue(com.middlemanagement.career.HandbookUnlocks.test(d, "mail:1"), "his first email opens the regional lawn page");
         Union.setStep(d, Union.CAMERAS);
         helper.assertTrue(com.middlemanagement.career.HandbookUnlocks.test(d, "union:1"), "and open for members");
         Union.setStep(d, Union.NONE);
@@ -386,7 +396,7 @@ public final class Round16GameTests {
         helper.succeed();
     }
 
-    private static final java.util.regex.Pattern NEED = java.util.regex.Pattern.compile("always|hired|board|won|level:([1-9]|1[0-2])|union:[1-7]|item:([a-z_]+)");
+    private static final java.util.regex.Pattern NEED = java.util.regex.Pattern.compile("always|hired|board|won|level:([1-9]|1[0-2])|mail:1|union:[1-7]|item:([a-z_]+)");
 
     /** Every handbook entry (but the cover) sits behind an unlock, and every unlock names something real. */
     @GameTest(template = "test_pad", batch = "round16")
