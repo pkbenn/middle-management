@@ -23,6 +23,8 @@ Open the **SHOP** tab on your desk or your **Pocket Computer** (issued at Level 
   from the End at 8. A handful of ultra-rare things wait for Levels 9 to 12.
 * Raw food is there from Level 3, food you eat as it comes (apples, bread) from 5, and cooked food from 7.
 * Regular building blocks (stone, dirt, sand, wood, bricks, glass, concrete, terracotta) cost **ten times** their value.
+* Dusts, plates and ores cost what their ingot costs, and carved blocks what the plain block costs.
+* Trophies from bosses and other rare finds wait at Level 10. If the company can't tell what a thing is worth, it isn't sold.
 * Everyday items and company goods appear by themselves. Anything unusual has to be [scanned](scanning.md) once first,
   at every level. No promotion skips the scan.
 * Something new to your shelves costs **double** its value. It costs **1.5 times** its value a level later, and its value

@@ -469,6 +469,7 @@ public final class OfficeGameTests {
             helper.assertValueEqual(com.middlemanagement.economy.ShopTable.get(block).base(), 10 * ItemValues.get(block), block + " costs ten times its value");
         }
         helper.assertValueEqual(com.middlemanagement.economy.ShopTable.get(Items.QUARTZ_BLOCK).base(), ItemValues.get(Items.QUARTZ_BLOCK), "quartz doesn't");
+        helper.assertValueEqual(com.middlemanagement.economy.ShopTable.get(Items.EMERALD_ORE).base(), 16_384L, "emerald ore costs an emerald");
         anchors.forEach((item, level) -> {
             helper.assertValueEqual(com.middlemanagement.economy.ShopRules.check(item, level, none), ok, item + " at " + level);
             var before = com.middlemanagement.economy.ShopRules.check(item, level - 1, none);

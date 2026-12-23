@@ -13,6 +13,17 @@ An item's value is its EMC if ProjectE is installed, unless the company values i
 
 **Regular building blocks cost ten times their value:** stone, dirt, sand, logs, planks, bricks, sandstone, glass, concrete and terracotta, with their stairs, slabs and walls. Decorative and rare blocks (wool, quartz, copper, prismarine) don't.
 
+**Other mods' items without a price of their own:**
+
+| Item | Level | Value |
+|---|---|---|
+| Dusts, plates, gears, ores | Same as the ingot | Same per ingot |
+| Carved blocks | Same as the plain block | Same as the plain block |
+| Food | Raw 3, eaten as it comes 5, cooked 7 | 64 to 512 |
+| Boss loot and artifacts | 10, ultra-rare | 1,048,576 |
+| Special and natural blocks | 8 | 262,144 |
+| Anything else | Not sold | |
+
 **What opens at each level**
 
 | Level | New on the shelves |
@@ -28,4 +39,4 @@ An item's value is its EMC if ProjectE is installed, unless the company values i
 | 11 | Mace, Heavy Core |
 | 12 | Dragon Egg, Dragon Head, Mother Goop |
 
-**Never sold:** creative items, spawn eggs, nuclear weapons, Lifeblood Vials and serum, potions, story items and quest rewards.
+**Never sold:** creative items, spawn eggs, nuclear weapons and their parts, special-grade cursed tools, Lifeblood Vials and serum, potions, story items and quest rewards.
