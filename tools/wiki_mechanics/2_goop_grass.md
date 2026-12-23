@@ -12,8 +12,11 @@ through stages, and the stage is **server-wide**: it follows the highest level a
 |---|---|---|
 | Landscaping | Anyone reaches Level 4 | Tower grounds (44 blocks from a tower's middle) and the ground around company villages (12 blocks from the bell or Access Terminal) turn white. It stays put. |
 | Expansion | Anyone reaches Level 8 | It creeps outward, about a block every 10 minutes, up to 96 blocks from towers and 48 from villages. Living goop starts rising, monsters and livestock standing on it turn goopified or into goop animals, other hostile monsters get bitten, natural trees inside it rot, and goop wildlife appears. |
-| Takeover | Anyone reaches Level 12 | The front moves about a block a minute (`takeover.blocksPerMinute`), up to 640 blocks from towers and 320 from villages. Guards clear animals off company ground, the Founder is seen at night, and most coworkers stop coming in. |
+| Takeover | Anyone reaches Level 12, or half the active players reach Level 8 (`takeover.crewLevel`) | The front moves about 2.5 blocks a minute (`takeover.frontBlocksPerMinute`), up to 1,000 blocks from towers and 500 from villages. Ground turns twice as fast, mobs on goop grass turn in 8 seconds instead of 16, and twice as many living goop get up. Guards clear animals off company ground, the Founder is seen at night, and most coworkers stop coming in. |
 | After the fight | Herobrine is beaten for the first time | The grass stops growing for good. What's there stays, and living goop still rises from it. |
+
+**Who counts as active:** every employee who has played in the last 7 real days, online or not (`takeover.activeDays`). It takes
+at least two active players, so someone playing alone starts it at Level 12.
 
 Admins can pause or undo it (see Server owners). Villages a rebel freed never grow it.
 

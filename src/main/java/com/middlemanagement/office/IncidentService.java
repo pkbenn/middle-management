@@ -154,9 +154,14 @@ public final class IncidentService {
                     NEXT.put(k, now + interval(server, level.random));
                     continue;
                 }
-                if (now < next || employeesAround(level, tower).isEmpty() || bossAround(level, tower)) continue;
+                if (now < next || bossAround(level, tower)) continue;
+                // Waits until nobody here has had a surprise lately, from us or any other mod.
+                List<ServerPlayer> around = employeesAround(level, tower);
+                if (around.isEmpty() || !around.stream().allMatch(com.middlemanagement.util.Surprises::due)) continue;
                 Kind kind = pick(level, tower, level.random);
-                if (start(level, tower, kind) != null) NEXT.put(k, now + interval(server, level.random));
+                if (start(level, tower, kind) == null) continue;
+                around.forEach(com.middlemanagement.util.Surprises::note);
+                NEXT.put(k, now + interval(server, level.random));
             }
         }
     }

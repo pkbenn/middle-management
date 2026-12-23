@@ -1430,7 +1430,11 @@ public final class ScreenshotDirector {
                     return new Vec3[] {pool.add(13, 9, 13), pool.add(0, 2, 0)};
                 }),
                 new Shot("r27z_back", null, Vec3.ZERO, null, 2, server -> viewer(server).teleportTo(server.overworld(),
-                        origin.getX() + 0.5, origin.getY() + 30, origin.getZ() + 0.5, 0, 0), false, 20));
+                        origin.getX() + 0.5, origin.getY() + 30, origin.getZ() + 0.5, 0, 0), false, 20),
+                // Last, since the armor would be in every later picture of the tower.
+                new Shot("61f_fortified_tower", at(82, 30, 78), at(28, 10, 20), null, 2,
+                        server -> armorTower(server), false, SETTLE_TICKS),
+                new Shot("61g_fortified_entrance", at(20, 4.5, 66), at(20, 10, 40), null));
     }
 
     private static final java.util.Map<String, BlockPos> HOME_BUILT = new java.util.HashMap<>();
@@ -2078,6 +2082,15 @@ public final class ScreenshotDirector {
     private static net.minecraft.client.gui.screens.Screen guidePage(String page) {
         net.minecraft.client.gui.screens.Screen s = GuideMeShots.page(page);
         return s != null ? s : com.middlemanagement.client.screen.HandbookBook.screen();
+    }
+
+    /** Puts a fortified tower's armor on all at once. */
+    private static void armorTower(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        TowerData.Tower tower = shotTower(level);
+        for (int dy = 0; dy < TowerLayout.height(tower.builtFloors); dy++) {
+            com.middlemanagement.fortify.FortificationService.armorLayer(level, tower, dy);
+        }
     }
 
     /** A former employee's note, as the lectern shows it. */

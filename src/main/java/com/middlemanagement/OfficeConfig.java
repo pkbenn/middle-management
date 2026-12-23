@@ -52,8 +52,14 @@ public final class OfficeConfig {
     public static final ModConfigSpec.IntValue BLOCK_APPETITE = BUILDER
             .comment("Mob farms: how much goop one goop block can pay out in an hour (256 = four stacks).",
                     "A block holds an hour's worth: once it's full it only pays as fast as it settles. Breaking and",
-                    "replacing the block empties it. Bosses and Enriched Goop Blocks ignore this. 0 = no limit.")
+                    "replacing the block empties it. Bosses ignore this, and Enriched Goop Blocks pay on past it for power (goop.upkeepFePerGoop). 0 = no limit.")
             .defineInRange("goop.blockAppetitePerHour", 256, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue GOOP_UPKEEP = BUILDER
+            .comment("Upkeep of large goop farms: power (FE) an Enriched Goop Block uses for each goop past goop.blockAppetitePerHour.",
+                    "Without power it pays half of what's over. A farm making 10,000 goop an hour over the limit needs about 280 FE a tick",
+                    "at 2000. 0 = no upkeep.")
+            .defineInRange("goop.upkeepFePerGoop", 2000, 0, 1_000_000);
 
     public static final ModConfigSpec.IntValue SYNTH_FE = BUILDER
             .comment("Power (FE) the Synthesizer uses per Company Goop spent. 500 = 64,000 FE for a diamond.")
@@ -234,17 +240,26 @@ public final class OfficeConfig {
             .define("employees.barracks", true);
 
     public static final ModConfigSpec.BooleanValue TAKEOVER = BUILDER
-            .comment("Whether the Level 12 ending runs: once anyone reaches Level 12, goop grass creeps out from every office tower",
+            .comment("Whether the ending runs: once anyone reaches Level 12, or half the active players reach takeover.crewLevel, goop grass creeps out from every office tower",
                     "and tower guards start shooting animals near the tower. /middlemanagement takeover stop pauses it.")
             .define("takeover.enabled", true);
 
     public static final ModConfigSpec.DoubleValue TAKEOVER_RATE = BUILDER
             .comment("How many blocks per minute the goop grass front moves outward from each tower during the takeover.")
-            .defineInRange("takeover.blocksPerMinute", 1.0, 0.0, 64.0);
+            .defineInRange("takeover.frontBlocksPerMinute", 2.5, 0.0, 64.0);
 
     public static final ModConfigSpec.IntValue TAKEOVER_MAX = BUILDER
             .comment("How far from a tower, in blocks, the takeover creep can reach. Things dying near goop grass still grow it anywhere.")
-            .defineInRange("takeover.maxRadius", 640, 32, 30_000);
+            .defineInRange("takeover.reach", 1000, 32, 30_000);
+
+    public static final ModConfigSpec.IntValue TAKEOVER_CREW_LEVEL = BUILDER
+            .comment("The takeover starts at the first Level 12, or once half the active players (offline ones too, at least two in all) have",
+                    "reached this level, whichever comes first. 13 = only the first Level 12 starts it.")
+            .defineInRange("takeover.crewLevel", 8, 2, 13);
+
+    public static final ModConfigSpec.IntValue TAKEOVER_ACTIVE_DAYS = BUILDER
+            .comment("For takeover.crewLevel: an employee counts as active if they've played in this many real days.")
+            .defineInRange("takeover.activeDays", 7, 1, 365);
 
     public static final ModConfigSpec.BooleanValue TAKEOVER_EARLY = BUILDER
             .comment("Whether goop grass shows up before the takeover: company grounds and company villages turn white once any",
@@ -261,7 +276,7 @@ public final class OfficeConfig {
 
     public static final ModConfigSpec.IntValue TAKEOVER_VILLAGE_MAX = BUILDER
             .comment("How far from a company village, in blocks, the takeover creep can reach.")
-            .defineInRange("takeover.villageMaxRadius", 320, 16, 30_000);
+            .defineInRange("takeover.villageReach", 500, 16, 30_000);
 
     public static final ModConfigSpec.BooleanValue TAKEOVER_HARMS_MOBS = BUILDER
             .comment("Whether goop grass slowly hurts monsters standing on it (1 damage every 2 seconds) once it is spreading",
@@ -288,7 +303,7 @@ public final class OfficeConfig {
             .define("takeover.livingGoop", true);
 
     public static final ModConfigSpec.IntValue LIVING_GOOP_PER_PLAYER = BUILDER
-            .comment("How many living goop can be around one player (within 48 blocks) before no more get up. 0 turns them off.")
+            .comment("How many living goop can be around one player (within 48 blocks) before no more get up (twice as many during the takeover). 0 turns them off.")
             .defineInRange("takeover.livingGoopPerPlayer", 4, 0, 32);
 
     public static final ModConfigSpec.BooleanValue TAKEOVER_WILDLIFE = BUILDER
@@ -401,12 +416,20 @@ public final class OfficeConfig {
         return !SPEC.isLoaded() || TAKEOVER.get();
     }
 
+    public static int takeoverCrewLevel() {
+        return SPEC.isLoaded() ? TAKEOVER_CREW_LEVEL.get() : 8;
+    }
+
+    public static int takeoverActiveDays() {
+        return SPEC.isLoaded() ? TAKEOVER_ACTIVE_DAYS.get() : 7;
+    }
+
     public static double takeoverRate() {
-        return SPEC.isLoaded() ? TAKEOVER_RATE.get() : 1.0;
+        return SPEC.isLoaded() ? TAKEOVER_RATE.get() : 2.5;
     }
 
     public static int takeoverMaxRadius() {
-        return SPEC.isLoaded() ? TAKEOVER_MAX.get() : 640;
+        return SPEC.isLoaded() ? TAKEOVER_MAX.get() : 1000;
     }
 
     public static boolean takeoverEarlyStages() {
@@ -422,7 +445,7 @@ public final class OfficeConfig {
     }
 
     public static int takeoverVillageMaxRadius() {
-        return SPEC.isLoaded() ? TAKEOVER_VILLAGE_MAX.get() : 320;
+        return SPEC.isLoaded() ? TAKEOVER_VILLAGE_MAX.get() : 500;
     }
 
     public static boolean guardsHuntAnimals() {
@@ -675,6 +698,10 @@ public final class OfficeConfig {
 
     public static double goopFarmRate() {
         return SPEC.isLoaded() ? FARM_RATE.get() : 0.25;
+    }
+
+    public static int goopUpkeepFePerGoop() {
+        return SPEC.isLoaded() ? GOOP_UPKEEP.get() : 2000;
     }
 
     public static int goopBlockAppetitePerHour() {

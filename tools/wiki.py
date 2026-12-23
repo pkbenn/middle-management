@@ -518,7 +518,7 @@ STORY = [
         "and the goal is total ownership. This world is the one he came from.",
     ]),
     ("The takeover", True, [
-        "Reach the top floor and the plan stops being subtle. Goop grass starts spreading across the world, and living "
+        "Reach the top floor, or get half the branch to the eighth, and the plan stops being subtle. Goop grass starts spreading across the world, and living "
         "goop crawls out of it. The company calls it an expansion.",
     ]),
     ("The Union", True, [

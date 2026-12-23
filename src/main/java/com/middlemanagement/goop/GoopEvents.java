@@ -36,7 +36,7 @@ import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
  * wither about 550 goop. Reclamation pays only 10%, so farming is always the better way to make goop from mobs.
  *
  * <p>Then the block that ate the mob takes its cut: each goop block pays at most {@code goop.blockAppetitePerHour}
- * (256) goop an hour before it's full (see {@link GoopAppetite}). Bosses and Enriched Goop Blocks skip that. So a 600-zombies-an-hour spawner
+ * (256) goop an hour before it's full (see {@link GoopAppetite}). Bosses skip that, and Enriched Goop Blocks pay on past it for power. So a 600-zombies-an-hour spawner
  * on a 2-block kill floor is untouched, and a 5,000-an-hour farm needs a wide floor (or a tending player) to pay big.
  */
 @EventBusSubscriber(modid = MiddleManagement.MODID)

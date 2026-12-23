@@ -682,6 +682,29 @@ public final class TowerLayout {
         }
     }
 
+    /** The block the company builds at a spot in the tower's footprint, any layer from the ground to the roof. */
+    public static BlockState shellBlock(int x, int y, int z, int floors) {
+        int roof = floorBaseY(floors + 1);
+        return y >= roof ? roofBlock(x, y - roof, z) : floorBlock(y / FLOOR_HEIGHT + 1, x, y % FLOOR_HEIGHT, z);
+    }
+
+    /**
+     * What a fortified tower wears at an outside wall spot, or {@code plain} where nothing changes: deepslate ribs,
+     * smoked glass, a light in every corner post, and a lit crown with a mast at each corner. Common blocks only, since
+     * employees can take them down.
+     */
+    public static BlockState armored(BlockState plain, int x, int y, int z, int floors) {
+        boolean corner = (x == 0 || x == SIZE - 1) && (z == 0 || z == SIZE - 1);
+        int dy = y - floorBaseY(floors + 1);
+        if (corner && dy == 2) return Blocks.END_ROD.defaultBlockState();
+        if (corner && dy < 0 && (y % FLOOR_HEIGHT == 2 || y % FLOOR_HEIGHT == 3)) return Blocks.SEA_LANTERN.defaultBlockState();
+        if (dy == 1 && plain.is(Blocks.WHITE_CONCRETE)) return Blocks.SEA_LANTERN.defaultBlockState();
+        if (plain.is(Blocks.WHITE_CONCRETE) || plain.is(Blocks.SMOOTH_QUARTZ)) return Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        if (plain.is(Blocks.LIGHT_GRAY_CONCRETE)) return Blocks.GRAY_CONCRETE.defaultBlockState();
+        if (plain.is(Blocks.GLASS)) return Blocks.GRAY_STAINED_GLASS.defaultBlockState();
+        return plain;
+    }
+
     /** Height of the whole tower with {@code floors} floors, roof included. */
     public static int height(int floors) {
         return floors * FLOOR_HEIGHT + 3;

@@ -9,6 +9,9 @@ About once every 1 to 2 Minecraft days per tower (a quarter sooner once goop gra
 and only while an employee is in the tower or within 48 blocks, the PA announces an incident. One at a time per tower,
 never during the final fight. A server restart ends one, and the next is scheduled afresh.
 
+An incident waits if anyone near the tower has had a surprise in the last 20 minutes, whether that was another incident or a visitor
+from another mod in the pack.
+
 | Incident | Time limit | To get paid |
 |---|---|---|
 | Containment breach | 3 minutes | Clear all 3 to 5 escaped living goop in time. Everyone who hit one is paid. |

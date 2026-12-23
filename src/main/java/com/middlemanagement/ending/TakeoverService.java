@@ -46,13 +46,13 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The Level 12 ending. Once the first employee reads the last memo, Goop Grass starts creeping out from every office
+ * The ending. Once the first employee reads the last memo, or half the active ones are senior enough, Goop Grass starts creeping out from every office
  * tower, and tower guards start clearing animals off company turf.
  *
  * <p>Two ways the grass grows:
  * <ul>
- *   <li><b>The creep.</b> Each tower has a front that moves outward ({@code takeover.blocksPerMinute}, up to
- *   {@code takeover.maxRadius}). The edge is ragged on purpose, so it reaches out in fingers. Ground only turns where a
+ *   <li><b>The creep.</b> Each tower has a front that moves outward ({@code takeover.frontBlocksPerMinute}, up to
+ *   {@code takeover.reach}). The edge is ragged on purpose, so it reaches out in fingers. Ground only turns where a
  *   player can see it happen: around each online player, a few random surface blocks inside the front turn every
  *   half second. Walk into the front and the grass goes white under you.</li>
  *   <li><b>Deaths.</b> Like sculk: when anything dies within a few blocks of Goop Grass, the grass grows outward from
@@ -135,6 +135,29 @@ public final class TakeoverService {
         MinecraftServer server = player.getServer();
         if (server == null || server instanceof net.minecraft.gametest.framework.GameTestServer) return;
         notePeak(server, level);
+        if (!TakeoverData.get(server).begun && crewReady(server)) begin(player, "middlemanagement.takeover.begun.crew");
+    }
+
+    /**
+     * Whether half the active employees have reached {@code takeover.crewLevel}, offline ones included. Active means
+     * they've played in the last {@code takeover.activeDays} real days, going by when their save was last written.
+     * Someone playing alone doesn't count as half a crew: for them it's Level 12.
+     */
+    static boolean crewReady(MinecraftServer server) {
+        java.util.Map<java.util.UUID, Integer> levels = new java.util.HashMap<>();
+        for (ServerLevel level : server.getAllLevels()) {
+            for (TowerData.Tower t : TowerService.towers(level)) t.employeeLevels.forEach((id, l) -> levels.merge(id, l, Math::max));
+        }
+        java.nio.file.Path saves = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR);
+        long since = System.currentTimeMillis() - OfficeConfig.takeoverActiveDays() * 86_400_000L;
+        levels.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null
+                && saves.resolve(id + ".dat").toFile().lastModified() < since);
+        return crewReady(levels.values());
+    }
+
+    public static boolean crewReady(java.util.Collection<Integer> activeLevels) {
+        long senior = activeLevels.stream().filter(l -> l >= OfficeConfig.takeoverCrewLevel()).count();
+        return activeLevels.size() >= 2 && senior * 2 >= activeLevels.size();
     }
 
     /** How far the early stages reach from a source that starts at {@code start}: still, then creeping to {@code max}. */
@@ -166,15 +189,24 @@ public final class TakeoverService {
         return out;
     }
 
-    /** Starts the ending the first time anyone reaches Level 12. Later Level 12s change nothing. */
+    /** Someone reached Level 12, which starts the ending if it hasn't started. Anyone later gets told it's already theirs. */
     public static void begin(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        if (server != null && active(server)) {
+            player.sendSystemMessage(Component.translatable("middlemanagement.takeover.signed").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+            return;
+        }
+        begin(player, "middlemanagement.takeover.begun");
+    }
+
+    private static void begin(ServerPlayer player, String announcement) {
         MinecraftServer server = player.getServer();
         if (server == null || !OfficeConfig.takeoverEnabled()) return;
         TakeoverData data = TakeoverData.get(server);
         if (data.begun) return;
         start(server, player);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            p.sendSystemMessage(Component.translatable("middlemanagement.takeover.begun").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+            p.sendSystemMessage(Component.translatable(announcement).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         }
     }
 
@@ -303,7 +335,7 @@ public final class TakeoverService {
                 }
             }
             if (byFront.isEmpty()) continue;
-            int samples = Math.max(1, SAMPLES / byFront.size());
+            int samples = Math.max(1, (stage == TAKEOVER ? 2 * SAMPLES : SAMPLES) / byFront.size());
             for (var e : byFront.entrySet()) creepAround(level, player.blockPosition(), e.getKey(), e.getValue(), player.getRandom(), samples);
             if (stage == TAKEOVER && !towers.isEmpty()) FounderSighting.maybeAppear(player, towers, front);
         }

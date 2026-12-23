@@ -184,6 +184,16 @@ public final class EndingGameTests {
         helper.succeed();
     }
 
+    /** Half the active employees at Level 8 start it too, but nobody is half a crew alone. */
+    @GameTest(template = "test_pad")
+    public static void halfASeniorCrewIsEnough(GameTestHelper helper) {
+        helper.assertFalse(TakeoverService.crewReady(java.util.List.of(11)), "alone, it's Level 12");
+        helper.assertTrue(TakeoverService.crewReady(java.util.List.of(8, 3)), "one of two");
+        helper.assertFalse(TakeoverService.crewReady(java.util.List.of(8, 3, 5)), "one of three isn't half");
+        helper.assertTrue(TakeoverService.crewReady(java.util.List.of(8, 9, 5, 1)), "two of four");
+        helper.succeed();
+    }
+
     /** Reaching Level 12 starts it, once. */
     @GameTest(template = "test_pad")
     public static void levelTwelveStartsTheTakeover(GameTestHelper helper) {

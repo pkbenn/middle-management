@@ -36,6 +36,8 @@ public final class TowerData extends SavedData {
         /** Level 6 project: materials handed in so far, and whether the tower is fortified. */
         public final Map<String, Integer> projectProgress = new HashMap<>();
         public boolean fortified;
+        /** 0.9.7: how many layers of the outside walls have their armor on, counting from the ground (see FortificationService). */
+        public int armoredLayers;
         /** Round 15: someone at this tower made Company Alloy, so R&D issued its guards rifles. */
         public boolean alloyUnlocked;
         /** Round 15: game time (overworld) until which this tower's Uplink is broken; while it is, its front holds still. */
@@ -96,6 +98,7 @@ public final class TowerData extends SavedData {
             projectProgress.forEach(project::putInt);
             tag.put("project", project);
             tag.putBoolean("fortified", fortified);
+            tag.putInt("armored", armoredLayers);
             tag.putBoolean("alloy", alloyUnlocked);
             tag.putLong("uplinkDown", uplinkDownUntil);
             tag.putLong("frontLag", frontLag);
@@ -132,6 +135,7 @@ public final class TowerData extends SavedData {
                 t.projectProgress.put(key, project.getInt(key));
             }
             t.fortified = tag.getBoolean("fortified");
+            t.armoredLayers = tag.getInt("armored");
             t.alloyUnlocked = tag.getBoolean("alloy");
             t.uplinkDownUntil = tag.getLong("uplinkDown");
             t.frontLag = tag.getLong("frontLag");

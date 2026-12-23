@@ -38,7 +38,7 @@ public final class LivingGoopSpawner {
         if (server.getTickCount() % INTERVAL != 37 || !OfficeConfig.livingGoop()) return;
         // Company landscaping (the first early stage) is just lawn: nothing crawls out of it yet.
         if (TakeoverService.stage(server) == TakeoverService.LANDSCAPING) return;
-        int cap = OfficeConfig.livingGoopPerPlayer();
+        int cap = OfficeConfig.livingGoopPerPlayer() * (TakeoverService.active(server) ? 2 : 1);
         if (cap <= 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.isSpectator()) continue;
